@@ -37,7 +37,7 @@ export function parseNumstat(source) {
   for (const line of source.split(/\r?\n/)) {
     const heading = /^commit ([a-f\d]{7,64})(?:\s|$)/i.exec(line);
     if (heading) {
-      commit = { lines: 0, paths: [] };
+      commit = { lines: null, paths: [] };
       bySha.set(heading[1].toLowerCase(), commit);
       continue;
     }
@@ -45,6 +45,7 @@ export function parseNumstat(source) {
     const match = /^(\d+|-)\t(\d+|-)\t(.+)$/.exec(line);
     if (match) {
       const [, added, deleted, path] = match;
+      commit.lines ??= 0;
       if (added !== '-' && deleted !== '-') commit.lines += Number(added) + Number(deleted);
       const rename = /^(.*)\{(.*?) => (.*?)\}(.*)$/.exec(path);
       commit.paths.push(...(rename ? [rename[1] + rename[2] + rename[4], rename[1] + rename[3] + rename[4]] :
@@ -63,7 +64,7 @@ function commitRecord(commit, bySha) {
   return {
     at: date(commit.committed_at, commit.committedAt, commit.timestamp, commit.date,
       commit.committedDate, commit.commit?.committer?.date),
-    paths: paths(commit.paths ?? commit.files?.nodes ?? commit.files) ?? fallback?.paths ?? null,
+    paths: paths(commit.paths ?? commit.files?.nodes ?? commit.files) ?? (fallback?.lines != null ? fallback.paths : null),
     fallback
   };
 }
@@ -109,8 +110,8 @@ export function normalizePrs(input, { gitLog = '', agentPattern = null } = {}) {
     if (!pr || typeof pr !== 'object') throw new Error(`PR record ${index + 1} must be an object.`);
     const created = date(pr.created_at, pr.createdAt);
     if (created === null) throw new Error(`PR record ${index + 1} has an invalid creation timestamp.`);
-    const { requested, first, t1 } = timeline(pr, login(pr.user ?? pr.author ?? pr.author_login), created);
     const author = login(pr.user ?? pr.author ?? pr.author_login);
+    const { requested, first, t1 } = timeline(pr, author, created);
     const number = Number(pr.number);
     const identity = pr.node_id ?? pr.id ?? (number > 0 ? `${pr.base?.repo?.full_name ?? ''}#${number}` : null);
     if (identity !== null && seen.has(identity)) throw new Error(`PR record ${index + 1} duplicates a PR identifier.`);
@@ -120,7 +121,7 @@ export function normalizePrs(input, { gitLog = '', agentPattern = null } = {}) {
     const deleted = lines(pr.deletions);
     const sha = (pr.merge_commit_sha ?? pr.mergeCommit?.oid)?.toLowerCase();
     const fallback = bySha.get(sha) ?? byNumber.get(number);
-    const commitDelta = commits.length && commits.every(commit => commit.fallback) ?
+    const commitDelta = commits.length && commits.every(commit => commit.fallback?.lines != null) ?
       commits.reduce((sum, commit) => sum + commit.fallback.lines, 0) : null;
     return {
       group: author ? createHmac('sha256', secret).update(author).digest('hex') : null,
@@ -148,6 +149,7 @@ export function parseChangelog(source) {
     let releaseMonth = null;
     let customerFacing = true;
     let fence = null;
+    let listIndent = null;
     for (const line of text.split(/\r?\n/)) {
       const marker = /^\s{0,3}(`{3,}|~{3,})/.exec(line)?.[1];
       if (marker) {
@@ -158,6 +160,7 @@ export function parseChangelog(source) {
       if (fence) continue;
       const heading = /^ {0,3}#{1,6}\s+(.+)$/.exec(line)?.[1];
       const dated = heading && /\b(\d{4}-(?:0[1-9]|1[0-2]))(?:-\d{2})?\b/.exec(heading);
+      if (heading) listIndent = null;
       if (dated) {
         releaseMonth = dated[1];
         customerFacing = true;
@@ -168,7 +171,9 @@ export function parseChangelog(source) {
         if (/\bunreleased\b/i.test(heading)) releaseMonth = null;
         customerFacing = !/\b(?:internal|dependencies|chores?|build|ci|tests?|dev only|new contributors|full changelog)\b/i.test(heading);
       }
-      if (customerFacing && /^ {0,3}(?:[-*+]|\d+[.)])\s+\S/.test(line)) {
+      const bullet = /^( {0,3})(?:[-*+]|\d+[.)])\s+\S/.exec(line);
+      if (customerFacing && bullet && (listIndent === null || bullet[1].length <= listIndent)) {
+        listIndent = bullet[1].length;
         count++;
         if (releaseMonth) onRelease(releaseMonth, 1);
       }
