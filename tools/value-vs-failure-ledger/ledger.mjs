@@ -88,7 +88,7 @@ function metadataMap(entries, name, project, kind) {
   }));
 }
 
-function evidence(record, project, issueRef) {
+function evidence(record, project, at, issueRef) {
   const body = record.body ?? '';
   const title = record.title ?? '';
   const fields = trailers(body);
@@ -96,11 +96,15 @@ function evidence(record, project, issueRef) {
   const labels = new Set((record.labels ?? []).map(label =>
     String(label?.name ?? label).toLowerCase()));
   const demand = get('demand').at(-1)?.toLowerCase();
-  const failure = ['failure', 'failure demand'].includes(demand) ||
-    [...labels].some(label => failureLabels.has(label)) ||
-    /^(?:(?:revert|hotfix)(?:\([^)]+\))?!?:|revert\s+["“])/i.test(title) ||
-    /^This reverts commit [a-f\d]+[.]?$/im.test(body) ||
-    get('regression-of').length > 0 || get('incident').length > 0;
+  const failureReasons = [
+    ['failure', 'failure demand'].includes(demand) && 'Failure demand trailer',
+    [...labels].some(label => failureLabels.has(label)) && `${issueRef ?? 'PR'} defect or incident label`,
+    (/^revert(?:\([^)]+\))?!?:|^revert\s+["“]/i.test(title) ||
+      /^This reverts commit [a-f\d]+[.]?$/im.test(body)) && 'Reverted change',
+    /^hotfix(?:\([^)]+\))?!?:/i.test(title) && 'Hotfix',
+    get('regression-of').length > 0 && 'Regression link',
+    get('incident').length > 0 && 'Incident link'
+  ].filter(Boolean);
   const customerRefs = [...new Set(
     [...get('customer-request'), ...get('support-ticket')].map(ref => canonicalRef(ref, project, 'issue'))
   )];
@@ -125,7 +129,7 @@ function evidence(record, project, issueRef) {
     !/^(?:pull-request:|merge-request:|see merge request )/i.test(line)
   ).join('\n');
   return {
-    failure, customerRefs, hypothesis, outcome,
+    at, failureReasons, customerRefs, hypothesis, outcome,
     issues: issueRef ? [] : [...new Set(linkList(issueText, project, 'issue'))],
     costs: Object.fromEntries(costKeys.map(key => [key, firstMoney(get(`${key}-cost-usd`))]))
   };
@@ -187,7 +191,7 @@ function rollup(entries, requests, hypotheses, outcomes) {
 }
 
 export function analyze(stream, metadata = {}) {
-  const { id, name, asOf, project, changes, partialHistory = false } = stream;
+  const { id, name, asOf, project, changes, releaseDates = {}, partialHistory = false } = stream;
   if (!isDate(asOf)) throw new Error('As-of date must be a valid YYYY-MM-DD date');
   const issues = metadataMap(metadata.issues, 'issues', project, 'issue');
   const pullRequests = metadataMap(metadata.pullRequests, 'pullRequests', project, 'pr');
@@ -208,60 +212,69 @@ export function analyze(stream, metadata = {}) {
   const outcomeStates = new Map();
   const entries = [];
   for (const { first, pr, changes: members } of groups.values()) {
+    const release = first.release && !(releaseDates[first.release] > asOf) ? first.release : null;
     const prRecord = pr ? pullRequests.get(pr) : null;
     const changeSources = members.flatMap(change => [
       change, ...(change.evidence ?? []).filter(record => record.date <= asOf)
     ]);
     const primarySources = available(prRecord) ? [prRecord, ...changeSources] : changeSources;
-    const primarySignals = primarySources.map(source => evidence(source, project));
+    const primarySignals = primarySources.map(source => evidence(source, project, source.observedAt ?? source.date ?? asOf));
     const issueRefs = [...new Set(primarySignals.flatMap(signal => signal.issues))];
     const issueSignals = issueRefs.filter(ref => available(issues.get(ref)))
-      .map(ref => evidence(issues.get(ref), project, ref));
+      .map(ref => evidence(issues.get(ref), project, issues.get(ref).observedAt ?? asOf, ref));
     const signals = [...primarySignals, ...issueSignals];
     const customerRefs = [...new Set(signals.flatMap(signal => signal.customerRefs))];
     const hypotheses = signals.flatMap(signal => signal.hypothesis ?? []);
     const isHypothesis = hypotheses.length > 0;
-    const demand = signals.some(signal => signal.failure) ? failureDemand
+    const failureReasons = [...new Set(signals.flatMap(signal => signal.failureReasons))];
+    const demand = failureReasons.length ? failureDemand
       : customerRefs.length || isHypothesis ? valueDemand : inventory;
 
-    for (const item of hypotheses) {
-      const previous = hypothesisStates.get(item.ref) ?? { ref: item.ref, deadline: null, status: 'open' };
-      hypothesisStates.set(item.ref, {
-        ref: item.ref,
-        deadline: item.deadline ?? previous.deadline,
-        status: item.status ?? previous.status
-      });
-    }
-
-    if (demand === valueDemand && first.release) {
+    if (demand === valueDemand && release) {
       for (const ref of customerRefs) {
-        if (!requests.has(ref)) requests.set(ref, first.release);
+        if (!requests.has(ref)) requests.set(ref, release);
       }
       for (const item of hypotheses) {
-        if (!shippedHypotheses.has(item.ref)) shippedHypotheses.set(item.ref, first.release);
+        if (!shippedHypotheses.has(item.ref)) shippedHypotheses.set(item.ref, release);
       }
     }
 
-    const observedOutcomes = signals.flatMap(signal => signal.outcome ?? []);
-    for (const item of observedOutcomes) {
-      const previous = outcomeStates.get(item.ref);
-      const release = previous?.release ?? (demand === valueDemand ? first.release : null);
-      const { ref, status, sales, tvc } = item;
-      outcomeStates.set(ref, { ref, status, sales, tvc, release });
+    for (const { at, hypothesis, outcome } of signals) {
+      if (hypothesis) {
+        const state = hypothesisStates.get(hypothesis.ref) ?? {
+          ref: hypothesis.ref, deadline: null, status: 'open', deadlineAt: '', statusAt: ''
+        };
+        if (hypothesis.deadline && at >= state.deadlineAt) {
+          state.deadline = hypothesis.deadline;
+          state.deadlineAt = at;
+        }
+        if (hypothesis.status && at >= state.statusAt) {
+          state.status = hypothesis.status;
+          state.statusAt = at;
+        }
+        hypothesisStates.set(state.ref, state);
+      }
+      if (outcome) {
+        const previous = outcomeStates.get(outcome.ref);
+        const state = previous && previous.at > at ? previous : { ...outcome, at };
+        state.release = previous?.release ?? (demand === valueDemand ? release : null);
+        outcomeStates.set(outcome.ref, state);
+      }
     }
+
     entries.push({
       id: first.id, title: prRecord && available(prRecord) && prRecord.title ? prRecord.title : first.title,
-      date: first.date, pr, commits: members.map(change => change.id), release: first.release ?? null,
-      demand, issueRefs, customerRefs, hypotheses: [...new Set(hypotheses.map(item => item.ref))],
-      outcomes: [...new Set(observedOutcomes.map(item => item.ref))],
+      date: first.date, pr, commits: members.map(change => change.id), release,
+      demand, failureReasons, issueRefs, customerRefs, hypotheses: [...new Set(hypotheses.map(item => item.ref))],
+      outcomes: [...new Set(signals.flatMap(signal => signal.outcome ? [signal.outcome.ref] : []))],
       costs: Object.fromEntries(costKeys.map(key => [
         key, primarySignals.map(signal => signal.costs[key]).find(cost => cost !== null) ?? null
       ]))
     });
   }
 
-  const hypotheses = [...hypothesisStates.values()].map(item => ({
-    ...item, expired: item.status === 'open' && item.deadline !== null && item.deadline < asOf
+  const hypotheses = [...hypothesisStates.values()].map(({ ref, deadline, status }) => ({
+    ref, deadline, status, expired: status === 'open' && deadline !== null && deadline < asOf
   }));
   const outcomes = [...outcomeStates.values()].filter(item => item.release && item.status === 'validated');
   const byRelease = new Map();

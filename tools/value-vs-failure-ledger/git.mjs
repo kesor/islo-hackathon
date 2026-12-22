@@ -34,7 +34,8 @@ export function readGit(repo, { asOf, ref = 'HEAD', tagPattern = '*' }) {
 
   const tip = git(['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`]).trim();
   const partialHistory = git(['rev-parse', '--is-shallow-repository']).trim() === 'true';
-  const root = git(['rev-parse', '--show-toplevel']).trim() || cwd;
+  const bare = git(['rev-parse', '--is-bare-repository']).trim() === 'true';
+  const root = bare ? cwd : git(['rev-parse', '--show-toplevel']).trim();
   const remotes = git(['remote']).split(/\r?\n/);
   const project = remotes.includes('origin') ? remoteProject(git(['remote', 'get-url', 'origin']).trim()) : undefined;
   const logArgs = ['log', '-z', '--no-notes', '--no-show-signature', `--format=${logFormat}`];

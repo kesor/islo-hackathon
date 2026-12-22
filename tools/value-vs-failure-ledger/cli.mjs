@@ -35,24 +35,25 @@ function parse(args) {
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const formatCost = amount => amount === null ? 'unobserved' : usd.format(amount);
+const quantity = (count, singular, plural = singular + 's') => `${count} ${count === 1 ? singular : plural}`;
 
 function printReport(report) {
   for (const stream of report.streams) {
     const { counts, costUsd, costCoverage } = stream;
     console.log(`\n${stream.name} · as of ${stream.asOf}`);
     if (stream.partialHistory) console.log('  Partial history (shallow checkout)');
-    console.log(`  ${stream.changes} landings · ${Object.entries(counts).map(([key, count]) => `${count} ${key}`).join(' · ')}`);
+    console.log(`  ${quantity(stream.changes, 'landing')} · ${Object.entries(counts).map(([key, count]) => `${count} ${key}`).join(' · ')}`);
     const ratio = stream.valueToFailureRatio === null
       ? 'undefined (zero Failure Demand)' : `${stream.valueToFailureRatio.toFixed(2)}:1`;
     console.log(`  Value-to-Failure ratio ${ratio}`);
-    console.log(`  ${stream.releasedRequests} released customer requests · ${stream.shippedHypotheses} shipped hypotheses · ${stream.validatedOutcomes} validated outcomes`);
+    console.log(`  ${quantity(stream.releasedRequests, 'released customer request')} · ${quantity(stream.shippedHypotheses, 'shipped hypothesis', 'shipped hypotheses')} · ${quantity(stream.validatedOutcomes, 'validated outcome')}`);
     console.log(`  Monetary Throughput ${formatCost(stream.monetaryThroughputUsd)} (${stream.measuredOutcomes}/${stream.validatedOutcomes} outcomes have sales and TVC)`);
     console.log(`  Recorded cost ${formatCost(costUsd.total)} (CI ${formatCost(costUsd.ci)}, review ${formatCost(costUsd.review)}, AI ${formatCost(costUsd.ai)})`);
     console.log(`  Cost coverage CI ${costCoverage.ci}, review ${costCoverage.review}, AI ${costCoverage.ai}, all three ${costCoverage.complete}/${stream.changes} landings`);
-    console.log(`  ${stream.expiredHypotheses.length} expired hypotheses`);
+    console.log(`  ${quantity(stream.expiredHypotheses.length, 'expired hypothesis', 'expired hypotheses')}`);
     for (const item of stream.expiredHypotheses) console.log(`    ${item.ref} · due ${item.deadline}`);
     for (const release of stream.releases) {
-      console.log(`  ${release.name ?? 'Unreleased'} · ${release.changes} landings · ${release.releasedRequests} customer requests · ${release.validatedOutcomes} validated outcomes · Throughput ${formatCost(release.monetaryThroughputUsd)} · cost ${formatCost(release.costUsd.total)}`);
+      console.log(`  ${release.name ?? 'Unreleased'} · ${quantity(release.changes, 'landing')} · ${quantity(release.releasedRequests, 'customer request')} · ${quantity(release.validatedOutcomes, 'validated outcome')} · Throughput ${formatCost(release.monetaryThroughputUsd)} · cost ${formatCost(release.costUsd.total)}`);
     }
   }
 }
