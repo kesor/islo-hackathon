@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Batch-Spiral Probe</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f2f4ee; --surface: #fcfdf8; --ink: #19291f; --muted: #4c6154;
+  --border: #d4ded1; --accent: #206447; --accent-soft: #e3eee3; --tail: #9b4e21;
+  --warning: #783e17; --warning-bg: #f5e7d8; --hero: #172f24; --hero-text: #f4fbef;
+  --hero-muted: #c1d5c4; --hero-line: #476555; --plot: #267a53; --grid: #d9e2d6;
+  --sans: Inter, system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111b16; --surface: #1a2820; --ink: #edf7eb; --muted: #b4c7b9;
+  --border: #34473a; --accent: #a8e5b3; --accent-soft: #243d2e; --tail: #ffb781;
+  --warning: #ffcea6; --warning-bg: #493425; --hero: #203d2d; --hero-text: #f4fbef;
+  --hero-muted: #c6dcc8; --hero-line: #587362; --plot: #a8e5b3; --grid: #3c5142;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); }
+button, input { font: inherit; }
+button, a, input { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button, a { color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, section:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+[hidden] { display: none !important; }
+.skip { position: fixed; top: .75rem; left: .75rem; z-index: 5; transform: translateY(-250%); padding: .5rem; background: var(--surface); }
+.skip:focus { transform: none; }
+.wrap { width: min(100% - 64px, 1320px); margin-inline: auto; }
+.top { border-bottom: 1px solid var(--border); background: var(--surface); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 69px; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 11px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.mark { display: flex; align-items: end; gap: 3px; padding: 8px; border-radius: 8px; background: var(--hero); color: #b8eaae; width: 33px; height: 33px; }
+.mark i { display: block; border: 2px solid currentColor; border-radius: 1px; height: 6px; }
+.mark i:nth-child(2) { height: 10px; }
+.mark i:nth-child(3) { height: 15px; }
+.controls { display: flex; align-items: center; gap: 8px; }
+.button { min-height: 38px; padding: 7px 13px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); font-size: 13px; font-weight: 660; }
+.button:hover { background: var(--accent-soft); }
+.primary { background: var(--hero); color: var(--hero-text); border-color: var(--hero); }
+.primary:hover { background: #28553c; }
+main { padding-block: 34px 46px; }
+.intro { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3.6rem); letter-spacing: -.062em; line-height: 1.04; font-weight: 760; }
+.intro p { color: var(--muted); margin-top: 9px; }
+.source { color: var(--muted); display: flex; align-items: center; padding: 5px 10px; gap: 7px; border: 1px solid var(--border); border-radius: 20px; font-size: 12px; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--plot); display: inline-block; flex: none; }
+.status { color: var(--accent); margin-bottom: 12px; font-size: 13px; }
+.status.error { color: var(--warning); }
+nav { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 23px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+nav a { text-decoration: none; font-size: 13px; font-weight: 670; padding: 9px 0; color: var(--muted); }
+nav a:hover { color: var(--accent); text-decoration: underline; }
+section { scroll-margin-top: 18px; }
+.verdict { display: grid; grid-template-columns: 1.2fr 1fr; padding: 26px 31px; gap: 32px; border-radius: 13px; background: var(--hero); color: var(--hero-text); }
+.verdict:focus-visible { outline-color: var(--plot); }
+.eyebrow, .metric-label { font: 660 11px/1.4 var(--mono); letter-spacing: .07em; text-transform: uppercase; }
+.verdict .eyebrow, .verdict .note { color: var(--hero-muted); }
+.verdict .eyebrow { display: flex; align-items: center; gap: 8px; }
+.verdict .dot { background: #b8eaae; }
+.verdict h2 { font-size: clamp(1.75rem, 4vw, 2.45rem); line-height: 1.14; letter-spacing: -.045em; margin-block: 8px; }
+.note { font-size: 13px; color: var(--muted); }
+.estimate { border-left: 1px solid var(--hero-line); padding-left: 30px; }
+.estimate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.estimate-output { font: 650 25px/1.3 var(--mono); letter-spacing: -.06em; }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); margin-block: 14px 24px; gap: 12px; }
+.metric, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; min-width: 0; }
+.metric { padding: 14px 17px; }
+.metric-label { color: var(--muted); }
+.metric strong { display: block; margin: 4px 0 1px; font-size: 26px; line-height: 1.2; letter-spacing: -.04em; }
+.metric .flagged { color: var(--warning); }
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.panel { padding: 20px; }
+.panel h2 { font-size: 20px; line-height: 1.2; letter-spacing: -.035em; }
+.panel .note { margin-top: 5px; }
+.panel canvas { margin-top: 8px; }
+canvas { display: block; width: 100%; }
+#ci-chart { height: 65px; }
+#scatter-chart, #size-chart { height: 221px; }
+.legend { display: flex; flex-wrap: wrap; gap: 7px 17px; margin-top: 5px; color: var(--muted); font-size: 12px; }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.legend .tail { background: var(--tail); }
+.legend .band { border: 1px solid var(--plot); background: var(--accent-soft); }
+.monthly, .rope { margin-top: 14px; }
+.panel-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.month-select { display: flex; align-items: center; flex-wrap: wrap; min-width: 168px; column-gap: 8px; font-size: 12px; color: var(--muted); }
+.month-select input { width: 98px; accent-color: var(--accent); }
+.month-select output { min-width: 4.5rem; text-align: right; font-family: var(--mono); }
+.multiples { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.small-chart { padding: 12px 10px 6px; border-radius: 7px; background: var(--bg); }
+.small-chart h3 { font-size: 12px; color: var(--muted); font-weight: 650; }
+.small-chart strong { font: 650 18px/1.6 var(--mono); }
+.small-chart canvas { height: 79px; margin: 0; }
+.rope { display: grid; grid-template-columns: 1fr 1.6fr; align-items: center; gap: 16px; }
+.rope .values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.rope .values div { border-left: 1px solid var(--border); padding-left: 12px; }
+.rope dt { font-size: 12px; color: var(--muted); }
+.rope dd { margin: 2px 0 0; font: 650 20px/1.4 var(--mono); }
+dialog { width: min(480px, calc(100% - 28px)); background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+dialog::backdrop { background: #111b16a8; }
+dialog h2 { font-size: 20px; margin-bottom: 7px; }
+dialog ul { padding-left: 20px; }
+dialog .button { float: right; }
+kbd { border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; background: var(--bg); }
+#drop-overlay { position: fixed; inset: 10px; z-index: 10; display: grid; place-items: center; border: 2px dashed var(--accent); border-radius: 13px; background: var(--bg); opacity: .94; pointer-events: none; font-size: 22px; font-weight: 700; }
+@media (max-width: 850px) {
+  .wrap { width: calc(100% - 40px); }
+  .multiples { grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); }
+}
+@media (max-width: 630px) {
+  .wrap { width: calc(100% - 28px); }
+  .top .wrap { min-height: 62px; }
+  .top .brand > span:last-child { display: none; }
+  .button { padding-inline: 9px; }
+  main { padding-top: 23px; }
+  .intro { align-items: start; flex-direction: column; gap: 10px; }
+  .verdict, .chart-grid, .rope { grid-template-columns: 1fr; }
+  .verdict { padding: 19px; gap: 13px; }
+  .estimate { padding: 13px 0 0; border-left: 0; border-top: 1px solid var(--hero-line); }
+  .metrics { gap: 6px; }
+  .metric { padding: 10px 8px; }
+  .metric strong { font-size: 19px; }
+  .metric-label { font-size: 10px; }
+  .metric .note { font-size: 11px; }
+  .panel { padding: 15px; }
+  .panel-heading { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#verdict">Skip to analysis</a>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Review flow</span></div>
+    <div class="controls">
+      <button class="button" id="theme" type="button" aria-pressed="false">Dark mode</button>
+      <button class="button" id="help-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="?">Help</button>
+      <button class="button primary" id="open" type="button">Open report</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1>Batch-Spiral Probe</h1><p>Does waiting for first review make the next pull request larger?</p></div>
+    <span class="source"><span class="dot" aria-hidden="true"></span><span id="source">Embedded report</span></span>
+  </div>
+  <p id="status" class="status" role="status" hidden></p>
+  <nav aria-label="Analysis panels">
+    <a href="#verdict">Overview</a><a href="#relationship">Wait &amp; size</a><a href="#regimes">Size regimes</a><a href="#monthly">Monthly flow</a><a href="#rope">Release targets</a>
+  </nav>
+
+  <section id="verdict" class="verdict" tabindex="-1" aria-labelledby="verdict-title" aria-keyshortcuts="1">
+    <div>
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Pooled result</p>
+      <h2 id="verdict-title">Batch-Spiral Probe</h2>
+      <p class="note" id="diagnosis"></p>
+    </div>
+    <div class="estimate">
+      <div class="estimate-head"><span class="eyebrow">Wait → size elasticity</span><strong class="estimate-output" id="elasticity">—</strong></div>
+      <canvas id="ci-chart" role="img" aria-label="Elasticity confidence interval"></canvas>
+      <p class="note" id="ci-label"></p>
+    </div>
+  </section>
+  <div class="metrics">
+    <article class="metric"><h2 class="metric-label">Usable PR pairs</h2><strong id="pairs">—</strong><p class="note" id="minimum"></p></article>
+    <article class="metric"><h2 class="metric-label">Scope creep</h2><strong id="scope">—</strong><p class="note" id="scope-detail">New top-level paths after review request</p></article>
+    <article class="metric"><h2 class="metric-label">Overproduction</h2><strong id="flag">—</strong><p class="note" id="flag-detail">E40 / U15</p></article>
+  </div>
+  <div class="chart-grid">
+    <section id="relationship" class="panel" tabindex="-1" aria-labelledby="relationship-title" aria-keyshortcuts="2">
+      <h2 id="relationship-title">Review wait &amp; next PR size</h2>
+      <p class="note">Log values centered within each author. Larger circles represent more PR pairs.</p>
+      <canvas id="scatter-chart" role="img" aria-label="Binned relationship between prior review wait and next pull request size"></canvas>
+      <p class="legend" id="scatter-legend"><span><i class="dot" aria-hidden="true"></i> Pooled bins &amp; fitted line</span><span id="band-label"><i class="dot band" aria-hidden="true"></i> Release band</span></p>
+    </section>
+    <section id="regimes" class="panel" tabindex="-1" aria-labelledby="regimes-title" aria-keyshortcuts="3">
+      <h2 id="regimes-title">PR size regimes</h2>
+      <p class="note" id="regime-note">Additions plus deletions, grouped on a log scale.</p>
+      <canvas id="size-chart" role="img" aria-label="Histogram of pull request sizes"></canvas>
+      <p class="legend" id="regime-legend"><span><i class="dot" aria-hidden="true"></i> <span id="main-regime">Main regime</span></span><span><i class="dot tail" aria-hidden="true"></i> <span id="tail-regime">Upper regime</span></span></p>
+      <p class="note" id="tagged" hidden></p>
+    </section>
+  </div>
+  <section id="monthly" class="panel monthly" tabindex="-1" aria-labelledby="monthly-title" aria-keyshortcuts="4">
+    <div class="panel-heading">
+      <div><h2 id="monthly-title">Monthly flow</h2><p class="note">PR size and review wait alongside customer-facing changelog entries.</p></div>
+      <label class="month-select" id="month-control" hidden>Month <input id="month-range" type="range" min="0" value="0"><output id="month-value" for="month-range"></output></label>
+    </div>
+    <div class="multiples" id="multiples"></div>
+    <p class="note" id="monthly-empty" hidden>No months meet the reporting threshold.</p>
+  </section>
+  <section id="rope" class="panel rope" tabindex="-1" aria-labelledby="rope-title" aria-keyshortcuts="5">
+    <div><h2 id="rope-title">Drum-buffer-rope targets</h2><p class="note" id="rope-note"></p></div>
+    <dl class="values" id="rope-values">
+      <div><dt>New PR ceiling</dt><dd id="ceiling">—</dd></div>
+      <div><dt>First review target</dt><dd id="target">—</dd></div>
+      <div><dt>Queue days saved per PR</dt><dd id="savings">—</dd></div>
+    </dl>
+  </section>
+</main>
+<dialog id="help" aria-labelledby="help-title">
+  <h2 id="help-title">Dashboard help</h2>
+  <p>Open or drop a JSON report made with <code>cli.mjs --json</code>. The dashboard reads it on this device.</p>
+  <ul>
+    <li><kbd>1</kbd> Overview</li>
+    <li><kbd>2</kbd> Review wait and next PR size</li>
+    <li><kbd>3</kbd> PR size regimes</li>
+    <li><kbd>4</kbd> Monthly flow</li>
+    <li><kbd>5</kbd> Release targets</li>
+    <li><kbd>?</kbd> Open help</li>
+  </ul>
+  <p>T1 measures elapsed time from review request or ready-for-review to the first eligible human review action.</p>
+  <form method="dialog"><button class="button">Close help</button></form>
+</dialog>
+<div id="drop-overlay" hidden>Drop a probe JSON report</div>
+<script type="application/json" id="report-data">{"schema_version":1,"verdict":"spiral_confirmed","pairs_used":380,"min_pairs":30,"elasticity":0.33816817286080597,"ci95":[0.3202138062621604,0.35930246511921715],"regimes":{"main":{"share":0.7155691773235984,"median_lines":58.31741495087406,"log_sd":0.3571842677029224},"tail":{"share":0.28443082267640135,"mean_lines":87.76928230534531,"median_lines":84.17831455227751,"log_sd":0.2890475337570342},"two_regimes_supported":false,"agent_like":false,"tagged_tail_share":null},"diagnosis":"batching","scope_creep_rate":0.1675,"scope_creep_measured":400,"rope":{"baseline_month":"2026-01","baseline_median_lines":40,"size_ceiling_lines":44,"t1_target_hours":2.54908613629408,"projected_lead_time_days_saved":0.4300361100618207},"overproduction":{"flag":true,"size_trend":24.500000000000007,"pr_volume_trend":29.33333333333333,"changelog_trend":0,"changelog_entries_per_month":{"2026-01":2,"2026-02":2,"2026-03":2,"2026-04":2,"2026-05":2,"2026-06":2}},"monthly":[{"month":"2026-01","pr_count":44,"median_size":40,"p90_size":55.7,"median_t1_h":2.6054894444444443,"changelog_entries":2},{"month":"2026-02","pr_count":52,"median_size":48,"p90_size":66.9,"median_t1_h":5.447729166666667,"changelog_entries":2},{"month":"2026-03","pr_count":60,"median_size":61,"p90_size":88.1,"median_t1_h":10.153545416666667,"changelog_entries":2},{"month":"2026-04","pr_count":68,"median_size":71,"p90_size":99.30000000000001,"median_t1_h":13.156580138888888,"changelog_entries":2},{"month":"2026-05","pr_count":80,"median_size":70.5,"p90_size":110.2000000000001,"median_t1_h":17.127514444444444,"changelog_entries":2},{"month":"2026-06","pr_count":96,"median_size":81,"p90_size":122.5,"median_t1_h":23.247490555555554,"changelog_entries":2}],"scatter":[{"x":-1.3894020638179672,"y":-0.5875635787894825,"count":9},{"x":-0.9702420229384954,"y":-0.19344582894996015,"count":10},{"x":0.7584764277422775,"y":0.2457362804277045,"count":25},{"x":0.05794856848143206,"y":0.045884594630170056,"count":29},{"x":0.3795691067086608,"y":0.052484826913423085,"count":25},{"x":-0.26605556587747137,"y":0.03407787132877955,"count":14},{"x":0.7808944566111155,"y":0.07731052936941142,"count":11},{"x":0.1311729698580239,"y":0.23008110484450203,"count":10},{"x":0.4638702219131509,"y":0.425392365979875,"count":6},{"x":1.0732894291944437,"y":0.48221593291423964,"count":12},{"x":-1.030258541358048,"y":-0.38343505440413433,"count":13},{"x":-1.441747897064916,"y":-0.34958846190291454,"count":6},{"x":-2.0616736898727814,"y":-0.6208352567271868,"count":5},{"x":0.40286863150574864,"y":0.24072037704001348,"count":36},{"x":-0.31301881488626443,"y":-0.14957184229237877,"count":26},{"x":0.020314581562283912,"y":-0.15860567044063445,"count":19},{"x":0.7704120439386336,"y":0.4424504375118019,"count":15},{"x":1.103032259000712,"y":0.29489926067039585,"count":12},{"x":-0.6447275090528527,"y":-0.3561915538066867,"count":15},{"x":-0.6385995430923247,"y":-0.171881589502464,"count":18}],"histogram":[{"from_lines":16,"to_lines":32,"count":14},{"from_lines":32,"to_lines":64,"count":171},{"from_lines":64,"to_lines":128,"count":202},{"from_lines":128,"to_lines":256,"count":13}],"rope_band":{"x":-1.4455471211672655,"y":-0.4126582989619343}}</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const finite = Number.isFinite;
+const fmt = (value, digits = 2) => finite(value) ? Number(value.toFixed(digits)).toLocaleString('en-US') : '—';
+const pct = value => finite(value) ? fmt(value * 100, 1) + '%' : '—';
+const text = (id, value) => { el(id).textContent = value; };
+const labels = {
+  spiral_confirmed: 'Spiral confirmed', no_spiral: 'No spiral detected', inconclusive: 'Inconclusive',
+  batching: 'Longer prior waits are associated with larger next PRs.',
+  agent_tail: 'PR sizes show an upper regime consistent with agent-output sizes.',
+  both: 'The wait–size association and an agent-like size regime are both present.',
+  neither: 'The data did not identify batching or an agent-like size regime.'
+};
+const series = [
+  ['median_size', 'Median size', ' lines'], ['p90_size', 'P90 size', ' lines'],
+  ['median_t1_h', 'Median T1', ' h'], ['pr_count', 'PR volume', ''],
+  ['changelog_entries', 'Changelog entries', '']
+];
+const panels = ['verdict', 'relationship', 'regimes', 'monthly', 'rope'];
+let report;
+let selectedMonth = 0;
+let resizeFrame;
+
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  el('theme').setAttribute('aria-pressed', String(dark));
+  scheduleDraw();
+}
+const themePreference = matchMedia('(prefers-color-scheme: dark)');
+let manualTheme = null;
+try { manualTheme = localStorage.getItem('batch-spiral-theme'); } catch {}
+setTheme(manualTheme ? manualTheme === 'dark' : themePreference.matches);
+themePreference.addEventListener('change', event => {
+  if (!manualTheme) setTheme(event.matches);
+});
+el('theme').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  manualTheme = dark ? 'dark' : 'light';
+  setTheme(dark);
+  try { localStorage.setItem('batch-spiral-theme', manualTheme); } catch {}
+});
+
+function setup(canvas) {
+  const { width, height } = canvas.getBoundingClientRect();
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+  ctx.font = '11px ui-monospace, monospace';
+  return { ctx, width, height };
+}
+
+function line(ctx, x1, y1, x2, y2, color, width = 1) {
+  ctx.beginPath();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+}
+
+function label(ctx, word, x, y, color, align = 'left') {
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.fillText(word, x, y);
+}
+
+function plotFrame(canvas, bounds, colors, xLabel, yLabel, xFormat = fmt) {
+  const { ctx, width, height } = setup(canvas);
+  const left = 46, top = 20, right = Math.max(left + 1, width - 17), bottom = height - 44;
+  const [xMin, xMax, yMin, yMax] = bounds;
+  const x = value => left + (value - xMin) / (xMax - xMin) * (right - left);
+  const y = value => bottom - (value - yMin) / (yMax - yMin) * (bottom - top);
+  for (let index = 0; index <= 4; index++) {
+    const tickY = yMin + (yMax - yMin) * index / 4;
+    const tickX = xMin + (xMax - xMin) * index / 4;
+    line(ctx, left, y(tickY), right, y(tickY), colors.grid);
+    label(ctx, fmt(tickY, 1), left - 6, y(tickY) + 4, colors.muted, 'right');
+    label(ctx, xFormat(tickX), x(tickX), bottom + 16, colors.muted, 'center');
+  }
+  label(ctx, yLabel, left, 11, colors.muted);
+  label(ctx, xLabel, (left + right) / 2, height - 8, colors.muted, 'center');
+  return { ctx, x, y, left, top, right, bottom };
+}
+
+function empty(canvas, colors, message) {
+  const { ctx, width, height } = setup(canvas);
+  label(ctx, message, width / 2, height / 2, colors.muted, 'center');
+  canvas.setAttribute('aria-label', message);
+}
+
+function drawCI(colors) {
+  const canvas = el('ci-chart');
+  const { ci95, elasticity } = report;
+  if (!ci95) return empty(canvas, { muted: colors.heroMuted }, 'Interval unavailable');
+  const { ctx, width } = setup(canvas);
+  const [lo, hi] = ci95;
+  const span = Math.max(Math.abs(lo), Math.abs(hi), .10) * 1.14;
+  const x = value => 10 + (value + span) / (2 * span) * (width - 20);
+  line(ctx, 10, 26, width - 10, 26, colors.heroLine, 1);
+  line(ctx, x(0), 11, x(0), 40, colors.heroMuted);
+  line(ctx, x(lo), 26, x(hi), 26, '#b8eaae', 3);
+  for (const limit of ci95) line(ctx, x(limit), 19, x(limit), 33, '#b8eaae', 2);
+  ctx.fillStyle = '#f4fbef';
+  ctx.beginPath();
+  ctx.arc(x(elasticity), 26, 4, 0, 2 * Math.PI);
+  ctx.fill();
+  label(ctx, '0', x(0), 54, colors.heroMuted, 'center');
+  label(ctx, fmt(-span), 10, 54, colors.heroMuted);
+  label(ctx, '+' + fmt(span), width - 10, 54, colors.heroMuted, 'right');
+  canvas.setAttribute('aria-label', 'Elasticity ' + fmt(elasticity, 3) + ', confidence interval ' + fmt(lo, 3) + ' to ' + fmt(hi, 3));
+}
+
+function drawScatter(colors) {
+  const canvas = el('scatter-chart');
+  const { scatter, elasticity, rope_band: band } = report;
+  if (!scatter.length) return empty(canvas, colors, 'No bins meet the reporting threshold.');
+  const maxX = Math.max(.25, ...scatter.map(bin => Math.abs(bin.x)), Math.abs(band?.x ?? 0)) * 1.12;
+  const maxY = Math.max(.25, ...scatter.map(bin => Math.abs(bin.y)), Math.abs(band?.y ?? 0)) * 1.16;
+  const { ctx, x, y, left, top, right, bottom } = plotFrame(canvas, [-maxX, maxX, -maxY, maxY], colors,
+    'Prior log T1 (centered)', 'Log next size (centered)', value => fmt(value, 1));
+  if (band) {
+    ctx.fillStyle = colors.soft;
+    ctx.fillRect(left, y(band.y), x(band.x) - left, bottom - y(band.y));
+    line(ctx, x(band.x), y(band.y), x(band.x), bottom, colors.plot);
+    line(ctx, left, y(band.y), x(band.x), y(band.y), colors.plot);
+  }
+  line(ctx, left, y(0), right, y(0), colors.muted);
+  line(ctx, x(0), top, x(0), bottom, colors.muted);
+  if (finite(elasticity)) {
+    const reach = Math.min(maxX, maxY / (Math.abs(elasticity) || 1));
+    line(ctx, x(-reach), y(-elasticity * reach), x(reach), y(elasticity * reach), colors.plot, 2);
+  }
+  for (const bin of scatter) {
+    ctx.beginPath();
+    ctx.globalAlpha = .72;
+    ctx.fillStyle = colors.plot;
+    ctx.arc(x(bin.x), y(bin.y), Math.min(12, 2.3 * Math.sqrt(bin.count)), 0, 2 * Math.PI);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  canvas.setAttribute('aria-label', scatter.length + ' pooled bins of centered log wait and size. Fitted slope ' + fmt(elasticity, 3) + '.');
+}
+
+function drawSizes(colors) {
+  const canvas = el('size-chart');
+  const { histogram, regimes } = report;
+  if (!histogram.length) return empty(canvas, colors, 'No size bins meet the reporting threshold.');
+  const lower = Math.log2(histogram[0].from_lines);
+  const upper = Math.log2(histogram.at(-1).to_lines);
+  const maxDensity = Math.max(...histogram.map(bin => bin.count / Math.log2(bin.to_lines / bin.from_lines)));
+  const count = histogram.reduce((sum, bin) => sum + bin.count, 0);
+  const models = regimes?.two_regimes_supported ? [[regimes.main, colors.plot], [regimes.tail, colors.tail]] : [];
+  const peak = model => model.share * count * Math.LN2 / (model.log_sd * Math.sqrt(2 * Math.PI));
+  const maximum = Math.ceil(Math.max(maxDensity, ...models.map(([model]) => peak(model))) * 1.12 / 4) * 4;
+  const { ctx, x, y, bottom } = plotFrame(canvas, [lower, upper, 0, maximum], colors,
+    'Diff size (lines · log scale)', 'PRs per doubling', value => fmt(2 ** value, 0));
+  for (const bin of histogram) {
+    const start = Math.log2(bin.from_lines), end = Math.log2(bin.to_lines);
+    const height = bin.count / (end - start);
+    ctx.fillStyle = colors.plot;
+    ctx.globalAlpha = .37;
+    ctx.fillRect(x(start) + 2, y(height), Math.max(1, x(end) - x(start) - 4), bottom - y(height));
+  }
+  ctx.globalAlpha = 1;
+  for (const [model, color] of models) {
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    for (let step = 0; step <= 100; step++) {
+      const log2size = lower + (upper - lower) * step / 100;
+      const z = (log2size * Math.LN2 - Math.log(model.median_lines)) / model.log_sd;
+      const px = x(log2size), py = y(peak(model) * Math.exp(-z * z / 2));
+      if (step === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+  canvas.setAttribute('aria-label', histogram.length + ' aggregate size bins. ' + el('regime-note').textContent);
+}
+
+function buildMonthly() {
+  const container = el('multiples');
+  container.replaceChildren();
+  const count = report.monthly.length;
+  el('month-control').hidden = count < 2;
+  el('monthly-empty').hidden = count > 0;
+  if (!count) return;
+  selectedMonth = count - 1;
+  const slider = el('month-range');
+  slider.max = count - 1;
+  slider.value = selectedMonth;
+  for (const [key, title] of series) {
+    const card = document.createElement('article');
+    card.className = 'small-chart';
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+    const value = document.createElement('strong');
+    value.id = 'value-' + key;
+    const chart = document.createElement('canvas');
+    chart.id = 'plot-' + key;
+    chart.setAttribute('role', 'img');
+    card.append(heading, value, chart);
+    container.append(card);
+  }
+  showMonth();
+}
+
+function showMonth() {
+  const month = report.monthly[selectedMonth];
+  if (!month) return;
+  text('month-value', month.month);
+  el('month-range').setAttribute('aria-valuetext', month.month);
+  for (const [key, , unit] of series) text('value-' + key, finite(month[key]) ? fmt(month[key], 1) + unit : '—');
+  scheduleDraw();
+}
+
+el('month-range').addEventListener('input', event => {
+  selectedMonth = Number(event.target.value);
+  showMonth();
+});
+
+function drawMonthly(colors) {
+  if (!report.monthly.length) return;
+  const months = report.monthly.map(({ month }) => Number(month.slice(0, 4)) * 12 + Number(month.slice(5)));
+  const span = months.at(-1) - months[0];
+  for (const [key, title] of series) {
+    const canvas = el('plot-' + key);
+    const values = report.monthly.map(row => row[key]);
+    if (!values.some(finite)) {
+      empty(canvas, colors, 'Unavailable');
+      continue;
+    }
+    const { ctx, width, height } = setup(canvas);
+    const peak = Math.max(1, ...values.filter(finite));
+    const x = index => span === 0 ? width / 2 : 7 + (months[index] - months[0]) / span * (width - 14);
+    const y = value => height - 20 - value / peak * (height - 30);
+    line(ctx, 7, y(0), width - 7, y(0), colors.grid);
+    line(ctx, x(selectedMonth), 4, x(selectedMonth), y(0), colors.grid);
+    values.forEach((value, index) => {
+      if (!finite(value)) return;
+      if (finite(values[index - 1]) && months[index] - months[index - 1] === 1) {
+        line(ctx, x(index - 1), y(values[index - 1]), x(index), y(value), colors.plot, 2);
+      }
+      ctx.fillStyle = colors.plot;
+      ctx.beginPath();
+      ctx.arc(x(index), y(value), index === selectedMonth ? 4 : 2, 0, 2 * Math.PI);
+      ctx.fill();
+    });
+    label(ctx, report.monthly[0].month, 4, height - 5, colors.muted);
+    if (values.length > 1) label(ctx, report.monthly.at(-1).month, width - 4, height - 5, colors.muted, 'right');
+    canvas.setAttribute('aria-label', title + ' by month. ' + report.monthly.map((row, index) => row.month + ' ' + fmt(values[index], 1)).join(', '));
+  }
+}
+
+function scheduleDraw() {
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(() => {
+    if (!report) return;
+    const css = getComputedStyle(document.documentElement);
+    const color = name => css.getPropertyValue('--' + name).trim();
+    const colors = { muted: color('muted'), grid: color('grid'), plot: color('plot'), tail: color('tail'),
+      soft: color('accent-soft'), heroMuted: color('hero-muted'), heroLine: color('hero-line') };
+    drawCI(colors);
+    drawScatter(colors);
+    drawSizes(colors);
+    drawMonthly(colors);
+  });
+}
+new ResizeObserver(scheduleDraw).observe(document.querySelector('main'));
+
+function render(data) {
+  report = data;
+  text('verdict-title', labels[data.verdict]);
+  text('diagnosis', labels[data.diagnosis]);
+  text('elasticity', fmt(data.elasticity, 3));
+  text('ci-label', data.ci95 ? '95% bootstrap CI · ' + data.ci95.map(value => fmt(value, 3)).join(' to ') : '95% bootstrap CI unavailable');
+  text('pairs', fmt(data.pairs_used, 0));
+  text('minimum', fmt(data.min_pairs, 0) + ' required for the bootstrap');
+  text('scope', pct(data.scope_creep_rate));
+  text('scope-detail', data.scope_creep_measured == null ? 'New paths after review request' : 'Of ' + fmt(data.scope_creep_measured, 0) + ' measurable PRs');
+  const flag = data.overproduction.flag;
+  text('flag', flag === true ? 'Flagged' : flag === false ? 'Clear' : 'Unavailable');
+  el('flag').classList.toggle('flagged', flag === true);
+  text('flag-detail', flag === true ? 'PR size and volume rose · entries flat or down' :
+    flag === false ? 'E40 / U15 · monthly comparison' : 'Needs dated changelog coverage');
+  el('scatter-legend').hidden = !data.scatter.length;
+  el('band-label').hidden = !data.rope_band;
+  const regimes = data.regimes;
+  el('regime-legend').hidden = !regimes?.two_regimes_supported;
+  text('regime-note', regimes?.agent_like ? 'The upper regime fits the reported agent-output size range.' :
+    regimes?.two_regimes_supported ? 'The distribution supports two size regimes.' : 'No distinct second size regime identified.');
+  if (regimes) {
+    text('main-regime', 'Main median ' + fmt(regimes.main.median_lines, 0) + ' lines · ' + pct(regimes.main.share));
+    text('tail-regime', 'Upper mean ' + fmt(regimes.tail.mean_lines, 0) + ' lines · ' + pct(regimes.tail.share));
+  }
+  el('tagged').hidden = !finite(regimes?.tagged_tail_share);
+  text('tagged', pct(regimes?.tagged_tail_share) + ' of assigned upper-regime PRs matched the agent pattern.');
+  const rope = data.rope;
+  el('rope-values').hidden = !rope;
+  text('rope-note', rope ? 'Baseline ' + rope.baseline_month + ' · ' + fmt(rope.baseline_median_lines, 0) +
+    ' median lines. Queue savings are a model projection.' : 'Release targets require a confirmed spiral and a reportable baseline.');
+  if (rope) {
+    text('ceiling', fmt(rope.size_ceiling_lines, 0) + ' lines');
+    text('target', fmt(rope.t1_target_hours) + ' h');
+    text('savings', fmt(rope.projected_lead_time_days_saved) + ' d');
+  }
+  buildMonthly();
+  scheduleDraw();
+}
+
+function validReport(data) {
+  const isMonth = value => typeof value === 'string' && /^\d{4}-(?:0[1-9]|1[0-2])$/.test(value);
+  const optionalNumber = value => value === null || finite(value);
+  const numbers = (object, keys) => object && keys.every(key => finite(object[key]));
+  return data?.schema_version === 1 &&
+    ['spiral_confirmed', 'inconclusive', 'no_spiral'].includes(data.verdict) &&
+    ['batching', 'agent_tail', 'both', 'neither'].includes(data.diagnosis) &&
+    ['pairs_used', 'min_pairs', 'elasticity', 'scope_creep_rate', 'scope_creep_measured'].every(key => optionalNumber(data[key])) &&
+    (data.ci95 === null || (Array.isArray(data.ci95) && data.ci95.length === 2 && data.ci95.every(finite))) &&
+    [null, true, false].includes(data.overproduction?.flag) &&
+    Array.isArray(data.monthly) && data.monthly.every(row => isMonth(row?.month) && series.every(([key]) => optionalNumber(row[key]))) &&
+    Array.isArray(data.scatter) && data.scatter.every(bin => numbers(bin, ['x', 'y', 'count']) && bin.count > 0) &&
+    Array.isArray(data.histogram) && data.histogram.every(bin =>
+      numbers(bin, ['from_lines', 'to_lines', 'count']) && bin.from_lines > 0 && bin.to_lines > bin.from_lines && bin.count > 0) &&
+    (data.regimes === null || (numbers(data.regimes?.main, ['share', 'median_lines', 'log_sd']) &&
+      numbers(data.regimes?.tail, ['share', 'mean_lines', 'median_lines', 'log_sd']) &&
+      [data.regimes.main, data.regimes.tail].every(model => model.median_lines > 0 && model.log_sd > 0))) &&
+    (data.rope === null || (isMonth(data.rope?.baseline_month) &&
+      numbers(data.rope, ['baseline_median_lines', 'size_ceiling_lines', 't1_target_hours', 'projected_lead_time_days_saved']))) &&
+    (data.rope_band === null || numbers(data.rope_band, ['x', 'y']));
+}
+
+function status(message, failed = false) {
+  const element = el('status');
+  element.textContent = message;
+  element.hidden = !message;
+  element.classList.toggle('error', failed);
+}
+
+async function openFile(file) {
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!validReport(data)) throw new Error('Invalid report');
+    render(data);
+    text('source', 'Local JSON report');
+    status('Report loaded.');
+  } catch {
+    status('Could not read a probe JSON report. Export one using cli.mjs --json and open it again.', true);
+  }
+}
+
+el('open').addEventListener('click', () => el('file').click());
+el('file').addEventListener('change', event => {
+  openFile(event.target.files[0]);
+  event.target.value = '';
+});
+const hasFiles = event => [...(event.dataTransfer?.types ?? [])].includes('Files');
+document.addEventListener('dragover', event => {
+  if (!hasFiles(event)) return;
+  event.preventDefault();
+  el('drop-overlay').hidden = false;
+});
+document.addEventListener('dragleave', event => {
+  if (!event.relatedTarget) el('drop-overlay').hidden = true;
+});
+document.addEventListener('drop', event => {
+  if (!hasFiles(event)) return;
+  event.preventDefault();
+  el('drop-overlay').hidden = true;
+  openFile(event.dataTransfer.files[0]);
+});
+
+const help = el('help');
+el('help-open').addEventListener('click', () => help.showModal());
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || help.open || event.altKey || event.ctrlKey || event.metaKey ||
+    event.target.closest('input, textarea, select, [contenteditable]')) return;
+  const panel = panels[Number(event.key) - 1];
+  if (panel) {
+    event.preventDefault();
+    el(panel).focus();
+  } else if (event.key === '?') {
+    event.preventDefault();
+    help.showModal();
+  }
+});
+for (const link of document.querySelectorAll('nav a')) {
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    el(link.hash.slice(1)).focus();
+  });
+}
+const embedded = JSON.parse(el('report-data').textContent);
+if (validReport(embedded)) render(embedded);
+else status('Open a probe JSON report to begin.', true);
+</script>
+</body>
+</html>
