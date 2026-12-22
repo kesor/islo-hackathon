@@ -1,0 +1,432 @@
+{
+  "pull_requests": [
+    {
+      "number": 1,
+      "merge_commit_sha": "1d5de2d5e4232b94555341f7ff36a38595aa08a2",
+      "body": "Refs #101\n\nHypothesis: Repeat visitors will save views they use weekly.\nMetric: Weekly account adoption of saved views\nDeadline: 2026-09-20",
+      "linked_issues": [
+        101,
+        102
+      ],
+      "author": {
+        "name": "Sample Maintainer",
+        "email": "maintainer@example.test"
+      }
+    },
+    {
+      "number": 2,
+      "merge_commit_sha": "70b792f2df97686333d08992f242c6c94d7802ce",
+      "body": "Refs #103\n\nHypothesis: Trial accounts will complete the guided tour.\nMetric: Accounts completing the first guided tour\nDeadline: 2026-10-05",
+      "linked_issues": [
+        103,
+        104
+      ],
+      "author": {
+        "name": "Sample Maintainer",
+        "email": "maintainer@example.test"
+      }
+    },
+    {
+      "number": 3,
+      "merge_commit_sha": "b6fef756d970fa17105a66983ff309732b2e9458",
+      "body": "Refs #105",
+      "linked_issues": [
+        105,
+        106
+      ],
+      "author": {
+        "name": "Sample Maintainer",
+        "email": "maintainer@example.test"
+      }
+    },
+    {
+      "number": 4,
+      "merge_commit_sha": "8433d49d802755b259791364a51b37c32b1398e6",
+      "body": "Refs #107",
+      "linked_issues": [
+        107
+      ],
+      "author": {
+        "name": "Sample Maintainer",
+        "email": "maintainer@example.test"
+      }
+    },
+    {
+      "number": 5,
+      "merge_commit_sha": "2213847589011c8b704c28a4981c77d66a5bb8d0",
+      "body": "Refs #108",
+      "linked_issues": [
+        108
+      ],
+      "author": {
+        "name": "Sample Maintainer",
+        "email": "maintainer@example.test"
+      }
+    },
+    {
+      "number": 6,
+      "merge_commit_sha": "dc21e8a7bf9ac1fcb2a8832aa410f5f050560dfa",
+      "body": "Refs #109",
+      "linked_issues": [
+        109
+      ],
+      "author": {
+        "name": "Sample Maintainer",
+        "email": "maintainer@example.test"
+      }
+    },
+    {
+      "number": 7,
+      "merge_commit_sha": "975ab8c2ff9236e01d360fd151669bda4de376f8",
+      "body": "Refs #110\n\nHypothesis: Partner accounts will reply from the shared inbox.\nMetric: Accounts sending a reply from the inbox\nDeadline: 2026-11-30",
+      "linked_issues": [
+        110
+      ],
+      "author": {
+        "name": "Sample Maintainer",
+        "email": "maintainer@example.test"
+      }
+    },
+    {
+      "number": 8,
+      "merge_commit_sha": "d2480211788e90cc611faa6564eeb04aab5079f1",
+      "body": "Refs #111",
+      "linked_issues": [
+        111
+      ],
+      "author": {
+        "name": "Sample Maintainer",
+        "email": "maintainer@example.test"
+      }
+    },
+    {
+      "number": 9,
+      "merge_commit_sha": "1763147ff49d325e931eeb9600b3175a3087da1f",
+      "body": "Refs #112",
+      "linked_issues": [
+        112
+      ],
+      "author": {
+        "name": "Sample Maintainer",
+        "email": "maintainer@example.test"
+      }
+    },
+    {
+      "number": 21,
+      "merge_commit_sha": "62df8f6c40d4ec658c19572c50f232457d3d7c7e",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 22,
+      "merge_commit_sha": "553dfba5ffdba1a40be6c6cd4f9dc910a1f6243c",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 23,
+      "merge_commit_sha": "25189e025423dc91489f4c71ef78ae4ba0ed3c4e",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 24,
+      "merge_commit_sha": "52aaa457c692b165018a8e22260b1e46ac9ecd40",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 25,
+      "merge_commit_sha": "3524470499a4dd148f6afcc003cdd2b582869221",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 26,
+      "merge_commit_sha": "9ab7355d23e78007448bcef725059788fb94f7b6",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 27,
+      "merge_commit_sha": "914495fbc6dd4014fe4c44b25e56c9d644072af7",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 28,
+      "merge_commit_sha": "25f2701485316bbdb3a60aa9bacdbe52c64ae2fd",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 29,
+      "merge_commit_sha": "2a71a4d91fe6793ce6a8a7c1ea5e7bf99e1cff1d",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 30,
+      "merge_commit_sha": "6307f47549aa448feaf78a029a8f91dca856c52f",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 31,
+      "merge_commit_sha": "0e2cc912dda8eefa7e58f4dcc92c1c3e584b6be9",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 32,
+      "merge_commit_sha": "72d68f10384b19ec43f881d176257683a51f389b",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 33,
+      "merge_commit_sha": "7e43c12526df975f2067d00508f3d032e57dd06b",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 34,
+      "merge_commit_sha": "f1f1068db842ff256e60d8e78b16f9bdfde21bfc",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 35,
+      "merge_commit_sha": "eb2ff175e1c240448a0d696c434ffcb95a1c9d05",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 36,
+      "merge_commit_sha": "41540c32ac1dd902ac620a2c583770a026c48483",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 37,
+      "merge_commit_sha": "6b5a28cf1d928d69bc883f64f4d3666fe81c66fe",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 38,
+      "merge_commit_sha": "c86245a46a72069bdcc8f92df867661927b651f1",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 39,
+      "merge_commit_sha": "8ffee41440fd35b9798bc0abed1a78141cc0ac70",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 40,
+      "merge_commit_sha": "c296738527986007e9f5d3a5e9efeb19be0576d2",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    },
+    {
+      "number": 41,
+      "merge_commit_sha": "6230e0da5a6193a7f268626d567683a6c4b78cfd",
+      "body": "Routine repository maintenance.",
+      "reviewers": [
+        {
+          "login": "sample-reviewer",
+          "name": "Sample Reviewer"
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "number": 101,
+      "requesting_accounts": [
+        "acct-001",
+        "acct-029"
+      ]
+    },
+    {
+      "number": 102,
+      "requesting_accounts": [
+        "acct-002",
+        "acct-030"
+      ]
+    },
+    {
+      "number": 103,
+      "requesting_accounts": [
+        "acct-067",
+        "acct-072"
+      ]
+    },
+    {
+      "number": 104,
+      "requesting_accounts": [
+        "acct-068",
+        "acct-073"
+      ]
+    },
+    {
+      "number": 105,
+      "requesting_accounts": [
+        "acct-148",
+        "acct-154"
+      ]
+    },
+    {
+      "number": 106,
+      "requesting_accounts": [
+        "acct-149",
+        "acct-155"
+      ]
+    },
+    {
+      "number": 107,
+      "requesting_accounts": [
+        "acct-181",
+        "acct-205"
+      ]
+    },
+    {
+      "number": 108,
+      "requesting_accounts": [
+        "acct-270",
+        "acct-274"
+      ]
+    },
+    {
+      "number": 109,
+      "requesting_accounts": [
+        "acct-224",
+        "acct-245"
+      ]
+    },
+    {
+      "number": 110,
+      "requesting_accounts": [
+        "acct-287",
+        "acct-291"
+      ]
+    },
+    {
+      "number": 111,
+      "requesting_accounts": [
+        "acct-326",
+        "acct-332"
+      ]
+    },
+    {
+      "number": 112,
+      "requesting_accounts": [
+        "acct-371",
+        "acct-374"
+      ]
+    }
+  ]
+}
