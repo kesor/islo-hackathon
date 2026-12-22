@@ -1,0 +1,74 @@
+{
+  "name": "Before freeze",
+  "asOf": "2026-12-01T09:00:00Z",
+  "constraint": { "stage": "review", "bufferSize": 5 },
+  "flow": {
+    "windowDays": 14,
+    "constraintCompleted": 8,
+    "delivered": { "value": 4, "failure": 3, "unclassified": 1 }
+  },
+  "items": [
+    {
+      "id": "PR-61", "kind": "pr", "stage": "review", "openedAt": "2026-11-13T09:00:00Z",
+      "title": "Restore suspended account access",
+      "customer": { "ref": "SUP-182", "demand": "failure" },
+      "verification": { "ref": "ci/runs/611", "status": "passed" }
+    },
+    {
+      "id": "PR-64", "kind": "pr", "stage": "review", "openedAt": "2026-11-16T09:00:00Z",
+      "title": "Export transaction history",
+      "customer": { "ref": "CRM-211", "demand": "value" },
+      "verification": { "ref": "ci/runs/642", "status": "passed" }
+    },
+    {
+      "id": "PR-68", "kind": "pr", "stage": "review", "openedAt": "2026-11-20T09:00:00Z",
+      "title": "Add regional tax fields to receipts",
+      "customer": { "ref": "CRM-227", "demand": "value" },
+      "verification": { "ref": "ci/runs/685", "status": "passed" }
+    },
+    {
+      "id": "EP-12", "kind": "epic", "stage": "upstream", "openedAt": "2026-11-15T09:00:00Z",
+      "title": "Enable delegated billing access",
+      "customer": { "ref": "CRM-218", "demand": "value" },
+      "verification": { "ref": "acceptance/billing-delegate", "status": "ready" }
+    },
+    {
+      "id": "BR-19", "kind": "branch", "stage": "upstream", "openedAt": "2026-11-21T09:00:00Z",
+      "title": "Recover invoices after a timeout",
+      "customer": { "ref": "SUP-214", "demand": "failure" },
+      "verification": { "ref": "ci/runs/690", "status": "pending" }
+    },
+    {
+      "id": "BR-22", "kind": "branch", "stage": "upstream", "openedAt": "2026-11-26T09:00:00Z",
+      "title": "Rework the internal navigation shell",
+      "verification": { "ref": "ci/runs/721", "status": "passed" }
+    },
+    {
+      "id": "EP-17", "kind": "epic", "stage": "upstream", "openedAt": "2026-11-28T09:00:00Z",
+      "title": "Prototype a second settings framework"
+    },
+    {
+      "id": "PR-57", "kind": "pr", "stage": "validation", "openedAt": "2026-11-10T09:00:00Z",
+      "title": "Validate bulk import with pilot accounts",
+      "customer": { "ref": "CRM-206", "demand": "value" },
+      "verification": { "ref": "ci/runs/574", "status": "passed" }
+    },
+    {
+      "id": "EP-21", "kind": "epic", "stage": "backlog", "openedAt": "2026-11-19T09:00:00Z",
+      "title": "Schedule statement delivery",
+      "customer": { "ref": "CRM-231", "demand": "value" },
+      "verification": { "ref": "acceptance/statement-schedule", "status": "ready" }
+    },
+    {
+      "id": "BR-26", "kind": "branch", "stage": "backlog", "openedAt": "2026-11-23T09:00:00Z",
+      "title": "Restore search for archived orders",
+      "customer": { "ref": "SUP-241", "demand": "failure" },
+      "verification": { "ref": "acceptance/archive-search", "status": "ready" }
+    },
+    {
+      "id": "EP-24", "kind": "epic", "stage": "backlog", "openedAt": "2026-11-18T09:00:00Z",
+      "title": "Manage delivery preferences in bulk",
+      "customer": { "ref": "CRM-239", "demand": "value" }
+    }
+  ]
+}
