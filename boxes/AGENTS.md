@@ -1,9 +1,9 @@
 # Working on the Boxes and Arrows editor
 
 The editor is `boxes-and-arrows.html` (repository root) plus everything in `boxes/`.
-The rest of the repository (`index.html`, `pitch.md`, `research/`, `reviews/`) is the CRT
-and pitch work; the editor imports and exports `diagram-*.json` only and never reads or
-writes `index.html`.
+The root `index.html` and `GUIDE.html` present the CRT and guide; `research/` holds
+supporting material. The editor imports and exports `diagram-*.json` only and never
+reads or writes `index.html`.
 
 Read before changing behaviour:
 
@@ -51,7 +51,7 @@ for f in boxes/*.js; do node --check "$f"; done
 node --test boxes/tests/*.test.mjs      # Node 24: pass the glob, not the directory
 ```
 
-Browser flow checks (`boxes/tests/flow-checks.mjs`, nine scenarios with real CDP mouse
+Browser flow checks (`boxes/tests/flow-checks.mjs`, ten scenarios with real CDP mouse
 and key events) need a Chrome with remote debugging. **Use a throwaway Chrome, never the
 owner's.** The owner's own Chrome listens on port 9229, which is also the default in
 `cdp-client.mjs`, and the flow checks clear `localStorage` and load fixtures into the
