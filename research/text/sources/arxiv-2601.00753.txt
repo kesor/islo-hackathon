@@ -1,0 +1,301 @@
+URL: https://arxiv.org/pdf/2601.00753
+
+                                              Early-Stage Prediction of Review Effort in AI-Generated Pull
+                                                                        Requests
+                                                       Dao Sy Duy Minh∗†                                           Huynh Trung Kiet‡                               Nguyen Lam Phu Quy
+                                                23122041@student.hcmus.edu.vn                               23122039@student.hcmus.edu.vn                     23122048@student.hcmus.edu.vn
+                                                 University of Science, Vietnam                              University of Science, Vietnam                    University of Science, Vietnam
+                                                National University, Ho Chi Minh                            National University, Ho Chi Minh                  National University, Ho Chi Minh
+                                                              City                                                        City                                              City
+                                                  Ho Chi Minh City, Vietnam                                   Ho Chi Minh City, Vietnam                         Ho Chi Minh City, Vietnam
+
+                                                           Pham Phu Hoa                                              Tran Chi Nguyen                             Nguyen Dinh Ha Duong
+
+
+
+
+arXiv:2601.00753v2 [cs.SE] 27 Jan 2026
+                                                23122030@student.hcmus.edu.vn                              23122044@student.hcmus.edu.vn                      23122002@student.hcmus.edu.vn
+                                                 University of Science, Vietnam                             University of Science, Vietnam                     University of Science, Vietnam
+                                                National University, Ho Chi Minh                           National University, Ho Chi Minh                   National University, Ho Chi Minh
+                                                              City                                                       City                                               City
+                                                  Ho Chi Minh City, Vietnam                                  Ho Chi Minh City, Vietnam                          Ho Chi Minh City, Vietnam
+
+                                                                                                                     Truong Bao Tran
+                                                                                                             trantb234102e@st.uel.edu.vn
+                                                                                                          University of Economics and Law,
+                                                                                                         Vietnam National University, Ho Chi
+                                                                                                                      Minh City
+                                                                                                              Ho Chi Minh City, Vietnam
+
+                                         Abstract                                                                                   Keywords
+                                         As AI coding agents evolve from autocomplete tools to autonomous                           AI Agents, Triage, Ghosting, Mining Software Repositories
+                                         “AI workforce” teammates, they introduce a critical new bottleneck:                        ACM Reference Format:
+                                         human maintainers must now manage complex interaction loops                                Dao Sy Duy Minh, Huynh Trung Kiet, Nguyen Lam Phu Quy, Pham Phu
+                                         rather than just reviewing code. Analyzing 33,707 agent-authored                           Hoa, Tran Chi Nguyen, Nguyen Dinh Ha Duong, and Truong Bao Tran.
+                                         PRs, we uncover a stark two-regime reality: agents excel at narrow                         2026. Early-Stage Prediction of Review Effort in AI-Generated Pull Requests.
+                                         automation (28.3% of PRs merge instantly), but frequently fail at                          In 23rd International Conference on Mining Software Repositories (MSR ’26),
+                                         iterative refinement, leading to “ghosting” (abandonment) when                             April 13–14, 2026, Rio de Janeiro, Brazil. ACM, New York, NY, USA, 5 pages.
+                                         faced with subjective feedback. This creates a hidden “attention                           https://doi.org/10.1145/3793302.3793609
+                                         tax” on maintainers.
+                                            We introduce a creation-time Circuit Breaker model to predict                           1    Introduction
+                                         high-maintenance PRs before human review begins. By leverag-                               As AI agents evolve from assistants to autonomous teammates [11],
+                                         ing simple static complexity cues (e.g., file types, patch size), our                      they flood repositories with code. While some contributions force-
+                                         model identifies the “expensive tail” of contributions with AUC                            multiply productivity, others devolve into “approval churning”—
+                                         0.96, enabling a gated triage process. At a 20% review budget, this                        agents submit changes without resolving core issues, ultimately
+                                         approach captures 69% of the high-effort PRs, effectively allow-                           ghosting the reviewer. We identify a two-regime behavioral pattern
+                                         ing maintainers to fast-fail costly, low-quality agent contributions                       distinguishing agents from humans: seamless success in narrow
+                                         while fast-tracking simple fixes.                                                          automation, versus frequent failure in iterative refinement. This
+                                                                                                                                    distinction matters because it splits the maintainer’s role: they are
+                                         CCS Concepts                                                                               either stamping simple fixes or rescuing flailing agents.
+                                         • Software and its engineering → Software evolution.                                          This study motivates a shift to Automated Governance: can we
+                                         ∗ Both authors contributed equally to this research.
+                                                                                                                                    identify high-effort drains before any human context switch? Re-
+                                         † Corresponding author.                                                                    search Questions. RQ1: Can we predict review effort at creation
+                                         ‡ Both authors contributed equally to this research.                                       time using only structural signals? RQ2: What specific behaviors
+                                                                                                                                    (e.g., lack of planning) correlate with agentic ghosting?
+                                         MSR ’26, Rio de Janeiro, Brazil
+                                         © 2026 Copyright held by the owner/author(s).
+                                                                                                                                    Contributions. (1) Concept of Agentic Ghosting: We opera-
+                                         This is the author’s version of the work. It is posted here for your personal use. Not     tionalize and quantify the prevalence of agents abandoning PRs
+                                         for redistribution. The definitive Version of Record was published in 23rd International   during review. (2) Circuit Breaker Model: We demonstrate that
+                                         Conference on Mining Software Repositories (MSR ’26), April 13–14, 2026, Rio de Janeiro,
+                                         Brazil, https://doi.org/10.1145/3793302.3793609.                                           high-effort PRs are structurally distinct, predictable with AUC 0.96
+                                                                                                                                    using simple complexity features (RQ1). (3) Behavioral Insights:
+MSR ’26, April 13–14, 2026, Rio de Janeiro, Brazil                                                                                                                       Minh et al.
+
+
+We show that “unplanned” conceptual changes are the primary                        requiring clear evidence of abandonment (inactive >14d after feed-
+driver of interaction failure (RQ2). Artifact: https://zenodo.org/                 back). Per-agent details in Table 2.
+records/17993901.
+                                                                                   Table 2: Per-Agent Statistics: Scale, Speed, and Abandonment
+1.1      Related Work                                                              (Ghosting % conditioned on Rejected+Feedback).
+PR review effort and lifetime are well-studied: work practices [7],
+size/complexity determinants [15, 18], and interventions like au-                                   Agent                   Total PRs     Instant %     Ghosting %
+
+tomated reminders [17] inform triage strategies. This aligns with                                   Codex [4]                   21,799          42.9           10.0
+                                                                                                    Claude 3.5 [2]                 523           2.9            3.1
+modern code review (MCR) change quality estimation [8], but shifts                                  Devin [5]                    4,827           1.0            0.9
+the focus from code defects to review burden. Our focus on agent-                                   GitHub Copilot [14]          5,017           0.1            2.3
+
+authored PRs extends these insights to autonomous coding agents,
+where non-deterministic changes [3, 16] differ from traditional bot
+automation [10]. We target review effort (comment/review volume)
+rather than latency (time-to-merge; prior work shows weak correla-
+tions between PR size and merge latency [9], while our effort metric
+[review/comment count] exhibits stronger size correlation, suggest-
+ing different constructs); this choice reflects maintainer attention
+cost directly. We ask whether static creation-time features (patch
+size, file types) suffice for zero-latency governance, and observe a
+bimodal outcome pattern (instant merge vs iterative failure) that
+contrasts with gradual review distributions reported for human
+                                                                                   Figure 1: Label Audit: ECDF of time from feedback to close.
+PRs [1].
+
+2     Methodology
+                                                                                   3 Results and Analysis
+We use the AIDev dataset v1.0 [12]: 33,707 agent-authored PRs
+from 2,807 repositories (>100 stars), identified via AIDev metadata                3.1 RQ1: Predictability of Effort
+(type=’Bot’) plus generative agent names (Codex, Claude, Devin,                    Table 3 demonstrates that high-cost PRs are predictable at creation
+Copilot), excluding deterministic bots. Manual audit confirmed                     time using static signals. Our model consistently achieves AUC
+94% precision. We extract 35 features across Intent, Context, and                  > 0.95 on chronological splits, significantly outperforming text-
+Complexity at two stages: T0 (Creation-Time) captures signals                      based approaches like CodeBERT (AUC 0.52), which struggle to
+available at PR submission (Complexity: additions, deletions,                      distinguish effort based on description summary alone. This stark
+changed_files, entropy; Intent: body_length, and has_plan—a                        gap confirms that for triage, structural footprint metrics (files, lines,
+boolean flag detected via regex matching keywords like "plan:" or                  entropy) are far more reliable signals than author intent. Even
+"steps:", validated with 91% precision); Context: language, agent,                 when tested across different repositories (repo-disjoint split), the
+file types). T1 (Pre-Review) adds CI status and bot comments. We                   model retains strong discrimination (AUC ≈ 0.83), validating that
+frame triage as binary classification targeting High Cost PRs (see                 the "complexity fingerprint" of high-effort PRs is universal rather
+Table 1); sensitivity shows 99% label agreement excluding bots.                    than repo-specific. At a 20% review budget (i.e., reviewing only
+    Effort correlation is dominated by size (𝑟 ≈ 0.6), but signifi-                the top 20% of PRs ranked by predicted effort), we successfully
+cant residual signals exist for touches_tests and has_plan. Using                  intercept over two-thirds of the most expensive PRs.
+lightGBM, we achieve AUC 0.958, establishing a strong baseline
+for automated triage.                                                              Table 3: Model Performance (AUC and PR-AUC): From
+                                                                                   Baselines to SOTA. Splits: Temporal = chronological 80/20;
+      Table 1: Operational Definitions of Target Variables                         Repo-Disjoint = agent/repo separated. Size-Only AUC drops
+                                                                                   (0.93→0.65) on repo-disjoint, confirming temporal con-
+      Target             Definition                                                founders. Patch-tokens (TF-IDF on file paths) yield AUC 0.75;
+      High Cost          Top 20% of PRs by Effort Score (Sum of all reviews and
+                                                                                   combined with text (AUC 0.80) still trails structural model
+                         comments, including bot messages; we validated ro-        (0.83), validating core claim. 95% CIs via bootstrap [6].
+                         bustness by recomputing effort excluding bot messages,
+                         achieving 99% label agreement, confirming minimal leak-
+                         age risk) in the training set.                             Model                                 Features                     AUC                 PR-AUC
+      True Ghosting      PR Status = Rejected AND Received Human Feedback           Baselines (Repo-Disjoint): TF-IDF (0.57), Patch Tokens (0.75), CodeBERT (0.52), Size-Only (0.65)
+                         AND No follow-up commit > 14 days after feedback.
+                                                                                    LightGBM (Temporal Split)             T0                      0.9571                    0.8812
+                                                                                    Size-Only (Temporal Split)            log(𝑡𝑜𝑡𝑎𝑙_𝑐ℎ𝑎𝑛𝑔𝑒𝑠 )      0.9330                    0.8700
+                                                                                    LightGBM (Repo-Disjoint)              T0                       0.8345                    0.8719
+                                                                                    Stacking Ensemble (Repo-Disjoint)     T0                       0.8342                    0.8747
+2.1      Label Audit
+We analyzed 2,364 PRs with human feedback: overall ghosting rate                     Why this matters. The dominance of structural features over
+is 3.8%. The gap from prior estimates reflects our strict definition               semantics (CodeBERT) suggests maintainers can rely on "cheap"
+Early-Stage Prediction of Review Effort in AI-Generated Pull Requests                                         MSR ’26, April 13–14, 2026, Rio de Janeiro, Brazil
+
+
+                                                                                 to touch critical configuration files, whereas normal PRs exhibit
+                                                                                 broader, more entangled change footprints. Correspondingly, the
+                                                                                 acceptance rate drops to 68.7% for non-instant PRs. Together, these
+                                                                                 observations suggest that agents perform reliably on well-scoped,
+                                                                                 one-shot tasks, but struggle when success requires subjective judg-
+                                                                                 ment and back-and-forth refinement—an interaction mode that
+                                                                                 human contributors typically handle with ease.
+                                                                                    Further analysis supports this interpretation. Features such as
+                                                                                 CI-related changes appear benign in isolation, but their apparent
+         (a) Top-K Utility                            (b) Calibration Curve      benefits vanish once agent identity is controlled for, indicating that
+                                                                                 failure is driven less by what is modified than by how the change
+Figure 2: Model Performance. (a) The model identifies the                        is proposed. In particular, unplanned, multi-component updates
+“critical few” PRs (Top-K Utility). (b) Predicted vs Observed                    are disproportionately associated with abandonment, reinforcing
+Probabilities (Calibration).                                                     the view that ghosting reflects an interaction failure rather than a
+                                                                                 purely technical one.
+                                                                                 Finding 2 (The Ghosting Mechanism): The "Give Up" Moment.
+metadata for triage. We manually inspected false negatives and
+found a pattern of “silent abandonment”: small PRs that look safe                We discover a stark behavior: agents are perfect at discrete tasks
+(no CI touches) but stall because the agent cannot handle subjective             (28% instant merges) but fragile in iterative loops (10% ghosting).
+feedback. This implies that while we can catch the "explosive"                   The strongest predictor of abandonment is unplanned complex-
+failures, the "silent" failures require behavioral monitoring.                   ity—large, multi-file changes submitted without a plan. Maintainers
+                                                                                 should view these "plan-less sprawls" not just as code to review,
+                                                                                 but as interaction debts likely to default.
+Table 4: Within-Size-Quartile Performance (Addressing Size
+Tautology)
+                                                                                 4   Robustness Evaluation
+                           Size Quartile           N PRs      AUC                Interpretability. To understand why the model works, we use
+                           Small (Q1: <51 LOC)     1,699       0.96              SHAP values [13] to attribute risk at creation time. The story is con-
+                           Medium (Q2: 51–124)     1,666       0.88              sistent: additions, body_length, and total_changes dominate,
+                           Large (Q3: 124–324)     1,682       0.82
+                           XL (Q4: >324 LOC)       1,680       0.88              meaning review burden is driven primarily by structural complexity.
+                                                                                 In contrast, has_plan is a strong negative predictor of ghosting,
+                                                                                 suggesting that agents who state intent and a concrete plan are
+Table 5: Feature Lift Beyond Size: Precision@20% (Within                         more likely to converge after feedback, aligning with evidence that
+Quartiles)                                                                       planning improves reliability in LLM workflows [3].
+                                                                                 Stability & Generalization. We stress-tested the model across
+                                                                                 architectures (Leave-One-Agent-Out: training on 𝑁 − 1 agents, test-
+                Quartile               Size-Only   Full Model             Lift
+                                                                                 ing on the held-out agent) and time (Chronological Split), finding
+                Small (<51 LOC)            0.009           0.035       +2.7pp
+                Medium (51–124)            0.069           0.144       +7.5pp    consistent performance (AUC > 0.95). The signal is robust to def-
+                Large (124–324)            0.329           0.504      +17.5pp    inition changes: varying the "ghosting" timeout (7 to 30 days) or
+                                                                                 re-weighting effort metrics (comments vs reviews) yields minimal
+Finding 1 (Effort Predictability): Complexity Overrides Seman-                   variance. This suggests that the "Complexity Fingerprint" is a fun-
+tics. Agents "tell" less than they "touch". We can intercept 69%                 damental property of current AI code generation, not a transient
+of high-burden PRs immediately by ignoring PR descriptions                       artifact.
+and strictly gating based on file footprint. This confirms the “Cir-
+cuit Breaker” hypothesis: maintenance load is predictable via zero-              5   Ethical Implications
+latency structural gates, rendering complex semantic analysis un-                Although we analyze agent behavior rather than human subjects,
+necessary for initial triage.                                                    the consequences primarily affect maintainers who must stew-
+                                                                                 ard agent contributions. Ghosting acts as an “attention tax” (e.g.,
+3.2     RQ2: The Ghosting Phenomenon                                             35% single-commit PRs), and at scale it can pollute review queues
+Figure 3 reveals a clear two-regime outcome structure. A substantial             enough to incentivize blanket bans on automated contributions. We
+fraction of agent-authored PRs (28.3%) are merged almost immedi-                 also observe signals consistent with a potential “bot bias,” where
+ately, reflecting narrow, low-interaction automation where agents                maintainers may reject agent PRs faster, which could create a feed-
+succeed without human negotiation. Once a PR enters the iterative                back loop that slows adoption even as agents improve. A size-based
+review loop, however, the dynamics change markedly. Among re-                    gate raises fairness concerns because it may disproportionately
+jected PRs that receive human feedback, we observe consistent aban-              penalize necessary large refactors; to mitigate this, we suggest
+donment behavior with agent-specific variation (Table 2), yielding               exception workflows for PRs linked to issues, progressive rollout
+an overall ghosting rate of 3.8%. This behavioral split is mirrored              starting with high-risk file types (CI/deps), and agent-level calibra-
+structurally: instant merges are smaller in scope and less likely                tion to avoid blanket rejection of newer agents. Finally, our analysis
+MSR ’26, April 13–14, 2026, Rio de Janeiro, Brazil                                                                                     Minh et al.
+
+
+
+
+                                                                                                 (b) Feature Prevalence by Regime
+
+                (a) Instant Merges by Agent
+
+Figure 3: Regime Characterization. Instant Merges (<1m) are narrow-scope updates (median 68 total changes vs 104) and touch
+critical config less often (7.1% vs 18.4%) than Normal PRs.
+
+
+                                                                           manual auditing indicates high precision, some human-assisted PRs
+                                                                           may remain. We exclude deterministic maintenance bots, but resid-
+                                                                           ual noise is unavoidable at scale. Text-based and semantic baselines
+                                                                           substantially underperform our structural model, indicating that
+                                                                           our findings are not an artifact of superficial textual cues. Finally,
+                                                                           while we focus on lightweight, creation-time features, richer pro-
+                                                                           gram analyses (e.g., AST or graph-based encoders) may capture
+    (a) Ghosting rate by agent                                             additional nuance and represent a natural extension. As agent ca-
+                                               (b) Ghosting Risk Heatmap   pabilities evolve, any deployment should include monitoring and
+             (overall)
+                                                                           periodic retraining to avoid performance drift.
+Figure 4: Ghosting Analysis. (a) Abandonment rates vary by
+agent (overall rate). (b) Multi-component touches increase                 7   Conclusion
+abandonment risk, while CI touches show lower raw rates.                   As AI agents transform from tools to teammates, the maintainer’s
+                                                                           challenge shifts from reviewing code to managing reliability. This
+                                                                           study reveals that agents currently lack the resilience for iterative
+uses only public AIDev metadata; we did not access private code            refinement, often "ghosting" when the going gets tough. By lever-
+or personally identifying information.                                     aging structural signals to predict these high-cost interactions, we
+                                                                           demonstrate that automated triage can serve as an effective "Circuit
+6    Threats to Validity                                                   Breaker," protecting maintainers from the exhaustion of refining
+                                                                           low-quality agent work.
+Construct Validity. Our effort metric aggregates review com-
+                                                                           Practical Implications. We recommend a Gated Triage Policy:
+ments, including bot messages. While this may overestimate abso-
+                                                                           treat agents like junior interns, not senior engineers. Flag complex
+lute effort, sensitivity analyses show near-identical labeling when
+                                                                           PRs (>500 additions), fast-fail those without plans, and enforce
+restricting to human-only interactions, suggesting minimal leakage.
+                                                                           strict timeouts (14 days) to prevent backlog pollution. The future
+Our claims are correlational rather than causal; however, multiple
+                                                                           of human-AI collaboration depends not just on smarter agents, but
+controls mitigate trivial size-based explanations. In particular, per-
+                                                                           on stronger boundaries.
+formance remains stable within size strata, and non-size signals
+                                                                           Future Directions. Our findings open the door to “Agent Accep-
+(e.g., file types and planning indicators) retain predictive value after
+                                                                           tance Testing”—active governance replacing passive observation.
+controlling for change magnitude. We also validate the precision
+                                                                           Future work must replace heuristics with cryptographic identity
+of our planning signal, though imperfect recall may lead us to un-
+                                                                           to enable reputation tracking, and develop semantic risk models
+derestimate its protective effect. Our ghosting definition relies on a
+                                                                           to catch subtle logic bugs that structural gates miss. Ultimately,
+fixed inactivity threshold after feedback; varying this threshold pro-
+                                                                           we must move from "keeping up with agents" to "managing them
+duces negligible changes. We acknowledge that open-but-stale PRs
+                                                                           effectively."
+without explicit rejection are not captured and leave survival-based
+formulations to future work.
+                                                                           Acknowledgments
+External Validity. We evaluate generalization across agents using
+a leave-one-agent-out protocol, observing consistent performance,          We thank the MSR 2026 organizers for hosting the Mining Chal-
+which suggests that the learned signals reflect agent-agnostic struc-      lenge. This work was supported by the University of Science -
+tural patterns rather than idiosyncratic behaviors. Agent identifi-        VNUHCM. Replication package available at: https://zenodo.org/
+cation relies on public metadata and naming conventions; while             records/17993901.
+Early-Stage Prediction of Review Effort in AI-Generated Pull Requests                                                      MSR ’26, April 13–14, 2026, Rio de Janeiro, Brazil
+
+
+References                                                                             [10] Carlene Lebeuf, Margaret-Anne Storey, and Alexey Zagalsky. 2018. Software
+ [1] David Aharonov, Ran Almagor, Earl Brooks, Joshua Campbell, Tamar Carmeli,              Bots. IEEE Software 35, 1 (2018), 18–23.
+     Premkumar Devanbu, Matan Goldstein, Dan Kariv, Sarah Molcho, Sida Peng,           [11] Hao Li, Haoxiang Zhang, and Ahmed E. Hassan. 2025. The Rise of AI
+     Eddie Shi, Yilei Wei, and Shangwen Wen. 2024. Assessing the Impact of AI               Teammates in Software Engineering (SE) 3.0: How Autonomous Coding Agents
+     Coding Assistants on Software Development. Preprint, 16 pages.                         Are Reshaping Software Engineering. arXiv preprint arXiv:2507.15003.
+     arXiv:2410.11432.                                                                      arXiv:2507.15003 [cs.SE] Published July 20, 2025.
+ [2] Anthropic. 2024. The Claude 3 Model Family: Opus, Sonnet, Haiku. Anthropic        [12] Hao Li, Haoxiang Zhang, and Ahmed E. Hassan. 2025. The Rise of AI
+     Technical Report. https://www.anthropic.com/news/claude-3-family                       Teammates in Software Engineering (SE) 3.0: How Autonomous Coding Agents
+ [3] Shraddha Barke, Michael B. James, and Nadia Polikarpova. 2023. Grounded                Are Reshaping Software Engineering. arXiv preprint arXiv:2507.15003
+     Copilot: How Programmers Interact with Code-Generating Models. Proceedings             abs/2507.15003 (2025), 1–25. AIDev dataset v1.0, 932K PRs.
+     of the ACM on Programming Languages 7, OOPSLA1, Article 78 (2023), 27 pages.      [13] Scott M. Lundberg and Su-In Lee. 2017. A Unified Approach to Interpreting
+     doi:10.1145/3586030                                                                    Model Predictions. In Advances in Neural Information Processing Systems, Vol. 30.
+ [4] Mark Chen, Jerry Tworek, Heewoo Jun, Qiming Yuan, Henrique Ponde                       Curran Associates, Inc., Long Beach, CA, USA, 4765–4774.
+     de Oliveira Pinto, et al. 2021. Evaluating Large Language Models Trained on       [14] Sida Peng, Eirini Kalliamvakou, Peter Cihon, and Mert Demirer. 2023. The
+     Code. arXiv preprint arXiv:2107.03374 abs/2107.03374 (2021), 1–26.                     Impact of AI on Developer Productivity: Evidence from GitHub Copilot.
+     arXiv:2107.03374 [cs.CL] https://arxiv.org/abs/2107.03374 Preprint.                    19 pages. arXiv:2302.06590 [cs.SE] https://arxiv.org/abs/2302.06590 Preprint.
+ [5] Cognition. 2024. Devin: The First AI Software Engineer.                           [15] Foyzur Rahman and Chanchal K. Roy. 2014. An Insight into the Pull Requests of
+     https://www.cognition-labs.com/blog/devin                                              GitHub. In Proceedings of the 11th Working Conference on Mining Software
+ [6] Bradley Efron and Robert J. Tibshirani. 1994. An Introduction to the Bootstrap.        Repositories (MSR ’14). ACM, New York, NY, USA, 364–367.
+     Chapman and Hall/CRC, Boca Raton, FL, USA.                                             doi:10.1145/2597073.2597121
+ [7] Georgios Gousios, Andy Zaidman, Margaret-Anne Storey, and Arie Van Deursen.       [16] Priyan Vaithilingam, Tianyi Zhang, and Elena L. Glassman. 2022. Expectation vs.
+     2015. Work practices and challenges in pull-based development: The integrator’s        Experience: Evaluating the Usability of Code Generation Tools Powered by
+     perspective. In Proceedings of the 37th International Conference on Software           Large Language Models. In CHI Conference on Human Factors in Computing
+     Engineering (ICSE ’15). IEEE Press, Piscataway, NJ, USA, 355–365.                      Systems Extended Abstracts. ACM, New Orleans, LA, USA, 1–7.
+ [8] Robert Heumüller and Frank Ortmeier. 2022. Previously on... Automating Code       [17] Mairieli Wessel, Bruno Mendes de Souza, Igor Steinmacher, Igor Wiese,
+     Review. In Proceedings of the 30th International Conference on Program                 Ivanilton Polato, Ana Paula Chaves, and Marco A. Gerosa. 2018. The Power of
+     Comprehension (Pittsburgh, Pennsylvania) (ICPC ’22). Association for Computing         Bots: Characterizing and Understanding Bots in OSS Projects. Proceedings of the
+     Machinery, New York, NY, USA, 568–572. doi:10.1145/3524610.3527878                     ACM on Human-Computer Interaction 2, CSCW (2018), 182:1–182:19.
+ [9] Gunnar Kudrjavets, Kumar Aditya, and Quosai Al-Kofahi. 2022. Mining Code          [18] Yue Yu, Huaimin Wang, Gang Yin, Charles X. Ling, Premkumar Devanbu, and
+     Review Data to Understand Waiting Times Between Acceptance and Merging:                Bogdan Vasilescu. 2015. Wait For It: Determinants of Pull Request Evaluation
+     An Empirical Analysis. In Proceedings of the 19th International Conference on          Latency on GitHub. In 2015 IEEE/ACM 12th Working Conference on Mining
+     Mining Software Repositories. ACM, Pittsburgh, PA, USA, 579–590.                       Software Repositories (MSR). IEEE, Florence, Italy, 367–371.
+                                                                                            doi:10.1109/MSR.2015.42
+

@@ -1,0 +1,1308 @@
+URL: https://arxiv.org/pdf/2607.01904
+
+                                          AI Writes Faster Than Humans Can Review: A
+                                         Longitudinal Study of an Enterprise “2×” Mandate
+                                         Hao He,∗ Shyam Agarwal,∗ Yegor Denisov-Blanch,† Pavel Azaletskiy,‡ Sanmi Koyejo,† and Bogdan Vasilescu∗
+                                                                   ∗ Carnegie Mellon University        † Stanford University   ‡ Independent Researcher
+
+
+
+                                            Abstract—Enterprises increasingly mandate the use of AI             19% slowdown [8]; a public-sector study did not find a signif-
+                                        coding tools and set ambitious productivity targets, yet there is       icant change [9]; and the within-engineer study closest to ours
+                                        little longitudinal evidence on whether such productivity targets       found roughly 40% more pull requests (PRs) in developers’
+                                        have been reached, how, and at what cost. In this paper, we
+                                        present a quantitative case study of a documented enterprise            heaviest-usage weeks [10]. Whether a doubling is attainable
+                                        “2×” mandate: in June 2025, the CTO of a mid-sized, AI-forward          at all is therefore an open question. More importantly, these
+
+
+
+
+arXiv:2607.01904v4 [cs.SE] 1 Dec 2026
+                                        software company set the goal of doubling merged pull requests          point-in-time estimates provide little evidence on the question
+                                        (PRs) per engineer with AI. Using a panel of 802 developers and         an organization faces once it has set a target: what it takes, and
+                                        196,212 PRs (January 2024–April 2026), we estimate the effect of        how long, to reach it. Prior qualitative work supplies possible
+                                        AI adoption by comparing each developer’s PR throughput after
+                                        they started using AI tools with their throughput before adoption       mechanisms, such as the “productivity pressure paradox” in
+                                        (i.e., a staggered difference-in-differences design). We find that      which a mandate imposed without enablement undermines
+                                        the company eventually reached the target, but only in the tenth        its own goal [11], without explicitly tracing the quantitative
+                                        month and not in the way the mandate implied: PR throughput             outcomes across a rollout. A public target also creates a well-
+                                        barely changed at the mandate date, increased by about 12%              known risk: once a measure becomes a target, it ceases to
+                                        when each developer started using AI, and then kept increasing
+                                        as developers accumulated use. The target was not met merely            be a good measure [12]. The number an organization reports
+                                        by working longer or splitting work: extra working days account         after a mandate may therefore no longer mean what it meant
+                                        for at most one-fifth of the throughput increase, and the added         before. Answering these questions requires a documented
+                                        PRs became larger and skewed toward features and bug fixes              mandate and years of telemetry from an identifiable company,
+                                        rather than routine changes. The gain is similar across seniority       a combination rarely available to researchers. In this paper,
+                                        levels and larger in repositories created since 2022. The cost of
+                                        AI adoption fell on code review, where load per reviewer doubled        we study one such case: a mid-sized B2B software company
+                                        and automated review exceeded human review in coverage within           with an R&D organization of several hundred engineers (Sec-
+                                        months of the mandate. We interpret these results as strong             tion III, company anonymized per our research agreement).
+                                        evidence that the adoption and sustained usage of AI raises PR          The company is close to an ideal scenario for an AI mandate:
+                                        throughput in an enterprise setting, with two caveats: throughput       it is AI-forward and pays for commercial AI coding tools with
+                                        is only a proxy for productivity, and the exact size of the effect
+                                        remains uncertain due to a lack of truly randomized assignment          no per-seat or token limits. If the gains that proponents promise
+                                        in our setting. Our results have implications for organizations         appear anywhere, they should appear here. In June 2025, its
+                                        under AI transformations and researchers studying the impact            CTO publicly announced a “2× mandate” to double engineer-
+                                        of AI on software development productivity.                             ing productivity through AI adoption within twelve months,
+                                                                                                                naming merged PRs per engineer per month as the progress
+                                                                I. I NTRODUCTION                                metric. This public commitment gives us a date, a magnitude,
+                                           Enterprises are adopting AI coding tools across entire               a deadline, and a named metric. Our study window also spans
+                                        engineering organizations: in 2026, over 70% of developers              the Opus 4.5 and 4.6 model generations, which were regarded
+                                        reported using AI daily [1], and Google’s 2025 DORA report              at the time as a step change in agentic coding capability
+                                        put adoption at 90% [2]. Increasingly, company leaders also             (on vendor benchmarks, in independent evaluations, and in
+                                        mandate adoption. For example, Shopify made effective AI                practitioner reviews [13–18]), but whose organizational effects
+                                        use “a fundamental expectation” of every employee [3], and              have not been studied longitudinally. The company granted us
+                                        Coinbase dismissed engineers who did not adopt the tools [4].           research access to its internal AI-tool usage telemetry and PR
+                                        In this paper, we use mandate as a shorthand for this range             history, from which we build a panel of 802 developers and
+                                        of top-down commitments to AI-driven productivity, from a               196,212 PRs from January 2024 to April 2026. Following a
+                                        stated expectation to enforced adoption, without implying the           longitudinal case study design [19], we estimate the effect
+                                        strictest form in any given case. These mandates rely on the            of AI adoption by comparing each developer’s monthly PR
+                                        large payoffs that industry leaders publicly promise, but the           throughput after they start using AI tools with their own
+                                        credible evidence is far more modest. Controlled experiments            throughput before, relative to colleagues whose AI use did
+                                        report speedups of 21–56% on isolated tasks [5–7]; the largest          not change in the same months. Developers started using
+                                        field study of experienced open-source developers found a               AI at different times, so this is a staggered difference-in-
+                                                                                                                differences design [20, 21], which we previously used to study
+                                          Hao He is now at Microsoft; work done while at Carnegie Mellon.       the adoption of Cursor in open source [22]. Specifically, we
+ask the following research questions:                                  quality, and code review (§II-A), and the literature on what
+   • RQ1 (Throughput): How much and how fast did PR                    those effects depend on, in particular developers’ accumulated
+      throughput rise after the mandate, and what produced the         experience with the tools (§II-B).
+      gain?
+                                                                       A. Empirical Evidence on AI Coding Tools
+   • RQ2 (Heterogeneity): Is the gain uniform across devel-
+      opers, the codebase, and model generations?                         Most studies of AI coding tools measure velocity or
+   • RQ3 (Review and Quality): How did the organization                throughput, which is only one dimension of developer produc-
+      absorb the added throughput, and at what cost to code            tivity [23], and their results disagree. Early in-IDE code com-
+      review and quality?                                              pletion tools showed modest or no measurable effects despite
+Our findings show that the company reached its target, but             positive developer perceptions [24, 25]. In randomized trials,
+slowly and not in the way the announcement implied (RQ1).              developers then completed tasks 21–56% faster [5–7], and
+Per-capita PR throughput approached 2× only in April 2026,             observational studies added evidence of coordination overhead
+ten months after the announcement, and the change tied to              and a shift of effort toward core coding activities [26, 27].
+the mandate date itself is small. Instead, the gain follows each       More recent evidence is less optimistic: experienced open-
+developer’s AI adoption: PR throughput rises by about 12%              source developers were 19% slower with AI [8], and gains
+when a developer starts using AI and then keeps increasing             went mostly to experienced developers [28]. Meanwhile, AI
+with accumulated use, reaching 1.5× at observed usage under            coding tools now include autonomous agents that author entire
+strict calendar-month controls. Developers did not reach the           PRs [29–31]. Overall, these estimates are point-in-time and
+target merely by working longer or splitting work into more            of mixed sign, and none of them follows an organization
+PRs. The added PRs are larger and contain proportionally               through a rollout. A second line of work compares throughput
+more features and bug fixes, and at most a fifth of the gain           gains with their effects on code quality and review, again with
+comes from developers working more days. To the best of                mixed results. AI-generated code shows a persistent velocity–
+our knowledge, this is among the largest within-developer              quality tradeoff [22], introduces technical debt [32], and
+gains reported from a field deployment of AI coding tools.             weakens code ownership and developer understanding [33],
+However, the rollout was not randomized: developers chose              which Storey [34] describes as cognitive and intent debt.
+when to adopt and how heavily to use AI. We therefore                  Agent-authored code also churns more [35], and the added
+interpret the within-developer comparisons, and the way the            output concentrates maintenance on a shrinking pool of ex-
+gain increases with usage, as strong evidence that adopting            perienced reviewers [36]. In contrast, a controlled experiment
+and continuing to use AI drives the gain, but we cannot pin            did not find any maintainability penalty when later developers
+down the exact size of the causal effect. The gain is broadly          evolved AI-co-developed code [37]. Code review is both a
+shared but uneven (RQ2): it is statistically indistinguishable         knowledge-transfer and a defect-detection mechanism [38, 39],
+across seniority levels, largest in proportional terms for man-        and it is cognitively demanding [40, 41], so more PRs mean
+agers, concentrated in newer repositories, barely present in           more load on reviewers. Agent-authored PRs merge faster
+legacy ones, and not clearly larger for AI users after any of          but are accepted less often and draw more analytic, less
+the three frontier-model releases. Finally, the added volume           social discussion [42–44], and recent work studies why agentic
+came at a cost to code review (RQ3). As AI-authored PRs                contributions are rejected and how humans and agents split
+increased, review demand exceeded review capacity. Each                review work [45–49]. Our study therefore examines where
+reviewer handled about twice as many PRs, automated review             the added work goes after a mandate, especially in code
+exceeded human review in coverage soon after the mandate,              review. Two studies are closest to ours. He et al. [22] use
+and the human review that remained was increasingly approval           the same staggered difference-in-differences design to study
+without comment. Revert rates and post-merge fixes stayed              the adoption of Cursor in open-source projects, and Heilman
+flat, so the merged-PR count that defined success recorded             et al. [10] relate weekly AI usage to output within each of
+the speedup, but not this shift in who reviews the code. In            16,223 Microsoft engineers, finding roughly 40% more PRs
+summary, this paper contributes a longitudinal, instrumented           in an engineer’s heaviest-usage weeks. Our study differs from
+case study of a documented enterprise AI mandate. It provides          these and other field studies in two ways. First, we follow
+within-developer evidence on how long reaching the target              the same developers for 28 months, from before most of them
+took, what produced the gain, who gained, and what it cost             used AI, through a company-wide mandate, to the point where
+in code review. For organizations that set such targets, our           AI tools author most of their code, whereas prior field studies
+case shows that the gain arrived ten months after the mandate,         observe a fixed model over a shorter window. Second, we
+through each developer’s accumulated use and not from the              date each developer’s adoption and intensity of AI use from
+mandate itself, and at the cost of moving code review from             tool telemetry, so our within-developer comparisons rest on
+humans onto automation.                                                recorded use rather than on self-reports or inferred labels.
+
+                     II. R ELATED W ORK                                B. Complementary Investments and the Productivity Paradox
+   Our study builds on two lines of research: empirical ev-               The wide variation in returns across developers and over
+idence on the effects of AI coding tools on productivity,              time points to a second literature, which indicates that the
+
+
+
+                                                                   2
+payoff from a general-purpose technology depends on com-                                                                         Claude Code       Cursor               Other
+plementary investments. For example, the large IT investments                                             600
+                                                                                                                                                                                4.6 gen
+                                                                                                                                       Mandate                     Opus 4.5
+                                                                                                                                                     Sonnet 4.5
+
+
+
+
+                                                                                    Developers using AI
+                                                                                                                        Claude $/mo
+of the 1970s to 1990s increased productivity only alongside                                                     $400K
+reorganized workflows, new skills, and decentralized decision                                             400   $200K
+making [50, 51]. Importantly, automation replaces some tasks                                                       $0
+
+but increases demand for complementary, judgment-intensive                                                200
+ones [52]. The same pattern appears with AI: gains concentrate
+among less-experienced workers in writing and customer                                                     0
+support [53, 54], but performance drops on tasks beyond                                                                 Mar 25        Jun 25     Sep 25           Dec 25              Mar 26
+the model’s “jagged frontier” [55]. In coding, the ability to
+evaluate, debug, and check AI output remains concentrated                           Fig. 1: Monthly AI tool users. Inset: Claude Code token spend.
+among experienced developers, and access to AI widens that
+gap [56]. Sustained reliance on AI can also erode these
+skills [57]. Qualitative studies find that frequent users treat the                 analysis; all results below come from the company’s internal
+tool as a collaborator and invest in learning it: Miller et al. [11]                data. Developers used two commercial AI coding tools during
+describe a “productivity pressure paradox” in which a mandate                       our study window (Figure 1): Cursor, with telemetry from
+that raises expectations without granting time to build skill                       February 2025 until its deprecation in February 2026, and
+undermines the gains it seeks. Because this evidence is mostly                      Claude Code, with telemetry from July 2025. In-house agents
+qualitative or from other domains, it remains an open question                      arrived near the end of our window. Three frontier models were
+whether developers’ gains grow with their accumulated use                           also released in our window: Sonnet 4.5 with Claude Code 2.0
+of AI tools. Our study tests this quantitatively by separating,                     (September 2025), Opus 4.5 (November 2025), and Opus 4.6
+within each developer, the one-time jump at adoption from the                       (February 2026), the latter two regarded at release as large
+gain that grows with accumulated use of the tools.                                  advances in agentic coding [13, 14, 17, 18]. The telemetry does
+                                                                                    not record which model a developer used, so we do not observe
+                            III. M ETHODS                                           when anyone switched. Internal uptake comes later than each
+   We study one organization’s AI coding rollout as a quanti-                       release and coincides with the company’s own rollout, so we
+tative case study [19], following the company across the two                        treat each release date only as the earliest month in which
+years surrounding its “2×” mandate. This section describes                          exposure to the new model could have begun.
+the case company (§III-A), the data we mine (§III-B), and
+our analysis approach (§III-C).                                                     B. Data Collection and Processing
+                                                                                       We mine two internal data sources: the company’s private
+A. Case Company and the “2×” Mandate
+                                                                                    GitHub repositories and its AI-tool subscription logs.
+   The case is a mid-sized commercial B2B software company                                   a) Pull-request (PR) and review history: We extract
+with an R&D organization of several hundred engineers. It                           each PR’s title, anonymized author, state, timestamps, size
+offers a software-as-a-service platform that businesses use to                      (lines and files changed), labels, commits, comments, and
+support their customers, and its products include AI features.                      review events. From these we compute per-PR throughput,
+The codebase combines a long-lived Ruby core, first written                         review counts, reverts, and two latency measures: total cycle
+in 2012, with newer services in TypeScript, Python, and Go.                         time, from first commit to merge or close, which DORA calls
+Between 2024 and 2026, it grew from about 500 to over 1,000                         lead time for changes [2, 58], and review lead, from the first
+repositories and from about 4 to 6.5 million lines of code                          human review to merge or close. Bots (AI reviewers and
+(RQ2 compares repositories created before and after 2022).                          deploy, coverage, and policy bots) account for about 38% of
+The company is AI-forward: it provides commercial AI coding                         review rows, so we take the first review to be the first non-
+tools without per-seat limits or token budgets, encourages                          author human review or PR-thread comment. Suppl. C-C splits
+experimentation, and treats AI fluency as a priority. These con-                    total cycle time into coding, pickup, and review phases.
+ditions make it an unusually favorable site for an AI rollout, so                            b) AI-tool usage logs: From the Cursor and Claude
+the effects we observe are better interpreted as an upper bound                     Code logs, we mine per-developer, per-month AI-written and
+than as a representative industry average. In June 2025, the                        suggested lines, token spend, and acceptance rates, which give
+CTO sent the R&D organization an email setting an explicit                          us a direct measure of who used AI, when, and how heavily
+goal to double engineering productivity through AI adoption                         (Figure 1). Cursor was the early tool; Claude Code, introduced
+over twelve months, naming merged pull requests per engineer                        around the mandate, quickly became dominant.
+per month as the metric. The company granted us research                                    c) Identifying AI-authored PRs: We use the company’s
+access to its internal, anonymized engineering and AI-tool                          own created-by-ai PR label, an internal convention for
+data for this study.1 We use the public “2×” commitment                             PRs that the company attributes to AI; we do not observe or
+only as the documented prompt and calibration point for our                         control how the label is attached. Throughout the paper, we
+  1 The company’s role was limited to data sharing; it did not participate in       call PRs with this label AI-authored, including in the per-PR
+the analysis or writing, and no company employee is an author.                      regressions (Eq. 4). The label is sparse before the mandate
+
+
+
+                                                                                3
+                  120%
+                                                                                                             because any aggregate change combines them. Neither comes
+                                                                                      4.6 gen
+                                      Mandate                          Opus 4.5
+                                                          Sonnet 4.5
+
+
+
+Share of AI PRs
+                                                                                                             about at random, however. Developers who adopted early,
+                  90%
+                                                                                                91%          or used AI most heavily, differ from the rest: for example,
+                  60%
+                                                                                                             early adopters already had much higher PR throughput be-
+                  30%                                                                                        fore adoption (nearly two standard deviations above other
+                   0%                                                                                        developers). Simply comparing adopters with non-adopters
+                    Jan 25   Apr 25             Jul 25   Oct 25                   Jan 26        Apr 26
+                                                                                                             would therefore confound the effect of the tools with these
+Fig. 2: The share of AI-authored PRs climbs from near zero                                                   pre-existing differences, so we never compare the throughput
+to ∼90%, with the steepest rise after the Opus 4.5 release.                                                  levels of adopters and non-adopters directly.
+                                                                                                                        a) Staggered difference-in-differences: Instead, we
+                                                                                                             make each developer their own control, comparing their
+and marks most PRs by the end of our window (Figure 2).                                                      monthly PR throughput after they start using AI with their
+The label may correlate with other PR characteristics, so                                                    throughput in the months before (Figure 3A–B). The 113
+we treat comparisons between AI-authored and other PRs                                                       developers who never adopt (Table V) serve a different pur-
+as correlational, and reserve causal claims for the developer                                                pose: they reflect only the shared calendar trend, i.e., the
+panel, which relies on the timing of each developer’s tool                                                   path adopters would have followed had they not started using
+adoption. The label also captures AI use from tools without                                                  AI (Figure 3B). Developers adopted at different times, since
+usage logs (the Other series in Figure 1).                                                                   some took up Cursor well before the mandate while most
+          d) Identifying automated bots: Following established                                               started using Claude Code in the wave the mandate set off
+practice [59–62], we flag automated accounts by combin-                                                      (Figure 1). We therefore align each developer on their own
+ing lexical signals (bot and service-account username and                                                    adoption month rather than on the calendar. This alignment is
+email patterns) with behavioral signals (machine-generated                                                   known as a staggered difference-in-differences design [21]. It
+branch names, single-repository activity, and templated, low-                                                is a “difference in differences” because the estimate subtracts
+diversity event bodies), and adjudicate borderline cases manu-                                               the change among developers whose AI use did not change
+ally (Suppl. B). We also mark a review event as automated                                                    in the same months from the change in adopters’ throughput
+when its author is a flagged bot or its body matches a                                                       around adoption. It is “staggered” because adoption happens
+templated-tool pattern. Review timing therefore starts at the                                                at different times for different developers. The mandate, by
+first human review, and per-PR comment counts include only                                                   contrast, is a single date shared by everyone, so its direct effect
+human comments (review-bot comments account for about                                                        cannot be separated from any other organization-wide change
+half of all comment events).                                                                                 at that time. Aligning developers on the mandate date would
+           e) Linking developers, tools, and roles: We match                                                 also mix developers at different stages of adoption and blur the
+GitHub users to AI tool logs on company logins. For most cur-                                                jump into a gradual ramp (Figure 3C). We therefore treat the
+rent employees, we also have anonymized HR roles, linked by                                                  mandate as the catalyst for adoption and estimate the effect
+name and email (≈91% coverage). For the seniority analysis                                                   of adopting AI. We do not estimate a separate direct effect of
+(Section IV-B), we group role titles into individual contributor,                                            the mandate. Our baseline model is the following regression
+senior, staff, principal, and management tiers.                                                              on the developer-month panel:
+         f) Resulting datasets: The final developer-month panel                                                       log(yit ) = αi + β1 Adoptedit + β2 Postt + εit ,              (1)
+(i.e., one row per developer per month) includes 802 devel-
+opers from January 2024 to April 2026. The PR-level dataset                                                  where yit is the number of PRs authored by developer i in
+contains 196,212 non-bot PRs across 364 active repositories                                                  month t,3 αi is a developer fixed effect, i.e., a separate intercept
+over the same window (Suppl. A). Our estimation sample                                                       for each developer that captures all stable differences between
+keeps the 564 developers with at least three active months (451                                              developers (so that the estimate uses only each developer’s
+adopters and 113 never-adopters), because developers seen                                                    change over time), Adoptedit equals one in months when
+for only one or two months contribute no within-developer                                                    developer i uses Cursor or Claude Code in the telemetry,4 and
+variation.                                                                                                   Postt marks months after the June 2025 mandate. Specifically,
+                                                                                                             a developer counts as using AI in month t if the telemetry
+C. Analysis Approach                                                                                         records at least one accepted Cursor line, or any Claude
+   Our goal is to estimate how much AI changed each de-                                                      Code lines or spend, in that month; a later month with no
+veloper’s PR throughput (i.e., the number of PRs they author                                                 recorded use counts as not using AI. The coefficient β1 is
+per month), and how far that estimate admits a causal inter-                                                 thus the average within-developer change in PR throughput
+pretation. The effect may have two components: an imme-                                                         3 The mandate’s metric is merged PRs. We count authored PRs because
+diate jump when a developer first adopts any AI tool, and                                                    whether a PR merges also depends on its reviewers. Counting only the PRs
+a further gain as they accumulate use.2 We estimate both,                                                    that eventually merged barely changes the estimate (Section IV-A).
+                                                                                                                4 We base adoption on the usage logs because they are a ground-truth
+   2 We treat adoption as a single event, a developer’s first use of either Cursor                           record, rather than on the per-PR created-by-ai label, which may miss
+or Claude Code, because Cursor use was largely pre-mandate and Claude Code                                   or misattribute AI assistance. Suppl. D-B relaxes this choice and finds the
+post-mandate, leaving the two tools nearly collinear with calendar time.                                     estimate intact, if anything strengthened.
+
+
+
+
+                                                                                                         4
+                                                        first AI use         early (Cursor)              mandate wave        late            never
+                   A. Calendar (wall-clock) time                       B. Aligned on own adoption                                                       C. Same effect, averaged two ways
+              35                                                 35
+                                     mandate                                                  adoption
+                                                                                                                                                           aligned on own adoption
+              30                                                 30                                                                                 9      aligned on the mandate
+
+                                                                                                                                    mean PRs/mo
+
+PRs / month
+              25                                                 25
+                                                                                                                                                    6
+
+                                                                                                                                    vs pre-period
+              20                                                 20
+              15                                                 15                                                                                 3
+
+              10                                                 10                                                                                 0
+                        Oct 24   Apr 25        Oct 25   Apr 26         -10         -5              0          5         10                                -10     -5      0          5   10
+                                                                              months relative to own adoption                                             months relative to alignment point
+
+Fig. 3: The logic of our design, on simulated data for six developers in four adoption cohorts (colors); open circles mark each
+developer’s first AI use. (A) In calendar time, developers adopt AI at staggered dates, starting pre-mandate; after the mandate
+(dotted line), many more developers adopt. (B) Re-centered on each developer’s own adoption month (τ = 0), throughput is
+flat before adoption and clearly jumps and then climbs after. That within-developer jump is the effect β1 (Eq. 1) estimates. It
+can be interpreted causally under parallel trends—that absent AI, adopters’ throughput would have followed the comparison
+group’s (never-adopters)—an assumption supported by the flat pre-adoption trends. (C) The same simulated effect, averaged
+across a larger population for smoothness: the jump is not identifiable in the gradual ramp when the curves are aligned on the
+mandate (a shared date that developers reach at different lags relative to their own AI adoption).
+
+
+on adoption, and β2 captures any organization-wide shift after                                           who did not use AI faced the same metric and pressure. To
+the mandate. We use this baseline model, with its single                                                 test the first failure mode, we fit an event study, a version
+Postt term, to estimate the mandate’s residual effect and to                                             of Eq. 1 that estimates a separate coefficient for each month
+decompose the gain (below). Our preferred, more conserva-                                                before and after adoption: throughput should be flat before
+tive model replaces Postt with calendar-month fixed effects,                                             adoption and step up afterward (Suppl. Figure 14). This check
+i.e., a separate intercept for each calendar month (Eq. 6 in                                             cannot rule out a change in behavior that begins exactly at
+Suppl. D-D). These month intercepts capture everything that                                              adoption, so Section IV-A additionally checks whether the
+affects all developers in that month (the mandate, model re-                                             timing of the gain fits a one-time change in behavior and
+leases, holidays, and so on), so each adopter is compared only                                           tests PR splitting and longer hours directly. We interpret β1
+with colleagues observed in the same month (Section IV-A).                                               as the total effect of a developer’s adoption, including the
+We also fit a Poisson count model, which, unlike the log                                                 changes in that developer’s work that follow from it, such
+model, can keep months with zero PRs (Suppl. D-D). In                                                    as larger PRs that take longer to review (Table I). We do
+all models, standard errors are clustered by developer, which                                            not control these changes away, because they are part of how
+allows a developer’s monthly observations to be correlated                                               adoption pays off, and removing them would subtract part of
+with each other. The outcome is logged, so coefficients are                                              the effect. The shift of code review onto automated reviewers
+in log points: a coefficient b multiplies the outcome by eb                                              is different. It reached all developers at once, around the
+(e.g., +0.54 corresponds to 1.72×). Because Adoptedit is an                                              mandate. After June 2025, 82% of PRs received an automated
+on/off switch, β1 captures a single average step at adoption;                                            review, whether or not their author used AI that month. The
+whether the gain also grows with use is tested by the usage-                                             calendar-month intercepts therefore absorb it, and it is not
+tier event study (Figure 5) and by the accumulated-use model                                             part of β1 (Section IV-C). Throughput is also only part of
+described below. Interpreting β1 as a causal effect requires                                             a developer’s work. PR counts correspond to the activity
+the parallel trends assumption: had they not started using AI,                                           dimension of the SPACE framework [23] and do not include
+developers who adopt in a given month would have seen the                                                satisfaction, communication, and efficiency. They also miss
+same change in throughput as their colleagues, including any                                             work outside the repositories, such as design, meetings, or
+change caused by the firm’s response to the mandate. Under                                               mentoring. We use the metric because it is the mandate’s own
+this assumption, such shared changes cancel out. For example,                                            yardstick, and we return to what it omits in Sections IV-C
+if every developer responded to the mandate by splitting work                                            and V.
+into more PRs, raising PR counts by 10% in one month, the
+estimate for a developer who adopted in that month includes                                                        b) Multiple estimators: Econometric research shows
+only the increase beyond that 10%. The assumption fails if                                               that this design can mislead when the effect grows over time,
+developers were already trending upward before adoption, or                                              because developers who adopted earlier, whose throughput
+if the most eager developers adopted AI and changed how                                                  has already increased, serve as controls for those who adopt
+they worked (e.g., by splitting PRs or working longer) in                                                later [21, 63]. We therefore re-estimate the effect with two
+the same month. We consider it plausible here because the                                                estimators built for adoption at different times, those of
+CTO set one target for the entire organization, so developers                                            Callaway and Sant’Anna [63] and Borusyak et al. [20]. Both
+                                                                                                         use as controls only developers who have not adopted by that
+
+
+
+                                                                                                    5
+month, whether they adopt later or never. Separately, we fit the                                                                                                                    20K
+
+
+
+
+                                                                                                                                                                                          total PRs / month
+                                                                                              50                                                                           2.1×
+
+
+
+
+                                                                            PRs / developer
+                                                                                                                                                                 4.6 gen
+                                                                                                                 Mandate                          Opus 4.5
+                                                                                                                                     Sonnet 4.5
+baseline model on adopters alone, without the never-adopters.
+                                                                                              40                                                                                    15K
+        c) Distinguishing accumulation from capability: Next                                  30
+                                                                                                                                                                            vol     10K
+we test whether the gain grows with accumulated AI use, and                                   20                                                                           3.1×
+                                                                                              10                                                                                    5K
+whether new models added to it. Every developer could use
+                                                                                               0                                                                                    0
+each new model from the same month, so a model release                                         Jan 25   Apr 25             Jul 25   Oct 25                   Jan 26        Apr 26
+cannot be separated from anything else that changed in that
+month, such as the usage ramp or the pressure of the target.             Fig. 4: Per-developer throughput (navy, left) grows ≈2× over
+We can, however, test whether developers who used AI gained              the pre-mandate baseline (Jan–Apr 2025), while the company-
+more after a release than colleagues who did not use AI in               wide PR volume (gray area, right) grows 3.1×.
+the same month. To do so, we add a developer’s total AI-
+written lines through the previous month, CumAIi,t−1 , and
+one indicator per model release, interacted with Adoptedit , to                   d) Downstream models: For the heterogeneity ques-
+our preferred model:                                                     tions (Section IV-B), we run Eq. 1 on subsamples and add
+                                                                         interaction terms (adoption × seniority tier, adoption × reposi-
+log(yit ) = αi + γt + β1 Adoptedit                                       tory cohort), which let the adoption effect differ by group. The
+            + β log(1+CumAIi,t−1 )                                       repository-cohort analysis uses a developer-×-cohort-×-month
+            + δS Adoptedit Sonnet45t + δO Adoptedit Opus45t              panel, so a developer’s adoption is observed separately in older
+                                                                         and newer code. For the per-PR outcomes (Section IV-C), we
+            + δ46 Adoptedit Gen46t + εit ,                               estimate the following model:
+                                                               (2)
+where γt are the calendar-month intercepts, and each release                 log(yp ) = αi(p) + δt(p) + β AIp + ζ1 log(1+Sizep )
+                                                                                                                                       (4)
+indicator switches on in the first full month after the release                          + ζ2 log(1+Filesp ) + εp ,
+and stays on, so each δ adds to the previous one. The month              where p indexes PRs, αi(p) is an author fixed effect, δt(p) a
+intercepts absorb any change that affected all developers in             calendar-month fixed effect, AIp the created-by-ai label,
+a month, so each δ measures only the additional gain of AI               and standard errors are clustered by author. The coefficient
+users over non-users after that release. The coefficient β is the        β is thus the within-author, within-month difference between
+gain from accumulated use: how much throughput increases                 AI-authored and other PRs, controlling for size because larger
+with accumulated AI use, beyond the adoption jump and the                changes attract more review attention [64]. We apply Eq. 4 to
+release terms. We interpret β more cautiously than β1 , because          the review and cycle-time outcomes (comment count, review
+accumulated use is not an exogenous treatment but a choice               rounds, review coverage, review lead, and total cycle time,
+that varies with workload, task mix, and motivation. It is also          with review rounds via Poisson and the rest in logs), and to
+partly mechanical: developers who ship more also accumulate              the binary merge, revert, and any-review outcomes as linear
+more AI-written lines. Using the measure from the previous               probability models, i.e., linear regressions on a 0/1 outcome
+month removes the same-month feedback, and the developer                 whose coefficients are changes in probability. Trends in review
+fixed effect absorbs stable productivity differences, but neither        supply across the organization form a single time series, so we
+rules out that higher throughput causes more use rather than             report them descriptively rather than model them.
+the reverse. We therefore interpret β as an association, i.e., a
+dose–response pattern (the gain rises with the amount of use)                                                              IV. F INDINGS
+that is consistent with a gain compounding from use, and rely            A. RQ1: A Near-Doubling, Partly Explained by AI Adoption
+on it for the direction of that gain more than for its exact size.          Per-capita throughput nearly doubled: mean PRs per ac-
+The release terms might also capture a general growth in the             tive developer rose from 21.2 in the pre-mandate baseline
+gains of AI users over time rather than the effect of the models.        (January–April 2025) to 44.3 in April 2026, a 2.09× increase
+We test this with a placebo, a fake release in August 2025, a            (Figure 4).5,6 The increase does not come from a change in
+month without a model launch, where we should not find any               who contributes code, since the 246 developers active both in
+effect. Suppl. F details the release dates and this check. To            the baseline and in April 2026 increased their mean throughput
+split the observed within-developer gain (Section IV-A) into             by 2.15× (22.9 to 49.3 PRs). Usage intensity increased even
+the adoption jump and the gain from accumulated use, we add              faster. Per-capita Claude Code token spend among PR authors
+the accumulation term to Eq. 1:                                          rose about 20×, from $42 to $856 per developer-month,
+  log(yit ) = αi + β1 Adoptedit + β log(1+CumAIi,t−1 )                   between July 2025, when its telemetry starts, and April 2026
+                                                              (3)
+              + θ Postt + εit .                                             5 Like the other overview figures, this is computed on the estimation sample
+                                                                         (the 564 developers with 3+ active months).
+We then evaluate the fitted change at the observed April 2026               6 This counts authored PRs per active developer. On the mandate’s own
+
+usage level and attribute it to a one-time adoption jump (β1 ),          metric, merged PRs per engineer with zero-output months included, the
+                                                                         increase is larger (2.31×, Suppl. D-D). Re-estimating Eq. 1 on merged PRs
+a gain from accumulated use (β), and a residual mandate term             barely changes the adoption coefficient (+0.354 to +0.347), since the merge
+(θ).                                                                     rate drifts down only slightly (from 91% to 85%).
+
+
+
+
+                                                                     6
+TABLE I: Developer-level difference-in-differences (Eq. 1).                and light users gain nothing. Before adoption, average and
+Developer fixed effects; standard errors clustered by developer.           light users do not differ from never-adopters (joint p = 0.52
+Log-point coefficients; approximate percentages via exp(β̂) −              and p = 0.68). The pre-adoption coefficients of heavy users
+1. + p<0.10, ∗ p<0.05, ∗∗ p<0.01, ∗∗∗ p<0.001.                             swing between −0.7 and +0.6 log points (joint p < 0.001),
+ Outcome                          AI Adopted         Post Mandate
+                                                                           but they do not rise toward adoption. The tiers are defined by
+                                               ∗∗∗
+                                                                           actual usage after adoption: heavy use may result from high
+ log(Monthly PRs)                    +0.354               +0.093∗          productivity as much as cause it, so we treat the curves for
+ log(1+Avg PR Size)                  +0.317∗∗∗            +0.286∗∗∗
+ log(1+Avg Review Time)              +0.111∗              −0.029           each tier as descriptive. The raw 2.09× aggregate exceeds all
+ log(1+Avg Review Comments)          +0.037+              +0.340∗∗∗        of these within-developer estimates because it also includes the
+ Merge Rate                          +0.006               −0.013∗          organization-wide calendar trend. The single pooled adoption
+ Revert Rate                         −0.004+              +0.003           estimate (Table I, +0.354, about +42%) is smaller than the
+                                                                           combined +0.59 of the adoption jump and accumulated use,
+TABLE II: Decomposing the within-developer throughput gain                 because it summarizes a gain that grows with accumulated use
+(Eq. 3). Coefficients on log(Monthly PRs) with developer                   as one step. It survives calendar-month fixed effects (+0.201,
+fixed effects, standard errors clustered by developer. The                 p < 0.001) and dropping never-adopters (+0.369), but shrinks
+contribution column gives each term’s value at the April 2026              under the two estimators that compare each adopter only
+usage level; the total is the implied within-developer change.             with not-yet-adopted developers: +0.132 (p < 0.10) under
+                                                                           Borusyak imputation and a non-significant +0.162 under
+Term                              Coefficient Contribution (log pts)       Callaway–Sant’Anna (Suppl. D-D). These estimators attribute
+Adoption jump (β1 )               +0.143∗∗∗                    +0.14       the steep organization-wide ramp of early 2026 to calendar
+Accumulated use (β)               +0.041∗∗∗                    +0.45       time rather than to AI, which understates an effect that grows
+Residual mandate (θ)               −0.05                       −0.05       with use (Table II). The same bundling of model releases
+Total (within-developer change)                                +0.54       with the calendar means that we cannot separate the part of a
+                                                                           release’s effect that reached all developers (Section IV-B).
+                                                                                    a) Real work, or a response to the target?: A public
+(Suppl. Figure 13). Over the same months, PRs per developer                target metric raises the concern that developers reached the
+rose about 1.7×, so tool spend per PR rose more than tenfold,              target without producing more work. To test whether the in-
+which is a lower bound on the cost of the added throughput                 crease in PR throughput reflects real work, we run four checks
+because it omits Cursor spend (not dollar-denominated) as                  (Suppl. E), all of which support the real work interpretation.
+well as engineering and review time. Within developers, both               First, a response to pressure would appear soon after the
+components of the gain are positive and significant (Table II):            mandate and among all developers; instead, the change tied to
+adopting AI raises a developer’s monthly PR throughput,                    the mandate date is small (+0.09 log points, Table I), the gain
+which keeps increasing with accumulated use. At April 2026                 begins only when each developer starts using AI and grows
+usage, the adoption jump and the gain from accumulated use                 as they accumulate use. Second, PRs did not get smaller, as
+together predict +0.59 log points (1.81×) under the baseline               splitting would require. Median PR size nearly doubled from
+model, or +0.54 (1.72×) with the small residual mandate                    the baseline to April 2026 (35 to 61 lines), and the share of PRs
+term. Under the preferred model with calendar-month fixed                  with 10 lines or fewer decreased by nine percentage points.
+effects, which capture all organization-wide changes in each               Lines changed per developer-month also increased faster than
+month, they predict +0.38 (1.46×; adoption jump +0.11,                     PR counts (+0.81 versus +0.57 log points at April 2026
+accumulated-use slope +0.025, each p < 0.05). We take this                 usage), while files and commits per PR stayed unchanged.
+more conservative 1.46× as our main estimate. A Poisson                    Third, the added PRs are not concentrated in routine work.
+model that keeps zero-output months confirms the adoption                  Classifying PRs by title, commit prefix, and branch name,
+jump (+0.24, p < 0.001; Suppl. D-D), so the result is not an               we find that feature PRs per developer grow 2.1× and bug-
+artifact of the log transform or of dropping inactive months.              fix PRs 2.6× at April 2026 usage, compared with 1.8× for
+In both models, accumulated use supplies the larger share of               all PRs, while maintenance PRs (dependency updates, tests,
+the gain and the mandate only a small residual. As discussed               documentation, and cleanup) grow at the overall rate. Without
+in Section III-C, the accumulated-use slope is an association,             issue-tracker data, we cannot tell whether the added fixes
+so we rely on its direction more than its exact size. Because              address older defects or defects in new AI-generated code,
+it is a slope, the implied gain is the value at April 2026 usage           but authors do not open fixes after their AI-authored PRs
+and rises with use. On average, the gain levels off after the              more often than they open features (Section IV-C). Fourth,
+first month of use. In the event study with calendar-month fixed           longer hours explain only part of the gain. Developers gain
+effects, it is 1.32× at three months, 1.27× at six, and 1.41× at           about one active day per month (14.1 to 15.2), and off-hours
+nine (Suppl. D-C). The size of the gain depends instead on how             activity rises from 7% to 11%. However, extra days account
+much developers use AI (Figure 5). Heavy users (top usage                  for about a third of the adoption jump and only a fifth of the
+quartile) gain about 3× (+1.1 to +1.3 log points) from month               total gain at April 2026 usage. Because every added PR adds
+one to month nine after adoption, average users gain 5–26%,                a timestamp, even that share is an upper bound. None of these
+
+
+
+                                                                       7
+                                           Heavy       Average    Light
+                     2                                                                                                                     any human                automated
+
+
+
+
+Effect on log(PRs)
+                                                                                                             100%                                                                 85%
+
+
+
+
+                                                                                              share of PRs
+                     1
+                                                                                                             75%
+                     0                                                                                       50%                                                                  68%
+
+                     -1                                                                                      25%
+                                                                                                               0%
+                          -6       -3              0         3            6           9                         Jan 25         Apr 25             Jul 25     Oct 25      Jan 26   Apr 26
+                                      Months relative to first AI tool use
+                                                                                              Fig. 6: The share of PRs receiving any human review
+ Fig. 5: PR throughput rises more for developers who use                                      (black) falls to 68%, and automated review—AI review bots
+ AI more heavily (a descriptive dose–response; Section IV-A).                                 (purple)—exceeds it shortly after the mandate, reaching 84%.
+ Event studies on log(Monthly PRs) with developer and
+ calendar-month fixed effects, estimated separately for each us-
+ age tier with never-adopters as the comparison group, relative                                                               commented (substantive)                    silent (approve only)
+ to the month before a developer’s first AI-tool use. Bands are                                                               1.0        all reviews       substantive
+ 95% confidence intervals.                                                                                                    0.5
+
+
+
+                                                                                                  median reviews /
+                                                                                                                              0.0
+                                                                                                                                                                                              16
+                                                                                                                     16             -6              0               6
+                      TABLE III: Heterogeneity in the AI adoption effect.                                                                  months since adoption
+                                                                                                                     12
+
+                                                                                                  reviewer / month
+                     Group                         n    AI Adopted            approx. %                              8
+                     Seniority tier                                                                                  4
+                                                                                                                                                                                                 4
+                       IC                       163        +0.235∗∗∗             +27%                                0
+                       Senior                   110        +0.352∗∗∗             +42%                                Jan 24              Jul 24            Jan 25        Jul 25      Jan 26
+                       Staff                     55        +0.330∗∗∗             +39%
+                       Principal                 16        +0.323+               +38%         Fig. 7: Review activity rises after adoption, faster in light-
+                       Management                42        +0.619∗∗∗             +86%
+                                                                                              touch (approve-only) than substantive review. Inset: a within-
+                     Repository cohort                                                        developer event study around their own AI adoption (developer
+                       Pre-2022 (legacy)      2,763         +0.117               +12%
+                                                                                              fixed effects, mandate control) shows the same gap.
+                       2022+ (newer)          8,121         +0.364∗∗∗            +44%
+
+
+                                                                                              The newer repositories also use a more modern technology
+ checks measures how much the added code accomplishes. The
+                                                                                              stack, so we cannot fully separate code age from technology.
+ PR-type classification also relies on titles, which AI tools write
+                                                                                                        c) Across model generations – no added gain for
+ in a more uniform format than developers do. The checks are
+                                                                                              AI users: Throughput rises with accumulated AI use, but
+ therefore evidence against metric gaming. They do not show
+                                                                                              AI users did not gain more than non-users after any model
+ the value of the added code.
+                                                                                              release. In Eq. 2, the gain from accumulated use is positive
+ B. RQ2: The Gain Is Broadly Shared but Uneven                                                and significant (β = +0.024, p < 0.001). None of the three
+     An average gain can hide differences across people, code-                                release terms is significant (Sonnet 4.5 +0.16, p = 0.06;
+ bases, and tools, which we examine in turn.                                                  Opus 4.5 −0.01; Opus 4.6 −0.25, p = 0.16; joint test
+           a) Across seniority levels – broadly uniform: Within                               p = 0.12), and the August 2025 placebo is of similar size
+ each engineering tier (Table III), adoption raises throughput                                (+0.09, p = 0.20; Suppl. F). These estimates are imprecise,
+ for individual contributors (+0.24, +27%), senior engineers                                  because few developers worked without AI after each release
+ (+0.35, +42%), and staff engineers (+0.33, +39%), each p <                                   (36 after the 4.6 generation). They also cannot capture model
+ 0.001. The principal estimate is similar (+0.32) but imprecise,                              effects that reached all developers in the same month, for
+ with only 16 developers (p < 0.10). A model that lets the                                    example through AI review bots or AI tools outside our usage
+ effect differ by tier does not find significant differences across                           logs (Section V). Per-developer model logs would show who
+ the IC, senior, staff, and principal tiers, so the gain from AI is                           used each new model and when, but they would likely not
+ fairly uniform across seniority. Management is the exception,                                separate models from accumulated use, because uptake of
+ with the largest jump (+0.62, ≈ + 86%), consistent with the                                  each release is spread over months and coincides with each
+ interpretation that AI is letting managers who had shipped                                   developer’s rising use of the tools.
+ little code contribute more.
+             b) Across the codebase – concentrated in newer                                   C. RQ3: Adoption Reshaped the Review Process
+ repositories: The picture differs sharply by code age. On a                                    Reviewers faced the rising PR volume. As AI-authored PRs
+ developer-×-cohort-×-month panel (Table III, lower block),                                   grew to ∼90% of the total (Figure 2), PR volume grew 3.1×
+ adoption raises throughput by +0.36 (+44%) in repositories                                   over the early-2025 baseline (Figure 4), while the pool of
+ created since 2022 but only +0.12 (+12%, p > 0.10) in older                                  developers acting as reviewers grew only 1.5×, so the load
+ ones, and the difference is itself significant (+0.25, p < 0.01).                            per reviewer roughly doubled (2.0×). The organization closed
+
+
+
+                                                                                          8
+                                                                                              TABLE IV: Per-PR effects of the created-by-ai label
+                                                                                              (Eq. 4). Author and month fixed effects, controlling for log
+             100%                                                      5%
+
+
+merge rate                                                                  revert rate
+                                                                                              size and files; author-clustered SEs. Quality and coverage rows
+             75%                                            merge
+                                                                       4%
+                                                                       3%                     are linear probabilities, review rounds Poisson, and review-
+             50%
+                                                                       2%                     time rows log-point coefficients (exp(β̂) − 1 for percentages).
+             25%                                            revert     1%                     Significance levels as in Table I.
+              0%                                                       0%
+               Jan 25   Apr 25   Jul 25   Oct 25   Jan 26     Apr 26
+                                                                                              Outcome                            Pooled      Post-mandate
+Fig. 8: Merge and revert rates stayed stable as review was                                    Quality (linear probability)
+automated.                                                                                    P(merged)                         +0.006            +0.011+
+                                                                                              P(is a revert)                    −0.059∗∗∗         −0.067∗∗∗
+                                                                                              Review process
+                                                                                              log(1+Comments)                   +0.073∗∗∗          +0.083∗∗∗
+this gap partly with more human review but mostly by moving                                   log(1+Review Lead)                +0.140∗∗∗          +0.181∗∗∗
+review to automation (Figure 6). The share of PRs receiving at                                log(1+Total Cycle)                +0.154∗∗∗          +0.202∗∗∗
+                                                                                              Review Rounds (Poisson)           −0.014             −0.007
+least one human review fell from 89% to 68%, while the share                                  Human Review Coverage (LPM)       −0.016             −0.002
+receiving an automated AI review increased from ∼19% to
+∼84%, exceeding human review shortly after the mandate. Au-
+tomated review thus replaced part of human review rather than
+                                                                                                         b) Per-PR, the AI penalty is review latency: If
+only adding to it. The remaining human review also thinned.
+                                                                                              we compare AI-authored and other PRs within author and
+We distinguish substantive reviews, which include a human-
+                                                                                              month, controlling for change size (Eq. 4), we find two results
+written comment, from silent approvals, which do not. The
+                                                                                              (Table IV). First, AI-authored PRs receive about 9% more
+substantive share fell from ∼39% to ∼21% of PRs while silent
+                                                                                              human comments post-mandate. Second, post-mandate, AI-
+approvals stayed at ∼50% (Figure 10, Suppl. C-B). Likewise,
+                                                                                              authored PRs take about 20% longer from first human review
+the median reviewer’s commented reviews stayed flat (∼3 per
+                                                                                              to merge and 22% longer in total cycle time. These effects are
+month) while their silent approvals roughly doubled (Figure 7),
+                                                                                              larger and more stable across model variants than the comment
+so most of the added load went to approvals without comment.
+                                                                                              effect (Suppl. C-C splits the cycle into phases). The delay does
+                                                                                              not appear to reflect rework or evasion: buggier PRs would
+         a) The shift to automation left coarse quality proxies                               go through more review rounds, and PRs merged with less
+unchanged: The merge rate stayed essentially flat (Figure 8),                                 scrutiny would draw less human review, yet review rounds
+so the added volume shipped rather than remaining open.                                       are flat and AI-authored PRs are no less likely to receive a
+At the PR level, controlling for author, month, and change                                    human review (Table IV). AI-authored PRs instead accumulate
+size (Table IV), AI-authored PRs merge at the same rate as                                    more comments without more revision rounds, which points
+other PRs, even though they are larger (about 56% more lines                                  to more reviewer engagement rather than more rework by
+changed post-mandate, +0.45 log points; median 66 versus 41                                   the author. This is the bottleneck one would expect when AI
+lines). The merge rate says little about quality, however, since                              speeds up authoring while human review capacity stays fixed:
+once review becomes lenient or automated, the gate itself has                                 work accumulates downstream. The created-by-ai label
+changed. Signals after merge are more informative, because                                    may reflect unmeasured complexity that the author, month,
+lenient review that let more defective code through would                                     and size controls only partly absorb, so these per-PR estimates
+raise reverts and follow-up fixes. Instead, the share of PRs                                  remain correlational (Section III-B0c). Moreover, late in the
+that are reverts declined slightly company-wide (Figure 8),                                   window the company began routing PRs through AI review
+and the share of a developer’s PRs that are reverts does not                                  and auto-approval, which reduced human-review latency for
+increase with adoption (Table I). Revert PRs per developer do                                 many PRs. This bypass biases the measured effect toward zero,
+increase, but more slowly than all PRs (1.4× versus 1.8× at                                   so our estimate is conservative. The same bottleneck appears
+April 2026 usage; Suppl. E-B). Within 7 or 14 days after an                                   organization-wide. As PR volume outpaced review capacity,
+AI-authored PR merges, its author is also no more likely to                                   end-to-end cycle time increased and the substantive-review
+open a bug fix PR in the same repository than to open a new-                                  queue never returned to its earlier speed. The company kept
+feature PR there (differences of 0.3 and 0.6 percentage points,                               pace by routing work around human review rather than by
+p = 0.78 and 0.63; Suppl. E). Without file-level change data                                  reviewing faster (Suppl. C-D).
+this link is coarse, so we report it as suggestive. These signals
+warrant care for other reasons as well: the created-by-ai                                                              V. D ISCUSSION
+label is not randomized and may select toward safer changes,                                     We estimate a within-developer gain of roughly 1.5× at
+revert shares are diluted as PR volume grows, and both proxies                                observed usage under strict calendar-month controls. This gain
+miss defects, incidents, and maintainability (Section V). We                                  is among the largest reported from a field deployment of AI
+interpret these findings as evidence against a sudden drop in                                 coding tools [8, 10] but it is smaller than the doublings that
+quality after long-term AI adoption.                                                          AI’s enterprise proponents claim. Company-wide throughput
+
+
+
+                                                                                          9
+did nearly double (2.09×), but the rest of that increase arrived         and monitor which code humans no longer review. How to
+in early 2026 for all developers at once (Section IV-A). We              allocate scarce human attention across AI output, and how
+estimate only the effect of each developer’s adoption and                much a human must understand before code ships, remain
+use. We do not estimate any effect of AI that reached all                open questions for both enterprises and researchers.
+developers in the same month, for example better models used
+by everyone, AI review bots, or AI tools outside our usage logs          B. Implications for Research
+(Section IV-B). The effect of AI on the company’s throughput                Our within-developer estimates add to a literature whose
+is therefore between about 1.5×, if none of the shared increase          point estimates vary widely, from a 19% slowdown [8] to
+came from AI, and 2.09×, if all of it did, and our data                  21–56% task-level speedups [5–7] and about 40% more PRs
+cannot place it within this range. The within-developer gain             in heavy-usage weeks [10]. Much of this disagreement may
+also grows only as developers accumulate use (Section IV-A).             reflect differences in time window and setting. A short window
+We also measure it in a near-best-case setting (an AI-forward            captures only the adoption jump, about 12% in our data,
+company with uncapped tool budgets, many new repositories,               and misses the later gain from accumulated use. The gain
+and a strong adoption push), and on a single activity metric             is also smallest in our older repositories, consistent with the
+that does not capture downstream costs (Section IV-C). We                slowdown on mature open-source codebases [8], and largest in
+therefore interpret the result as evidence that a large gain from        newer ones, consistent with speedups on self-contained tasks
+AI is possible under favorable conditions and with sustained             (Section IV-B). Reconciling them requires longitudinal designs
+use, rather than that it is typical, immediate, or free.                 that date exposure from telemetry, and cross-firm or staggered
+                                                                         rollouts to separate accumulated use from model capability.
+A. Implications for Practitioners                                        Our code review findings also describe a mechanism through
+            a) Enterprise AI transformation is a continuous              which the quality costs reported elsewhere could accumu-
+process of adaptation: In our study, throughput barely changed           late unobserved. These costs include rising complexity and
+at the mandate date itself (+0.09 log points, Table I), the              churn [22, 32, 35], diluted ownership [33], and cognitive and
+jump at each developer’s adoption was about 12%, and the                 intent debt [34]. Humans examine less of the code, and the
+gain reached about 1.5× only as developers accumulated                   automated reviewers that replace them are only beginning to
+use (Section IV-A). The gain also concentrated in heavy                  be evaluated [49, 68]. Since DORA and SPACE metrics [2, 23]
+users and newer repositories, was small and not significant              assume that humans write the code, measuring where human
+in older repositories (Section IV-B), and came with new ways             effort goes under agentic development, and what debt accrues
+of working, from managers returning to hands-on coding to                without it, is a prerequisite for the next round of productivity
+a review process rebuilt around AI review bots and auto-                 studies.
+approval (Section IV-C). This pattern matches the IT produc-
+tivity paradox of the 1970s to 1990s, in which IT paid off               C. Threats to Validity
+only after a lag and alongside reorganized workflows and new                       a) Internal validity: Adoption was not randomized,
+skills (Section II-B) [50, 51]. We therefore recommend treating          so a causal interpretation depends on parallel trends, which
+a mandate as the start of an organizational transformation.              the flat pre-adoption event study supports but cannot establish
+Organizations should plan over several quarters, invest in               (Section III-C, Suppl. D-C). A response to the target that
+intensity of use before demanding the target [11], and pair the          begins exactly at adoption is the main alternative explanation,
+target metric with other signals. A count that becomes a target          but never-adopters faced the same target and the checks in
+stops measuring what it was meant to measure (Goodhart’s                 Section IV-A find little added work time and no PR splitting.
+law [12]).                                                               The size of the effect is less certain than its direction (+0.13
+         b) Human attention and judgment become the bottle-              to +0.35 across estimators, Suppl. D-D). The accumulated-
+neck once AI makes authoring cheap: In our study, PR volume              use slope is an association, because productive developers
+grew 3.1× while the reviewer pool grew 1.5×. The company                 accumulate use faster, and model effects are identified only
+closed the gap by routing review to automation, which ex-                as differences between AI users and non-users, who became
+ceeded human review in coverage within months. Meanwhile,                rare after each release (Suppl. F).
+substantive human review fell from 39% to 21% of PRs and                            b) Construct validity: PR counts capture only the
+silent approvals doubled (Section IV-C). AI-authored PRs also            activity dimension of productivity. The company applies the
+spent about 20% longer in human review, and the merged-                  created-by-ai label, which may favor safer changes, so
+PR metric did not show any of this. The automation literature            per-PR contrasts are correlational. Merge, revert, and follow-
+warns that reliance drifts toward misuse when operators cannot           up-fix rates are short-horizon proxies that miss defects, inci-
+keep up with what they supervise [65, 66], and developers                dents, and maintainability, so we do not find any evidence of
+already describe reviewing AI output as “an endless stream               a sudden drop in quality, but we cannot rule out quality costs.
+of AI slop” [67]. In this situation, review capacity planning                       c) External validity: The case is one AI-forward
+is as important as authoring capacity planning: set targets for          company with uncapped tool budgets, many new repositories,
+review coverage and depth alongside throughput, decide in                and a public target, so our estimates are better interpreted as
+advance which PRs may be approved without a human review,                an upper bound than as an industry average. We can estimate
+
+
+
+                                                                    10
+factors that were constant for all developers (budgets, training,               [8] J. Becker, N. Rush, E. Barnes, and D. Rein, “Measuring the
+review policy, how the mandate was communicated) only                               impact of early-2025 AI on experienced open-source developer
+across companies. The window also spans rapid change in                             productivity,” arXiv preprint arXiv:2507.09089, 2025.
+                                                                                [9] V. Stray, E. G. Brandtzæg, V. T. Wivestad, A. Barbala, and
+tools and models, so whether the gain levels off and the review                     N. B. Moe, “Developer productivity with and without GitHub
+shift persists needs longer panels and replication elsewhere.                       Copilot: A longitudinal mixed-methods case study,” in Hawaii
+                                                                                    International Conference on System Sciences (HICSS), 2026,
+                       VI. C ONCLUSION                                              pp. 7413–7422.
+   In this paper, we examined how an AI productivity mandate                   [10] A. Heilman, A. Kyllo, and E. Murphy-Hill, “GitHub Copilot
+unfolds in practice. Our longitudinal case study shows that                         and developer productivity: An observational dose-response
+the mandate target is eventually within reach for the case                          analysis,” arXiv preprint arXiv:2606.00438, 2026.
+company, but not necessarily in the way implied by the                         [11] C. Miller, R. Choudhuri, M. Ulloa, S. Haniyur, R. DeLine, M.-
+mandate itself. Instead, the results indicate that organizational                   A. Storey, E. Murphy-Hill, C. Bird, and J. L. Butler, “‘Maybe
+AI transformation unfolds through accumulated use and shifts                        We Need Some More Examples:’ Individual and Team Drivers
+in review practices rather than through the mandate alone.                          of Developer GenAI Tool Use,” in International Conference on
+Human attention and judgment become the new bottleneck                              Software Engineering (ICSE), 2026, pp. 2582–2595.
+of the AI era. Our study is only one case in a rapidly                         [12] M. Strathern, “‘improving ratings’: Audit in the British uni-
+changing world—we look forward to more research on man-                             versity system,” European Review, vol. 5, no. 3, pp. 305–321,
+dates and AI transformations across diverse organizational                          1997.
+contexts, longer time horizons, and beyond AI coding tools.                    [13] Anthropic, “Introducing Claude Opus 4.5,” 11 2025, accessed
+Data Availability. The data analyzed in this study are pro-                         2026-10-21. [Online]. Available: https://www.anthropic.com/ne
+prietary and cannot be shared. Our statistical analysis code                        ws/claude-opus-4-5
+is at https://github.com/CMUSTRUDEL/2x- mandate.                               [14] METR, “Time horizon 1.1,” 1 2026, accessed 2026-10-21.
+Supplementary Material. The supplementary material ref-                             [Online]. Available: https://metr.org/blog/2026-01-29-time-hor
+erenced throughout the paper is in the extended version on                          izon-1-1/
+arXiv: https://arxiv.org/abs/2607.01904. It includes: (1)                      [15] S. Willison, “Claude Opus 4.5, and why evaluating new LLMs is
+a summary of the paper’s datasets, (2) additional details on                        increasingly difficult,” 11 2025, accessed 2026-10-21. [Online].
+automated account detection, (3) robustness checks for code-                        Available: https://simonwillison.net/2025/Nov/24/claude-opus/
+review-related findings (RQ3), (4) additional checks on the                    [16] Z. Mowshowitz, “Claude Opus 4.5 is the best model
+AI adoption definition, the parallel-trends assumption, and                         available,” 12 2025, accessed 2026-10-21. [Online]. Available:
+alternative estimators (RQ1), (5) robustness checks on whether                      https://thezvi.substack.com/p/claude-opus-45-is-the-best-model
+the observed PR throughput gain reflects real work (testing                    [17] S. Willison, “2025: The year in LLMs,” 12 2025, accessed
+against alternative interpretations of PR splitting, PR type                        2026-10-21. [Online]. Available: https://simonwillison.net/2025
+changes, working time increases, and AI-driven follow-up                            /Dec/31/the-year-in-llms/
+fixes), and (6) a test of whether AI users gained more than                    [18] Anthropic, “Introducing Claude Opus 4.6,” 2 2026, accessed
+non-users after each model release (RQ2).                                           2026-10-21. [Online]. Available: https://www.anthropic.com/ne
+                                                                                    ws/claude-opus-4-6
+                             R EFERENCES
+                                                                               [19] P. Runeson and M. Höst, “Guidelines for conducting and re-
+ [1] Stack Overflow, “2026 Stack Overflow developer survey:                         porting case study research in software engineering,” Empirical
+     AI,” 2026, accessed 2026-10-21. [Online]. Available: https:                    software engineering, vol. 14, no. 2, pp. 131–164, 2009.
+     //survey.stackoverflow.co/2026/ai                                         [20] K. Borusyak, X. Jaravel, and J. Spiess, “Revisiting event-study
+ [2] Google and DORA, “2025 DORA report: State of AI-assisted                       designs: robust and efficient estimation,” Review of Economic
+     software development,” 2025, accessed 2026-06-23. [Online].                    Studies, vol. 91, no. 6, pp. 3253–3285, 2024.
+     Available: https://dora.dev/research/2025/                                [21] J. Roth, P. H. Sant’Anna, A. Bilinski, and J. Poe, “What’s
+ [3] A. Palmer, “Shopify CEO says staffers need to prove jobs                       trending in difference-in-differences? A synthesis of the recent
+     can’t be done by AI before asking for more headcount,”                         econometrics literature,” Journal of Econometrics, vol. 235,
+     4 2025, accessed 2026-06-23. [Online]. Available: https:                       no. 2, pp. 2218–2244, 2023.
+     //www.cnbc.com/2025/04/07/shopify-ceo-prove-ai-cant-do-job                [22] H. He, C. Miller, S. Agarwal, C. Kästner, and B. Vasilescu,
+     s-before-asking-for-more-headcount.html                                        “Speed at the cost of quality: How Cursor AI increases
+ [4] M. Quiroz-Gutierrez, “Coinbase CEO urged engineers to                          short-term velocity and long-term complexity in open-source
+     use AI—then shocked them by firing those who wouldn’t,”                        projects,” in International Conference on Mining Software
+     8 2025, accessed 2026-06-23. [Online]. Available: https:                       Repositories (MSR), 2026, pp. 181–193.
+     //fortune.com/2025/08/25/coinbase-ceo-brian-armstrong-ai-cod              [23] N. Forsgren, M.-A. Storey, C. Maddila, T. Zimmermann,
+     ing-assistants-mandate-tech/                                                   B. Houck, and J. Butler, “The SPACE of developer produc-
+ [5] S. Peng, E. Kalliamvakou, P. Cihon, and M. Demirer, “The                       tivity,” Communications of the ACM, vol. 64, no. 6, pp. 46–53,
+     impact of AI on developer productivity: Evidence from GitHub                   2021.
+     Copilot,” arXiv preprint arXiv:2302.06590, 2023.                          [24] S. Imai, “Is GitHub Copilot a substitute for human pair-
+ [6] K. Z. Cui, M. Demirer, S. Jaffe, L. Musolff, S. Peng, and T. Salz,             programming? An empirical study,” in International Confer-
+     “The effects of generative AI on high-skilled work: Evidence                   ence on Software Engineering (ICSE): Companion Proceedings,
+     from three field experiments with software developers,” Man-                   2022, pp. 319–321.
+     agement Science, 2026.                                                    [25] P. Vaithilingam, T. Zhang, and E. L. Glassman, “Expectation
+ [7] E. Paradis, K. Grey, Q. Madison, D. Nam, A. Macvean,                           vs. experience: Evaluating the usability of code generation
+     V. Meimand, N. Zhang, B. Ferrari-Church, and S. Chandra,                       tools powered by large language models,” in CHI Conference
+     “How much does AI impact development speed? An enterprise-                     on Human Factors in Computing Systems (CHI) Extended
+     based randomized controlled trial,” in International Conference                Abstracts, 2022, pp. 1–7.
+     on Software Engineering: Software Engineering in Practice
+     (ICSE-SEIP). IEEE, 2025, pp. 618–629.
+
+
+
+                                                                          11
+[26] F. Song, A. Agarwal, and W. Wen, “The impact of generative AI                 AI coding agents partition work across pull request lifecycles,”
+     on collaborative open-source software development: Evidence                   in International Conference on AI-Powered Software (AIware),
+     from GitHub Copilot,” Information Systems Research, 2026.                     2026, pp. 61–70.
+[27] M. Hoffmann, S. Boysel, F. Nagle, S. Peng, and K. Xu,                    [44] G. Pinna, J. Gong, D. Williams, and F. Sarro, “Comparing
+     “Generative AI and the nature of work,” Harvard Business                      AI coding agents: A task-stratified analysis of pull request
+     School Strategy Unit Working Paper, no. 25-021, 2024.                         acceptance,” in International Conference on Mining Software
+[28] S. Daniotti, J. Wachs, X. Feng, and F. Neffke, “Who is using AI               Repositories (MSR) – Mining Challenge, 2026, pp. 792–796.
+     to code? Global diffusion and impact of generative AI,” Science,         [45] M. Watanabe, H. Li, Y. Kashiwa, B. Reid, H. Iida, and A. E.
+     vol. 391, no. 6787, pp. 831–835, 2026.                                        Hassan, “On the use of agentic coding: An empirical study
+[29] S. Agarwal, H. He, and B. Vasilescu, “AI IDEs or autonomous                   of pull requests on GitHub,” ACM Transactions on Software
+     agents? Measuring the Impact of Coding Agents on Software                     Engineering and Methodology, vol. 35, no. 10, pp. 1–24, 2026.
+     Development,” in International Conference on Mining Software             [46] M. Hindi, Y. Mahmood, L. Mohammed, S. Bouktif, and M. Me-
+     Repositories (MSR) – Mining Challenge, 2026, pp. 857–862.                     diani, “Coding agents in the wild: Failure modes and rejection
+[30] S. K. Sarkar, “AI agents and higher-order work,” SSRN Elec-                   patterns of ai-generated pull requests,” IEEE Access, vol. 14,
+     tronic Journal, 2025.                                                         pp. 83 075–83 094, 2026.
+[31] V. Chen, A. Talwalkar, R. Brennan, and G. Neubig, “Code                  [47] R. Ehsani, S. Pathak, S. Rawal, A. A. Mujahid, M. M. Im-
+     with me or for me? How increasing AI automation transforms                    ran, and P. Chatterjee, “Where do AI coding agents fail? An
+     developer workflows,” in CHI Conference on Human Factors                      Empirical Study of Failed Agentic Pull Requests in GitHub,”
+     in Computing Systems (CHI), 2026, pp. 1–19.                                   in International Conference on Mining Software Repositories
+[32] Y. Liu, R. Widyasari, Y. Zhao, I. C. Irsan, J. Chen, and D. Lo,               (MSR) – Mining Challenge, 2026, pp. 807–811.
+     “Debt behind the AI boom: A large-scale empirical study of AI-           [48] K. Duma, P. Wróblewski, J. Bobińska, J. Winiarska, and P. Przy-
+     generated code in the wild,” arXiv preprint arXiv:2603.28592,                 mus, “These Aren’t the Reviews You’re Looking For: How
+     2026.                                                                         Humans Review AI-Generated Pull Requests,” arXiv preprint
+[33] A. Martin-Lopez, R. Tufano, E. Guglielmi, A. B. Sánchez, A. L.               arXiv:2605.02273, 2026.
+     Sanz, S. Scalabrino, R. Oliveto, S. Segura, and G. Bavota,               [49] S. Zhong, S. Noei, Y. Zou, and B. Adams, “Human-AI Synergy
+     “More Code, Less Understanding? On the Impact of AI Assis-                    in Agentic Code Review,” arXiv preprint arXiv:2603.15911,
+     tants on Developers’ Productivity and Code Ownership,” IEEE                   2026.
+     Transactions on Software Engineering, vol. 52, no. 7, pp. 2173–          [50] E. Brynjolfsson, “The productivity paradox of information tech-
+     2187, 2026.                                                                   nology,” Communications of the ACM, vol. 36, no. 12, pp. 66–
+[34] M.-A. Storey, “From technical debt to cognitive and intent debt,”             77, 1993.
+     ACM Queue, vol. 24, no. 2, 2026.                                         [51] T. F. Bresnahan, E. Brynjolfsson, and L. M. Hitt, “Informa-
+[35] R. M. Popescu, D. Gros, A. Botocan, R. Pandita, P. Devanbu,                   tion technology, workplace organization, and the demand for
+     and M. Izadi, “Investigating Autonomous Agent Contributions                   skilled labor: Firm-level evidence,” The Quarterly Journal of
+     in the Wild: Activity Patterns and Code Change over Time,”                    Economics, vol. 117, no. 1, pp. 339–376, 2002.
+     in International Conference on Mining Software Repositories              [52] D. H. Autor, “Why are there still so many jobs? The history
+     (MSR), 2026, pp. 236–248.                                                     and future of workplace automation,” Journal of Economic
+[36] F. Xu, P. K. Medappa, M. M. Tunc, M. Vroegindeweij, and J. C.                 Perspectives, vol. 29, no. 3, pp. 3–30, 2015.
+     Fransoo, “AI-Assisted Programming Decreases the Productivity             [53] S. Noy and W. Zhang, “Experimental evidence on the produc-
+     of Experienced Developers by Increasing the Technical Debt                    tivity effects of generative artificial intelligence,” Science, vol.
+     and Maintenance Burden,” arXiv preprint arXiv:2510.10165,                     381, no. 6654, pp. 187–192, 2023.
+     2025.                                                                    [54] E. Brynjolfsson, D. Li, and L. Raymond, “Generative ai at
+[37] M. Borg, D. Hewett, N. Hagatulah, N. Couderc, E. Söderberg,                  work,” The Quarterly Journal of Economics, vol. 140, no. 2,
+     D. Graham, U. Kini, and D. Farley, “Echoes of AI: Investigating               pp. 889–942, 2025.
+     the downstream effects of AI assistants on software maintain-            [55] F. Dell’Acqua, E. McFowland III, E. Mollick, H. Lifshitz, K. C.
+     ability,” Empirical Software Engineering, vol. 31, no. 6, p. 161,             Kellogg, S. Rajendran, L. Krayer, F. Candelon, and K. R.
+     2026.                                                                         Lakhani, “Navigating the jagged technological frontier: Field
+[38] A. Bacchelli and C. Bird, “Expectations, outcomes, and chal-                  experimental evidence of the effects of artificial intelligence
+     lenges of modern code review,” in International Conference on                 on knowledge worker productivity and quality,” Organization
+     Software Engineering (ICSE). IEEE, 2013, pp. 712–721.                         Science, vol. 37, no. 2, pp. 403–423, 2026.
+[39] J. Czerwonka, M. Greiler, and J. Tilford, “Code reviews do not           [56] A. Fawzy, A. Tahir, and K. Blincoe, “From prompting to
+     find bugs. How the current code review best practice slows us                 verification: How experience shapes vibe coding practices,”
+     down,” in International Conference on Software Engineering                    arXiv preprint arXiv:2605.24521, 2026.
+     (ICSE), vol. 2. IEEE, 2015, pp. 27–28.                                   [57] C. M. Lüders, O. Krużycki, and C. Brandt, “Keeping Humans
+[40] J. T. Liang, C. Yang, and B. A. Myers, “A large-scale survey on               in the Driver’s Seat: A Conceptual Framework for GenAI and
+     the usability of AI programming assistants: Successes and chal-               Competence Debt,” in International Conference on the Founda-
+     lenges,” in International Conference on Software Engineering                  tions of Software Engineering (FSE), Companion Proceedings.
+     (ICSE), 2024, pp. 1–13.                                                       ACM, 2026, pp. 1812–1820.
+[41] S. McIntosh, Y. Kamei, B. Adams, and A. E. Hassan, “The                  [58] N. Forsgren, J. Humble, and G. Kim, Accelerate: The science
+     impact of code review coverage and code review participa-                     of lean software and DevOps: Building and scaling high per-
+     tion on software quality: A case study of the Qt, VTK, and                    forming technology organizations. IT Revolution, 2018.
+     ITK projects,” in International Conference on Mining Software            [59] T. Dey, S. Mousavi, E. Ponce, T. Fry, B. Vasilescu, A. Filip-
+     Repositories (MSR), 2014, pp. 192–201.                                        pova, and A. Mockus, “Detecting and characterizing bots that
+[42] A. O. Njoku, Z. Sharafi, and F. Khomh, “When code authors                     commit code,” in International Conference on Mining Software
+     are agents: A large-scale study of human–agent collaboration                  Repositories (MSR), 2020, pp. 209–219.
+     in pull requests,” in International Conference on AI-Powered             [60] M. Golzadeh, A. Decan, D. Legay, and T. Mens, “A ground-truth
+     Software (AIware), 2026, pp. 188–196.                                         dataset and classification model for detecting bots in GitHub
+[43] Y. J. Chung and S. Hassan, “Collaborator or assistant? How                    issue and PR comments,” Journal of Systems and Software, vol.
+
+
+
+                                                                         12
+     175, p. 110911, 2021.                                                        International Conference on Software Engineering: Software
+[61] R. He, H. He, Y. Zhang, and M. Zhou, “Automating dependency                  Engineering in Practice (ICSE-SEIP), 2018, pp. 181–190.
+     updates in practice: An exploratory study on GitHub Depend-             [65] R. Parasuraman and V. Riley, “Humans and automation: Use,
+     abot,” IEEE Transactions on Software Engineering, vol. 49,                   misuse, disuse, abuse,” Human factors, vol. 39, no. 2, pp. 230–
+     no. 8, pp. 4004–4022, 2023.                                                  253, 1997.
+[62] S. Lambiase, G. Catolino, F. Palomba, and F. Ferrucci, “Mo-             [66] J. D. Lee and K. A. See, “Trust in automation: Designing for
+     tivations, challenges, best practices, and benefits for bots and             appropriate reliance,” Human factors, vol. 46, no. 1, pp. 50–80,
+     conversational agents in software engineering: A multivocal                  2004.
+     literature review,” ACM Computing Surveys, vol. 57, no. 4, pp.          [67] S. Baltes, M. Cheong, and C. Treude, “‘An endless stream of
+     1–37, 2025.                                                                  AI slop’: How developers discuss the burden of AI-assisted
+[63] B. Callaway and P. H. Sant’Anna, “Difference-in-differences                  software development,” arXiv preprint arXiv:2603.27249, 2026.
+     with multiple time periods,” Journal of Econometrics, vol. 225,         [68] C. Yang, H. He, T.-C. Cheng, J. Butler, E. Murphy-Hill,
+     no. 2, pp. 200–230, 2021.                                                    C. Badea, and C. Bird, “(when) should a software factory be
+[64] C. Sadowski, E. Söderberg, L. Church, M. Sipko, and A. Bac-                 lights-off? Benchmarking code review agents on bug detection,”
+     chelli, “Modern code review: a case study at Google,” in                     arXiv preprint arXiv:2610.13668, 2026.
+
+
+
+
+                                                                        13
+                 Supplementary Materials                                                                                 Commented (substantive)           Silent (approve only)
+
+
+
+
+                                                                        Mean reviews / reviewer / month
+     AI Writes Faster Than Humans Can Review: A
+                                                                                                          25
+   Longitudinal Study of an Enterprise “2×” Mandate
+                                                                                                          20
+
+
+                        A PPENDIX A                                                                       15
+                    DATASET S UMMARY
+                                                                                                          10
+  Table V summarizes the two datasets used throughout the
+paper, as described in Section III-B.                                                                     5
+                                                                                                               Jan 24        Jul 24            Jan 25       Jul 25         Jan 26
+TABLE V: Summary of our datasets (Jan 2024–Apr 2026).
+                                                                          Fig. 9: Mean reviews per reviewer, decomposed into com-
+      Quantity                                     Value                  mented reviews and silent approvals. The recurring March–
+      Developers (panel)                              802                 April spikes in the commented series are driven by a few high-
+        estimation sample (≥3 active months)          564                 volume reviewers and motivate the use of monthly medians in
+        AI-tool adopters / never-adopters       451 / 113                 the main text (Figure 7) instead.
+      Pull requests (non-bot)                    196,212
+        AI-authored (created-by-ai)                30.2%
+      Repositories (active)                           364
+                                                                          B. Human-Review Composition
+                                                                             Figure 6 reports the overall shift from human to auto-
+                       A PPENDIX B                                        mated review, and Figure 10 decomposes the human share
+            AUTOMATED -ACCOUNT D ETECTION                                 into its substantive (with a human-written comment) and
+                                                                          silent (approval-only) parts. Substantive review decreases from
+   This appendix details the rules we use to flag automated               ∼39% to ∼21% of PRs while silent approvals stay roughly
+accounts (Section III-B). We match each account’s user-                   flat (∼50%). The human review that remains is therefore
+name against a list of well-known bots (e.g., dependabot,                 increasingly approval without comment, consistent with the
+renovate, github-actions, copilot, vercel) and                            per-reviewer decomposition shown in Figure 7 of the main
+against name patterns that signal automation, such as names               text.
+ending in [bot] or -bot or resembling CI, auto-merge, or
+release tooling. We also inspect the associated email addresses
+for service-account markers (e.g., noreply, automation,                                                                               substantive       silent
+                                                                                                          100%
+notifications, service). For high-volume accounts
+that escape these lexical cues, we examine behavioral signals.                                             75%
+
+
+
+                                                                             share of PRs
+On the author side, these are head branches that follow
+machine-generated templates, activity confined to a single                                                 50%
+repository, and an absence of authorship labels. On the re-                                                                                                          47%
+
+viewer side, they are a high fraction of templated event bodies,                                           25%
+low body diversity, and many events with an empty body.                                                                                                              21%
+
+Borderline cases (for instance, humans who invoke a review                                                     0%
+bot via a mention) are adjudicated manually by inspection.                                                      Jan 25    Apr 25      Jul 25      Oct 25    Jan 26   Apr 26
+
+                                                                          Fig. 10: The human-review share decomposed into substantive
+                         A PPENDIX C
+                                                                          (navy) and silent approval-only (muted violet) reviews, among
+              R EVIEW P ROCESS ROBUSTNESS
+                                                                          non-bot PRs on the estimation sample. Substantive review
+  This appendix supports the review findings of Section IV-C.             decreases while silent approvals stay flat, so the remaining
+                                                                          human review is increasingly approval without comment.
+A. Mean Per-Reviewer Decomposition                                        Rules as in Figure 2.
+   Figure 7 reports the per-reviewer decomposition into com-
+mented reviews and silent approvals using monthly medians,
+and Figure 9 shows the same series using means. The means                 C. Per-PR Cycle-Time Decomposition
+are driven by a small number of very high-volume reviewers                   Total cycle time (Section III-B) is the sum of three phases:
+and exhibit recurring March–April spikes in the commented                 coding lead (first commit to PR opened), pickup (opened to
+series that are not reflected in the median, which is why the             first human review), and review lead (first human review to
+main text uses medians. The qualitative conclusion is un-                 merge or close). The boundary between pickup and review
+changed: silent approvals per reviewer rise while commented               lead is the first review or PR-thread comment from a human
+reviews stay comparatively flat.                                          other than the author, because a bot that responds within
+
+
+
+                                                                   14
+seconds would otherwise reduce the measured pickup time                     The timing is observational and the monthly tail is noisy, but
+to seconds and move the entire wait after opening into review               the pattern corroborates the per-PR result and shows how the
+lead. Table VI reports, for each phase, how much longer AI-                 case company kept pace: it handled the queue by routing work
+authored PRs take under Eq. 4, and Figure 11 visualizes the                 around substantive human review, rather than by reviewing
+post-mandate column. The extra latency of AI-authored PRs                   each PR any faster.
+concentrates in the review-lead phase; their coding lead is
+slightly shorter, and the pickup delay is small by comparison
+                                                                                                           80                                                     100%
+with the review-lead phase.
+                                                                                                                                       66h
+
+
+
+
+                                                                              90th-pctile cycle time (h)                                                                 human-review coverage
+TABLE VI: Per-PR effect of AI authorship by cycle-time                                                     60
+phase (Eq. 4); log-point coefficients, author and month fixed                                                                                                     90%
+effects, size controls, author-clustered SEs. Significance as in                                           40
+Table I.
+                                                                                                                                                                  80%
+      Phase                         Pooled    Post-mandate                                                 20
+                                                                                                                                                         76%
+      log(1+Coding Lead)          −0.042∗∗          −0.028∗
+      log(1+Pickup)               +0.112∗∗∗         +0.139∗∗∗                                              0                                                      70%
+      log(1+Review Lead)          +0.140∗∗∗         +0.181∗∗∗                                               Jan 25   Apr 25   Jul 25   Oct 25   Jan 26   Apr 26
+      log(1+Total Cycle)          +0.154∗∗∗         +0.202∗∗∗
+                                                                            Fig. 12: The same bottleneck over time: 90th-percentile end-
+                                                                            to-end cycle time (teal, left) and human-review coverage (navy,
+                        Authoring      Commentary    Latency                right), both among merged PRs. Latency increases through
+                                                                            2025 as volume exceeds review capacity, then recedes in 2026
+Coding lead          -2% (n.s.)
+                                                                            as coverage falls and PRs increasingly bypass human review.
+ Comments                             +8%                                   Monthly, on the estimation sample, excluding bot-authored
+                                                                            PRs; vertical rules as in Figure 2.
+     Pickup                            +9%
+
+
+Review lead                                                     +23%
+                                                                                                                              A PPENDIX D
+ Total cycle                                                   +22%                                             A DOPTION AND C AUSAL I DENTIFICATION
+
+                 0                     10             20
+                                                                              This appendix supports the adoption definition and the
+                 Effect of AI authorship (%), post-mandate                  parallel-trends assumption underlying the causal interpretation
+                                                                            of the adoption jump β1 (Section III-C).
+Fig. 11: The per-PR effect of AI authorship across the cycle-
+time phases, controlling for size, author, and month (post-                 A. Usage-Intensity Ramp
+mandate). AI-authored PRs open slightly sooner after their                     Figure 13 plots the per-capita Claude Code token spend
+first commit and draw few extra comments. The latency falls in              cited in Section IV-A. Spend per developer-month rises
+the review-lead phase, while the pickup delay is comparatively              roughly 20× between July 2025 and April 2026, from $42
+small.                                                                      to $856, and steepens through the model-release window
+                                                                            rather than at any single release date. Cursor usage is not
+                                                                            dollar-denominated, so this is a Claude-only lower bound
+D. Organization-Level Latency
+                                                                            on the true intensity ramp. It is also the organization-wide
+   The longer per-PR review latency has a counterpart in the                ramp that overlaps with every model release and so prevents
+organization’s aggregate cycle time over the window (Fig-                   release effects from being separated from accumulated use
+ure 12). The 90th-percentile end-to-end cycle time increases                (Section IV-B and Table IX).
+through 2025 as volume exceeds review capacity, peaking near
+66 hours, and then recedes through early 2026. However, the                 B. Adoption Signal Robustness
+recovery comes from a change in which PRs go through re-                       Our primary specification dates a developer’s adoption from
+view. When we split PRs by review depth, the 90th-percentile                Cursor and Claude Code usage telemetry, which records tool
+cycle time of PRs that received a substantive human review                  use directly. The company’s created-by-ai label on the
+increases to its own peak near 114 hours and remains around                 PR itself provides an independent adoption signal, and the
+73 hours in 2026, above its ∼63-hour pre-ramp level. The                    two signals do not always agree. Of the 113 developers our
+substantive-review queue itself therefore never returns to its              telemetry treats as never-adopters, 36 (about a third) authored
+earlier speed. What falls is the share of PRs routed through it:            at least one created-by-ai PR. In addition, 87 of the
+substantive-review coverage among merged PRs drops from a                   451 telemetry adopters had an AI-authored PR before their
+pre-mandate peak of ∼48% to ∼21%, and the fast bypassed                     first telemetry month. With telemetry alone, we keep these
+lanes pull the aggregate down even as the queue stays slow.                 developers in the control group or date their adoption too
+
+
+
+                                                                       15
+                                                                                                                   TABLE VII: Event-study estimates on log(Monthly PRs)
+                                                                                                                   at selected months after adoption: Eq. 5 (developer and
+                                                                                           4.6 gen
+                                           Mandate                          Opus 4.5
+                                                               Sonnet 4.5
+
+
+
+
+AI spend / developer
+                                                                                                     20×
+                       $750                                                                                        calendar-month fixed effects) versus the imputation estimator
+                                                                                                                   of Borusyak et al. [20]. Significance as in Table I.
+                       $500
+                                                                                                                    Months after adoption            1         3         6            9
+                                                                                                                                                 ∗∗∗         ∗∗∗     ∗           ∗∗
+                       $250                                                                                         Eq. 5                   +0.24        +0.28   +0.24       +0.34
+                                                                                                                    Imputation              +0.13∗       +0.20∗∗ +0.15       +0.19
+                        $0
+                         Jan 25   Apr 25             Jul 25   Oct 25                   Jan 26        Apr 26
+
+Fig. 13: Per-capita Claude Code token spend among active                                                           endpoints. Before adoption, the coefficients range from −0.01
+PR authors, in dollars per developer-month. Spend increases                                                        to +0.12, and none is significant (joint test p = 0.28).
+about 20× ($42 to $856) over the observation window; the                                                           Throughput steps up in the first month after adoption, and
+series begins in July 2025 when Claude Code telemetry starts.                                                      the coefficients from one to nine months after adoption range
+Vertical rules mark the company-wide mandate and the three                                                         from +0.16 to +0.37, all significant at p < 0.05 except
+frontier-model releases in our window.                                                                             month five (p = 0.06). This pattern supports the parallel-trends
+                                                                                                                   assumption behind the causal interpretation of the adoption
+                                                                                                                   jump (β1 , Section III-C). A simpler version of Eq. 5, fit
+late, which should, if anything, understate rather than overstate                                                  on adopters only with the single Postt term in place of γt ,
+the adoption effect. To check this, we re-estimate Eq. 1 with                                                      gives larger effects after adoption, rising to 1.99× at nine
+Adoptedit switched on whenever a developer either has usage                                                        months. The month intercepts shrink the event-study effects, as
+telemetry or authors a created-by-ai PR in that month.                                                             they shrink the pooled estimate (Table IX). The adopters-only
+This reclassifies 36 developers from controls to adopters                                                          version’s coefficients before adoption are also small, except
+(487 adopters and 77 never-adopters, compared with 451 and                                                         for a dip two months before adoption (−0.18, p < 0.01).
+113 under telemetry alone) and moves 87 adoption dates                                                             Both versions of the event study also use developers who
+earlier. The adoption coefficient rises from +0.354 to +0.410                                                      adopted earlier as part of the comparison for those who
+(p < 0.001), confirming that the telemetry-only definition is                                                      adopted later. When the effect of adoption changes over time,
+conservative: the developers it misses are genuine adopters                                                        such comparisons can bias the estimates [21]. We therefore
+whose gains were previously counted in the control baseline.                                                       also estimate the event study with the imputation estimator of
+The residual mandate term falls to near zero, as the adopters                                                      Borusyak et al. [20], which predicts each adopter’s throughput
+identified by the PR label, who started around the mandate,                                                        without AI only from months in which developers had not
+now load on the adoption indicator rather than on the mandate                                                      yet adopted or never adopted. Table VII compares the two
+term Postt . A separate timing concern is that telemetry is                                                        estimators at selected months after adoption. The imputation
+observed only in months when a developer is active in PRs,                                                         estimator agrees with Eq. 5 on the shape of the effect. The
+so tool use in an inactive month dates adoption slightly late.                                                     coefficients for the months before adoption stay flat (between
+Assigning adoption dates from the raw tool-use telemetry,                                                          −0.02 and +0.06, none significant), throughput steps up in
+ignoring this censoring, changes the coefficient by less than                                                      the first month after adoption, and the effect does not rise
+0.01, because the recovered months do not have a PR outcome                                                        steadily afterward. Its estimates are, however, between a third
+and drop out of the log-count regression anyway.                                                                   and a half smaller and less precise, and from six months after
+                                                                                                                   adoption on they are not significant. The gap likely reflects the
+C. Adoption Event Study (Parallel-Trends Check)                                                                    comparison group. By early 2026, almost all developers had
+   Figure 14 reports the event study referenced in Sec-                                                            adopted, so the imputation estimator estimates the effect of
+tion III-C. It replaces the single Adoptedit term of our pre-                                                      each calendar month from a small group of not-yet-adopters
+ferred model (Eq. 6) with one indicator per month relative to                                                      and never-adopters, whose throughput also rose. It therefore
+adoption:                                                                                                          attributes more of the early-2026 rise to the calendar than
+                                                      12                                                           Eq. 5 does, the same pattern as for the pooled estimates
+                                                                                                                   (Suppl. D-D). Depending on the estimator, the effect in the
+                                                      X
+            log(yit ) = αi + γt +                             δk 1[t − gi = k] + εit , (5)
+                                           k=−6, k̸=−1
+                                                                                                                   months after adoption is thus between about 1.2× and 1.4×.
+where gi is developer i’s first month of AI use, γt are the                                                        D. Throughput Across Staggered-Adoption Estimators
+calendar-month intercepts, and δk is the change in throughput
+k months after adoption, relative to the month before. The                                                            The pooled adoption effect of Section IV-A is robust to
+month intercepts require never-adopters in the sample, because                                                     controlling for organization-wide changes over time, and its
+among adopters alone the month relative to adoption is fully                                                       sensitivity to the choice of estimator is itself informative
+determined by the developer and the calendar month. We                                                             (Table IX). Our preferred model replaces the single Postt term
+therefore keep the never-adopters as a comparison group                                                            of Eq. 1 with a separate intercept γt for each calendar month:
+and group adopter months before −6 or after +12 at those                                                                     log(yit ) = αi + γt + β1 Adoptedit + εit .              (6)
+
+
+
+                                                                                                              16
+                     0.6                                                        spanning panel (11.8% zero-output months), a Poisson model
+
+
+
+
+Effect on log(PRs)
+                                                                                with calendar-month fixed effects gives an adoption coefficient
+                     0.4
+                                                                                of +0.24 (p < 0.001). Conditioning on active developers is
+                                                                                thus, if anything, a conservative choice.
+                     0.2
+                                                                                         b) Shape of the accumulated-use term: In the decom-
+                     0.0                                                        position, we measure accumulated use as log(1+CumAIi,t−1 ),
+                                                                                which assumes that the first AI-written lines add more to
+                                                                                throughput than later ones. This form is a modeling choice, so
+                           -6   -3         0           3          6    9
+                                Months relative to first AI tool use            Table VIII refits the preferred decomposition with other forms
+                                                                                of the use term. The implied gain at April 2026 usage ranges
+ Fig. 14: AI-adoption event study on monthly PRs (log scale),                   from 1.40× for a linear term to 1.59× for a square root, and
+ with developer and calendar-month fixed effects (Eq. 5).                       the square root fits the data slightly better than the logarithm.
+ Coefficients are near zero before adoption, supporting parallel                We also replace accumulated use with months since adoption.
+ trends, and throughput steps up in the first month after                       Both terms based on time since adoption fit less well than
+ adoption. The reference month is τ = −1, and the point at                      any term based on use, and the linear one does not predict
+ τ = −6 also includes earlier months. The shaded band shows                     throughput (p = 0.36). The gain therefore follows how much
+ the 95% confidence interval around each monthly estimate.                      developers use AI more closely than how long they have used
+                                                                                it, while its size at April 2026 usage depends on the form by
+                                                                                about 0.1× in either direction.
+ The month intercepts γt absorb Postt (Section III-C). The pre-
+ ferred version of the decomposition in Section IV-A likewise                   TABLE VIII: Shape of the accumulated-use term in the
+ replaces θ Postt in Eq. 3 with γt . The AI-adoption coefficient                preferred decomposition (developer and calendar-month fixed
+ on log(Monthly PRs) is +0.354 under our baseline model                         effects). Each row replaces log(1+CumAIi,t−1 ) with another
+ (Eq. 1, with a single Postt term) and +0.201 (p < 0.001) once                  term. The gain is the implied effect at April 2026 usage: it adds
+ we replace that term with calendar-month fixed effects. The                    the adoption jump and the term at its mean April 2026 value
+ effect remains highly significant after this reduction of roughly              among AI users. Months counts the months since a developer’s
+ 40%. It is +0.369 when we drop never-adopters, +0.132 under                    first AI use. A lower BIC means a better fit.
+ the Borusyak imputation estimator, and shrinks to a non-
+                                                                                      Term                             p     Gain      BIC
+ significant +0.162 under Callaway–Sant’Anna. This pattern
+ localizes the reduction rather than indicating a failure of the                      log(1+AI
+                                                                                      √           lines) (main)   < 0.001   1.46×    23,337
+ result: controlling for calendar time alone leaves the estimate                        AI lines                  < 0.001   1.59×    23,318
+                                                                                      AI lines (linear)             0.002   1.40×    23,339
+ large and highly significant, and the further drop appears only                      log(1+months)                 0.017   1.43×    23,356
+ under the estimators that additionally forbid already-adopted                        Months (linear)                0.36   1.33×    23,370
+ developers from serving as controls. Callaway–Sant’Anna
+ compares each adopter only with developers who have not yet
+ adopted, so the steep organization-wide ramp of early 2026,                    TABLE IX: Throughput robustness: AI-adoption coefficient on
+ which lifts adopted and not-yet-adopted developers alike, is                   log(Monthly PRs) across estimators. TWFE is the baseline
+ attributed to calendar time rather than to AI. This restriction                two-way fixed-effects model of Eq. 1; +Month FE replaces
+ understates an effect that grows with use (Table II), for which                its Postt term with calendar-month fixed effects (which ab-
+ a single average step is a poor summary. The same overlap                      sorb Postt ); Drop never drops never-adopters; C&S is the
+ between the usage ramp and the calendar means that we                          Callaway–Sant’Anna average effect on adopters with not-yet-
+ cannot separate the part of a release’s effect that reached all                adopted controls; Borusyak is the imputation estimator with
+ developers (Section IV-B).                                                     developer and month fixed effects. Significance as in Table I.
+         a) Denominator and zero-output months: The through-
+                                                                                             TWFE        +Mo. FE Drop never    C&S    Borusyak
+ put ratio in Section IV-A counts authored PRs per active
+ developer, whereas the mandate’s metric is merged PRs per                       log(PRs) +0.354∗∗∗ +0.201∗∗∗ +0.369∗∗∗ +0.162 +0.132+
+ engineer per month; conditioning on active developers might
+ in principle inflate the ratio during churn or reactivation.
+ It does not here. Recomputing per engineer, i.e., counting                                              A PPENDIX E
+ the zero-output months within each engineer’s tenure so that                       I S THE G AIN R EAL W ORK OR A R ESPONSE TO THE
+ inactive months are part of the denominator, yields a 2.42×                                             TARGET ?
+ increase for authored and 2.31× for merged PRs, at least as                       This appendix reports the checks summarized in Sec-
+ large as the per-active ratio, because the pre-mandate baseline                tion IV-A on whether developers met the “2×” target with-
+ contains proportionally more low-output months than the post-                  out producing more work. All analyses use the estimation
+ ramp endpoint. The within-developer estimate is likewise                       sample and the within-developer models of Section III-C:
+ robust to including these zero-output months. On the tenure-                   Eq. 1 (“adoption”), its calendar-month fixed-effects variant
+
+
+
+                                                                           17
+(“+month FE”), and the decomposition of Eq. 3 evaluated at               Because AI tools write more regular titles than developers
+the April 2026 usage level (“at April 2026 usage”). Count                do, we also checked whether this shift reflects titling rather
+outcomes use Poisson regressions with developer fixed effects,           than work. Within author and month, AI-labeled PRs are 10
+so coefficients are in log points; standard errors are clustered         percentage points more likely to have a classifiable title (78%
+by developer. Per-PR size and files are capped at the 99th per-          versus 63%), so part of the measured shift could come from
+centile (winsorized) before monthly sums, because a handful              more parseable titles. Among classifiable titles, however, AI-
+of vendored or generated-file PRs otherwise dominate.                    labeled PRs remain 8 percentage points more likely to be fixes
+                                                                         post-mandate, so the fix share does not reduce to parseability.
+A. Pull-Request Splitting
+                                                                         The type mix of PRs without the AI label is stable across the
+  If developers met the target by splitting work into smaller            window (a fix share of 15% in both the first half of 2024 and
+PRs, PRs would shrink while lines changed stayed flat.                   the first half of 2026, and a feature share of 25% to 27%), so
+Table X shows the opposite. Lines changed per developer-                 the company’s own conventions did not drift. Neither check
+month increase faster than PR counts at April 2026 usage                 can rule out that AI tools title the same work differently from
+(+0.81 versus +0.57 log points). The median PR grows from                developers, and no ground truth for what a PR accomplished
+35 to 61 lines between the pre-mandate baseline (January–                is available to us for validation.
+April 2025) and April 2026, and the share of PRs with 10 or
+fewer lines falls from 31% to 22%. Files and commits per                 TABLE XI: Pull requests by type: within-developer Poisson
+PR are unchanged. The added PRs therefore contain more                   effects of AI adoption on the monthly count of each type.
+code, which splitting alone cannot produce. Lines per PR rise            Base is the pre-mandate mean count per developer-month, and
+while files per PR do not, which may reflect more verbose                significance levels are as in Table I.
+AI-generated code; however, we cannot measure how much                           Type          Base   Adopt.    +Mo. FE   Apr 26 use
+useful work the added lines actually accomplish.
+                                                                                 All PRs       21.2 +0.31∗∗∗   +0.14∗∗∗+0.58 (1.8×)
+                                                                                 Feature        5.8 +0.36∗∗∗    +0.17∗∗+0.76 (2.1×)
+TABLE X: Pull-request splitting: within-developer effects of                     Bug fix        2.9 +0.48∗∗∗    +0.22∗∗+0.96 (2.6×)
+AI adoption on monthly volume and PR shape. Volume rows                          Maintenance    3.5 +0.31∗∗∗    +0.14∗ +0.62 (1.9×)
+are Poisson (log points); shape rows are OLS on the developer-                   Revert         0.7 +0.23∗∗      +0.06 +0.36 (1.4×)
+                                                                                 Other          8.3 +0.19∗∗∗    +0.10∗ +0.21 (1.2×)
+month average. Base and April 2026 columns are means over
+the estimation sample. Significance as in Table I.
+  Outcome              Base Apr 26    Adopt.   +Mo. FE Apr 26 use        C. Working Time
+  Monthly volume per developer                                              We measure working time from developers’ activity times-
+  PRs                  21.2    43.4 +0.31∗∗∗ +0.14∗∗∗      +0.57         tamps (PRs opened, commits, and reviews written), taking
+  Lines changed       5,246 12,505 +0.36∗∗∗    +0.06       +0.81         dates and weekends in the company’s home time zone and
+  Files changed         120     244 +0.29∗∗∗   +0.10       +0.58
+  Commits                79     150 +0.32∗∗∗   +0.13       +0.41         defining off-hours activity as events more than five hours from
+  Shape of a developer’s PRs
+                                                                         each developer’s own 2024 weekday reference hour. After
+  log(1+lines/PR)       4.78   5.28 +0.28∗∗∗   +0.11+      +0.67         adopting AI, developers are somewhat more active (Table XII).
+  log(1+files/PR)       1.69   1.75   +0.04     −0.00      +0.10         They have about one more active day per month (14.1 to 15.2,
+  log(1+commits/PR) 1.40       1.40   +0.00     +0.01      −0.02         +0.10 log points), and off-hours activity rises from 7% to 11%
+  Share ≤ 10 lines      0.31   0.22 −0.03∗∗∗    −0.01      −0.11
+  Share ≥ 500 lines     0.10   0.14   +0.01     −0.00      +0.05         of events. Weekend activity increases slightly in absolute terms
+                                                                         (0.3 to 0.6 active weekend days per month), and the daily
+                                                                         span from first to last event lengthens by about 40 minutes.
+B. What the Added Pull Requests Contain                                  These measures overstate any change in hours, because every
+   The company’s issue tracker and release records are not               additional PR, commit, or review leaves a timestamp. To see
+part of our data, so we cannot count fixed bugs or shipped               how much of the PR gain extra days explain, we split monthly
+features directly. Instead, we classify each PR by its title,            PRs into active days times PRs per active day and estimate
+conventional-commit prefix, and branch name, after stripping             the within-developer effect on each. The last row of Table XII
+ticket identifiers, as new functionality, bug fix, maintenance           fits PRs per active day as a Poisson model of PR counts with
+(dependency updates, tests, documentation, cleanup), or revert.          log(active days) as an offset, i.e., holding active days fixed.
+In total, 33% of PRs do not match any of the patterns and are            Extra days account for about a third of the one-time jump
+labeled other. Re-estimating the within-developer models on              at adoption: of the +0.31 log-point jump in PRs, active days
+the monthly count of each type (Table XI), we find that all              contribute +0.10 and PRs per active day +0.23 (with calendar-
+types grow after adoption. At April 2026 usage, feature PRs              month fixed effects the jump is +0.14 and splits about evenly).
+per developer grow 2.1× and fix PRs 2.6×, compared with                  They explain almost none of the growth after it: at April 2026
+1.8× for all PRs. Maintenance PRs grow at about the overall              usage, active days are up 13% while PRs per active day
+rate (1.9×), and the unclassifiable remainder grows least                are up 59%, so extra days account for about a fifth of the
+(1.2×). The added throughput is therefore not concentrated               +0.57 total. Descriptively, between the pre-mandate baseline
+in routine or automatable work such as dependency updates.               and April 2026 the average developer’s monthly PRs doubled
+
+
+
+                                                                    18
+(21 to 43) while active days went from 14 to 15 and PRs per                 TABLE XIII: Model releases: additional gain of AI users
+active day from 1.4 to 2.5. Every added PR adds a timestamp,                over same-month non-users after each release (Eq. 2), with
+so the active-days share is an upper bound. Restricting the                 developer and calendar-month fixed effects. Each release step
+events to PRs opened and reviews written, which agents do                   is incremental on the previous one. We estimate the placebo
+not author, gives the same picture.                                         in a separate regression that replaces the three release terms.
+                                                                            Significance as in Table I.
+TABLE XII: Working time: within-developer effects of AI
+                                                                                  Term                           Releases     Placebo
+adoption on activity-timestamp measures. Count rows are
+                                                                                                                     +
+Poisson (log points); share and span rows are OLS. Base and                       Adopted (β1 )             +0.080    +0.070
+April 2026 columns are means over the estimation sample.                          Accumulated use (β)       +0.024∗∗∗ +0.024∗∗∗
+Significance levels as in Table I.                                                × Sonnet 4.5 (δS )        +0.162+       —
+                                                                                  × Opus 4.5, incr. (δO )   −0.007        —
+ Outcome                  Base Apr 26    Adopt.   +Mo. FE Apr 26 use              × Opus 4.6, incr. (δ46 )  −0.253        —
+                                                                                  × Placebo, Aug 2025 (δP )      —    +0.093
+ Active days / month      14.1    15.2 +0.10∗∗∗ +0.08∗∗∗      +0.13
+ Weekend days / month     0.29    0.59 +0.47∗∗∗  +0.27∗∗      +0.64
+ Off-hours share          0.07    0.11 +0.02∗∗∗ +0.02∗∗∗      +0.03
+ Daily span, hours         4.7     5.6 +0.63∗∗∗ +0.34∗∗∗      +1.10         large as the real releases. The interaction avoids this problem,
+ PRs / month               21.2   43.4 +0.31∗∗∗ +0.14∗∗∗      +0.57         because the month intercepts absorb the ramp and each δ
+ PRs / active day (offset) 1.4     2.5 +0.23∗∗∗  +0.08∗       +0.46         compares AI users with non-users in the same month.
+                                                                                    b) Placebo release: If the gains of AI users grew over
+                                                                            time, the release terms would capture that growth. We there-
+D. Follow-Up Fixes after AI-Authored Pull Requests                          fore replace the three release terms with a single placebo term
+   If lenient review let more defective AI-authored code                    δP Adoptedit Placebot , where Placebot = ⊮[t ≥ Aug 2025],
+through, the authors of AI-authored PRs should more often                   a month with no model launch, and leave every other term
+have to fix it afterward. For each merged post-mandate PR,                  of Eq. 2 unchanged. If AI users’ gains did not grow on their
+we ask whether the same author opened a bug-fix PR (by the                  own, δP should be indistinguishable from zero.
+classification above) in the same repository within 7 or 14                          c) Results: Table XIII reports both models. None of
+days, and compare AI-labeled with other PRs within author                   the release terms is significant at p < 0.05, and they differ
+and month, controlling for size, in a linear probability model.             in sign: AI users gained somewhat more than non-users after
+Because busier authors open more PRs of every kind, we                      Sonnet 4.5 (+0.16, p = 0.06), about the same after Opus 4.5,
+control for the number of non-fix follow-ups and use follow-up              and somewhat less after Opus 4.6 (−0.25, p = 0.16). The
+feature PRs as a placebo outcome that defect-driven rework                  placebo is of similar size to the Sonnet 4.5 term (+0.09,
+should not affect. AI-labeled PRs are followed by a fix 5.3                 p = 0.20). The estimates are imprecise because non-users
+percentage points more often within 7 days (base rate 45.5%)                become rare: in the months after Opus 4.6, only 36 developers
+but also by a feature PR 4.8 points more often (base 58.0%).                had a month without recorded AI use (61 developer-months).
+The fix-minus-placebo difference is 0.3 percentage points                   The test also cannot detect model effects that reached users
+(p = 0.78) at 7 days and 0.6 points (p = 0.63) at 14 days.                  and non-users alike, which the month intercepts absorb. The
+Authors of AI-authored PRs are thus busier afterward, but not               gain from accumulated use is unaffected by the release terms
+disproportionately busy fixing. Without file-level change data              (+0.024 in both models, p < 0.001).
+the link between a PR and a later fix is coarse, so we report
+this result as suggestive.
+
+                        A PPENDIX F
+    M ODEL R ELEASES : AI U SERS VERSUS N ON -U SERS
+   This appendix details the release test of Eq. 2 (Section III-C)
+and its placebo, and reports the estimates (Table XIII).
+           a) Release dates: Each release indicator switches
+on in the first full month after the corresponding launch
+(Section III-A) and stays on thereafter: October 2025 for
+Sonnet 4.5, December 2025 for Opus 4.5, and March 2026 for
+Opus 4.6. The coefficients δS , δO , δ46 are therefore incremen-
+tal steps on the previous one. Entering the release indicators on
+their own, without the interaction with Adoptedit and without
+calendar-month intercepts, would compare months before and
+after each release for all developers at once. Such a design
+cannot separate a release from the company-wide usage ramp,
+and in our data an August 2025 placebo then shows effects as
+
+
+
+                                                                       19
+

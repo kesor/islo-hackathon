@@ -1,0 +1,133 @@
+URL: https://leaddev.com/ai/ai-coding-agents-kill-team-collaboration
+Fetched: 16 December 2026
+
+AI-coding agents kill team collaboration - LeadDev 
+ Skip to content 
+ Search LeadDev.com 
+ Go 
+ Upcoming events 
+ Login Login Register 
+ Knowledge 
+ Newsletters
+ Latest news in your inbox 
+ Panel discussions
+ See all our upcoming events 
+ Videos
+ From our archives 
+ Reports
+ Unique engineering research 
+ For you
+ Find content specific to your role 
+ Management
+ Software quality
+ Communication
+ Culture
+ Hiring
+ Leadership
+ Velocity
+ Career development
+ Metrics
+ Technical direction
+ AI
+ Events 
+ London
+ June 28–29, 2027 
+ LDX3
+ Meetups
+ Browse our upcoming Meetups
+ New York
+ September 15–16, 2026 
+ LDX3
+ Berlin
+ November 9–10, 2026 
+ LeadDev
+ Management 
+ Software quality 
+ Communication 
+ Culture 
+ Hiring 
+ Leadership 
+ Velocity 
+ Career development 
+ Metrics 
+ Technical direction 
+ AI 
+ AI AI-coding agents kill team collaboration 
+ AI-coding agents kill team collaboration
+ Agents code alone. Teams don’t.
+ By
+ Chris Stokel-Walker 
+ July 28, 2026 
+ You have 1 article left to read this month before you need to register a free LeadDev.com account. 
+ Key takeaways: 
+ AI agents aren’t aiding teamwork , they’re isolating individuals : most projects saw almost no collaborative use. 
+ 79% of agentic PRs are reviewed and modified by the same person , no second set of eyes. 
+ Fix requires team-level learning , not solo experimentation , and tracking quality , not just code volume . 
+ AI-coding agents are often cast by their makers as new teammates: tireless colleagues able to pick up tickets, write code, and submit pull requests (PRs) while their human counterparts focus on harder problems. By putting the onus on the agents , engineers can spend more time working together with their colleagues. 
+ However, it seems like it’s not happening, according to an analysis of 25,264 agent-generated PRs across 2,361 popular GitHub repositories. 
+ The median project produced just one or two PRs over three months in 2025. The personnel involved with those PRs was surprisingly insular: in 70% of projects, fewer than one in five contributors took part in an agentic workflow. 
+ What’s more, in 79% of agentic PRs, the same developer both reviewed and modified the AI’s contribution. Just one in eight workflows involved multiple humans. 
+ More like this 
+ AI-generated code sparks production confidence crisis 
+ Chantal Kapani 
+ Your AI agent just blamed the network team. Now what? 
+ Nik Kale 
+ AI-coding agents hamper engagement 
+ The findings suggest that, for all the talk of AI joining engineering teams , adoption remains concentrated among individuals at the edge of existing workflows. 
+ In part, that may be a reflection of how the tools were built. “Software development is not an isolated task, and writing new code was never the hard part,” says Courtney Miller, assistant professor of computer science at George Washington University, who tracks software engineering adoption. 
+ Coding agents are useful tools, but each engineer can make them work with their own methods for prompting and correcting the tools. “You can kind of end up in this situation where you just suddenly have very different processes, even though you started from the same place,” Miller says. 
+ Sarah Wells, a software engineering consultant, has seen developers turn to agents for conversations they might once have had with colleagues. That’s a concern for junior engineers, who may not have the experience to recognize when an agent’s suggestion is wrong. 
+ “I’m worried that they’re not; they can’t make the judgement about whether the agent is making a sensible suggestion,” she says. 
+ Teamwork triumphs over everything 
+ So how can engineering leaders turn individual experimentation into a team capability? 
+ Miller says organizations often provide access to a tool, promise large productivity gains, and then leave individuals to work out how to deliver them. That’s the wrong approach. 
+ “If you internalize that, it’s your responsibility to figure out how to speed up your productivity by 10x using these tools. That’s a you problem,” she says. 
+ Instead, teams need shared spaces for learning such as Q&A channels, short conversations during stand-ups, and demonstrations of their actual systems. “Make it more collaborative and don’t treat it as an individual’s responsibility,” Miller says. “Make it a team development – an evolutionary process.” 
+ Wells has seen organizations use AI-focused hack weeks and showcases to spread what employees learn. However, engineering culture will determine whether people share failed experiments as readily as successful ones. That becomes less likely if managers reward raw usage or treat token consumption as proof of productivity. 
+ “Some of it, I think, is that people started to run before they could walk,” Wells says.  
+ Join the engineering leadership community in person across London , New York , and Berlin in 2027. 
+ Explore 
+  A little collaboration goes a long way 
+ Engineering managers also have to decide where collaboration is genuinely needed. Wells argues teams should keep collaboration around the decisions that matter such as design, architecture, and risk. Knowledge sharing is also likely to move upstream. 
+ “I think code reviews are probably going to stop being the way that you share knowledge,” Wells says. “You’re going to share knowledge at a higher level than the code itself.” 
+ Leaders also have to carefully track whether agent use produces better software, not just more of it. LeadDev has previously reported how code volume and PRs can easily be gamed. Metrics often reveal little about whether code is secure or maintainable – nevermind what happens when it gets merged into production. 
+ As a result, testing and quality assurance have to scale alongside code generation, Miller says, or the agent simply moves the bottleneck into review. 
+ The answer for engineering leaders is to not leave every dev to work it out alone. 
+ Get articles like this in your inbox 
+ Choose your LeadDev newsletters to subscribe to. 
+ LDX3 London 2027 pre-sale is live!
+ Tickets
+ July 28, 2026 
+ Share: 
+ About the author 
+ Chris Stokel-Walker 
+ Chris Stokel-Walker is a freelance journalist based in the UK. 
+ @stokel 
+ Share: 
+ More like this 
+ An engineer’s guide to Model Context Protocol (MCP) 
+ Bridging the gap between APIs and AI agents. 
+ Ivy Si
+ AI coding made us faster. Why did incidents increase? 
+ Faster code. Slower, harder incidents. 
+ Parthiban Rajasekaran
+ The architecture gap your AI agent will expose 
+ Is your architecture ready for AI agents? 
+ Malvika Singh
+ Use of AI has us creating more code than we can review 
+ AI writes the code. Who finds the mistakes? 
+ Chantal Kapani
+ Sponsorship & advertising opportunities 
+ Contribute a talk, workshop or article 
+ Find a meetup 
+ Supported tickets 
+ Newsletter 
+ RSS feed 
+ About LeadDev 
+ Our event advisory boards 
+ Careers 
+ Code of Conduct 
+ Contact Us 
+ © 2026 LeadDev 
+ Data Promise 
+ Terms

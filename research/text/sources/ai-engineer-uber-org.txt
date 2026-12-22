@@ -1,0 +1,59 @@
+URL: https://ai.engineer/orgs/uber
+
+ Uber | AI Engineer Search… / Upcoming Events Past Events Talks Data/MCP Skills About 
+
+ Talks Speakers Topics Organizations Data/MCP/Skills 
+ ← All organizations Transportation and delivery marketplaces
+ Uber
+ Uber runs marketplaces for rides, delivery, and freight. Riders request trips through the app, which matches them with independent drivers. On Uber Eats , customers order meals or groceries from local merchants, and couriers bring the orders to their doors. Uber Freight matches shippers with carriers.
+ Uber began with Garrett Camp’s idea for an iPhone app that could summon a car on demand in San Francisco. Camp began working on the prototype in 2009, and co-founder Travis Kalanick helped bring the service to its San Francisco launch in May 2010 . Dara Khosrowshahi has served as CEO since 2017.
+ Supply and demand can vary from one part of a city to another. To analyze those differences, Uber built H3 , a spatial index it released as open source in 2018. H3 assigns locations to a grid of mostly hexagonal cells at multiple resolutions, so Uber can group ride requests and driver activity by area. For example, Uber can measure supply and demand within each cell to calculate surge pricing.
+ Uber also faced a coordination problem inside its engineering team. Two changes can pass their tests separately and still break the shared codebase when they land together. SubmitQueue builds and tests changes against predicted combinations before merging them. It can run independent changes in parallel and reserve combined testing for changes that affect the same packages. That distinction lets engineers keep submitting small fixes while a much larger change is still being tested.
+
+ At AI Engineer
+ 4 Talks ↗ 8 Speakers ↗ 
+
+ Website
+ www.uber.com ↗ 
+ Topics these talks cover
+ Evals 3 AI security 2 Observability & reliability 2 AI engineering leadership 1 AI platform engineering 1 Coding agents 1 
+
+ 4 talks
+ Newest first 
+ Agentic SDLC at Uber - Building Blocks for Uber’s Software Factory 
+ Uday Kiran Medisetty · Adam Huda 
+ AI Engineer World's Fair 2026 · 18:26
+
+ Building Closed-Loop Evals for a Multimodal Agent at Uber Scale 
+ Soumya Gupta · Jai Chopra 
+ AI Engineer World's Fair 2026 · 21:39
+
+ Building uReview, Uber’s Multi-Agent Code Review Engine — Will Bond & Ameya Ketkar, Uber 
+ Will Bond · Ameya Ketkar 
+ AI Engineer World's Fair 2026 · 15:07
+
+ AI Writes Code Faster Than Uber Can Merge It - Preetam Dwivedi & Manjari Akella, Uber 
+ Preetam Dwivedi · Manjari Akella 
+ · 27:35
+
+ Loading more talks and speakers…
+ Load more talks and speakers now 
+
+ 8 speakers at AIE
+ Affiliations reflect their AIE event listings and recorded appearances, not necessarily current employment.
+
+ Uday Kiran Medisetty Distinguished Engineer Adam Huda Sr Engineering Leader for AI Dev Tools Soumya Gupta ML Engineer Jai Chopra Product Manager 
+
+ Company sources · checked 2026-11-13 H3: Uber’s Hexagonal Hierarchical Spatial Index 
+ Uber Apps, Products, and Offerings 
+ Uber’s Founding 
+ Dara Khosrowshahi | Leadership | Uber 
+ Uber’s engineers on merge queues and large changes 
+ SubmitQueue, Uber's speculative merge queue 
+
+ Conferences
+ AI Engineer Europe 2027 AI Engineer Miami 2027 AI Engineer Code 2026 AI Engineer Europe 2026 AI Engineer Miami 2026 AI Engineer NYC 2026 AI Engineer Paris 2026 AI Engineer Shanghai 2026 AI Engineer Singapore 2026 AI Engineer World's Fair 2026 AI Engineer Code 2025 AI Engineer Paris 2025 AI Engineer Summit 2025 AI Engineer World's Fair 2025 AI Engineer World's Fair 2024 AI Engineer Summit 2023 
+ GitHub Twitter LinkedIn YouTube Code of Conduct Privacy Terms of Service 
+ © 2026 AI Engineer
+
+ 

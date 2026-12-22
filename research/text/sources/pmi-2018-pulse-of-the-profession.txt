@@ -1,0 +1,1560 @@
+                                        2018
+10th Global Project Management Survey
+
+
+
+
+Success in
+Disruptive Times
+Expanding the Value Delivery
+Landscape to Address the High Cost
+of Low Performance
+         Success in Disruptive Times | Expanding the Value Delivery Landscape to Address the High Cost of Low Performance
+
+
+
+
+ABOUT THIS REPORT                  Conducted since 2006, PMI’s Pulse of the Profession® is the premiere global survey of professionals
+                                   who provide project, program, or portfolio management services within global organizations. The
+                                   Pulse charts the major trends for project management now and in the future. It features original
+                                   market research that reports feedback and insights from project, program, and portfolio managers,
+                                   along with an analysis of third-party data.
+
+                                   The 2018 edition of the Pulse highlights feedback and insights from 4,455 project management practitioners,
+                                   447 senior executives, and 800 project management office (PMO) directors from a range of industries, including
+                                   government, information technology (IT), telecom, energy, manufacturing, healthcare, and construction.
+                                   Respondents span the North America; Asia Pacific; Europe, Middle East and Africa (EMEA); and Latin America
+                                   and Caribbean regions.
+
+                                   The analysis in this report and other outputs from this project, also draws on the insights of interviews with
+                                   eight corporate leaders and eight PMO directors.
+
+                                   Industry and regional comparisons are available on PMI.org/Pulse.
+
+
+
+
+                                  5,402                                          PROFESSIONALS SURVEYED
+                                                                                                                                             PULSE OF THE PROFESSION® | 2018
+
+
+
+
+TABLE OF CONTENTS
+
+CEO Letter:
+Delivering Value                           2
+As the world’s leading advocate for the project
+                                                  Top Drivers of
+                                                  Project Success
+                                                  Based on a rigorous statistical analysis,
+                                                                                              6   New Ways to Work                      10
+                                                                                                  As we celebrate our 10th edition of the
+                                                                                                                                                  Turning Ideas
+                                                                                                                                                  Into Reality                           14
+                                                                                                                                                  An organization’s future lies not only in its
+management profession, we know that all           three drivers help organizations save           Pulse, we outline the following new             portfolio of projects, but also in the hands of
+strategic change in organizations happens         millions of dollars.                            ways of working.                                those who bring those projects—and the
+through projects and programs.                                                                                                                    future—to life.
+
+
+
+
+Executive Summary
+Organizations that invest in formal project
+                                           3      Top Driver #1
+                                                  Executive Sponsorship
+                                                                                              6   Insight 1
+                                                                                                  Future of Value
+                                                                                                                                            11    Gig Economy                            18
+                                                                                                                                                  Every organization has to find its ideal
+management drive change more effectively
+and have better results.
+                                                                                                  Delivery                                        balance between having project managers
+                                                                                                                                                  on staff and project managers who serve as
+                                                                                                                                                  contractors.
+
+
+
+
+                                           4                                                  7                                         12                                               19
+Current State
+of Global
+Project Management                                Top Driver #2                                   Insight 2                                       Conclusion
+Explore the current state of project              Controlling Project Scope                       Skill Development
+management.
+
+
+
+
+                                                  Top Driver #3
+                                                  Value Delivery
+                                                                                              8   Insight 3
+                                                                                                  Managing Disruption
+                                                                                                                                        13        Appendix                             20
+                                                  Capabilities
+
+
+
+
+                                                                                                                                                                                                    1
+                                 Success in Disruptive Times | Expanding the Value Delivery Landscape to Address the High Cost of Low Performance
+
+
+
+
+                           WE CAN DELIVER MORE VALUE
+                           9.9% of every dollar is                   Scaled to encompass total           The GDP contributions                Consider the impact saving
+                           wasted due to poor                        global capital investment,          from project-oriented                billions—even trillions—of
+                           project performance—                      around $1 million is wasted         industries are forecasted            dollars could have on
+                           that’s $99 million for                    every 20 seconds—or                 to reach $20.2 trillion              organizations, markets,
+                           every $1 billion invested                 $2 trillion every year              over the next 20 years               and the global economy
+                           (Source: 2018 Pulse of the Profession®)   (Source: Brightline Initative ™)    (Source: 2017-2027 Project
+                                                                                                         Management Job Growth and Talent
+                                                                                                         Gap Report)
+
+
+
+
+                           Too much money is being wasted on poor project performance, for                greater success. In fact, these high-performing companies, those we
+                           many reasons:                                                                  call “champions,” waste 21 times less money than underperforming
+                                                                                                          counterparts. These champions are mastering project management
+“If your organization is        1) Organizations fail to bridge the gap between strategy design           practices. They know, as our research reinforces, that the following
+                                   and delivery.
+ not good at project                                                                                      competencies improve project success:
+                                2) Executives don’t recognize that strategy is delivered
+ management, you’re                through projects.                                                          • Investing in actively engaged executive sponsors
+                                                                                                              • Controlling project scope
+ putting too much at            3) The essential importance of project management as the driver
+                                   of an organization’s strategy isn’t fully realized                         • Growing value delivery capabilities
+ risk in terms of
+                                                                                                          Implementing these top drivers effectively in today’s disruptive
+ ultimately delivering     As the world’s leading advocate for project management, we know that
+                                                                                                          environment can be difficult. But there’s too much at risk if we don’t.
+                           behind every project is an idea. Some organizations want to be more
+ on strategy.”             efficient, while others are trying to increase margins or drive innovation.    Read on to see how champion organizations are using project success
+                           Regardless of the benefits they seek, organizations use projects to            as a competitive advantage to drive their organizations forward.
+ MARK A. LANGLEY,          achieve their objectives. Project managers in those organizations are
+ PMI President and CEO     turning ideas into reality.                                                    Let’s do great things together.
+
+                           In 2006, we began analyzing, studying, and researching the profession
+                           through our Pulse of the Profession® global survey. As the team and I
+                           reviewed the result of this year’s Pulse, we reflected on the changes we       Mark A. Langley
+                           have seen. We continue to be reassured by one constant: When proven            PMI President and CEO
+                           project management practices are employed, organizations experience
+
+
+2
+                                                                                                                    PULSE OF THE PROFESSION® | 2018
+
+
+
+
+EXECUTIVE SUMMARY                                                                                                     PERFORMANCE LEVELS *
+In this world of constant disruptions, having new ideas and envisioning a strategy is essential to every              The traditional measures of scope,
+organization. However, real value and benefits will only be delivered if businesses are able to take                  time, and cost are essential but no
+ideas from paper and translate them into reality. An idea will only ever remain an idea without project               longer sufficient in today’s competitive
+management to bring the idea to fruition.                                                                             environment. The ability of projects to
+                                                                                                                      deliver what they set out to do—the
+Our 2018 Pulse of the Profession® study reinforces that effective project management to implement organiza-           expected business benefits—is what
+tions’ strategy is key, and has a dramatic impact on the bottom line. Organizations that invest in proven project     organizations need. When determining
+management practices continue to experience greater success than their underperforming counterparts.
+                                                                                                                      project success, we analyzed levels of
+                                                                                                                      benefits realization maturity as well as the
+Over the past decade, we have identified a number of global trends to help improve project performance. Since
+                                                                                                                      traditional measures. Through this lens,
+2013, we have seen a 27% decrease in the amount of money organizations are wasting due to poor project
+                                                                                                                      we identified performance levels among
+performance—from 13.5% to 9.9%. Organizations are able to reinvest that savings into other areas—allowing
+them to move faster, produce more, and achieve greater success.                                                       responding organizations:
+
+
+Our findings reinforce that organizations we classify as champions,* are using projects to fuel their success. We          CHAMPIONS:
+see that champions also continue to mature their project talent, project capabilities, and culture. Because of             Organizations with 80% or more of
+this, they have higher project success rates (92% versus 32% of underperform-                                              projects being completed on time, on
+ers), enjoy more successful business outcomes, and waste significantly less         9.9% of every dollar                   budget, meeting business intent, and
+money due to poor project performance—21 times less, or only 1.4% of every                                                 having high benefits realization maturity.
+                                                                                    is wasted due to poor
+dollar wasted versus 29.1% for those who don’t pay attention to their project
+management capability.                                                              project performance
+                                                                                                                           UNDERPERFORMERS:
+                                                                                    The pace and scope of
+In the end, champion organizations ensure their project and program managers                                               Organizations with 60% or fewer
+have the right skills to drive and navigate change in this dynamic environment.     change underscore the                  projects being completed on time, on
+They are bringing about organizational change through projects and programs,        need for excellence in                 budget, meeting business intent, and
+                                                                                                                           having low benefits realization maturity.
+and saving millions of dollars by outperforming their competition.                  project management
+
+
+
+
+                                                                                                                                                                        3
+                                     Success in Disruptive Times | Expanding the Value Delivery Landscape to Address the High Cost of Low Performance
+
+
+
+
+    THE CURRENT STATE OF
+    GLOBAL PROJECT MANAGEMENT
+    In 2006, we began analyzing, studying, and researching the profession through our
+    global survey. This is the current state of global project management.
+
+
+
+
+    Assessing the Value
+                          58%                                                              41%
+                                                                   Bridging Strategy and Value                                      Widespread Use of
+                                                                                                                                                          93%
+    of Project Management:                                         Delivery with the EPMO:                                          Standardized Practices:
+    Only 58% of organizations fully understand the value            Only 41% of organizations with an enterprise-wide               93% of organizations report using standardized project
+    of project management. The importance of fully valuing          project management office (EPMO) report that it is highly       management practices. Embedding consistent
+    project management cannot be emphasized enough;                 aligned to the organization's strategy. The EPMO is a           standardized practices reduces risk and leads to better
+    organizations that undervalue project management as a           centralized function that should operate at a strategic level   outcomes, particularly when the use of these standardized
+    strategic competency for driving change report an               with executives. It should ensure strategic alignment           practices are used throughout the organization. Yet 70%
+    average of 50% more of their projects failing outright.         between business objectives and the projects and programs       limit their use.
+                                                                    that deliver them. This lack of alignment indicates the need
+                                                                    for executives to better recognize the full potential of how
+                                                                    the EPMO can bridge strategy and value delivery.
+
+
+
+
+4
+                                                                                                                                                    PULSE OF THE PROFESSION® | 2018
+
+
+
+
+                          72%
+Relevance of Certification:                                       Expanding Emphasis on
+                                                                                          71%                                Steady Focus on Benefits:
+                                                                                                                                                          1in3
+72% of PMO leaders feel certification is very relevant            Organizational Agility:                                    1 in 3 organizations report high benefits realization
+for mid-career project managers. Certifications typically         71% of organizations report greater agility over the       maturity. A key challenge many companies face is
+require ongoing professional development, allowing                last five years. More and more organizations are           managing projects based only on traditional
+project managers to evolve, enhance, and grow a variety           recognizing that agility—the capability to quickly sense   outputs—such as time, scope, and budget—without
+of skills, including technical, leadership, and digital skills.   and adapt to external and internal changes to deliver      consistently tracking whether they help the
+                                                                  relevant results in a productive and cost-effective        organization achieve its larger strategic goals.
+                                                                  manner—is helping them stay competitive.                   Benefits, tangible and intangible, should be
+                                                                                                                             considered in the equation.
+
+
+
+
+                                                                                                                                                                                     5
+                      Success in Disruptive Times | Expanding the Value Delivery Landscape to Address the High Cost of Low Performance
+
+
+
+
+    TOP DRIVERS OF PROJECT SUCCESS
+    Champion organizations realize the right project, program, and portfolio management practices give them a competitive edge. But there’s
+    always more that can—and should—be done. For the past six years, we have been conducting additional research to determine which factors
+    have the most impact on project success. Based on a rigorous statistical analysis, three things rise to the top when it comes to helping
+    organizations save millions of dollars:
+
+              1. Investing in actively engaged executive sponsors
+              2. Avoiding scope creep or uncontrolled changes to a project’s scope
+              3. Maturing value delivery capabilities
+
+
+
+    1. Invest in Executive Sponsors
+    Support for a project is priceless. Actively engaged executive sponsors help organizations bridge the communica-      Inadequate Sponsor Support is a
+    tions gap between influencers and implementers to significantly increase collaboration and support, boost project     Primary Cause of Project Failure
+    success rates, and reduce risk. Analysis shows that the dominant driver of projects meeting their original goals is
+                                                                                                                               41%
+    an actively engaged sponsor. We see that organizations with a higher percentage of projects with actively engaged
+    executive sponsors (more than 80% of their projects) report 40% more successful projects than those with a lower
+    percentage of projects with sponsors (less than 50% of their projects).
+
+    Effective project sponsors use their influence within an organization to actively overcome challenges by                         17%
+    communicating the project’s alignment to strategy, removing roadblocks, and driving organizational change. With
+    this consistent engagement and support, project momentum will stay steady and success is more likely.
+
+    Executive sponsors who guide a project to fruition are critical to project success. One in four organizations
+    (26%) reports that inadequate sponsor support is the primary cause of failed projects. And, the divide between          41% of Underperformers say
+                                                                                                                            inadequate sponsor support is a
+    underperformers and champions is almost 2.5 times: 41% of underperformers say inadequate sponsor support is             primary cause of their failed projects
+    a primary cause of failure versus only 17% of champions.
+                                                                                                                            17% of Champions say inadequate
+                                                                                                                            sponsor support is a primary cause of
+                                                                                                                            their failed projects
+
+
+
+
+6
+                                                                                                                                                        PULSE OF THE PROFESSION® | 2018
+
+
+
+
+“We know that great project leaders deliver great projects,”          “Part of being a great                A lack of clarity can make it nearly impossible to control scope creep. A continuous require-
+said Tony Meggs, Chief Executive, Infrastructure and                                                        ments improvement process helps by establishing the scope of work to meet customer expec-
+Projects Authority (IPA). “Part of being a great project leader       project leader is being               tations. We see from prior research that the top three reasons for project failure—which are a
+is being an actively engaged sponsor as it helps ensure               an actively engaged                   change in organization’s priorities, a change in project objectives, and erroneous requirements
+stakeholders are aligned and the vision is communicated               sponsor as it helps                   gathering—contribute to uncontrolled scope.
+effectively. In government we recognize this and support
+our sponsors through our world-class Major Projects
+                                                                      ensure stakeholders                   New technologies and systems also impact scope creep. “Everything is moving so fast.” said
+Leadership Academy (MPLA), developed in partnership with              are aligned and the                   Daniel Hébert, Director Project Management Support Organization, Department of National
+Oxford Saïd Business School.”                                         vision is communicated                Defence, Government of Canada. “Between the time we initially identify a requirement
+                                                                      effectively.”                         and the time of first delivery, technology has progressed so quickly that portions of the
+For the sixth year in a row, our research shows that having                                                 initial requirement have been overtaken by new and better systems; but this is sometimes
+actively engaged executive sponsors is the number one top     TONY MEGGS, Chief Executive
+                                                              Infrastructure and Projects Authority (IPA)
+                                                                                                            mistakenly interpreted as scope creep. Things are moving so fast, we need to develop more
+driver of project success. Yet, we also see that not enough                                                 flexible practices that permits requirements to evolve throughout the acquisition process
+projects and programs have assigned executive sponsors in underperforming organizations                     through early and continuous engagement with industry.”
+(42% versus 83% of champions). This situation results in significant losses for organizations
+around the world, but our research shows there are some simple solutions organizations can                  Our findings also suggest that project complexity affects scope creep, and the percentage of
+establish to see results:                                                                                   projects with high complexity is on the rise—from 35% in 2013 to 41% in 2018. Controlling
+                                                                                                            scope in today’s increasingly connected environment also requires effective stakeholder and
+  n Create a culture that supports the relationship between project managers
+                                                                                                            change management, irrespective of the delivery approach.
+		 and executive sponsors
+       n Develop a roadmap, which includes skills and actions, for the executive sponsor
+                                                                                                            With many approaches, every attempt is made to ensure that scope within each sprint is
+       n Provide training to prepare executive sponsors                                                     strictly controlled. In the agile world, the team is making requirements tradeoffs and work is
+                                                                                                            re-scoped at the start of each iteration. “We need to have a collaborative conversation about
+                                                                                                            what’s reasonable versus what’s risky, what’s critical versus what’s convenient,” wrote Jesse
+2. Control Scope                                                                                            Fewell, CST, PMI-ACP, PMP, in PMI’s PM Network.
+Scope creep—the uncontrolled expansion of product or project scope without adjustments to
+                                                                                                            Mr. Fewell, core team member of both the Agile Practice Guide and Software Extension to A
+time, cost, and resources—can happen on any project. It causes money to be wasted, decreases
+                                                                                                            Guide to the Project Management Body of Knowledge (PMBOK® Guide) – Fifth Edition, suggests
+satisfaction, and delays project benefits. Essentially, more work is added than originally
+                                                                                                            offering a dynamic scope option: “You can replace any not-started deliverable with anything
+planned. This work cannot be absorbed without the project missing one or more objectives—or
+                                                                                                            of equal or lesser cost. As long as we stay within our business constraints, we have options.”
+passing up opportunities.
+
+We see that 52% of the projects completed in the past 12 months experienced scope creep or
+uncontrolled changes to the project’s scope, which is a significant increase from 43% reported
+five years ago. Champions report faring better with managing uncontrolled changes; however,
+
+
+
+
+                                                                                                             TOP DRIVERS
+an average of one-third of their projects experience scope creep (33% champions and 69%
+underperformers).
+
+
+
+
+                                                                                                                                                                                                         7
+                      Success in Disruptive Times | Expanding the Value Delivery Landscape to Address the High Cost of Low Performance
+
+
+
+
+    There are a number of ways to control scope, regardless of approach. These include creating
+    awareness of the business benefits, establishing a credible feedback loop with the customer,
+    and taking iterative approaches, allowing for shifts in delivery midstream. These lead to more
+    deliberate shifts in scope based on informed business decisions. Success is greater when teams
+    listen, learn, and are adaptable.
+
+
+    3. Mature Value Delivery Capabilities
+    Value delivery capabilities are the full spectrum of competencies that enable organizations to         Mature Delivery Capabilities Can
+    deliver their projects and programs. Maturing these allows for quick adaptation to changing            Minimize Risks, Controls Costs, and
+    market conditions by balancing efficiency and creativity and promoting continuous improvement.         Increase Value
+    Organizations then have the ability to minimize risks, control costs, and increase value. They make               5%
+    use of all approaches to project delivery—predictive, iterative, incremental, and agile—using the
+    one that fits the needs of the project and the organization.
+
+    However, we see that not many organizations are good at this. Fewer than one in 10 organizations
+    report having very high maturity with their value delivery capabilities. About two in five                     87%
+    organizations report that creating a culture receptive to change, that values project management,
+    and that invests in technology are high priorities. A quarter consider developing skills for project
+    sponsors a priority, and only 31% are prioritizing the development of a comprehensive value
+    delivery capability. Again, we see that champion organizations are making the investment and
+    have high delivery capabilities maturity—87% versus 5% of underperformers.                                5% of Underperformers
+                                                                                                              have high value delivery maturity
+    Further, organizations that develop these capabilities see better project performance (see Figure 1       87% of Champions
+    on the next page). Their goal is to deliver better benefits, adapt to change, and achieve customer-       have high value delivery maturity
+    centricity—all for continuous improvement and better outcomes.
+
+
+
+
+8
+    TOP DRIVERS
+                                                                                                                        PULSE OF THE PROFESSION® | 2018
+
+
+
+
+Successful enterprises are “continually experimenting to learn what works and what doesn’t,” wrote Barry O’Reilly, co-author of
+Lean Enterprise: How High Performance Organizations Innovate at Scale, in PMI’s 2017 Pulse report, The Drivers of Agility. “They
+focus on meeting customer needs by clarifying goals, shortening feedback loops, and measuring progress based on outcomes,
+rather than outputs.”
+
+Figure 1: Value Delivery Capability Maturity Leads to Greater Project Performance
+
+Average percentage of projects completed on time
+ 64%                                                                                                               High Maturity
+ 36%                                                                                                               Low Maturity
+Average percentage of projects completed within budget
+ 67%
+ 43%
+Average percentage of projects that met original goals/business intent
+ 78%
+ 56%
+Average percentage of projects experiencing scope creep
+ 45%
+ 63%
+
+Average percentage of projects deemed failures
+ 12%
+ 21%
+Average percentage of budget lost when a project fails
+ 27%
+ 37%
+
+
+
+
+                                                                              TOP DRIVERS                                                             9
+                       Success in Disruptive Times | Expanding the Value Delivery Landscape to Address the High Cost of Low Performance
+
+
+
+
+     NEW WAYS TO WORK
+     We have been analyzing, studying, and researching the project management profession for decades and have identified a number of
+     trends and practices that yield better project outcomes. Yet, we continue to see organizations lack the key capabilities that lead to
+     greater success. This leads us to ask: If organizations are struggling with the challenges of today, will they be adequately prepared for
+     the disruptive environment of tomorrow?
+
+     This year, as we mark our 10th edition of the Pulse, we have spent a lot of time studying the future
+     and new ways of working. When best practices aren’t enough for our digitally connected world,
+     the ability to retool and retune will become a greater point of differentiation. As a result, we see a
+                                                                                                                 If organizations
+     growing evolution from best practices to next practices that encompass what is likely to come in the        are struggling with
+     next few years.
+                                                                                                                 the challenges of
+     Organizations need to look—and think—forward. They need to consider the challenges that are
+     emerging as project teams blend skills such as design thinking, lean, and agile. Read on to gain an early   today, will they
+     perspective on the trends that are changing the value delivery landscape, how project practitioners
+     are adapting, and how organizations are responding.
+                                                                                                                 be adequately
+     Throughout 2018, we will take a yearlong look at managing the impact of disruptive technologies:
+                                                                                                                 prepared for
+     evolving best practices to next practices. Stay tuned as these in-depth reports focus on the new            the disruptive
+     technologies that are creating challenges for organizations and the growing need for the workforce
+     to be ready to turn these challenges into opportunities.                                                    environment of
+                                                                                                                 tomorrow?
+
+
+
+10
+                                                                                                                   PULSE OF THE PROFESSION® | 2018
+
+
+
+
+Insight 1: The future of value delivery is a spectrum of
+approaches—predictive, iterative, incremental, agile, hybrid,
+and whatever will come next to change how we work.
+  Predictive               Iterative                Incremental           Agile               Hybrid                  Next Practices
+
+
+
+
+Organizations launch new projects every year—and that will likely never change.     Figure 3: Champions Use the Approach
+What is changing are the types of projects that organizations are undertaking and   Best Suited for Them                                                Champions
+the ways in which projects are completed.
+                                                                                    Average percentage of projects using predictive approaches             44%
+Success starts with the right approach to support project delivery. Organizations
+                                                                                    Average percentage of projects using agile approaches                  30%
+will continue to use more than one project management approach and combine
+different techniques to cope with their own distinct challenges. We see from        Average percentage of projects using hybrid approaches                 23%
+the 2018 findings that regardless of the approach that is used—predictive, agile,   Average percentage of projects using “other” approaches                 4%
+or hybrid—organizations that use some type of formal project management
+approach are successfully meeting their goals, within budget and on time (see
+Figure 2). Further, champions are better at choosing the approach that best fits    Respondents report that in the past 12 months, an average of nearly one-half of
+their needs (see Figure 3).                                                         their organization’s projects used predictive approaches, while nearly one in four
+                                                                                    used either hybrid or agile.
+Figure 2: Project Success is Better
+With Formal Project Management                                                      We recognize that organizations are working in new ways—paving the road to
+                                              73%            63%           59%
+                                                                                    what’s next, which includes some combination of now-niche practices such as
+                                                                                    design thinking, cognitive computing systems, machine learning, artificial intel-
+Frequently         Always/often (all 3)
+use predictive,                               58%            48%           43%      ligence (AI), DevOps, and much more. It’s safe to say that new and disruptive
+agile, and                                                                          technologies, natural and man-made disasters, and political and economic fac-
+hybrid             Rarely/never (all 3)                                             tors are impacting daily work and, at times, changing the trajectory of the future.
+approaches                                Met goals/       Within       On time
+                                           intent          budget
+
+
+
+
+                                             NEW WAYS TO WORK                                                                                                       11
+                        Success in Disruptive Times | Expanding the Value Delivery Landscape to Address the High Cost of Low Performance
+
+
+
+
+     Insight 2: Project professionals will broaden their skills and
+     learn in new ways.
+     Change creates projects and opportunities. More projects create more project roles. In fact, according   The PMO directors and executive leaders we interviewed
+     to our Job Growth and Talent Gap report, by 2027, employers will need 87.7 million individuals working   reinforced what we have seen in the research that the role of
+     in project management–oriented roles, increasing the need for skilled and experienced project and        the project manager is expanding to:
+     program managers. Organizations will continue to place a greater focus on project management
+                                                                                                                • Strategic Advisor: plans, executes, and delivers
+     performance improvement to stay competitive and relevant. Champion organizations are already
+     making greater investments in their talent through training, formal processes, defined career paths,       • Innovator: acts as product owner and developer
+     and knowledge transfer (see Figure 4).                                                                     • Communicator: is always clear and concise—no 		
+                                                                                                              		 matter the audience
+     Figure 4: Champions Make Investments in Project Management Talent                                          • Big Thinker: is adaptable, flexible, and emotionally
+                                                                                                              		intelligent
+        Has ongoing project manager training                34%                                      83%        • Versatile Manager: has experience with all 		
+                                                                                                              		 approaches—waterfall, Scrum, agile, lean,
+             Has a formal process to develop                                                                  		 design thinking
+               project manager competency                       19%                                77%
+                                                                                                              How project professionals prefer to acquire those skills will
+                Has a defined career path for                                                                 also change. Demand is increasing for faster, more flexible,
+                           project managers                       16%                             75%
+                                                                                                              and easier-to-learn project management methodologies and
+                                                                                                              approaches. The constantly-changing technical landscape—
+     Has a formal knowledge transfer process                      16%                               81%       from social media, to web-based tools, to learning manage-
+                                                                                                              ment systems—will present tremendous opportunities for
+        Prioritizes the development of project
+                  management technical skills                     13%                               81%       exploration and experimentation. The shift toward on-de-
+                                                                                                              mand, customized, and problem-specific learning will grow.
+        Prioritizes the development of project                                                                Innovations in learning will continue to make it possible for
+                 management leadership skills                     13%                               79%
+                                                                                                              the new worker to learn anything, anytime, and anywhere.
+
+        Prioritizes the development of project
+                   management business skills                      11%                           70%
+
+                                                       Underperformers       Champions
+
+
+
+
+12
+     NEW WAYS TO WORK
+                                                                                                                      PULSE OF THE PROFESSION® | 2018
+
+
+
+
+Insight 3: Organizations will rely on their project professionals
+to take advantage of disruption—not just react to it.
+The dynamic, rapidly changing, complex business environment continues to emphasize the need for                “New technologies require different skill sets
+excellence in project, program, and portfolio management. We see that more than half of champions feel         from a project and program management
+digital transformation will have a major impact on work (see Figure 5). Just over one in four respondents      perspective. Those are new technologies and
+mentioned the ability to learn, understand, apply, and keep up with technology as the most-needed
+                                                                                                               new wordings. It is a new mindset and it is a
+skill for project managers to respond to the impacts of the digital transformation. Other skills include
+                                                                                                               really big game changer from a project and
+communication (22%); leadership and management skills (18%); and change management, adaptability,
+and flexibility (12%). As a result, organizations will recognize the value of project and program managers     program management perspective. We cannot
+who are versatile, experienced, and skilled.                                                                   apply the same mindset we used to have.
+                                                                                                               We need to see really the interconnectivity
+                                                                 Under-                                        between all the components.”
+Figure 5: Impact of Digital Transformation      Champions      performers
+                                                                                                               HANS HARVEY, Head of IS Program and Project Management
+on Work                                                                                                        Bombardier, Inc., a multinational aerospace and transportation company
+
+
+
+Major                                              52%            36%
+                                                                                                               “In order to develop the project management
+Moderate                                           39%            37%
+                                                                                                               skills needed to face digitalization, project
+Limited                                             8%            23%                                          managers need to refresh their knowledge.
+No impact                                           1%             3%                                          The project manager is no longer just a
+                                                                                                               cheerleader in the game. The project manager
+Failure to acquire, train, and retain project managers can have catastrophic consequences. Research tells us   brings strategy, brings customer insights, and
+that skilled, trained, and experienced project managers increase the likelihood of project success, meeting    brings some opposition insights.”
+original goals, and delivering on business intent. As the value of project management to an organization’s
+                                                                                                               CHINTAN OZA, PMO Director
+ability to implement strategy becomes more apparent, project managers will increasingly serve in more          at a major telecommunications company
+high-profile and strategic roles and will be even better positioned to usher their organization through the
+impending disruption.
+
+
+
+
+                                             NEW WAYS TO WORK                                                                                                                           13
+                                                                 Success in Disruptive Times | Expanding the Value Delivery Landscape to Address the High Cost of Low Performance
+
+
+
+
+                                              TURNING IDEAS INTO REALITY
+                                              Due to the speed of change and the fierce market competition, every organization, irrespective of
+                                              industry, is required to adjust much faster today than in the past. To do so, organizations launch
+                                              projects and expect them to deliver results.
+                                              These results can be relayed as the project performance metrics that we track in our Pulse research, including scope,
+                                              schedule, and cost. While most of these variables have remained unchanged over time, more projects are experiencing
+                                              scope creep and are deemed failures as compared to one year ago (see Figure 6).
+
+                                              We believe this can be attributed to changes in how work is being done. New advances in technology are disrupting
+                                              all industries and thereby changing the functional roles and responsibilities of workers. New ways of working are
+                                              emerging, creating the need for new skills.
+
+
+                                              Figure 6: Project Performance Metrics
+
+                                        70%
+
+
+
+                                        60%
+
+
+
+
+      Averagepercentage
+             percentage ofofprojects
+                                                                                                                                      Met original goals/business intent
+
+
+
+
+     Average                 projects
+                                        50%
+                                                                                                                                      Completed within original budget
+                                                                                                                                      Completed on time
+                                        40%
+                                                                                                                                      Experienced scope creep
+                                                                                                                                      Failed projects’ budgets lost
+                                        30%
+                                                                                                                                      Deemed failures
+
+                                        20%
+
+
+
+                                        10%
+                                               2011       2012       2013      2014      2015       2016       2017      2018
+
+
+
+
+14
+                                                                                                                             PULSE OF THE PROFESSION® | 2018
+
+
+
+
+We know an organization’s future lies not only in its portfolio of projects, but also in the hands of those
+who bring those projects—and the future—to life. With the right support from their organizations, project        “A strong project manager
+professionals can take these ideas and turn them into a reality by:
+                                                                                                                 helps a company to define the
+    n Becoming leaders and true business partners in their organizations                                         vision for a project or initiative.
+    n Asking the right questions                                                                                 If they can bring robust project
+    n Delivering the business benefits of the projects they manage                                               management skills it can
+                                                                                                                 make the difference between
+“Project managers play a very important role for each and every company,” said Ted Dosch, CFO, Anixter           a successful project that helps
+International, a global distributor of communication and security products, and wire and cable. “A strong
+project manager helps a company to define the vision for a project or initiative. If they can bring robust
+                                                                                                                 companies to grow and a failed
+project management skills it can make the difference between a successful project that helps companies           project that consumes resources
+to grow and a failed project that consumes resources with no measurable return.”                                 with no measurable return.”
+                                                                                                                  TED DOSCH, CFO
+Chintan Oza, PMP, PMO Director, at a major telecommunications company, added: “Project managers are               Anixter International
+
+no longer just spectators in the game. They are required to gain knowledge in terms of technical skills, in
+terms of strategy, and in terms of customer insights.”
+
+
+
+Navigating New Frontiers
+Success in this new environment requires combining traditional project manage-         longer-range strategic objectives that contribute to value delivery. We rec-
+ment skills with an understanding of today’s marketplace, a deep knowledge of          ognize that these skills include an understanding of the impact of evolving
+the organization’s products and services, and how those products and services          technology on both major internal change projects and external customer
+are being used by customers. We have long advocated for a blend of technical           deliverables.
+skills, leadership skills, and strategic and business management skills—as out-
+lined in the PMI Talent Triangle®.                                                     “We are trying to develop the skill set and arm the project managers,” said
+                                                                                       Jamal Farhat, CIO, BorgWarner, a manufacturer of power train components
+While technical skills are core to project and program management,                     for the automobile industry. “For us, our project managers act not only as
+PMI research tells us they’re not enough in today’s disruptive en-                     implementers, but also as internal consultants. Part of the role they play is
+vironment. Companies are seeking added skills in leadership                            to explore the business case, to determine the economic value being created,
+and business intelligence—competencies that can support                                and to transform proposed technologies into feasible initiatives and projects.”
+
+
+
+
+                                                                                                                                                                         15
+                                              Success in Disruptive Times | Expanding the Value Delivery Landscape to Address the High Cost of Low Performance
+
+
+
+
+     PMO AND EPMO:
+     RESPONDING TO DISRUPTION
+     In today’s marketplace, the project management office
+     (PMO) can be significantly involved in the organization’s
+                                                                                                                                                            It’s important to “understand
+     responses to disruptions and to the opportunities to leverage      Dealing with Disruption
+     exponential technologies. Such technologies may be                                                                                                     the art of the possible and
+                                                                        Implications for project management in this changing environment can be
+     exploited internally, for example, facilitating more efficient
+                                                                        seen in areas like data collection, reporting, monitoring, and information          try to stay at least abreast,
+     ways of getting work done. PMOs are also being leveraged in
+     improving the communication or interactions between the
+                                                                        sharing. Developing digital-era project management skills is important to           if not ahead, of what these
+                                                                        champions (31% versus 15% of underperformers), and we expect to see the             technologies can do.”
+     organization and customers.
+                                                                        focus grow as new technologies emerge.
+                                                                                                                                                            DR. MICHAEL CHUI, Partner
+     Organizations continue to empower the PMO to shift the                                                                                                 McKinsey Global Institute on Projectified with PMI
+     focus from an administrative function to one that manages          To discuss the impacts and opportunities for the project world, Dr. Michael
+     value delivery by keeping stakeholders informed of progress        Chui, a partner at McKinsey Global Institute, was interviewed for a podcast
+     and outcomes, and helping to control costs and improve             on Projectified with PMI. He spoke about the effects of automation, including artificial intelligence
+     quality. This can be seen in 85% of organizations who say          (AI), machine-learning, digitization, and robotics, saying all sectors and regions will be affected. He
+     the PMO establishes and monitors                                   indicated that in more than 60% of the occupations his organization researched, more than 30% of
+     project success metrics.                80% of                     their activities had the potential to be automated by adapting currently demonstrated technologies.
+                                              champions
+     The strategic role of the PMO and                                  Senior leaders we interviewed said the following disruptive trends are already affecting their business:
+     enterprise project management of-        have a PMO
+     fice (EPMO) will continue to be vital,   and 72%                        n Autonomous and self-driving vehicles
+     no matter what they are called. The      indicate there is              n Big data
+     EPMO, referred to as a transforma-                                      n Sustainable development, climate change, and renewable energy
+
+     tion office in some organizations,
+                                              high alignment                 n Customer expectations of speed
+
+     has the ability to support senior        of the EPMO to                 n Data intelligence
+
+     management with strategic initia-        organizational                 n Healthcare reforms
+
+     tives and, according to our research,    strategy                       n Increased competition
+
+     many are doing that. Exponential                                        n Increased government regulations
+
+     technologies, multi-generational workforces with differing              n New technology
+
+     work styles and priorities, and demand for faster delivery have         n Political change
+
+     combined to make the EPMO a dynamic environment of in-
+     creasing importance to the organization. Consider that 80%         When asked how project professionals can prepare themselves to thrive in this emergent landscape,
+     of champions have a PMO and 72% indicate there is high             Dr. Chui said knowledge of these disruptions is crucial. It’s important to “understand the art of the
+     alignment of the EPMO to organizational strategy.                  possible and try to stay at least abreast, if not ahead, of what these technologies can do.”
+
+
+
+
+16
+                                                                                                                      PULSE OF THE PROFESSION® | 2018
+
+
+
+
+                                                                                                 “I think it’s important for project managers
+                                                                                                 to understand and be part of these trends
+                                                                                                 that are going to create the largest amount
+                                                                                                 of demand for project work so that they can
+                                                                                                 participate in it.”
+                                                                                                 JAMAL FARHAT, CIO
+                                                                                                 BorgWarner
+
+
+
+
+Building Skills
+When it comes to responding and reacting in this environment, it’s important for project       underperformers), and 70% strategic and business management
+managers to have more than just technical skills. They will be better equipped to sense        skills (versus 11% of underperformers). Further, four in five
+change when they are well informed about an organization’s strategic objectives and how        respondents report that soft skills, such as communications,
+their projects align. Those who have leadership skills and strong business acumen—and          leadership, and negotiation, are more important today than
+deal well with ambiguity—can lead strategic initiatives that drive change within their         they were just five years ago (See Figure 7).
+organizations.
+
+Having this broad knowledge, said Saravanan Mugund, Associate Director, Cognizant              Figure 7: Change in Importance of Soft Skills
+Technology Solutions Pvt. Ltd., providers of software development, integration, and
+maintenance services, will “be a key tool in the project manager’s toolbox to improve
+delivery practices.”
+                                                                                                                      19%
+Many of the executive leaders we spoke with stressed the importance of creating value for
+the company. “I think it’s important for project managers to understand and be part of the
+technological trends that are going to have the largest influence on demand for project                51%
+work so that they can participate in it,” said BorgWarner’s Farhat. “Their value goes beyond                              31%
+the functional aspect of project management.”
+
+We are confident that organizations will continue to place emphasis on developing project
+leaders. We see that champions are making the investment: 81% prioritize the development
+of technical skills (versus 13% of underperformers), 79% leadership skills (versus 13% of              Much more important today
+                                                                                                       Somewhat more important today
+                                                                                                       Basically unchanged
+
+
+                                                                                                                                                               17
+                  Success in Disruptive Times | Expanding the Value Delivery Landscape to Address the High Cost of Low Performance
+
+
+
+
+     GIG ECONOMY
+     One of the most transformative global economic trends has been
+     the rise of the gig economy. This phrase refers to the prevalence of
+     short-term contracts or freelance work as opposed to permanent jobs.
+     Every organization has to find its ideal balance between having project
+     managers on staff and project managers who serve as contractors.
+
+     In many ways, this trend reflects the growing dominance of projects. Instead of
+     seeing one’s employment as a life-long or even multi-year commitment, many
+     now move smoothly from project to project and from organization to organization.
+
+     We’re seeing this trend play out in this year’s findings. More than two-thirds of
+     organizations report using outsourced or contract project managers (68%). The
+     implication for the profession is the desire to be nimble and prepared to handle
+
+
+
+
+                                                                                                                               68%
+     different types of challenges. Implications for organizations include the need to
+     offer sufficient training and onboarding for these professionals.
+                                                                                                    More than 2/3
+                                                                                                  of organizations
+     What’s most important from a professional-development standpoint is working                      report using
+     in an organization that understands the link between projects and strategy and
+     has a culture that supports project management. That includes emphasizing
+                                                                                                    outsourced or
+     communication, knowledge transfer, and recognizing the need for executive                    contract project
+     sponsors who can help ensure project success.                                                      managers
+
+
+
+
+18
+                                                                                                                PULSE OF THE PROFESSION® | 2018
+
+
+
+
+CONCLUSION
+Few would dispute that we live and work in a complex world. Organizations are facing                       They also recognize the need
+heightened competition and ongoing disruption from exponential technology, market shifts,                  to develop new ways of working.
+and social change. No longer is success driven by any one single factor—it requires multiple               This requires a complete rethinking. Organi-
+factors. Smart organizations understand that proven project management practices lead                      zations are embracing continuous change,
+                                                                                                           based on the capacity to sense and respond
+to greater success and less waste. They give support, stay focused, and deliver results by:                instantly to customer and employee behav-
+                                                                                                           iors. They are evolving their practices to meet
+   Investing in actively engaged executive sponsors                                                        the digital challenges faced by all industries
+                                                                                                           and regions. And, they will continue to rely on
+   Organizations with actively engaged executive sponsors report greater collaboration and mutual          project success as a competitive advantage to
+   support, better project success rates, and experience less risk. Effective project sponsors use their   drive their organizations forward.
+   influence within an organization to actively overcome challenges by communicating the project’s
+   alignment to strategy, removing roadblocks, and driving organizational change.                          They will change the way they approach the
+                                                                                                           job to be done by investing in the capabili-
+   Controlling project scope                                                                               ties outlined in this report—those that are
+                                                                                                           available now—and tying them together with
+   Organizations that control project scope can save money, increase customer satisfaction, and
+                                                                                                           future capabilities in a way that can actually
+   improve their project benefits. They report meeting more of their objectives and profit from future
+                                                                                                           unlock value.
+   opportunities by establishing feedback loops with the customer, and taking iterative approaches,
+   allowing for shifts in delivery midstream.
+                                                                                                           How these organizations execute with these
+                                                                                                           new capabilities will be a part of our focus in
+   Growing value delivery capabilities                                                                     the yearlong look at managing the impact of
+                                                                                                           disruptive technologies. We will delve deeper
+   Organizations with mature capabilities have the ability to minimize risks, control costs, and are
+                                                                                                           into next practices and how new technologies
+   better able to adapt to changing market conditions. They make use of all approaches to project
+                                                                                                           are affecting the project manager, the team,
+   delivery—predictive, iterative, incremental, and agile—using the one that fits the needs of the
+                                                                                                           and the business.
+   project and the organization.
+
+
+
+
+                                                                                                                                                             19
+     PULSE OF THE PROFESSION® 2018           |   APPENDIX
+
+
+
+
+       PULSE OF THE PROFESSION® | 2018
+
+
+
+          APPENDIX
+              TA B L E O F C O N T E N T S
+
+
+       SECTION 1
+       Global Total
+                                        21
+       SECTION 2
+       Senior Executives
+                                        28
+       SECTION 3
+       PMO Directors
+                                        30
+
+
+
+
+20
+                                                                                                          APPENDIX
+                                      Q: Does your organization have a Project Management Office (PMO)?
+                                               Global Total
+
+                                        Yes                                                                         68%
+                                         No                               32%
+
+                                              0%                    20%                   40%                   60%           80%
+
+
+
+
+                                      Q: What type(s) of PMO does your organization have? (Select all that apply)
+
+                                                                  Global Total
+                                              Department-
+                                         specific, regional,                                                        64%
+                                      or divisional PMO(s)
+
+               SECTION 1                  Enterprise-wide
+                                                     PMO                                             49%
+        Survey Results from 4,455
+                                                               0%                20%                40%               60%      80%
+Project Management Practitioners
+                     (global total)
+                                      Q: How would you characterize the alignment of the PMO to the strategy of
+                                         your organization?
+
+                                                                  Global Total
+                                         Alignment of the
+                                             department-
+                                        specific, regional,               37%                              53%               10%
+                                        or divisional PMO
+
+                                           Alignment of
+                                        enterprise-wide
+                                      PMO to strategy of
+                                                                          41%                              48%               11%
+                                           organization
+
+                                                               0%            20%            40%           60%          80%    100%
+
+                                                                  High        Medium           Low
+                                                               Note: Numbers may not sum to 100% due to rounding.
+                                                                                                                                     21
+                                                                              PULSE OF THE PROFESSION® 2018                         |   APPENDIX
+
+
+
+
+Q: Would you consider the PMO to be primarily…                                                                            Q: To what extent does your organization use standardized project
+                                                                                                                             management practices?
+                               Global Total                                                                                                                          Global Total
+            Department-                                                                                                          Standardized practices are used                           23%
+     specific, regional, or                                                                                                   throughout the entire organization
+         divisional PMO
+                                                    56%                                  44%
+                                                                                                                              Standardized practices are used by                                          33%
+                                                                                                                                 most, but not all, departments
+       Enterprise-wide
+     PMO to strategy of                       40%                                  60%                                        Standardized practices are used by                                                37%
+          organization                                                                                                                       some departments
+
+                              0%              20%            40%           60%            80%             100%               Standardized practices are not used            7%
+
+                               Tactical or operations-focused       Business strategy focused                                                                      0%               20%             30%          40%
+
+
+
+                                                                                                Global Total
+                                                                                                                                                                                            77%
+Q: Which of the following roles                 Establish/monitor project success metrics                                                                                                 74%
+   does the PMO fulfill within
+   your organization?                                 Project management standardization                                                                                              73%
+                                                                                                                                                                        61%
+
+                                                      Contribute to the development of core                                                                             61%
+                                                    competencies/organization PM maturity                                                                  51%
+
+                                                                    Program management                                                                         53%
+                                                                                                                                                               53%
+
+                                                                                   Training                                                                51%
+                                                                                                                                             40%
+
+                                                                    Portfolio management                                                                 48%
+                                                                                                                                           39%
+
+                                                                                                                                                     46%
+                                               Management of project resource allocation
+                                                                                                                                                                     59%
+
+                                                                                                                                                     46%
+                                                                Providing project managers
+                                                                                                                                                           52%
+
+                                                             Maintaining focus on benefits                                                         43%
+                                                                                                                                                         48%
+
+                                                                                                                                   32%
+                                              Transitioning completed projects to business
+                                                                                                                                             40%
+
+                                                                                              0%                    20%                    40%                       60%                      80%
+
+                                                                                                EPMOs          Dept/Reg/Div PMOs
+22
+                                                                                                                             APPENDIX
+Q: How often does your organization use each of the following?
+
+                                                                Global Total
+
+                            Project performance measures                  27%                            35%                         24%              10% 3%
+
+                               Risk management practices                 27%                             35%                         25%              11%     3%
+
+                            Change management practices                  26%                             34%                         26%              11%    3%
+
+  Resource management to estimate and allocate resources                 25%                             36%                        24%               12% 4%
+
+                                    Program management                  22%                              37%                       25%            11%        6%
+
+                        Internal/proprietary methodologies             19%                             32%                         27%            11%       7%
+
+                             Project portfolio management             18%                         45%                        27%                14%         9%
+
+      Predictive (traditional/waterfall) project management        15%                            29%                               25%               10%    5%
+
+  Agile/Incremental/Iterative project management practices       8%                33%                             32%                    18%           13%
+
+                     Hybrid project management practices         8%                   24%                           35%                     15%         10%
+
+                       Lean project management practices         7%              22%                        33%                      21%               15%
+
+                                                    Scrum       6%             22%                      29%                         20%           23%
+
+Agile/Incremental/Iterative program management practices        6%             22%                   29%                 22%                      22%
+
+                    Extreme project management practices       5%              15%                 25%               28%                         27%
+
+Agile/Incremental/Iterative portfolio management practices     5%           19%                     27%                     23%                   25%
+
+                                                  PRINCE2       6%        13%                20%                                   58%
+                                                               2%
+                                                              0%                  20%                   40%                 60%             80%               100%
+
+                                                                 Always          Often          Sometimes          Rarely         Never
+                                                              Note: Numbers may not sum to 100% due to rounding.
+
+
+
+
+                                                                                                                                                                     23
+                                                                                PULSE OF THE PROFESSION® 2018       |   APPENDIX
+
+
+
+
+Q: In your estimation, what percentage of the projects completed within your                          Q: Do you believe that your organization fully understands the value of
+   organization in the past 12 months used the following types of approaches?                            project management?
+
+                                                         Global Total                                           Global Total
+                            7%
+                                                            Predictive
+                                                                                                         Yes                                                                         58%
+                    23%                                     Agile                                        No                                                          42%
+                                          47%
+                                                            Hybrid (Agile/Predictive)
+                                                            approaches                                         0%                             20%                    40%                     60%
+                          23%                               Other approaches
+
+
+               Note: Numbers may not sum to 100% due to rounding.                                     Q: How would you characterize the [project/program/portfolio]
+                                                                                                         management maturity of your organization?
+
+                                                                                                                               Global Total
+Q: Does your organization currently have…?                                                                     Project
+                                                                                                          management           13%             26%                  34%             19%     7%
+                                            Global Total % Yes                                               maturity
+        Ongoing training for staff on
+     the use of project management                                                      59%                  Program
+                tools and techniques                                                                      management 10%                 23%                   34%            18%         15%
+                                                                                                             maturity
+          A formal process to mature
+            existing project/portfolio                                    45%                                Portfolio
+              management practices                                                                        management        8%           22%                  32%           20%        18%
+                                                                                                             maturity
+     A formal process for transferring
+     knowledge from one part of the
+     organization to another (known                                            47%
+            as “knowledge transfer”)                                                                                       0%             20%            40%         60%       80%           100%
+
+
+     A formal process for developing                                                                        Very high          Somewhat high          Medium        Somewhat low     Very low
+       project manager competency                                         45%
+                                                                                                         Note: Numbers may not sum to 100% due to rounding.
+
+
+            A defined career path for
+          those engaged in project or                                   43%
+              program management
+
+
+                                         20%                             40%              60%
+
+
+
+24
+                                                                                                                                          APPENDIX
+Q: How would you characterize... ?                                                                             Q: What percentage of all the projects within your organization this year had each
+                                                                                                                  of the following levels of complexity?
+                                   Global Total
+        The alignment of the                                                                                                               Global Total
+  projects you manage to the            26%                       39%                 27%           6% 2%
+strategy of your organization                                                                                          High complexity                                                               41%
+        The maturity of your                                                                                       Medium complexity
+      organization’s program      9%          29%                        39%                15%     8%                                                                                     37%
+         delivery capabilities
+                                                                                                                       Low complexity                               22%
+         Your organization’s
+ benefits realization process     8%          24%                      36%           19%           13%
+               maturity level                                                                                                            0%             10%              20%            30%           40%   50%
+
+               The agility of
+           your organization      8%        20%                   35%              22%         16%
+                                                                                                               Q: Of the projects started in your organization in the past 12 months that were 		
+                                                                                                                  deemed failures, what were the primary causes of those failures? (Select up to 3)
+                                 0%              20%           40%           60%         80%          100%
+                                                                                                                                                          Global Total
+                     Very high        Somewhat high            Medium        Somewhat low         Very low        Change in organization’s priorities                                                         39%
+                  Note: Numbers may not sum to 100% due to rounding.
+                                                                                                                       Change in project objectives                                                          37%
+                                                                                                                 Inaccurate requirements gathering                                                          35%
+                                                                                                                           Inadequate vision or goal                                                29%
+Q: In your estimation, what percentage of the projects completed within your                                                         for the project
+   organization in the past 12 months…?                                                                           Inadequate/poor communication                                                     29%
+                                                                                                                      Opportunities and risks were                                                  29%
+                                             Global Total                                                                               not defined
+   Successfully met the original goals                                                                                    Inaccurate cost estimates                                                 28%
+    and business intent of the project                                                         69%
+                                                                                                                         Poor change management                                                     28%
+  Included project sponsors who were                                                                                   Inadequate sponsor support                                             26%
+     actively supportive of the project                                                    62%
+                                                                                                                              Resource dependency                                             26%
+  Finished within their initial budgets                                            57%                                Inaccurate task time estimate                                         25%
+
+         Finished within their initially                                                                            Inexperienced project manager                                    22%
+                     scheduled times                                           52%
+                                                                                                                            Limited/taxed resources                               21%
+   Experienced scope creep or uncon-                                                                               Inadequate resource forecasting
+trolled changes to the project’s scope                                         52%                                                                                              18%
+                                                                                                                     Team member procrastination                          13%
+             Project budget lost when
+                        a project fails                       32%                                                                  Task dependency                       12%
+                                                                                                                                              Other                 10%
+                Were deemed failures         15%
+                                                                                                                                                        0%                     20%                30%        40%
+                                           10%                   30%               50%                   70%
+                                                                                                                                                                                                                  25
+                                                                                      PULSE OF THE PROFESSION® 2018             |   APPENDIX
+
+
+
+
+Q: How high a priority is each of the following within your organization?                                       Q: How high a priority is each of the following within your organization?
+                                      Global Total                                                                                                 Global Total
+  Development of talent
+      with the necessary                                                                                           Investing in technology to
+                                       13%            28%                    35%              15%    9%         better enable project success      13%            27%                       32%           17%     10%
+   technical skills for the
+ management of projects
+
+  Development of talent                                                                                          Creating a culture receptive
+      with the necessary                                                                                            to organizational change       12%            28%                       32%         18%       10%
+  leadership skills for the            13%            26%                    34%              18%    9%
+ management of projects
+
+
+  Development of talent                                                                                               Creating a culture that
+                                                                                                                 values project management         11%            26%                  32%             20%        11%
+     with the necessary
+   business skills for the            10%            24%                   37%               20%     10%
+ management of projects
+                                                                                                                       Developing strategy
+                                   0%              20%            40%          60%           80%      100%      implementation skills among       10%          26%                      34%            20%        10%
+                                                                                                                                 executives
+                         Very high         Somewhat high           Medium        Somewhat low       Very low
+                      Note: Numbers may not sum to 100% due to rounding.                                        Developing a comprehensive
+                                                                                                                 program delivery capability
+                                                                                                                       that allows for quick 10%             21%                      33%            22%        14%
+                                                                                                                     adaptation to changing
+                                                                                                                         market conditions
+
+Q: How has the organizational agility of your organization changed over the
+                                                                                                                    Development of skills for
+   last five years?                                                                                                      executive sponsors       7%       20%                  33%                 24%          15%
+                                                                                                                                 of projects
+          Global Total
+                                                                                                                                                0%             20%             40%           60%       80%          100%
+             19%                                       52%                                 20%      6%     3%
+                                                                                                                                    Very high        Somewhat high            Medium          Somewhat low      Very low
+                                                                                                                                 Note: Numbers may not sum to 100% due to rounding.
+     0%                   20%                   40%                  60%               80%            100%
+
+                It has become much greater                   It has become slightly less
+                It has become slightly greater               It has become much less
+                It has not changed
+
+             Note: Numbers may not sum to 100% due to rounding.
+
+
+
+
+26
+                                                                                                                                                     APPENDIX
+Q: Region of responding organizations                                                                      Q: Please select the term that best describes the primary focus of your organization.
+                     Global Total                                                                                                               Global Total
+North America                                                                               48%               Information Technology                                                                                      17%
+                                                                                                                      Financial Services                                                  10%
+          EMEA                                              24%
+                                                                                                                            Government                                               8%
+    Asia Pacific                                     20%                                                                 Manufacturing                                               8%
+ Latin America                      8%                                                                                             Energy                                       7%
+                                                                                                                              Healthcare                                        7%
+                   0%             10%            20%             30%           40%          50%
+                                                                                                                           Construction                                         7%
+                   Note: Numbers may not sum to 100% due to rounding.
+                                                                                                                                 Telecom                                   6%
+                                                                                                                              Consulting                             4%
+Q: Which of these includes the total annual revenue of                                                                      Automotive                          3%
+   your organization (US$)?                                                                                                     Aerospace                       3%
+                                                                                                  Transportation / Logistics / Distribution                     3%
+                             Global Total
+                                                                                                                    Training/Education                     2%
+    $5 billion or more                                                                     28%
+                                                                                                                        Pharmaceutical                     2%
+     $1–$4.999 billion                                             17%
+                                                                                                                                    Retail                 2%
+   $500–$999 million                           9%
+   $250–$499 million                                                                                                Food and Beverage                 1%
+                                              8%
+    $50–$249 million                                                                                                               Mining             1%
+                                                             14%
+ Less than $50 million                                                                                                              Legal       <1%
+                                                                                    24%
+                                                                                                                                   Other                                                   10%
+                           0%                    10%                    20%                30%                                                0%                     5%                   10%              15%              20%
+                                                                                                                                              Note: Numbers may not sum to 100% due to rounding.
+
+Q: What has caused the increase in your organization’s level of agility 		
+   over the past five years?                                                                               Q: To what extent is the digital transformation of the last, say, five years impacting
+                             Global Total                                                                     your work?
+    Desire to innovate                                                                52%                        Global Total
+  Leadership mandate                                                                 50%
+   Changing customer                                                                                                         38%                                          39%                            14%          2%
+              demands                                                           49%
+ Skills and expertise of                                                                                      0%                   20%                   40%                  60%                  80%             100%
+  project professionals                                                       43%
+       Type of projects                                                 39%                                       Major impact         Moderate impact               Limited impact        No significant impact
+
+                   Other            6%
+
+                           0%                  20%                      40%                60%
+                                                                                                                                                                                                                                27
+                             PULSE OF THE PROFESSION® 2018                          |     APPENDIX
+
+
+
+
+                              Q: How would you rate your organization’s success in performing the following activities over the
+                                 last three years?
+                                                                                        Senior Executives
+                                Formulating strategy appropriate for changing
+                                                           market conditions                       43%                                      50%                    7% 1% 1%
+
+                                  Successfully executing initiatives/projects in                  39%                                    46%                      13% 1%1%
+                                              order to deliver strategic results
+                                       Prioritizing and funding the appropriate
+                                                             initiatives/projects                 33%                                    52%                      15%     1%
+
+                                     Feeding lessons from successful strategy
+                               implementation back into strategy formulation                     31%                                50%                          15% 4%
+
+                                        Feeding lessons from failed strategy
+                               implementation back into strategy formulation                 23%                           45%                           25%           5% 1%
+
+                                                                                    0%               20%              40%                60%            80%             100%
+                                       Excellent     Good        Fair     Somewhat poor             Poor
+      SECTION 2
+                                                                                                            Note: Numbers may not sum to 100% due to rounding.
+
+
+
+
+      Survey Results from
+                              Q: Compared with peer companies, how would you rank your organization on each of the following?
+     447 Senior Executives
+                                                                                        Senior Executives
+
+                                                         Financial performance                  35%                               46%                            17% 2%1%
+
+                                                          Strategy formulation                  33%                               44%                            20% 3%
+
+                                                Project/Portfolio management                    32%                               43%                            21% 3%
+
+                                         Execution of the formulated strategy                   34%                               43%                            20%    2%
+
+                               Realizing the expected benefits of the intiatives              27%                              49%                          21%         2%1%
+                                            undertaken to implement strategy
+
+                                                         Organizational agility               31%                               41%                       23%          4% 1%
+
+                                                                                    0%               20%              40%                60%            80%             100%
+                                                                                    Note: Numbers may not sum to 100% due to rounding.
+
+
+                                        Well above average        Somewhat above average             Average        Somewhat below average             Well below average
+
+28
+                                                                                                                                                          APPENDIX
+Q: Where in your organization does responsibility lie for managing the                                                  Q: How high a priority is each of the following within your organization?
+   implementation of strategy through high-priority initiatives and projects?
+                                                                                                                                                                     Senior Executives
+                                             Senior executives
+                                                                                                                              Developing a comprehensive
+                                                                                                                           program delivery capability that
+ The CEO and/or other members of                                                                                             allows for quick adaptation to                   37%                       37%                    19% 6% 1%
+      the C-suite manage it directly                                                                  34%                      changing market conditions
+
+    Responsibility for management                                                                                                  Investing in technology to
+          varies depending on the                                                         20%                                   better enable project success                  41%                           39%               16% 4% 1%
+                                                                                                                                                                                                                                       4%
+          specific field of strategy
+                                                                                                                                         Developing strategy
+             A strategic management                                                                                                     implementation skills
+                functional group/role                                              19%                                                                                       35%                        40%                19%       6% 2%
+                                                                                                                                           among executives
+     An organization-wide project
+    management office responsible                                                  13%                                           Creating a culture receptive
+        for projects and programs                                                                                                   to organizational change                30%                        44%                     21%    5%
+       A series of distributed project
+   management offices responsible                            14%                                                                        Development of skills
+  for different functions that report                                                                                                  for executive sponsors               33%                        38%                 20%       7% 3%
+            up to a central authority                                                                                                              of projects
+                                   Other    0%
+                                                                                                                                Creating a culture that values
+                                                                                                                                        project management                  32%                         38%                23%       6% 2%
+                                           0%               10%              20%                30%         40%
+                                           Note: Numbers may not sum to 100% due to rounding.                                                                      0%           20%              40%         60%          80%         100%
+
+                                                                                                                                               Very high        Somewhat high            Medium          Somewhat low            Very low
+                                                                                                                                            Note: Numbers may not sum to 100% due to rounding.
+
+
+
+Q: Do you believe that your organization fully understands the value                                        Firmographics
+   of project management?                                                                                   Region                                                Revenue of respondent’s division or subsidiary (US$)
+                                                                                                            Senior Executives                                     Senior Executives
+               Senior executives
+
+       Yes                                                                                                                                                           $5 billion or more                                                38%
+                                                                   87%                                                   11%
+                                                                                                                                                                     $1–$4.999 billion                                    26%
+       No      13%                                                                                                               11%
+                                                                                                             78%                                                   $500–$999 million                                     23%
+
+             0%          20%           40%            60%           80%            100%                                                                            $250–$499 million                         13%
+
+                                                                                                                                                                     $50–$249 million            1%
+
+                                                                                                              North America         Asia Pacific      EMEA                                 0%          10%         20%         30%     40%
+
+                                                                                                                                                                                                                                        29
+                               PULSE OF THE PROFESSION® 2018                           |   APPENDIX
+
+
+
+
+                                Q: How would you rate your organization’s success in performing the following activities over the
+                                   last three years?
+                                                                                           PMO Directors
+                                    Formulating strategy appropriate for changing
+                                                               market conditions            13%                 46%                               29%             9% 5%
+
+                                          Prioritizing and funding the appropriate
+                                                                initiatives/projects        12%                 43%                            29%              13% 3%
+
+                                      Successfully executing initiatives/projects in        13%                 43%                              32%              9% 3%
+                                                  order to deliver strategic results
+
+                                         Feeding lessons from successful strategy
+                                   implementation back into strategy formulation           8%          30%                      34%                     19%          10%
+
+                                            Feeding lessons from failed strategy
+                                   implementation back into strategy formulation           6%        28%                      33%                     21%           11%
+
+                                                                                       0%               20%           40%              60%              80%               100%
+                                                        Excellent      Good       Fair          Somewhat poor    Poor       Note: Numbers may not sum to 100% due to rounding.
+
+          SECTION 3
+              Survey Results
+                                Q: How important will improving the various aspects of strategy implementation be to the competitiveness
+     from 800 PMO Directors        of your organization over the next three years?
+                                                                                           PMO Directors
+                                      Successfully executing initiatives/projects in
+                                                  order to deliver strategic results                   44%                                  45%                      9% 1%
+
+                                    Formulating strategy appropriate for changing
+                                                               market conditions                        39%                               47%                     12%        2%
+
+                                          Prioritizing and funding the appropriate
+                                                                initiatives/projects                   36%                                 51%                     11%       1%
+                                            Feeding lessons from failed strategy
+                                   implementation back into strategy formulation                  29%                            53%                            16% 2% 1%
+
+                                         Feeding lessons from successful strategy
+                                   implementation back into strategy formulation                 22%                          55%                             20% 2% 1%
+
+                                                                                       0%               20%           40%              60%              80%               100%
+
+                                                        Essential     Very Important            Somewhat important     Minimally important            Not important at all
+                                                                                                                            Note: Numbers may not sum to 100% due to rounding.
+
+
+30
+                                                                                                            APPENDIX
+Q: Where in your organization does responsibility lie for managing the implementation of strategy        Firmographics
+   through high-priority initiatives and projects?
+                                                                                                          Region
+                                            PMO Directors                                                 PMO Directors
+
+  The CEO and/or other members of
+       the C-suite manage it directly                                                       37%
+                                                                                                                                                      North America
+                                                                                                                             24%
+     Responsibility for management
+           varies depending on the                                17%                                                                                 EMEA
+           specific field of strategy                                                                     53%
+                                                                                                                                16%                   Asia Pacific
+            A strategic management
+               functional group/role                                    20%                                                8%                         Latin America
+      An organization-wide project
+     management office responsible                                17%                                     Note: Numbers may not sum to 100% due to rounding.
+         for projects and programs
+
+        A series of distributed project
+    management offices responsible                    8%
+   for different functions that report
+             up to a central authority                                                                   Organization’s revenue (US$)
+                                                                                                         PMO Directors
+                                Other       1%
+
+                                           0%               10%          20%          30%         40%      $5 billion or more                                          22%
+
+                                                                                                            $1–$4.999 billion                                    19%
+
+
+                                                                                                         $500–$999 million                     8%
+
+
+Q: Do you believe that your organization fully understands the value of project management?               $250–$499 million                    8%
+
+
+                                          PMO Directors                                                    $50–$249 million                               14%
+
+                                Yes                                             56%                     Less than $50 million                                                 28%
+
+
+                                No                                        44%                                                    0%             10%             20%          30%
+
+                                      0%                    20%          40%           60%
+
+
+
+
+                                                                                                                                                                                    31
+                                                                           PULSE OF THE PROFESSION® 2018                                |   APPENDIX
+
+
+
+
+Q: How high a priority is each of the following within your organization?
+
+                                                                      PMO Directors
+
+                       Development of talent with the necessary
+                 leadership skills for the management of projects         18%                      30%                            31%                 14%     7%
+
+                                   Creating a culture that values
+                                           project management             16%                     27%                          33%                   17%      8%
+
+                      Development of talent with the necessary
+                  technical skills for the management of projects         15%                        35%                             30%              13%     8%
+
+                                  Creating a culture receptive to
+                                          organizational change           14%                   29%                            34%                   14%      9%
+
+                                Investing in technology to better
+                                           enable project success         14%                   29%                            31%                   17%     10%
+
+                       Development of talent with the necessary          13%                   30%                             32%                   17%      8%
+                   business skills for the management of projects
+
+                            Developing strategy implementation
+                                         skills among executives      10%                 28%                              34%                    20%         8%
+
+     Developing a comprehensive program delivery capability that
+       allows for quick adaptation to changing market conditions         9%            23%                               35%                   20%           13%
+
+                              Development of skills for executive
+                                           sponsors of projects       8%            20%                           36%                       23%             14%
+
+                                                                    0%                 20%                  40%                60%             80%            100%
+
+                                                                       Very high        Somewhat high            Medium         Somewhat low      Very low
+                                                                    Note: Numbers may not sum to 100% due to rounding.
+
+
+
+
+32
+                                           Success in Disruptive Times | Expanding the Value Delivery Landscape to Address the High Cost of Low Performance
+     Beijing
+     Bengaluru
+     Brussels
+     Buenos Aires
+     Dubai
+     Dundalk
+     London
+     Mumbai
+     New Delhi
+     Philadelphia
+     Rio de Janeiro
+     São Paulo
+     Shanghai
+     Shenzhen
+     Singapore
+     Sydney
+     Washington, D.C.
+
+
+
+
+     Making project management indispensable for business results.®
+
+     PMI.org | pulse@pmi.org |               #PMIpulse
+
+
+
+
+     Project Management Institute
+     Global Headquarters
+     14 Campus Blvd | Newtown Square, PA 19073-3299 USA
+     Tel: +1 610 356 4600 | Fax: +1 610 356 4647
+     Email: customercare@pmi.org                                                                              ©2018 Project Management Institute. All rights reserved. “PMI”, the PMI logo, “Making project management
+                                                                                                          indispensable for business results.” and “Pulse of the Profession” are marks of Project Management Institute, Inc.
+34
+                                                                                                                                For a comprehensive list of PMI marks, contact the PMI Legal Department. BRA-053-2018
+

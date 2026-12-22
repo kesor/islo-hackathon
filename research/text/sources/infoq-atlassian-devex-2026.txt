@@ -1,0 +1,300 @@
+URL: https://www.infoq.com/news/2026/10/atlassian-devex-2026/
+Fetched: 16 December 2026
+
+Developers Reporting Double-Digit Weekly Time Savings from AI Fell from 68% to 26% - InfoQ 
+ BT 
+ InfoQ Software Architects' Newsletter 
+ A monthly overview of things you need to know as an architect or aspiring architect. 
+ View an example 
+ Enter your e-mail address 
+ Select your country 
+ Select a country 
+ I consent to InfoQ.com handling my data as explained in this Privacy Notice . 
+ We protect your privacy. 
+ Close 
+ Toggle Navigation 
+ Facilitating the Spread of Knowledge and Innovation in Professional Software Development
+ English edition 
+ English edition 
+ Chinese edition 
+ Japanese edition 
+ French edition 
+ Write for InfoQ
+ Search 
+ Register 
+ Sign in 
+ Unlock the full InfoQ experience 
+ Unlock the full InfoQ experience by logging in! Stay updated with your favorite authors and topics, engage with content, and download exclusive resources. 
+ Log In 
+ or 
+ Don't have an InfoQ account? 
+ Register 
+ Stay updated on topics and peers that matter to you Receive instant alerts on the latest insights and trends. 
+ Quickly access free resources for continuous learning Minibooks, videos with transcripts, and training materials. 
+ Save articles and read at anytime Bookmark articles to read whenever youre ready. 
+ Logo - Back to homepage
+ News 
+ Articles 
+ Presentations 
+ Podcasts 
+ Guides 
+ Topics 
+ Development 
+ Java 
+ Kotlin 
+ .Net 
+ C# 
+ Swift 
+ Go 
+ Rust 
+ JavaScript 
+ Featured in Development 
+ Venkat Subramaniam on Accountability And Why Paradigms Still Matter Even When the AI Writes the Code 
+ In this episode, software design expert, author, and speaker Venkat Subramaniam emphasises that while AI tools can assist with code generation, developers remain fully accountable for system reliability, correctness, and architectural integrity. 
+ All in development 
+ Architecture & Design 
+ Architecture 
+ Enterprise Architecture 
+ Scalability/Performance 
+ Design 
+ Case Studies 
+ Microservices 
+ Service Mesh 
+ Patterns 
+ Security 
+ Featured in Architecture & Design 
+ Engineering Trust into AI-Led Modernization: Evidence-Based Analysis, Explicit Standards and Bounded Agent Loops 
+ Generating code faster doesn't make it trustworthy. Reliability in AI-led legacy modernization requires pairing evidence-based architecture analysis and explicit standards with deterministic controls. Through a real-world ORM migration case study, this article details how AST parsers, automated test gates, circuit breakers, and file-by-file rollback loops keep AI agents predictable. 
+ All in architecture-design 
+ AI Infrastructure 
+ Big Data 
+ Machine Learning 
+ NoSQL 
+ Database 
+ Data Analytics 
+ Streaming 
+ Featured in AI, ML & Data Engineering 
+ Reliable Retrieval for Production AI Systems 
+ Lan Chu explains how to build production-grade enterprise RAG systems beyond simple prototypes. Drawing from real-world deployments at Rabobank, she discusses replacing naive OCR with agentic multimodal parsing, encoding non-textual temporal signals to prevent outdated retrieval, utilizing bootstrap statistical evals, and establishing continuous observability to survive strict banking governance. 
+ All in ai-ml-data-eng 
+ Culture & Methods 
+ Agile 
+ Diversity 
+ Leadership 
+ Lean/Kanban 
+ Personal Growth 
+ Scrum 
+ Sociocracy 
+ Software Craftmanship 
+ Team Collaboration 
+ Testing 
+ UX 
+ Featured in Culture & Methods 
+ The Hidden Power of Boring Problems 
+ Yinka Omole discusses why predictions of programming's demise miss the mark. Drawing lessons from Postgres, WhatsApp, and Netscape, he explains how senior engineers and architects can leverage innovation tokens, resist hype-driven rewrites, and invest in durable problem layers - like state machines and idempotency - that compound career leverage and technical resilience across shifting paradigms. 
+ All in culture-methods 
+ DevOps 
+ Infrastructure 
+ Continuous Delivery 
+ Automation 
+ Containers 
+ Cloud 
+ Observability 
+ Featured in DevOps 
+ AI-Assisted Software Delivery: from Code to Production 
+ The panelists explore how engineering teams adapt delivery architectures, pipelines, security, and governance for AI-assisted development. They share practical strategies for verifying AI-generated code, solving testing and deployment bottlenecks, maintaining human oversight, and measuring AI’s true impact on software velocity, quality, reliability, and operational cost. 
+ All in devops 
+ Events 
+ Helpful links 
+ About InfoQ
+ InfoQ Editors
+ Write for InfoQ
+ About C4Media
+ Diversity 
+ Choose your language 
+ En 
+ 中文 
+ 日本 
+ Fr 
+ Jan 12, 2027 
+ High-Performing Teams Certification 
+ Compare team design, delivery flow, AI roles, and metrics with experienced practitioners. Online. Register Now. 
+ Jan 21, 2027 
+ AI Engineering Certification 
+ Work through your production AI decisions with senior engineers from other companies. Apply their perspectives to challenges from your own work. Online. Register Now. 
+ Jan 22, 2027 
+ AI Engineering Certification 
+ Building RAG pipelines or AI agents? Work through retrieval, context, evals, and reliability decisions with experienced practitioners. Online. Register Now. 
+ Jan 22, 2027 
+ Architect Certification 
+ Distributed systems, decentralized decisions, platform engineering, and AI architecture. Online. Register Now. 
+ Dec 15-16, 2026 
+ QCon AI New York 
+ Production AI across agents, context, evals, security, and infrastructure, from the senior engineers building it. Register. 
+ Apr 13-16, 2027 
+ QCon London 
+ What early-adopter teams have proven in production, across 15 engineering tracks. Register. Early bird ends Jan 12. 
+ Jul 8-9, 2027 
+ QCon AI Boston 
+ Learn from the decisions and trade-offs behind AI systems already running in production. Register. Early bird ends Jan 12. 
+ InfoQ Homepage 
+ News 
+ Developers Reporting Double-Digit Weekly Time Savings from AI Fell from 68% to 26% 
+ Development
+ Developers Reporting Double-Digit Weekly Time Savings from AI Fell from 68% to 26%
+ Oct 27, 2026 
+ 3
+ min read
+ by 
+ Steef-Jan Wiggers 
+ Follow us on 
+ Youtube 232K Followers 
+ Linkedin 26K Followers 
+ Instagram New 
+ RSS 19K Readers 
+ X 57.1k Followers 
+ Facebook 21K Likes 
+ Bluesky New 
+ Listen to this article -  0:00 
+ Audio ready to play 
+ Your browser does not support the audio element.
+ 0:00 
+ 0:00 
+ Normal 1.25x 1.5x 
+ Like 
+ Reading list 
+ The share of developers reporting ten or more hours saved each week through AI fell from 68% to 26% in a year, according to Atlassian's State of Developer Experience 2026 . Adoption over the same period became close to universal, with 95% of developers and 96% of engineering leaders saying their organization actively uses AI in engineering. 
+ The report draws on 1,155 individual contributors and 405 engineering leaders surveyed during 2026. Atlassian is unusually direct about what that means, stating that its findings "reflect self-reported experience and perception, not system-level telemetry such as deployment frequency, cycle time, or revenue impact," and that associations in the data "should not be interpreted as causal proof." Taroon Mandhana, Atlassian's CTO for AI and Teamwork, summarised the shift as one where "the bottleneck has moved to managing AI's work." 
+ Eighty-seven percent of developers say AI helps them ship faster and 80% say it helps them deliver more without longer hours, but only 28% report noticeably less friction than before AI. Half report about the same amount, which the report describes as friction "of a different type than before AI." 
+ Part of that difference is the AI work itself: 49% of developers now spend four or more hours a week managing AI tools, 65% say they spend time correcting AI output that missed the original intent, and both figures run higher among engineering leaders, at 57% and 72%. Twenty-nine percent name reviewing or managing AI-generated code as a source of friction outright. 
+ The friction list below AI has barely moved in three years. Finding information leads at 51%, followed by meetings at 50%, context switching at 45% and technical debt at 44%; finding information also topped the 2025 list and placed second in 2024. Coding has never appeared on it. 
+ Sixty percent of developers say AI use is treated as a productivity signal in their organization, 41% say they sometimes use AI more than necessary because they feel expected to, and only 42% of leaders say they have the right metrics to separate real gains from activity. Those three figures are where the report is most pointed, and where the discussion under Mandhana's post concentrated. Shan Huang, who builds production AI agents for enterprise workflows, connected two of them: 
+ If people are using AI more than necessary because they feel expected to, part of that 49% spending 4+ hours a week managing AI output is not a tooling problem, it is a metric problem. Call it performative throughput: the usage gets counted as productivity, and the cleanup lands on somebody else’s calendar. 
+ Taylor Johnson of Athena Intelligence proposed a replacement in one line: 
+ AI activity is not impact; measure accepted work, not usage. 
+ Organizations with a stated position are rare and appear to fare better. Seventeen percent of developers and 23% of leaders report a clear, actively implemented AI strategy across the software delivery lifecycle, and among developers who do, 41% report noticeably less friction than before AI, against 22% of those describing an inconsistent or poorly communicated strategy. Andrew Boyagi, Atlassian's head of DevOps evangelism, calls that gap the differentiator, though the report itself cautions that the association is not causal. One trend, meanwhile, has run the same way for three years: the share of developers saying leadership does not fully understand the challenges they face was 44% in 2024, 63% in 2025, and 66% in 2026. 
+ The headline figure carries caveats of its own. This is vendor research from a company selling developer tooling, arriving at a conclusion that favors formalizing AI delivery; the comparison base shrank from 3,500 developers and managers across six countries in 2025 to 1,560 respondents this year; and neither edition publishes fieldwork dates. Self-reported hours are also soft in both directions, which commenter Harshit Jain raised directly: is the drop about review load, or about higher expectations? The report does not separate them. 
+ Cam Turner, a designer and former AWS staffer, put the practical question that neither the report nor the thread answered: "68 to 26 in a year says the work moved from making to reviewing. Is anyone designing the review step yet, or are teams just absorbing it?" 
+ About the Author 
+ Steef-Jan Wiggers 
+ Show more Show less 
+ Rate this Article 
+ Adoption 
+ Style 
+ Author Contacted 
+ This content is in the Artificial Intelligence topic
+ Related Topics: 
+ Development 
+ Architecture & Design 
+ Culture & Methods 
+ DevOps 
+ AI, ML & Data Engineering 
+ Software Development Lifecycle 
+ Atlassian 
+ Agents 
+ Developer Experience 
+ Software Development 
+ Artificial Intelligence 
+ Related Editorial 
+ Related Sponsors 
+ Popular across InfoQ 
+ Anthropic Urges Developers to Strip Outdated Structure from Agent Harnesses
+ Architecture as Code for the Agentic AI Era: Lessons from FINOS CALM
+ LinkedIn Runs Self-Managed Kubernetes Across 500,000 Bare-Metal Servers
+ AWS Open-Sources Tokenomics Framework to Control AI Agent Costs
+ How Software Developers Can Invest in Fundamentals to Grow and Remain Effective
+ Venkat Subramaniam on Accountability And Why Paradigms Still Matter Even When the AI Writes the Code
+ Related Content 
+ The InfoQ Newsletter 
+ A round-up of last week’s content on InfoQ sent out every Tuesday. Join a community of over 250,000 senior developers.
+ View an example 
+ Enter your e-mail address 
+ Select your country 
+ Select a country 
+ I consent to InfoQ.com handling my data as explained in this Privacy Notice . 
+ We protect your privacy. 
+ Development 
+ Venkat Subramaniam on Accountability And Why Paradigms Still Matter Even When the AI Writes the Code 
+ C++26 Draft Reopened over Contracts Objections, Now Finalized Again 
+ Not Just I/O: Using Async/Await for Computational Scheduling 
+ Architecture & Design 
+ Github Introduces Agent Host Protocol for Cross-Device AI Agent Sessions 
+ Scaling Git for Agents: Inside Cloudflare’s 40 Million Repository Architecture 
+ Lyft Extends Production Load Testing to Payment Services with Fake Provider 
+ Culture & Methods 
+ Differences between Ethics and Regulation in AI Development 
+ How Software Developers Can Invest in Fundamentals to Grow and Remain Effective 
+ Getting Heard When Reporting Bugs to Make an Impact 
+ AI, ML & Data Engineering 
+ Reliable Retrieval for Production AI Systems 
+ Building Privacy-Aware MCP Servers: An Engineering Runbook 
+ AWS Previews Aurora PostgreSQL Integration with S3 Tables 
+ DevOps 
+ Jaeger Previews AI-Assisted Troubleshooting for OpenTelemetry Traces 
+ Azure DevOps Integration Arrives in the GitHub Copilot App 
+ Cloudflare Cuts DNS Build Delay and Memory Use with Targeted Zone Builds 
+ The InfoQ Newsletter
+ A round-up of last week’s content on InfoQ sent out every Tuesday. Join a community of over 250,000 senior developers.
+ View an example 
+ Get a quick overview of content published on a variety of innovator and early adopter technologies 
+ Learn what you don’t know that you don’t know 
+ Stay up to date with the latest information from the topics you are interested in 
+ Enter your e-mail address 
+ Select your country 
+ Select a country 
+ I consent to InfoQ.com handling my data as explained in this Privacy Notice . 
+ We protect your privacy. 
+ Building AI systems for production? 
+ Test your approach against the decisions and trade-offs of senior practitioners running agents, evals, model serving, and AI-assisted engineering in production.
+ See what worked, what failed, and what they would do differently. Bring those lessons back to your team to make better-informed architecture and delivery decisions. 
+ REGISTER NOW 
+ QCon AI New York · December 15–16, 2026 
+ Menu 
+ Home 
+ About InfoQ 
+ Create account 
+ About C4Media 
+ Log In 
+ Media Kit 
+ QCon Conferences 
+ Events 
+ Diversity 
+ Write for InfoQ 
+ InfoQ Editors 
+ InfoQ Developer Marketing Blog 
+ Online Certifications 
+ QCon High-Performing Teams Certification Next cohort: Jan 12, 2027 
+ QCon AI Engineering Certification Next cohort: Jan 21, 2027 · Americas 
+ QCon AI Engineering Certification Next cohort: Jan 22, 2027 · EMEA 
+ QCon Architect Certification Next cohort: Jan 22, 2027 
+ QCon AI Engineering Certification Next cohort: Feb 27, 2027 · Americas 
+ All certifications → 
+ QCon Conferences 
+ QCon AI New York 2026 Dec 15–16, 2026 · New York 
+ QCon London 2027 Apr 13–16, 2027 · London 
+ QCon AI Boston 2027 Jul 8–9, 2027 · Boston 
+ QCon San Francisco 2027 Nov 15–19, 2027 · San Francisco 
+ All conferences → 
+ Podcasts and Newsletters 
+ The InfoQ Podcast Listen → 
+ Engineering Culture Podcast Listen → 
+ The Software Architects’ Newsletter Subscribe → 
+ Follow us on 
+ YouTube 232K Followers 
+ LinkedIn 26K Followers 
+ Instagram New 
+ X 57K Followers 
+ Facebook 21K Likes 
+ Bluesky New 
+ RSS 19K Readers 
+ Contact 
+ General Feedback feedback@infoq.com 
+ Advertising sales@infoq.com 
+ Editorial editors@infoq.com 
+ Marketing marketing@infoq.com 
+ InfoQ.com and all content copyright © 2006-2026 C4Media Inc. 
+ Privacy Notice 
+ Terms and Conditions 
+ Cookie Policy 
+ Cookie Settings 
+ BT

@@ -1,0 +1,328 @@
+URL: https://arxiv.org/pdf/2602.19441
+
+                                             When AI Teammates Meet Code Review: Collaboration Signals
+                                              Shaping the Integration of Agent-Authored Pull Requests
+                                                                       Costain Nachuma                                                               Minhaz F. Zibran
+                                                                  Idaho State University, USA                                                    Idaho State University, USA
+                                                                   costainnachuma@isu.edu                                                              zibran@isu.edu
+                                         Abstract                                                                                   Recent large-scale studies based on the AIDev dataset docu-
+                                         Autonomous coding agents increasingly contribute to software                            ment the rapid growth of agent-authored pull requests and their
+                                         development by submitting pull requests on GitHub; yet, little is                       aggregate merge rates across projects [6, 7]. However, we note that
+                                         known about how these contributions integrate into human-driven                         adoption alone does not imply effective collaboration. In pull-based
+                                         review workflows. We present a large empirical study of agent-                          development, integration outcomes reflect not only the technical
+
+
+
+
+arXiv:2602.19441v1 [cs.SE] 23 Feb 2026
+                                         authored pull requests using the public AIDev dataset, examining                        correctness of a change but also how contributors engage with re-
+                                         integration outcomes, resolution speed, and review-time collabo-                        view workflows, iteration cycles, and coordination norms [3, 11, 12].
+                                         ration signals. Using logistic regression with repository-clustered                     Whether autonomous agents can function as effective collaborators
+                                         standard errors, we find that reviewer engagement has the strongest                     within these socio-technical processes, rather than merely produc-
+                                         correlation with successful integration, whereas larger change sizes                    ing correct patches, remains unclear.
+                                         and coordination-disrupting actions, such as force pushes, are as-                         Two gaps motivate our study. First, while agent-authored pull
+                                         sociated with a lower likelihood of merging. In contrast, iteration                     requests are becoming increasingly common, we lack a clear un-
+                                         intensity alone provides limited explanatory power once collabo-                        derstanding of how reliably they integrate and how long it takes to
+                                         ration signals are considered. A qualitative analysis further shows                     reach a decision. Second, beyond agent identity, there is limited em-
+                                         that successful integration occurs when agents engage in actionable                     pirical evidence on which review-time collaboration signals, such
+                                         review loops that converge toward reviewer expectations. Overall,                       as iteration behavior, reviewer engagement, testing activity, and
+                                         our results highlight that the effective integration of agent-authored                  coordination stability, are associated with successful integration.
+                                         pull requests depends not only on code quality but also on align-                       Despite extensive prior work on pull-based development [3, 11, 12],
+                                         ment with established review and coordination practices.                                there is limited empirical evidence on how autonomous agents
+                                                                                                                                 engage with these review-time collaboration processes.
+                                         CCS Concepts                                                                               Addressing these gaps is essential as software development shifts
+                                                                                                                                 toward mixed human–AI teams. For agents to serve as effective
+                                         • Software and its engineering → Empirical software engi-
+                                                                                                                                 collaborators rather than isolated patch generators, they must align
+                                         neering; Collaboration in software development; Software mainte-
+                                                                                                                                 with the implicit social and procedural expectations of code re-
+                                         nance tools; • Computing methodologies → Artificial intelligence.
+                                                                                                                                 view. In this paper, we present a large-scale empirical analysis of
+                                                                                                                                 agent-authored pull requests, focusing on how review-time collab-
+                                         Keywords
+                                                                                                                                 oration dynamics shape integration outcomes. Rather than treating
+                                         AI, pull requests, autonomous coding agents, merge, acceptance,                         these pull requests solely as code artifacts, we analyze their integra-
+                                         collaboration, code review, code churn, GitHub, empirical study                         tion as a socio-technical process mediated by human review and
+                                         ACM Reference Format:                                                                   coordination. We examine the following two research questions:
+                                         Costain Nachuma and Minhaz F. Zibran. 2026. When AI Teammates Meet
+                                                                                                                                 RQ1: Among agent-authored pull requests, what proportions are
+                                         Code Review: Collaboration Signals Shaping the Integration of Agent-
+                                                                                                                                 merged, closed without merging, or remain open, and how long do
+                                         Authored Pull Requests . In 23rd International Conference on Mining Software
+                                         Repositories (MSR ’26), April 13–14, 2026, Rio de Janeiro, Brazil. ACM, New             resolved pull requests take to reach a decision?
+                                         York, NY, USA, 5 pages. https://doi.org/10.1145/3793302.3793561                         Measures: share(merged), share(closed-unmerged), share(open), and
+                                                                                                                                 time-to-decision (mean and median).
+                                         1    Introduction                                                                       RQ2: Which review-time collaboration signals are associated with
+                                         Autonomous coding agents are increasingly participating in every-                       the integration of agent-authored pull requests?
+                                         day software development [13]. Beyond acting as code generation                         Focus: iteration intensity, testing behavior, reviewer engagement,
+                                         tools, these systems now submit pull requests that fix bugs, add                        and coordination stability (from GitHub review-time traces).
+                                         features, and extend test suites on GitHub. As a result, human                          Signals: number of commits (bucketed), ΔLOC and number of files
+                                         developers are routinely asked to review, carefully interpret, and                      changed, a tests-added indicator, a force-push indicator, review
+                                         integrate changes authored by non-human contributors[2, 7].                             presence, and time to first review.
+
+
+
+                                         This work is licensed under a Creative Commons Attribution 4.0 International License.   2   Dataset and Operational Definitions
+                                         MSR ’26, Rio de Janeiro, Brazil                                                         Dataset snapshot. We use the AIDev dataset of agent-authored
+                                         © 2026 Copyright held by the owner/author(s).
+                                         ACM ISBN 979-8-4007-2474-9/2026/04                                                      pull requests (PRs) from Zenodo (version 3; accessed Nov 2025),
+                                         https://doi.org/10.1145/3793302.3793561                                                 citing both the dataset record and its accompanying preprint [6, 7].
+MSR ’26, April 13–14, 2026, Rio de Janeiro, Brazil                                                                                       Costain Nachuma and Minhaz F. Zibran
+
+
+Acquisition and binding. All Parquet tables were obtained from                                                             Merged     Closed (unmerged)   Open
+
+
+
+
+                                                                                    Share of PR outcomes (%)
+Zenodo version 3 and bound as DuckDB views using an in-memory                                                  100
+DuckDB engine. The tables used include pull_request, pr_task_type,                                              80
+pr_commits, pr_commit_details, pr_reviews, pr_timeline, repository,
+and user.                                                                                                       60
+Dataset scope (curated popular). Our analysis focuses on the                                                    40
+curated subset of popular repositories with at least 100 GitHub
+                                                                                                                20
+stars, following the dataset authors’ recommended filtering. This
+subset contains 33,596 agent-authored PRs submitted by 1,797 dis-                                                0                t
+                                                                                                                     dex     ilo      De
+                                                                                                                                         n             rsor
+tinct developers across 2,807 repositories, spanning multiple coding                                           nA          Co
+                                                                                                                              p
+                                                                                                                                        vi    Cuau de
+                                                                                                                 I_                                  _C
+agents.                                                                                                            Co                                   od e
+                                                                                            Op                                                     Cl
+Agent-authored PRs. A PR is considered agent-authored if it ap-                                e
+pears in pr_task_type with a non-null agent label. Unless otherwise             Figure 1: Outcomes of agent-authored pull requests
+noted, all reported statistics and analyses are computed over this set.
+The dataset does not distinguish between autonomous and human-
+invoked agent submissions; we therefore treat all agent-authored
+                                                                          avoid ambiguity in API state fields: a PR is merged if merged_at is
+pull requests uniformly.
+                                                                          present; closed-unmerged if closed_at is present and merged_at
+Outcomes and timestamps. PR outcomes are derived directly
+                                                                          is absent; otherwise it is open. We report outcome shares overall
+from GitHub timestamps to avoid ambiguity:
+                                                                          and per agent, along with 95% confidence intervals for proportions
+                      merged := (merged_at ≠ ∅),                          using standard interval estimation methods [1, 10].
+closed_without_merge := (closed_at ≠ ∅ ∧ merged_at = ∅),                     To characterize resolution dynamics, we compute time-to-
+                         open := (closed_at = ∅ ∧ merged_at = ∅).         decision for resolved PRs (merged or closed-unmerged) as the
+                                                                          elapsed time from created_at to merged_at (if merged) or
+For resolved PRs, the decision time is taken as the merge time            closed_at (if closed-unmerged). We summarize decision latency
+when present and otherwise the closure time. All timestamps are           using both the mean and median to account for skew common in
+normalized to UTC.                                                        PR lifetimes.
+Time to decision. We compute time to decision as the elapsed time
+between created_at and the decision timestamp for resolved PRs.              Exploratory note on reverts. Reverts can be an imperfect proxy
+Due to right-skewed lifetimes, we report both mean and median             for post-merge problems, as repository-level signals may arise from
+values.                                                                   refactoring, redesign, or other maintenance activities rather than
+Measures. We report the share of agent-authored PRs that are              defects [4]. Accordingly, we do not consider reverts as a primary
+merged, closed without merge, or remain open. We use Wilson score         outcome and focus our analysis on review-time integration and
+confidence intervals (95%), which provide more reliable coverage          collaboration dynamics.
+than normal approximations for binomial proportions, particularly
+near boundary values [1, 10].                                             3.3     Results
+Replication package. We release a complete replica-                       Across 33,596 agent-authored PRs spanning 5 coding agents, 71.5%
+tion package containing all scripts required to repro-                    were merged, 21.6% were closed without merge, and 6.9% remained
+duce our results [9]. RQ1 is reproduced by running                        open at the time of data collection (merged share 95% CI: [0.710,
+python run_rq1.py --config config.yaml. RQ2 is re-                        0.720]). These aggregates indicate that most agent-authored PRs
+produced by first constructing features and then fitting regression       reach integration, but a substantial fraction still fail to merge or
+models using the provided scripts.                                        remain unresolved.
+                                                                          3.3.1 Outcome rates vary sharply by agent. Merge rates differ
+3 Integration and Resolution (RQ1)
+                                                                          markedly across agents, suggesting heterogeneity in both PR qual-
+3.1 Motivation                                                            ity and fit to reviewer expectations. For example, OpenAI_Codex
+Pull requests (PRs) are the dominant mechanism for integrating            shows the highest merge share (82.6%), while Copilot merges
+changes in modern, pull-based development, and prior work has             substantially less often (43.0%); Devin lies in between (53.8%).
+shown that PR outcomes (merge vs. non-merge) reflect both techni-         Importantly, the open share also differs across agents (e.g., Copilot
+cal and social processes during review [3, 11, 12]. As autonomous         exhibits a notably higher open fraction than others), indicating
+coding agents increasingly submit PRs at scale [6, 7], it is important    different resolution dynamics and/or triage practices.
+to establish a baseline: (i) whether agent-authored PRs integrate at      3.3.2 Decision latency differs even more than merge rates. Resolu-
+rates comparable across agents, and (ii) how quickly they reach a         tion speed varies substantially by agent. For resolved PRs, Ope-
+decision. This baseline anchors subsequent analyses.                      nAI_Codex reaches a decision extremely quickly (median <1 hour;
+                                                                          mean ≈ 19.4 hours), while Copilot and Devin are slower (median
+3.2     Approach                                                          13 hours and 9 hours, respectively; with mean times exceeding
+We study agent-authored PRs from the AIDev dataset [6, 7]. For            80–100 hours). This pattern suggests differences in review effort
+each PR, we derive its outcome directly from GitHub timestamps to         and alignment with repository norms.
+Collaboration Signals Shaping the Integration of Agent-Authored Pull Requests                                 MSR ’26, April 13–14, 2026, Rio de Janeiro, Brazil
+
+
+3.4     Summary                                                                                     Model A
+                                                                                      OpenAI
+                                                                                                    Model B
+RQ1 establishes a baseline for agentic PR integration and resolution
+                                                                                       Devin
+dynamics. Overall, a majority of agent-authored PRs merge, but
+                                                                                       Cursor
+integration success and decision speed vary strongly across agents.
+                                                                                      Copilot
+These differences motivate our subsequent analyses of review-time
+                                                                                HrsToReview
+collaboration signals: beyond whether an agent can produce work-
+ing code, the interaction and coordination costs borne by human                   HasReview
+
+reviewers may be a key determinant of whether and how quickly                      ForcePush
+
+agent-authored PRs integrate [3, 11, 12].                                               Tests
+
+                                                                                         Files
+ Answer to RQ1: Most agent authored pull requests are success-
+ fully merged, but both integration rates and resolution speed                         ΔLOC
+
+ vary substantially across agents. These differences indicate that
+                                                                                            10 −1                         100                               101
+ agentic PR integration depends not only on code correctness, but
+                                                                                                                 Odds Ratio (log scale)
+ also on how agents interact with human review workflows and
+ manage coordination costs during review.                                             Figure 2: Forest plot of logistic regression predictors
+
+4 Collaboration Signals (RQ2)                                                   4.3      Results
+4.1 Motivation                                                                  Figure 2 reports odds ratios from logistic regression models.
+RQ1 revealed substantial variation in integration outcomes and                  Model A uses commit-count buckets, while Model B uses log-
+decision latency across coding agents. Beyond agent identity, this              transformed commit counts to operationalize iteration intensity.
+raises the question of which review-time collaboration signals are              Consistent effects across models indicate robustness. The x-axis
+associated with the successful integration of agent-authored pull               shows odds ratios on a logarithmic scale.
+requests (PRs). Prior work shows that reviewers rely on both tech-              4.3.1 Reviewer engagement dominates integration outcomes. Across
+nical and social cues, such as change size, reviewer participation,             both models, receiving at least one review is the strongest correlate
+and coordination stability when evaluating pull requests [3, 11, 12].           of merging. Agent-authored PRs that receive reviewer attention
+We examine whether similar signals shape the acceptance of agent-               exhibit substantially higher odds of integration, suggesting that
+authored PRs.                                                                   reviewers selectively invest effort in changes perceived as viable.
+                                                                                4.3.2 Coordination-disrupting behaviors are penalized. Force
+4.2     Approach                                                                pushes during review are consistently associated with lower merge
+We model pull request integration as a binary outcome (merged vs.               likelihood; while sometimes required for repository hygiene (e.g.,
+closed without merge). We focus on review-time collaboration signals            squash or rebase policies), history rewriting during active review
+observable in GitHub traces prior to the final decision, capturing              can disrupt shared understanding and increase coordination costs
+how agent-authored pull requests align with review workflows                    for reviewers.
+through iteration and change magnitude, coordination stability,                 4.3.3 Change size increases review burden. Larger changes are less
+and reviewer engagement. We estimate interpretable associations                 likely to be merged even after controlling for agent identity and
+between these signals and merge decisions using logistic regres-                reviewer engagement. This aligns with prior PR research and sug-
+sion. Predictors capture three dimensions: (1) iteration and change             gests that reviewers apply similar risk heuristics to agent- and
+magnitude, (2) coordination stability and process signals, and (3)              human-authored contributions.
+reviewer engagement. Agent indicators are included to control for
+                                                                                4.3.4 Iteration and testing show limited independent effects. Neither
+systematic differences across coding agents.
+                                                                                iteration intensity nor test additions are significantly associated
+   Change magnitude is measured using log-transformed code
+                                                                                with merge outcomes once reviewer engagement and coordination
+churn (log(1 + ΔLOC)) and the number of files modified. Coor-
+                                                                                stability are accounted for. Producing more revisions or adding tests
+dination stability is captured via a binary indicator for force pushes
+                                                                                alone does not increase integration likelihood without reducing
+during review. Testing behavior is represented by a binary indicator
+                                                                                reviewer uncertainty.
+flagging whether test files were modified. Reviewer engagement
+is measured using indicators for whether a pull request received                4.3.5 Time-to-review reflects workflow dynamics. Conditional on
+at least one review and the log-transformed time to first review.               receiving a review, longer time to first review is positively associ-
+Iteration intensity is operationalized either through commit-count              ated with merging, likely reflecting repository-level prioritization
+buckets (Model A) or log-transformed commit counts (Model B), fol-              rather than a direct benefit of delayed review.
+lowing prior work on code review and pull request integration [8].              4.3.6 Synthesis. Overall, reviewers reward agent behaviors that
+   To address skew, size-related variables are log-transformed using            reduce coordination cost and penalize those that disrupt shared un-
+log(1 + 𝑥). We estimate logistic regression models with repository-             derstanding. Successful integration depends less on activity volume
+clustered standard errors and report odds ratios. Results are inter-            and more on alignment with the social and procedural norms of
+preted as associations rather than causal effects. Claude Code is               code review. Comparing these patterns with fully human-authored
+used as the reference category for agent indicators.                            pull requests is an important direction for future work.
+MSR ’26, April 13–14, 2026, Rio de Janeiro, Brazil                                                                 Costain Nachuma and Minhaz F. Zibran
+
+
+Table 1: Qualitative outcomes of agent-authored pull requests                    Across RQ1 and RQ2, our results show that integration of agent-
+ Primary Driver              #     Merged      Not Merged   Primary Outcome   authored pull requests is shaped primarily by review-time coordina-
+ Actionable review loop      32       30              2         Success
+                                                                              tion rather than iteration volume. Quantitative models identify re-
+ Design disagreement         10       0              10         Failure       viewer engagement and coordination stability as dominant signals,
+ Incomplete solution          7       0               7         Failure       while the qualitative analysis explains how convergence through
+ Process or policy issue      3       0               3         Failure
+ Coordination break           2       0               2         Failure       actionable feedback leads to successful merges. Conversely, design
+ Incorrect or failing CI      2       0               2         Failure       misalignment, incomplete solutions, and coordination disruptions
+ Other (scope, style, or      4        0              4         Failure       consistently explain rejection.These findings highlight the need for
+ stalled discussion)
+                                                                              alignment with established review practices.
+ Total                       60       30             30
+                                                                              5    Related Work
+4.4      Qualitative Follow-up                                                Prior research characterizes pull request evaluation as a socio-
+While the regression analysis identifies which review-time collab-            technical process in which integration depends on both technical
+oration signals are associated with integration outcomes, it does             and social factors. Studies show that characteristics such as change
+not explain how these signals manifest during review. We therefore            size influence acceptance, while review-time interaction plays a cen-
+analyzed a random and purposive sample of 60 agent-authored pull              tral role in integration decisions [3, 11, 12]. Reviewer engagement,
+requests spanning merged and non-merged outcomes. Using a pre-                discussion dynamics, and coordination practices help reviewers
+defined codebook derived from prior pull request review literature            assess trust, coordination cost, and perceived risk, often beyond
+and pilot inspection of agent-authored review threads, each pull              code correctness alone.
+request was assigned a single primary code capturing the dominant                Recent advances in large language models have enabled au-
+review-time mechanism influencing its outcome. Disagreements                  tonomous coding agents to submit pull requests at scale. The AIDev
+were resolved through discussion. Table 1 summarizes the results.             dataset provides the first systematic evidence of this shift, docu-
+4.4.1 Actionable review convergence enables success. The domi-                menting adoption patterns and aggregate merge outcomes [6, 7].
+nant success pattern is an actionable review loop, accounting for 32          However, existing studies largely treat agent-authored pull requests
+PRs and 30 of all merged cases. In these cases, reviewers provided            as technical artifacts, leaving open how they participate in estab-
+concrete feedback and agents responded with targeted revisions                lished socio-technical review processes. Building on this literature,
+that converged toward acceptance, explaining the strong positive              our study examines whether review-time collaboration signals that
+association between reviewer engagement and merging.                          shape human pull request integration similarly influence agent-
+4.4.2 Design conflict and coordination breakdown explain rejection.           authored contributions.
+All non-merged PRs are associated with failure mechanisms. Design
+                                                                              6    Threats to Validity
+or architectural disagreements reflect misalignment with project
+principles, while coordination breakdowns (e.g., force pushes) dis-           Construct validity. We infer collaboration from GitHub artifacts
+rupt review context. These patterns directly correspond to negative           (e.g., reviews, commits, force pushes), which may not fully capture
+associations observed in the regression models.                               reviewer intent or interaction quality [5]. We mitigate this through
+                                                                              complementary qualitative coding using a predefined codebook
+4.4.3 Incomplete or policy-blocked changes rarely recover. PRs
+                                                                              and discussion-based resolution of disagreements.
+coded as incomplete solutions or blocked by process constraints
+                                                                                 Internal validity. The study is observational and does not support
+(e.g., policy or repository state) consistently failed to merge,
+                                                                              causal claims. Although we control for agent identity and reposi-
+clarifying why iteration alone does not improve outcomes once
+                                                                              tory effects, unobserved project norms or reviewer practices may
+engagement and coordination stability are considered.
+                                                                              influence outcomes.
+4.4.4 Iteration without convergence is insufficient. Consistent with
+                                                                                 External validity. Our analysis focuses on agent-authored pull
+quantitative results, additional commits or test additions do not
+                                                                              requests in large public GitHub repositories; findings may not gen-
+lead to integration unless they directly address reviewer concerns
+                                                                              eralize to private projects, smaller communities, or future agents
+and reduce uncertainty.
+                                                                              with different behaviors.
+4.4.5 Synthesis. Taken together, the qualitative findings show that
+reviewer engagement is effective only when agents participate in              7    Conclusion
+stable, goal-aligned review interactions. Integration success de-             This paper studied how agent-authored pull requests integrate into
+pends on convergence through feedback rather than activity vol-               human-driven development workflows using the AIDev dataset.
+ume.                                                                          We show that integration success depends primarily on review-
+                                                                              time collaboration signals rather than iteration volume. Reviewer
+ Answer to RQ2: Integration of agent-authored pull requests is
+                                                                              engagement increases merge likelihood when it leads to actionable
+ driven primarily by review-time collaboration signals rather than
+                                                                              feedback and convergence, while larger changes and coordination-
+ iteration volume. Reviewer engagement increases merge likeli-
+                                                                              disrupting behaviors reduce success. These findings highlight that
+ hood when it produces actionable feedback and convergence,
+                                                                              effective agentic software engineering requires alignment with
+ while large changes and coordination-disrupting behaviors re-
+                                                                              established code review and coordination practices.
+ duce success. Iteration alone has limited impact without align-
+                                                                                 To facilitate verification and replication of this work, a replication
+ ment with reviewer expectations and project norms.
+                                                                              package [9] is made publicly available.
+Collaboration Signals Shaping the Integration of Agent-Authored Pull Requests                                                 MSR ’26, April 13–14, 2026, Rio de Janeiro, Brazil
+
+
+References                                                                                     5003
+ [1] Alan Agresti and Brent A. Coull. 1998. Approximate Is Better Than “Exact” for         [8] Shane McIntosh, Yasutaka Kamei, Bram Adams, and Ahmed E. Hassan. 2014.
+     Interval Estimation of Binomial Proportions. The American Statistician 52, 2              The Impact of Code Review Coverage and Code Review Participation on Soft-
+     (1998), 119–126.                                                                          ware Quality. In Proceedings of the 11th Working Conference on Mining Software
+ [2] Cognition Labs. 2024. Devin: The First AI Software Engineer. arXiv preprint               Repositories (MSR). 192–201. doi:10.1145/2597073.2597076
+     arXiv:2403.08994 (2024).                                                              [9] Costain Nachuma and Minhaz Zibran. 2026. Replication Package for MSR 2026:
+ [3] Georgios Gousios, Martin Pinzger, and Arie van Deursen. 2014. An Exploratory              Evaluating AI Teammates. doi:10.5281/zenodo.17860503
+     Study of the Pull-Based Software Development Model. In Proceedings of the 36th       [10] Robert G. Newcombe. 1998. Two-Sided Confidence Intervals for the Single
+     International Conference on Software Engineering (ICSE). 345–355. doi:10.1145/25          Proportion: Comparison of Seven Methods. Statistics in Medicine 17, 8 (1998),
+     68225.2568260                                                                             857–872.
+ [4] Kim Herzig, Sascha Just, and Andreas Zeller. 2013. It’s Not a Bug, It’s a Feature:   [11] Peter C. Rigby and Christian Bird. 2013. Peer Review on Open-Source Soft-
+     How Misclassification Impacts Bug Prediction. In Proceedings of the 10th Working          ware Projects. In Proceedings of the 2013 International Conference on Software
+     Conference on Mining Software Repositories (MSR). 392–401.                                Engineering. 541–550.
+ [5] Eirini Kalliamvakou, Georgios Gousios, Kelly Blincoe, Leif Singer, Daniel M.         [12] Jason Tsay, Laura Dabbish, and James Herbsleb. 2014. Let’s Talk About It: Evaluat-
+     German, and Daniela Damian. 2016. An In-Depth Study of the Promises and                   ing Contributions through Discussion in GitHub. In Proceedings of the 22nd ACM
+     Perils of Mining GitHub. Empirical Software Engineering 21, 5 (2016), 2035–2071.          SIGSOFT International Symposium on the Foundations of Software Engineering
+     doi:10.1007/s10664-015-9393-5                                                             (FSE). 144–154. doi:10.1145/2635868.2635880
+ [6] Hao Li, Haoxiang Zhang, and Ahmed E. Hassan. 2025. AIDev: Studying Coding            [13] Mairieli Wessel, Bruno Mendes de Souza, Igor Steinmacher, Igor S. Wiese, Ivanil-
+     Agents on GitHub. doi:10.5281/zenodo.16919272                                             ton Polato, Ana Paula Chaves, and Marco A. Gerosa. 2018. The Power of Bots:
+ [7] Hao Li, Haoxiang Zhang, and Ahmed E. Hassan. 2025. The Rise of AI Teammates               Characterizing and Understanding Bots in OSS Projects. Proc. ACM Hum.-Comput.
+     in Software Engineering (SE) 3.0: How Autonomous Coding Agents Are Reshap-                Interact. 2, CSCW, Article 182 (2018). doi:10.1145/3274451
+     ing Software Engineering. arXiv:2507.15003 [cs.SE] https://arxiv.org/abs/2507.1
+

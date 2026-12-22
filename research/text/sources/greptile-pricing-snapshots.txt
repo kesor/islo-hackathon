@@ -1,0 +1,81 @@
+Price lines extracted from archive.org snapshots of https://www.greptile.com/pricing and the live page on 20 December 2026.
+
+== 20240415084206.html 86927 chars, 2 price hits
+   ns regarding pricing, feel free to email us at hello@greptile.com Pro $20 seat/month Private repos Repos > 10MB Query multiple repos at once Sh
+   tiple repos at once Share sessions with your team Sign up -> Business $40 seat/month Everything in pro SOC2 Compliance Priority support Early a
+== 20241104141814.html 52424 chars, 7 price hits
+   PI Pricing Options 100% off for OSS 50% off for Startups Standard API $ 0.15 /request Unlimited token usage Free unlimited repository indexing Rec
+   ry indexing Recommended for chat-like usecases Get API Key Genius API $ 0.45 /request Everything in Standard API Advanced model for complex tasks 
+   g Plans Unlimited queries on our web chat for all pricing tiers. Free $ 0 /user /month Unlimited queries Public repos <10MB only Start Now Pro 
+    /user /month Unlimited queries Public repos <10MB only Start Now Pro $ 20 /user /month Access to private repositories Support for repositories 
+== 20250503040444.html 63894 chars, 10 price hits
+   w Greptile API Codebase Chat Priced per file changed in PR, free past $50/dev/mo $ 0.45 /file up to $ 50 /dev/mo In-depth review using Genius A
+   API Codebase Chat Priced per file changed in PR, free past $50/dev/mo $ 0.45 /file up to $ 50 /dev/mo In-depth review using Genius API Detailed su
+   riced per file changed in PR, free past $50/dev/mo $ 0.45 /file up to $ 50 /dev/mo In-depth review using Genius API Detailed suggestions with ex
+   iew","description":"AI-powered code review priced per file, capped at $50/dev/month.","price":"0.45","priceCurrency":"USD","priceSpecification"
+== 20251006103248.html 63726 chars, 16 price hits
+   e==='light'||e==='dark')d.style.colorScheme=e}catch(e){}}() We raised $25M from Benchmark to Kill The Bug! We raised $25M from Benchmark! Read 
+   atch(e){}}() We raised $25M from Benchmark to Kill The Bug! We raised $25M from Benchmark! Read More Pricing Enterprise Resources Security Benc
+   mple, transparent pricing for all your code assistant needs [ Cloud ] $ 30 /active dev/month Unlimited Repositories Unlimited Code Reviews Unlim
+   rk for the code review bot? Code reviews are priced at a flat rate of $30 per developer per month, with unlimited code reviews included. Can I 
+   "Offer","name":"Code Review","description":"AI-powered code review at $30/dev/month.","price":"30.00","priceCurrency":"USD","priceSpecification
+   ":{"@type":"Answer","text":"Code reviews are priced at a flat rate of $30 per developer per month, with unlimited code reviews included."}},{"@
+   code review bot?","answer":"Code reviews are priced at a flat rate of $30 per developer per month, with unlimited code reviews included."},{"qu
+== 20260224235203.html 44528 chars, 16 price hits
+   mple, transparent pricing for all your code assistant needs [ Cloud ] $ 30 /active dev/month Unlimited Repositories Unlimited Code Reviews Unlim
+   rk for the code review bot? Code reviews are priced at a flat rate of $30 per developer per month, with unlimited code reviews included. Can I 
+   "Offer","name":"Code Review","description":"AI-powered code review at $30/dev/month.","price":"30.00","priceCurrency":"USD","priceSpecification
+   ":{"@type":"Answer","text":"Code reviews are priced at a flat rate of $30 per developer per month, with unlimited code reviews included."}},{"@
+   code review bot?","answer":"Code reviews are priced at a flat rate of $30 per developer per month, with unlimited code reviews included."},{"qu
+== 20260401133619.html 44293 chars, 20 price hits
+   mple, transparent pricing for all your code assistant needs [ Cloud ] $ 30 /seat/month 50 reviews included per seat $1 per additional review Unl
+   sistant needs [ Cloud ] $ 30 /seat/month 50 reviews included per seat $1 per additional review Unlimited Repositories Unlimited Users Create c
+   does pricing work for the code review bot? Code reviews are priced at $30 per seat per month, with 50 reviews included per seat. Additional rev
+    per month, with 50 reviews included per seat. Additional reviews are $1 each. Can I prepay for a discount? Yes, we offer up to 20% off for 1+
+   "Offer","name":"Code Review","description":"AI-powered code review at $30/dev/month.","price":"30.00","priceCurrency":"USD","priceSpecification
+   "acceptedAnswer":{"@type":"Answer","text":"Code reviews are priced at $30 per seat per month, with 50 reviews included per seat. Additional rev
+    per month, with 50 reviews included per seat. Additional reviews are $1 each."}},{"@type":"Question","name":"Can I prepay for a discount?","a
+   g work for the code review bot?","answer":"Code reviews are priced at $30 per seat per month, with 50 reviews included per seat. Additional rev
+    per month, with 50 reviews included per seat. Additional reviews are $1 each."},{"question":"Can I prepay for a discount?","answer":"Yes, we 
+== 20260711131840.html 64776 chars, 24 price hits
+   its = 1 trex review 1 active developer Recommended Pro Best for teams $30 /seat/month Start 14 day free trial What's included Unlimited Reposit
+   uded per seat: 1 credit = 1 standard review 3 credits = 1 trex review $1 per additional credit Unlimited Users Create custom rules Connect unl
+   er Best for individual developers Free Recommended Pro Best for teams $30 /seat/month Enterprise Best for organizations at scale Custom pricing
+   T ] 50% off for early-stage startups Pre-Series A startups with under $2M revenue in the past 12 months get 50% off Greptile. Apply for startu
+   does pricing work for the code review bot? Code reviews are priced at $30 per seat per month, with 50 credits included per seat. One standard r
+   r seat. One standard review uses 1 credit, and additional credits are $1 each. Can I prepay for a discount? We offer custom pricing for annual
+   "Offer","name":"Code Review","description":"AI-powered code review at $30/dev/month.","price":"30.00","priceCurrency":"USD","priceSpecification
+   "acceptedAnswer":{"@type":"Answer","text":"Code reviews are priced at $30 per seat per month, with 50 credits included per seat. One standard r
+   r seat. One standard review uses 1 credit, and additional credits are $1 each."}},{"@type":"Question","name":"Can I prepay for a discount?","a
+   or early-stage startups","subtitle":"Pre-Series A startups with under $2M revenue in the past 12 months get 50% off Greptile.","actionButton":
+== 20261102045241.html 66138 chars, 22 price hits
+   eme","system",null,["light","dark"],null,true,true) Greptile raised a $50M Series B led by Menlo Ventures. Read the announcement Examples Prici
+   What's included Unlimited repositories Recommended Pro Best for teams $1 /credit Start 14 day free trial How it works Unlimited developers and
+   d developers and agents, no seat fees Buy credits as you need them at $1 each What's included Unlimited repositories Learning & custom context
+   l developers Free Get started for free Recommended Pro Best for teams $1 /credit Start 14 day free trial Enterprise Best for organizations at 
+   ree credits for early-stage startups Pre-Series A startups with under $2M revenue in the past 12 months get 500 free credits a month for 6 mon
+   oper and includes 50 credits per month. Pro has no seat fees: you pay $1 per credit, and credits are shared across your whole organization. Ba
+   er","name":"Pro","description":"AI code review with no seat fees. Pay $1 per credit, with credits shared across your whole organization.","pri
+   oper and includes 50 credits per month. Pro has no seat fees: you pay $1 per credit, and credits are shared across your whole organization. A 
+   e md:text-lg text-slate","children":"Pre-Series A startups with under $2M revenue in the past 12 months get 500 free credits a month for 6 mon
+   oper and includes 50 credits per month. Pro has no seat fees: you pay $1 per credit, and credits are shared across your whole organization."}]
+== 20261202033439.html 65257 chars, 21 price hits
+   What's included Unlimited repositories Recommended Pro Best for teams $1 /credit Start 14 day free trial How it works Unlimited developers and
+   d developers and agents, no seat fees Buy credits as you need them at $1 each What's included Unlimited repositories Learning & custom context
+   l developers Free Get started for free Recommended Pro Best for teams $1 /credit Start 14 day free trial Enterprise Best for organizations at 
+   e startups Pre-Series A startups with 20 or fewer employees and under $2M revenue in the past 12 months get 500 free credits a month for 6 mon
+   oper and includes 50 credits per month. Pro has no seat fees: you pay $1 per credit, and credits are shared across your whole organization. Ba
+   er","name":"Pro","description":"AI code review with no seat fees. Pay $1 per credit, with credits shared across your whole organization.","pri
+   oper and includes 50 credits per month. Pro has no seat fees: you pay $1 per credit, and credits are shared across your whole organization. A 
+   children":"Pre-Series A startups with 20 or fewer employees and under $2M revenue in the past 12 months get 500 free credits a month for 6 mon
+   oper and includes 50 credits per month. Pro has no seat fees: you pay $1 per credit, and credits are shared across your whole organization."}]
+== live-20261220.html 65899 chars, 21 price hits
+   What's included Unlimited repositories Recommended Pro Best for teams $1 /credit Start 14 day free trial How it works Unlimited developers and
+   d developers and agents, no seat fees Buy credits as you need them at $1 each What's included Unlimited repositories Learning & custom context
+   l developers Free Get started for free Recommended Pro Best for teams $1 /credit Start 14 day free trial Enterprise Best for organizations at 
+   e startups Pre-Series A startups with 20 or fewer employees and under $2M revenue in the past 12 months get 500 free credits a month for 6 mon
+   oper and includes 50 credits per month. Pro has no seat fees: you pay $1 per credit, and credits are shared across your whole organization. Ba
+   er","name":"Pro","description":"AI code review with no seat fees. Pay $1 per credit, with credits shared across your whole organization.","pri
+   oper and includes 50 credits per month. Pro has no seat fees: you pay $1 per credit, and credits are shared across your whole organization. A 
+   children":"Pre-Series A startups with 20 or fewer employees and under $2M revenue in the past 12 months get 500 free credits a month for 6 mon
+   oper and includes 50 credits per month. Pro has no seat fees: you pay $1 per credit, and credits are shared across your whole organization."}]

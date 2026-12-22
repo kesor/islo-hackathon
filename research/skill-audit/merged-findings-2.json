@@ -1,0 +1,1592 @@
+[
+ {
+  "skill": "evaporating-cloud",
+  "key": "PAGE:cloud",
+  "severity": "fix",
+  "rule": "D and D′ must be entities in the tree, or the policies that implement them. If they are not, the cloud is invented.",
+  "finding": "Want 1 is mapped to R2 and E22. R2 (review after project work) fits both wants, and its second half (no owner) is cited under the want-2 arrow. E22's text ('a gap between ... agent sessions') describes want 2's timing, and the tree has both R2 > E22 and C25 > E22. No entity states want 1 itself, while want 2 has C25.",
+  "proposed": "'On the tree, want 1 is the first half of R2 (review after project work), held for the whole task. Want 2 is C25. Both feed E22: under want 1 the next gap is the end of a task, under want 2 the next start of a session (R2 > E22, C25 > E22).' Consider a condition for want 1 parallel to C25: 'Engineers keep pending reviews until their current task is finished, across as many agent sessions as it takes', linked to E22.",
+  "source": "index.html:3950; index.html:3959",
+  "file": "cloud-2.md"
+ },
+ {
+  "skill": "evaporating-cloud",
+  "key": "N:C25",
+  "severity": "fix",
+  "rule": "State D and D′ as the current implementation. They should be observable practices, not attitudes.",
+  "finding": "C25's falsify and the C25 > E22 predicted effect (reviews cluster after own PR opened or merged) also fit want 1, since that is a task end. Code-host data as specified cannot tell which want a team follows.",
+  "proposed": "Add to C25.falsify: 'Want 2 is distinguished from want 1 by reviews that fall between two pushes on the reviewer's own open branch, that is, in the middle of a task. If reviews fall only after the reviewer's own PR is opened or merged, the team follows want 1, not C25.' Reported without names.",
+  "source": "",
+  "file": "cloud-2.md"
+ },
+ {
+  "skill": "evaporating-cloud",
+  "key": "PAGE:cloud",
+  "severity": "question",
+  "rule": "An assumption nobody holds. Ask which assumption the system actually believes.",
+  "finding": "The cloud says want 2 is skipped because it breaks need 1. The 'On the tree' paragraph says it fails because of C8 (noise), and the tree supports that (C8 > E22; C25 > E22 su). If C8 is the reason, the conflict is not what keeps the system stuck.",
+  "proposed": "Owner to answer: when an engineer skips the check at a start, is it to protect the task or because they did not see the request? Write that reason in the paragraph.",
+  "source": "index.html:3950",
+  "file": "cloud-2.md"
+ },
+ {
+  "skill": "evaporating-cloud",
+  "key": "PAGE:cloud",
+  "severity": "fix",
+  "rule": "Ask which assumption the system actually believes.",
+  "finding": "'the rule many teams expect' has no source beyond C25.ev, which says 'the teams the owner works with'.",
+  "proposed": "'Want 2 is the rule the teams the owner works with expect without stating it (C25).'",
+  "source": "index.html:3950",
+  "file": "cloud-2.md"
+ },
+ {
+  "skill": "evaporating-cloud",
+  "key": "CLOUD",
+  "severity": "consider",
+  "rule": "State B and C as requirements, not actions. If you cannot state an alternative way to meet it, it is a want.",
+  "finding": "need1 and want1 nearly restate each other; the B–D sentence is close to a tautology apart from 'reviews wait'.",
+  "proposed": "need1: 'Each engineer keeps hold of their current task from one agent session to the next, until it is finished'",
+  "source": "index.html:3921",
+  "file": "cloud-2.md"
+ },
+ {
+  "skill": "evaporating-cloud",
+  "key": "PAGE:cloud",
+  "severity": "fix",
+  "rule": "Read every arrow upward. If the arrow points down, the diagram is drawn backwards.",
+  "finding": "All four arrow labels in the table point down, while the caption says read upward.",
+  "proposed": "'One task at a time → ship value', 'No change waits days → ship value', 'Stay on it until done → one task', 'Review before new work → no wait'.",
+  "source": "index.html:3956-3959",
+  "file": "cloud-2.md"
+ },
+ {
+  "skill": "evaporating-cloud",
+  "key": "PAGE:cloud",
+  "severity": "fix",
+  "rule": "The five boxes ... five arrows.",
+  "finding": "Heading 'The four arrows' sits over five rows, one of them the conflict.",
+  "proposed": "'The five arrows, and the assumption each one needs'",
+  "source": "index.html:3953",
+  "file": "cloud-2.md"
+ },
+ {
+  "skill": "evaporating-cloud",
+  "key": "CLOUD",
+  "severity": "fix",
+  "rule": "'B won't happen without D' and 'In order to have B, we must D'.",
+  "finding": "need2–want2 claim 'Pending reviews are done at the next start...' restates want 2 instead of claiming necessity.",
+  "proposed": "Claim: 'A review decision within days needs the people who can judge a change to pick it up at their next start, not at the end of their current task.'",
+  "source": "index.html:3959",
+  "file": "cloud-2.md"
+ },
+ {
+  "skill": "evaporating-cloud",
+  "key": "CLOUD",
+  "severity": "fix",
+  "rule": "The assumption is why the arrow holds.",
+  "finding": "need2–want2 assumption cites 'a whole task can take days (E22, C22)'. Neither entity says that, and C22 (time zones) makes requests wait a day even under want 2.",
+  "proposed": "'... requests arrive at any time relative to anyone's task boundaries, and with agents a task can run across several sessions and days (C25 > E22). Only a few people can judge each area (C5).' Move C22 to the strong-form note as a case where want 2 does not deliver need 2.",
+  "source": "index.html:3959",
+  "file": "cloud-2.md"
+ },
+ {
+  "skill": "evaporating-cloud",
+  "key": "CLOUD",
+  "severity": "consider",
+  "rule": "Test each assumption for strength. Test the strong form: only if X, then Y.",
+  "finding": "Parnin and Rugaber measured resumption after any break between sessions, not after a review. Between agent sessions the engineer is already away and checks chat (C15), so the extra cost of a review is its length and subject, not the break.",
+  "proposed": "Last sentence of the need1–want1 assumption: 'Parnin and Rugaber measured resumption after any break; a review adds a longer break on someone else's code to a gap that chat and meetings already use (C15).'",
+  "source": "index.html:3958; research/text/parnin-2011-resumption.txt:29",
+  "file": "cloud-2.md"
+ },
+ {
+  "skill": "evaporating-cloud",
+  "key": "PAGE:cloud",
+  "severity": "consider",
+  "rule": "Both wants are not really exclusive. If they can coexist in some regime, the conflict is narrower than drawn.",
+  "finding": "'a request that arrives at its start waits for the whole task' holds only with one judge. Requests go to a team (C11), so the wait is until the next task end by anyone who can judge. The note also omits that the wants agree at task end.",
+  "proposed": "'If engineers stay on a task until it is done, a request waits until someone who can judge it finishes a task. Where only one or two people can judge the area (C5) and tasks run for days with agents, that is days: C fails.' Add: 'The two wants agree at the end of a task; they differ only at session starts within a task.'",
+  "source": "index.html:3964",
+  "file": "cloud-2.md"
+ },
+ {
+  "skill": "evaporating-cloud",
+  "key": "PAGE:cloud",
+  "severity": "fix",
+  "rule": "Map the cloud onto the causal map.",
+  "finding": "The review-leg card lists U4 and U14, which the focus-leg cost card also lists, and C26, which has no cause in the tree and lengthens waits on either leg (C26 > U1).",
+  "proposed": "'C25, the check before new work, made weak by C8 (the views that list pending reviews are full of noise). The gate (R3) and the few who can judge (C5) make every skipped check a wait. Where a request goes by direct message to one person (C26), only that person's starts count.'",
+  "source": "index.html:3972",
+  "file": "cloud-2.md"
+ },
+ {
+  "skill": "evaporating-cloud",
+  "key": "PAGE:cloud",
+  "severity": "fix",
+  "rule": "D and D′ must be entities in the tree, or the policies that implement them.",
+  "finding": "'What the review leg costs' names E24 and E18. Their causes are R10, E13 and E13, C2, C7, E24; C25's only out-link is to E22.",
+  "proposed": "Last sentence: 'The tree has no link from C25 to E24, E18 or E9 yet.' Or add C25 > E24 with an open reservation.",
+  "source": "index.html:3976",
+  "file": "cloud-2.md"
+ },
+ {
+  "skill": "evaporating-cloud",
+  "key": "PAGE:cloud",
+  "severity": "fix",
+  "rule": "Map the cloud onto the causal map.",
+  "finding": "Loops lede says 'each side of the conflict feeds the other'; both loops start from U1 waits (want 1's cost) and neither runs through want 2.",
+  "proposed": "'Two reinforcing loops stop that from happening. Both start from the waits that want 1 produces (U1), and each turn makes the next wait longer, so the cost of keeping want 1 grows while the rule stays.'",
+  "source": "index.html:3998",
+  "file": "cloud-2.md"
+ },
+ {
+  "skill": "evaporating-cloud",
+  "key": "PAGE:cloud",
+  "severity": "consider",
+  "rule": "Map the cloud onto the causal map.",
+  "finding": "The 'size or missing intent' card says the conflict is 'really about batching, or unstated purpose', which describes the old cloud.",
+  "proposed": "'Which one dominates sets how long a review takes once it starts, and so how much of a session start want 2 uses up.'",
+  "source": "index.html:4008",
+  "file": "cloud-2.md"
+ },
+ {
+  "skill": "evaporating-cloud",
+  "key": "PAGE:review",
+  "severity": "fix",
+  "rule": "Presenting it: start from A, then the needs, then the wants, then the conflict.",
+  "finding": "Card labels want 2 as what the team 'expects', but the line below says 'The two things the team does contradict each other'. The export labels both wants 'so the team does'.",
+  "proposed": "Line: 'What the team does for need 1 and what it expects for need 2 contradict each other at the start of each new agent session.' Export: '/ so the team expects: ' before CLOUD.want2.",
+  "source": "index.html:4805; index.html:5203",
+  "file": "cloud-2.md"
+ },
+ {
+  "skill": "entity-formulation",
+  "key": "N:C26",
+  "severity": "fix",
+  "rule": "A reader who has never met the team should be able to tell what to count, what threshold applies, and where the data is. / One state per entity.",
+  "finding": "'often' twice with no count; three claims (DM, team leader, nobody else sees); falsifier's second half tests C26>U1, first half uses 'most'; DMs are not in code-host data.",
+  "proposed": "Text: 'More than half of the review requests and reminders sent in chat are direct messages to one person rather than posts in a team channel.' Move 'often the team leader' to evidence. Evidence measure: anonymous survey of the last three requests (team channel, direct message, code host only), team counts. Falsifier: 'Half or fewer of the chat review requests and reminders in that survey are direct messages.' Move the code-host comparison to C26>U1.",
+  "source": "",
+  "file": "entities-2.md"
+ },
+ {
+  "skill": "entity-formulation",
+  "key": "N:C26",
+  "severity": "consider",
+  "rule": "Type it. ... a policy is chosen, a condition is given.",
+  "finding": "Typed condition with no inbound link, but its evidence (channel too noisy) and C26>U1 'ad' (C8 and channel noise) name causes; the choice of route is the author's.",
+  "proposed": "Retype C26 as effect; add C8>C26 and a condition for channel volume, e.g. 'Team chat channels carry more messages a day than the team leader reads' (owner supplies threshold).",
+  "source": "",
+  "file": "entities-2.md"
+ },
+ {
+  "skill": "entity-formulation",
+  "key": "N:C11",
+  "severity": "fix",
+  "rule": "Do not duplicate one fact.",
+  "finding": "C11 (requests to a team or channel, not a named person) and C26 (DM to one person) state opposite facts, both untagged, both into U1; the same code-host comparison falsifies one or the other.",
+  "proposed": "C11: 'In the code host, review requests are addressed to a team (a team reviewer or a CODEOWNERS team), not to a named person.' Add to C11 and C26 evidence: a PR can carry a code-host team request and a chat DM at once; split PRs by chat route (C26 survey) before comparing.",
+  "source": "",
+  "file": "entities-2.md"
+ },
+ {
+  "skill": "entity-formulation",
+  "key": "N:C25",
+  "severity": "fix",
+  "rule": "a policy is chosen, a condition is given",
+  "finding": "A team norm, described by the page as the second want; R2 (first want) is typed root.",
+  "proposed": "Retype C25 as root (policy); ID R11 if the prefix follows the type.",
+  "source": "",
+  "file": "entities-2.md"
+ },
+ {
+  "skill": "entity-formulation",
+  "key": "N:C25",
+  "severity": "fix",
+  "rule": "One state per entity. / Do not duplicate one fact. / falsifier: the observation that would show it is absent",
+  "finding": "Second clause ('nobody is expected to drop work in progress') is want 1, assigned to R2. Falsifier ('no excess at the start of the day or after own PR') is the effect R2>E22 and E22>U1 already predict, so it cannot show C25 absent. The distinguishing moment (agent session start within a task) is not in code-host data.",
+  "proposed": "Text: 'Engineers are expected to do pending reviews before they start new work or a new agent session.' Falsifier: 'Asked without names, fewer than half of the engineers say they check pending reviews before starting new work or a new agent session. Or, from agent-tool session logs and code-host timestamps reported as team totals, first reviews show no excess in the 30 minutes after agent session starts.'",
+  "source": "",
+  "file": "entities-2.md"
+ },
+ {
+  "skill": "entity-formulation",
+  "key": "N:R2",
+  "severity": "question",
+  "rule": "Do not duplicate one fact.",
+  "finding": "'Review is scheduled after project work' and C25 'pending reviews before new work' are the same moment at task end; they differ only at session starts within a task. Owner's R2 rewording pending. Cloud table cites R2's second clause ('Nobody owns the review queue (R2)').",
+  "proposed": "R2: 'Engineers stay on their current task until it is done; pending reviews wait until then.' If round-1's drop of the second clause is taken, the cloud table cell cites C11 instead.",
+  "source": "index.html (CLOUD assumption table)",
+  "file": "entities-2.md"
+ },
+ {
+  "skill": "entity-formulation",
+  "key": "N:C8",
+  "severity": "fix",
+  "rule": "One state per entity. / No absence of a solution.",
+  "finding": "Two claims: noise (used by C8>C15) and 'nothing shows how long a request has waited or escalates it' (absence, used by C8>U4 and C8>E22). 'Drowned' has no count. Falsifier tests the effects C15 and U4 and ignores DMs.",
+  "proposed": "C8: 'In the code host's review views, review requests addressed to a person or their team are under a fifth of the items listed; the rest are CI results, bot comments, dependency-update pull requests, other teams' pull requests and mentions.' Falsifier: 'Over one week, review requests addressed to team members are a fifth or more of the items in their notification inboxes, counted as a team total without names.' New condition: 'The code host's review views list pull requests newest first or by last update, so a request that has waited three days sits below newer activity' (check current GitHub and GitLab defaults); re-point C8>U4 to it.",
+  "source": "",
+  "file": "entities-2.md"
+ },
+ {
+  "skill": "entity-formulation",
+  "key": "L:C8>E22",
+  "severity": "fix",
+  "rule": "Read every entity alone ... (link text must match the reworded entity)",
+  "finding": "ifText 'nothing tells a person that a pull request is waiting on them' and because 'no whose-turn' contradict new C8 'GitHub and GitLab do list the reviews a person owes'.",
+  "proposed": "ifText: 'If the owed reviews are listed among a large amount of irrelevant activity, then a person checking at a free moment misses them, and the request waits for a later gap.' Drop 'no whose-turn' from because.",
+  "source": "",
+  "file": "entities-2.md"
+ },
+ {
+  "skill": "entity-formulation",
+  "key": "L:C8>U4",
+  "severity": "fix",
+  "rule": "Read every entity alone ... (link text must match the reworded entity)",
+  "finding": "ifText still uses the old C8 wording ('shows no wait time and no escalation').",
+  "proposed": "ifText: 'If the code host lists an owed review among irrelevant activity and does not raise it as it ages, then authors who want an answer re-ask in chat.'",
+  "source": "",
+  "file": "entities-2.md"
+ },
+ {
+  "skill": "entity-formulation",
+  "key": "N:C15",
+  "severity": "fix",
+  "rule": "The useful distinction is control: a policy is chosen, a condition is given",
+  "finding": "New inbound C8>C15 explains C15, so it is an effect. Text says 'notification list' while C8 and C8>C15 now define 'review views'.",
+  "proposed": "Retype C15 as effect. Text: 'Engineers check chat between tasks and open the code host's review views less than once a working day.'",
+  "source": "",
+  "file": "entities-2.md"
+ },
+ {
+  "skill": "split-symptom-by-cause",
+  "key": "N:U4",
+  "severity": "consider",
+  "rule": "For each inbound link, ask which part of the measured interval or quantity it acts on.",
+  "finding": "C9>U4 now covers channel posts only; C26 says many go by DM, caused by channel noise. U4's measure (channel export) cannot count DMs, so U4 is undercounted where C26 holds.",
+  "proposed": "Evidence: 'Channel export for requests posted in team channels. For direct messages, the anonymous survey under C26. Report team counts.' Applies to both halves if the round-1 split is taken.",
+  "source": "",
+  "file": "entities-2.md"
+ },
+ {
+  "skill": "entity-formulation",
+  "key": "N:C9",
+  "severity": "consider",
+  "rule": "Measurable by two readers.",
+  "finding": "Text is a general claim from Cialdini, true on any team; the narrowing to channels went into C9>U4 'ad' only, so C9 cannot be absent where C26 holds. Adds to handbook defect 15.",
+  "proposed": "'Review requests on the team are posted in a team channel, and whoever takes one says so there.' Falsifier: 'Most chat review requests are direct messages (C26).' State in C9 and C26 that a team mostly has one pattern or the other.",
+  "source": "research/notes-toc-handbook/part2-thinking-processes.md",
+  "file": "entities-2.md"
+ },
+ {
+  "skill": "split-symptom-by-cause",
+  "key": "N:E22",
+  "severity": "consider",
+  "rule": "If the answers fall into two groups, split the entity.",
+  "finding": "R2, C25, C8 act on reviewer-side pickup; E13 on the author's return; E24 on both. E22>U1 uses only the reviewer side.",
+  "proposed": "E22a: 'A review request or re-review request waits for a gap in the reviewer's own work.' (R2, C25, C8, E24; out U1, U13, E3). E22b: 'A change request waits for a gap in the author's own work before the next push.' (E13, E24; out U13). Diagnostic: compare re-review request to next decision with change request to next push, from code-host timestamps.",
+  "source": "",
+  "file": "entities-2.md"
+ },
+ {
+  "skill": "entity-formulation",
+  "key": "N:E21",
+  "severity": "consider",
+  "rule": "Measurable by two readers.",
+  "finding": "Evidence now says 'a misconfigured agent reviewer can nitpick ad infinitum'; text claims every agent reviewer finds something in every round. E22>U13 already scopes it to an unfiltered reviewer.",
+  "proposed": "'On pull requests reviewed by an agent whose findings are not filtered, change-request rounds per PR are higher than on pull requests reviewed by humans alone.'",
+  "source": "",
+  "file": "entities-2.md"
+ },
+ {
+  "skill": "entity-formulation",
+  "key": "L:C26>U1",
+  "severity": "consider",
+  "rule": "Owner: no diagnostic may score individual people.",
+  "finding": "Predicted effect compares PRs requested from 'the team leader', one named person per team.",
+  "proposed": "pe: 'If this holds, pull requests whose only requested reviewer is one person wait longer for a first review than those requested from the team, pooled across the team and reported without names.'",
+  "source": "",
+  "file": "entities-2.md"
+ },
+ {
+  "skill": "citation-verify",
+  "key": "N:C8",
+  "severity": "fix",
+  "rule": "Claims about products. Check the vendor's current docs for what a feature can do, and when it shipped. Write the date you checked.",
+  "finding": "ev says 'GitHub has no reminder and no escalation'. GitHub has opt-in team scheduled reminders to Slack listing open review requests, with a minimum-age filter, up to 5 repositories per reminder and 20 oldest PRs per repository. The reviewer's recorded words say no wait indication and no escalation path; 'no reminder' is the write-up's.",
+  "proposed": "Reviewer report (3 December 2026): GitHub gives \"no good indication how long something has been waiting for\" and has \"no escalation path\"; Dependabot and Renovate PRs add to the noise. GitHub does offer opt-in team scheduled reminders that post a team's open review requests to Slack, filtered by minimum age, up to five repositories per reminder (GitHub docs, checked 7 December 2026); they sit outside the code host's views and do not escalate.",
+  "source": "docs.github.com/en/organizations/organizing-members-into-teams/managing-scheduled-reminders-for-your-team (7 Dec 2026); reviews/2026-12-03-evgeny-partial.md:57,200",
+  "file": "evidence-entities-2.md"
+ },
+ {
+  "skill": "citation-verify",
+  "key": "N:C8",
+  "severity": "fix",
+  "rule": "Numbers. Find the number in the source with its unit, sample and comparison.",
+  "finding": "Nudge's 60% is for 8,500 overdue PRs against overdue PRs not notified (197 to 77 hours), and notifications went to author or reviewer; 'leaving that time on the table' is an inference not in the paper.",
+  "proposed": "Maddila et al. (Nudge, Microsoft) built a separate system that notifies whoever is holding an overdue pull request, author or reviewer. In a randomized trial on 147 repositories it cut resolution time of 8,500 overdue pull requests by 60% (197 to 77 hours on average) against overdue pull requests that got no notification. The tool's own request flow gave no such prompt.",
+  "source": "research/text/maddila-2022-nudge.txt (abstract; contributions list)",
+  "file": "evidence-entities-2.md"
+ },
+ {
+  "skill": "citation-verify",
+  "key": "N:C8",
+  "severity": "question",
+  "rule": "Claims about products. Check the vendor's current docs.",
+  "finding": "Nothing in research/ covers GitLab's views, to-do list or reminders, yet the text includes GitLab.",
+  "proposed": "Owner to check GitLab's current docs and add the date, or limit the claim to GitHub.",
+  "source": "",
+  "file": "evidence-entities-2.md"
+ },
+ {
+  "skill": "citation-verify",
+  "key": "PAGE:cloud",
+  "severity": "fix",
+  "rule": "No match means it is a paraphrase: remove the quote marks, or find the real sentence.",
+  "finding": "verify-quotes.py FAILs \"who is doing the reviews?\" and \"review as soon as a request arrives\": the first is the owner's open question, the second a hypothetical want.",
+  "proposed": "the owner's open question, who is doing the reviews (research/frt-candidates.md); Want 2 is narrower than reviewing as soon as a request arrives (no quote marks)",
+  "source": "index.html:3961,3965; research/frt-candidates.md:23",
+  "file": "evidence-entities-2.md"
+ },
+ {
+  "skill": "evidence-grading",
+  "key": "PAGE:cloud",
+  "severity": "consider",
+  "rule": "Treat contradictions as findings.",
+  "finding": "Need-1 card claims 'fewer defects' with no source; Evidence row 23 (Mark 2008) found interrupted tasks finished faster with no difference in errors.",
+  "proposed": "A task finished with full attention is finished sooner than one split with other work; switching leaves attention on the previous task (Leroy 2009, lab tasks), though in Mark et al. (2008) interrupted email tasks had no more errors. Or drop 'and with fewer defects'.",
+  "source": "index.html cloud card 'Ship value → one task at a time'; EVIDENCE row 23",
+  "file": "evidence-entities-2.md"
+ },
+ {
+  "skill": "citation-verify",
+  "key": "PAGE:cloud",
+  "severity": "consider",
+  "rule": "Attribution. Check the organisation, the authors, the year.",
+  "finding": "'The handbook's rule' is from ch 38, Cox and Schleier, Theory of Constraints for Personal Productivity; quote verbatim.",
+  "proposed": "Cox and Schleier's personal-productivity rule (TOC Handbook 2010, ch 38, line 38298)",
+  "source": "research/text/cox-schleier-2010-toc-handbook.txt:37645,38298",
+  "file": "evidence-entities-2.md"
+ },
+ {
+  "skill": "evidence-grading",
+  "key": "N:C26",
+  "severity": "consider",
+  "rule": "Treat contradictions as findings. Report both, explain how both can be true, and say what would settle it.",
+  "finding": "Markey (named requests answered faster) points against 'much longer than when the whole team owns the request', which has no measurement.",
+  "proposed": "Add: Both can hold: Markey's named helpers were idle chat users; a team leader messaged privately is often busy for hours. The C26 > U1 measurement settles it. The owner has not measured the difference.",
+  "source": "EVIDENCE row 25",
+  "file": "evidence-entities-2.md"
+ },
+ {
+  "skill": "evidence-grading",
+  "key": "PAGE:cloud",
+  "severity": "consider",
+  "rule": "Never invent a number. No 'around', no 'studies show'.",
+  "finding": "'the rule many teams expect without stating it' rests on the owner's teams only (C25 ev).",
+  "proposed": "the rule the owner sees on the teams they work with, unwritten (C25)",
+  "source": "index.html cloud intro",
+  "file": "evidence-entities-2.md"
+ },
+ {
+  "skill": "evidence-grading",
+  "key": "N:E16, N:E17, N:E18",
+  "severity": "consider",
+  "rule": "Distinguish association from cause.",
+  "finding": "Pattern scores 24%, 35%, 39% come from groups of 4 and the page calls them associations.",
+  "proposed": "Add '(4 participants per pattern; the authors call it an association)' after the pattern figures.",
+  "source": "anthropic.com/research/AI-assistance-coding-skills, checked 7 Dec 2026",
+  "file": "evidence-entities-2.md"
+ },
+ {
+  "skill": "evidence-grading",
+  "key": "L:C26>U1",
+  "severity": "fix",
+  "rule": "Treat contradictions as findings. Two credible datasets can disagree. Report both, explain how both can be true, and say what would settle it.",
+  "finding": "C26>U1 and C11>U1 predict opposite outcomes of the same comparison; Markey (named requests faster) not cited on the link.",
+  "proposed": "Owner (7 December 2026), including what team leaders told the owner about the noise in team channels. Against: Markey (2000), strangers in chat rooms: naming one person cut response time from 51.53 s to 36.38 s. Both can hold: Markey's named request was public and the person named was idle; here the message is private and the person named is busy. C11 > U1 predicts the opposite of this link; the comparison in both open reservations settles which one holds on a given team.",
+  "source": "research/text/markey-2000-bystander.txt",
+  "file": "evidence-links-2.md"
+ },
+ {
+  "skill": "evidence-grading",
+  "key": "L:C8>C15,L:C26>U1,L:C25>E22",
+  "severity": "fix",
+  "rule": "Open the source. If you cannot, say so.",
+  "finding": "'Owner (7 December 2026)' is recorded in no file.",
+  "proposed": "Save the owner's 7 December statements as reviews/2026-12-07-evgeny-partial.md in the said/documented format and cite by line; until then write 'Owner's statement, 7 December 2026, not recorded in research/'.",
+  "source": "",
+  "file": "evidence-links-2.md"
+ },
+ {
+  "skill": "evidence-grading",
+  "key": "L:C8>C15",
+  "severity": "consider",
+  "rule": "Vendor data is data. Label it, and name the vendor's interest. / Give the denominator.",
+  "finding": "Owner and Reviewer report are the same person shown as two sources; 'nobody' has no count; 'requests sit for weeks' is the documenter's 'can sit'.",
+  "proposed": "Owner (7 December 2026; the same person as the 3 December reviewer): on the teams the owner works with, nobody uses these views to find what needs review, because the noise drowns the request. 3 December review: GitHub shows no wait time and no escalation, so a request can sit for weeks unnoticed.",
+  "source": "reviews/2026-12-03-evgeny-partial.md:200",
+  "file": "evidence-links-2.md"
+ },
+ {
+  "skill": "citation-verify",
+  "key": "L:C8>C15",
+  "severity": "consider",
+  "rule": "Check the vendor's current docs for what a feature can do, and when it shipped. Write the date you checked.",
+  "finding": "GitHub scheduled team reminders post owed reviews, oldest first, with a minimum age, to a Slack channel; contradicts 'GitHub has no reminder' (C8 ev).",
+  "proposed": "Add to ad: GitHub's scheduled team reminders post owed reviews, oldest first, to a Slack channel (docs read 7 December 2026); where they are set up, the chat check and the code-host list are the same list. Ask whether the owner's teams use them.",
+  "source": "https://docs.github.com/en/organizations/organizing-members-into-teams/managing-scheduled-reminders-for-your-team",
+  "file": "evidence-links-2.md"
+ },
+ {
+  "skill": "evidence-grading",
+  "key": "L:C26>U1",
+  "severity": "question",
+  "rule": "Give the denominator.",
+  "finding": "'many organisations' and 'team leaders' have no count.",
+  "proposed": "Owner (7 December 2026): requests by direct message in N of M organisations the owner works with; K team leaders said the team channel is too noisy.",
+  "source": "",
+  "file": "evidence-links-2.md"
+ },
+ {
+  "skill": "evidence-grading",
+  "key": "L:C25>E22",
+  "severity": "question",
+  "rule": "Give the denominator.",
+  "finding": "Number of teams holding the norm not given.",
+  "proposed": "State the count, or 'one practitioner's account across the owner's client teams, count not recorded'.",
+  "source": "",
+  "file": "evidence-links-2.md"
+ },
+ {
+  "skill": "evidence-grading",
+  "key": "L:C25>E22",
+  "severity": "consider",
+  "rule": "Never invent a number.",
+  "finding": "'half the time between starts' holds only for evenly spaced starts; irregular gaps give E[T^2]/(2E[T]), up to the full mean gap.",
+  "proposed": "Expected wait for a request ≈ half the time between starts if starts are evenly spaced, and up to the whole mean gap if they are irregular, plus the review itself.",
+  "source": "research/text/reinertsen-2009-flow.txt:1448",
+  "file": "evidence-links-2.md"
+ },
+ {
+  "skill": "evidence-grading",
+  "key": "O:C26>U1",
+  "severity": "consider",
+  "rule": "what was measured, in the source's own terms",
+  "finding": "Code-host request target does not show whether the chat request was a direct message.",
+  "proposed": "Add: This measures the code-host request, not the chat message; where requests are sent only in chat, sample 50 PRs and record from the author whether the chat request went to one person or a channel.",
+  "source": "",
+  "file": "evidence-links-2.md"
+ },
+ {
+  "skill": "evidence-grading",
+  "key": "O:C25>E22",
+  "severity": "consider",
+  "rule": "what was measured, in the source's own terms",
+  "finding": "New agent sessions leave no code-host event.",
+  "proposed": "Add: Own PR opens and merges are a subset of starts; a new agent session on the same task is not visible, so a null result here does not drop the link on its own.",
+  "source": "",
+  "file": "evidence-links-2.md"
+ },
+ {
+  "skill": "evidence-grading",
+  "key": "CLOUD",
+  "severity": "consider",
+  "rule": "Check transfer. / Give the denominator.",
+  "finding": "Parnin and Rugaber's 10% is edit lag after any 15-minute break (5,175 sessions with edits, 9,899 total, 2008 IDE logs); it does not measure the added cost of a review before a restart.",
+  "proposed": "…in Parnin and Rugaber (2011; IDE logs of 86 programmers, 2008), only 10% of 5,175 sessions with edits began editing within a minute after a break of 15 minutes or more. That is the cost of any restart; the study does not measure how much a review placed before the restart adds.",
+  "source": "research/text/parnin-2011-resumption.txt:23,678,727,805",
+  "file": "evidence-links-2.md"
+ },
+ {
+  "skill": "citation-verify",
+  "key": "CLOUD",
+  "severity": "consider",
+  "rule": "Check the organisation, the authors, the year.",
+  "finding": "Handbook line 38298 is Cox and Schleier ch 38, personal productivity tips.",
+  "proposed": "(Cox and Schleier, TOC Handbook 2010, ch 38 on personal productivity, line 38298). A practitioner rule for one person's day, not a measurement.",
+  "source": "research/text/cox-schleier-2010-toc-handbook.txt:37645,38298",
+  "file": "evidence-links-2.md"
+ },
+ {
+  "skill": "citation-verify",
+  "key": "CLOUD",
+  "severity": "fix",
+  "rule": "No match means it is a paraphrase: remove the quote marks, or find the real sentence.",
+  "finding": "'review as soon as a request arrives' and 'who is doing the reviews?' are quoted with no source (verify-quotes.py FAIL).",
+  "proposed": "Drop the quote marks on the first; write the second as: the owner's open question, who is doing the reviews.",
+  "source": "research/skill-audit/MERGED.md:66",
+  "file": "evidence-links-2.md"
+ },
+ {
+  "skill": "citation-verify",
+  "key": "CLOUD",
+  "severity": "fix",
+  "rule": "Find the number in the source with its unit, sample and comparison.",
+  "finding": "'400-line figure ... 2006 study of unaided readers': source gives 300-400 (book) or 200-400 (web); vendor case study with its own tool.",
+  "proposed": "The 300-400 line figure comes from SmartBear's case study at Cisco (a code review vendor measuring its own tool, 2,500 reviews, book published 2006), with readers who had no model assistance.",
+  "source": "research/text/sources/sprintanddrift.txt:33",
+  "file": "evidence-links-2.md"
+ },
+ {
+  "skill": "evidence-grading",
+  "key": "CLOUD",
+  "severity": "consider",
+  "rule": "Never invent a number.",
+  "finding": "'at least one of them is usually wrong' has no source.",
+  "proposed": "…and resolving it means showing that at least one of them is wrong (Dettmer 2007).",
+  "source": "research/text/dettmer-2007-logical-thinking-process.txt:2064",
+  "file": "evidence-links-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:E3>U1",
+  "severity": "fix",
+  "rule": "Additional cause: the alternatives, named. If an alternative is real and not in the tree, add it or say why not.",
+  "finding": "C26>U1 was drawn on 7 December 2026, so U1 now has five drawn causes (E3, C11, E22, C22, C26). ad still names only E7, which reaches U1 through E3. Round-1 finding L:E3>U1 named E22, C22 and C11; C26 is new.",
+  "proposed": "ad: \"Other causes of the wait, all drawn: E22 (each hand-off waits for the other person's next gap), C22 (different hours), C11 (requests addressed to a team), C26 (requests and reminders sent by direct message to one person, often the team leader, wait on that one person). Review 2 (6 December 2026) puts most of the wait on E22.\"",
+  "source": "index.html:816, index.html:627",
+  "file": "links-a-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C8>U4",
+  "severity": "fix",
+  "rule": "Clarity: Would two readers measure it the same way? (the sentence a second reader would measure the same way)",
+  "finding": "C8 was reworded on 7 December 2026: the code host does list owed reviews, buried among irrelevant activity. ifText still states the old C8 (\"shows no wait time and no escalation\"); cl defines \"Looks the same\", a phrase in neither the ifText nor C8; because and ca rest on a message \"in front of the team\" / \"in a channel\", which the owner's position (many requests go by direct message) and C26 contradict.",
+  "proposed": "ifText: \"If the review views in GitHub or GitLab show owed reviews among a large amount of irrelevant activity, with nothing showing how long a request has waited, then review requests and reminders move to chat.\" because: \"a request in the tool's views cannot be made to stand out from the noise or to show its age, while a chat message to a named person is seen by that person.\" cl: \"Review views and irrelevant activity as defined on C8 > C15. No wait time: no view sorts or marks a request by how long it has waited.\" ca: \"A notification among many irrelevant items creates no obligation, because it is not seen. A chat message to a named person, in a channel or by direct message (C26), is seen and is addressed to them. When the tool's views bury the request, the requester uses the place that is read.\"",
+  "source": "index.html:1127, index.html:534",
+  "file": "links-a-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C8>U4",
+  "severity": "consider",
+  "rule": "Tautology: Two different measurements from two different systems.",
+  "finding": "C8's evidence now includes the owner's report that nobody uses the review views and people ping a teammate in chat instead. Pinging in chat is U4. If that report is the evidence for C8, C8>U4 measures one fact twice. C8>U4 en cites no measure of the noise itself.",
+  "proposed": "en, add: \"Measure C8 apart from U4: from the GitHub notifications API, the share of each reviewer's weekly notifications with reason review_requested, per team, reported without names. A low share shows the request is buried; chat volume does not show it.\"",
+  "source": "index.html:534, index.html:1127",
+  "file": "links-a-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C8>U4",
+  "severity": "consider",
+  "rule": "Do not use a predicted effect as proof of the cause when the prediction is also explained by a rival cause.",
+  "finding": "pe (chat requests link the PR, the PR thread stays empty, the decision is announced in chat) is also produced by C9 and C15, so it cannot show C8.",
+  "proposed": "pe: \"If C8 holds, teams whose reviewers get a larger share of review_requested notifications (smaller organisations, filtered inboxes) send fewer chat requests per PR than teams with a crowded inbox.\"",
+  "source": "index.html:1127",
+  "file": "links-a-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C9>U4",
+  "severity": "fix",
+  "rule": "Insufficiency: what else must be present for the effect.",
+  "finding": "The new scope sentence (\"Holds only where requests go to a channel; in many organisations they go by direct message (C26), and then no public commitment is made\") names a condition the cause needs. It sits in ad, which is for other causes of U4. su still reads C9 as joint with C8 (round-1 finding, still open).",
+  "proposed": "su: \"Contributing, and only where requests are posted in a team channel: a request answered there is acted on sooner than one left in the tool. Where requests go by direct message to one person (C26), no public commitment is made and this link does not hold. C8, C15 and U1 add to the move to chat on their own.\" ad: \"Engineers read chat between tasks and rarely open the tool's list: drawn as C15 > U4.\"",
+  "source": "index.html:1115",
+  "file": "links-a-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "O:C9>U4",
+  "severity": "consider",
+  "rule": "A reservation that cannot be closed is not a failure. Record it: the category, the objection in one sentence, the measurement that would close it.",
+  "finding": "C9>U4 now holds only where requests are public, and the owner says many organisations use direct messages. The link has no OPEN entry, so the scope limit is not visible on the review tab.",
+  "proposed": "Add OPEN['C9>U4'] = {keys:['su'], weak:false, me:'From a chat export, count review requests and reminders posted in team channels and sent by direct message, per team, reported without names. Where most go by direct message, this link does not apply to that team; if that holds for most teams checked, mark the link weak.'}",
+  "source": "index.html:1115",
+  "file": "links-a-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C9>U4",
+  "severity": "consider",
+  "rule": "Do not use a predicted effect as proof of the cause when the prediction is also explained by a rival cause.",
+  "finding": "pe's first half (a channel request naming a person is picked up faster than one left in the tool) is also predicted by C8 and C15, which say chat is read and the tool is not. With C26 drawn, a comparison exists that only C9 predicts: channel against direct message, both in chat.",
+  "proposed": "pe: \"If this holds, a request in a team channel that names a reviewer gets its first review decision sooner than a direct message to the same reviewer; C8 and C15 predict no difference, because both are in chat. Count only PRs reviewed by the named person, so that a teammate picking up the channel request (C26) does not explain the gap. A reviewer who answers in the channel rarely needs a second reminder.\"",
+  "source": "index.html:1115",
+  "file": "links-a-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:U1>U4",
+  "severity": "fix",
+  "rule": "Additional cause: the alternatives, named.",
+  "finding": "ad describes C8 by its old wording only (\"a request in the tool does not change with age\"); C8 now says the request is buried among irrelevant activity. C15>U4 is drawn and not named. The round-1 su finding (solution inside the tree) is still open.",
+  "proposed": "ad: \"Why the pressure lands in chat rather than in the PR is carried by C8 (the tool's review views bury the request among irrelevant activity and do not show its age) and C15 (chat is read between tasks, the tool's list rarely).\"",
+  "source": "index.html:1139",
+  "file": "links-a-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C2>E17",
+  "severity": "fix",
+  "rule": "Clarity: Would two readers measure it the same way?",
+  "finding": "en says AI assistance \"cut quiz scores by 17%\". The trial's groups scored about 50% against 67%: 17 percentage points, a 25% relative drop. Commit 2f533 corrected the control score to 67% on E16, C2>E16, E17 and E18 (MERGED.md:31) but not here. E16's evidence has the same \"17% lower\" wording.",
+  "proposed": "en: \"Anthropic 2026 trial (52 developers, unfamiliar library): participants using an AI assistant scored about 50% on the comprehension quiz against 67% coding by hand, 17 percentage points lower; those who handed code writing or debugging to the assistant scored 24% to 39%. Stanford 2025: employment of developers aged 22 to 25 fell nearly 20% from its late-2022 peak.\"",
+  "source": "index.html:1375, research/skill-audit/MERGED.md:31",
+  "file": "links-a-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C2>E16",
+  "severity": "consider",
+  "rule": "Entity existence: Two independent observations, not one inference.",
+  "finding": "The corrected en gives two proxies: the share of agent-started PRs (C2) and quiz scores on an unfamiliar library. Neither observes whether the author read the diff before requesting review, which is E16. It also says \"52 engineers\" where E16 says \"52 developers\".",
+  "proposed": "en, append: \"Both figures are proxies; neither observes whether the author read the diff before review. The code-host count in the OPEN entry observes it.\" Change \"52 engineers\" to \"52 developers\".",
+  "source": "index.html:1350, index.html:519",
+  "file": "links-a-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:U9>U12",
+  "severity": "consider",
+  "rule": "Entity existence: Two independent observations, not one inference.",
+  "finding": "The new en quotes Faros (verified at research/text/sources/faros-2026-report-pdf.txt:80-81) for U12 and CircleCI for main-branch throughput. Nothing in en shows U9, the rise in commit-to-production lead time that the link starts from.",
+  "proposed": "en, append: \"For U9 on this team: median days from first commit to production per change, from deployment records, against last year.\"",
+  "source": "index.html:1423, research/text/sources/faros-2026-report-pdf.txt:80",
+  "file": "links-a-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "O:E1>E11",
+  "severity": "consider",
+  "rule": "Record it: the category, the objection in one sentence, the measurement that would close it.",
+  "finding": "The corrected me states the flat-rate outcome twice: \"A flat rate means volume is the whole story; a rising rate means review quality fell too.\" and then \"If the rate per line is flat, volume is the whole story and this link carries it; if the rate rose, E9 and C3 carry the rest.\"",
+  "proposed": "Delete the sentence \"A flat rate means volume is the whole story; a rising rate means review quality fell too.\"",
+  "source": "index.html:2398",
+  "file": "links-a-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C26>U1",
+  "severity": "fix",
+  "rule": "if both directions run, the link is a loop and is drawn as one; Do not use a predicted effect as proof of the cause when the prediction is also explained by a rival cause.",
+  "finding": "C11>U1 and C26>U1 predict opposite results on the same code-host split (one user account against a team); one result drops one of the two links. rv says they 'push in the same direction', which is false.",
+  "proposed": "rv: 'Reverse: slow pickup of team requests (C11) leads authors to message one person directly (U1 to C26). Plausible. C11>U1 and C26>U1 predict opposite results on the same comparison; the comparison decides between them, it cannot support both.' In both OPEN me texts, state that the comparison is shared and which result keeps which link.",
+  "source": "index.html:2077, index.html:1532, index.html:2282, index.html:2368",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "O:C26>U1",
+  "severity": "fix",
+  "rule": "Owner: no diagnostic may score individual people; measurements from code-host data, without names.",
+  "finding": "pe times the team leader's own pickups (one identifiable person). Code-host events do not show chat direct messages.",
+  "proposed": "pe: 'Per team, pull requests with exactly one requested reviewer get their first review from someone other than that reviewer less often than pull requests requested from a team (code-host review events, per team, without names).' me: 'Per team, the share of review requests that go to the single most-requested reviewer, against the team's time to first review at p50 and p85, compared across teams and reported per team without names. Direct messages are not in code-host data: ask authors, without names, where they sent their last three requests. If teams whose requests are spread evenly wait as long as teams where one person holds most requests, drop this link.'",
+  "source": "index.html:2077, index.html:2282",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C26>U1",
+  "severity": "fix",
+  "rule": "Additional cause: the alternatives, named.",
+  "finding": "ad names causes of C26 (C5, C8, channel noise), not other causes of U1.",
+  "proposed": "ad: 'E3 (queue), E22 (gaps), C11 (team requests) and C22 (different hours) also lengthen U1. C5 and channel noise explain why requests go to one person; they are causes of C26 and are not drawn because C26 is an entry point.'",
+  "source": "index.html:2077",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C26>U1",
+  "severity": "fix",
+  "rule": "Insufficiency: An honest 'not enough', naming what else must be present.",
+  "finding": "U1 includes 'rose against last year'; C26 has no start date and explains a long wait, not a rise.",
+  "proposed": "su: 'Not alone: a direct message lengthens the wait only while the person messaged is busy (E22, E24). It explains a rise in U1 only if that person became busier, or more requests went to them, since last year.'",
+  "source": "index.html:2077",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "N:C26",
+  "severity": "consider",
+  "rule": "Clarity: A unit, a threshold, a data source.",
+  "finding": "'often' twice in C26 and once in the link cl; the falsifier uses 'most'.",
+  "proposed": "C26: 'More than half of review requests and reminders in chat go by direct message to one person, in many teams the team leader, not to the team channel; nobody else on the team sees them.' Drop 'and often the one asked' from L:C26>U1 cl.",
+  "source": "index.html:627",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C8>C15",
+  "severity": "fix",
+  "rule": "Insufficiency: what else must be present.",
+  "finding": "su relies on C9's public answer; C9>U4 ad now says that holds only where requests go to a channel, not by direct message (C26).",
+  "proposed": "su: 'Sufficient on its own for where people look: chat carries messages addressed to the reader, by direct message (C26) or in a team channel. Where requests are public, C9 adds a commitment.'",
+  "source": "index.html:2065",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C8>C15",
+  "severity": "fix",
+  "rule": "Do not use a predicted effect as proof of the cause when the prediction is also explained by a rival cause. Owner: measurements from code-host data.",
+  "finding": "pe counts view opens, which code hosts do not record; engineers who filter the view already use it (selection).",
+  "proposed": "pe: 'Requests whose first review comes within an hour of a chat message linking the pull request are a larger share of first reviews than requests with no linked chat message, at the same PR size (code-host timestamps and chat export, per team, without names).'",
+  "source": "index.html:2065",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "O:C8>C15",
+  "severity": "fix",
+  "rule": "Record the measurement that would close it.",
+  "finding": "The 'no chat message' group contains requests sent by direct message (C26), which nobody can count. The drop rule is C8's falsifier and tests C8, not the link.",
+  "proposed": "me: 'Ask engineers, without names, which they check first for owed reviews, the code host or chat, and whether they ever filtered the code-host view to their own requests. Count only team-channel messages; say that direct messages are excluded. If most engineers check the code host first, drop this link.'",
+  "source": "index.html:2280",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "N:C15",
+  "severity": "fix",
+  "rule": "Entity type: an entry point has no inbound link (handbook notes defect 12, same as R2, R3).",
+  "finding": "C15 is typed condition and now has an inbound link, C8>C15.",
+  "proposed": "Retype C15 as effect, or remove C8>C15 and keep C15 an entry point.",
+  "source": "index.html:567",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C8>C15",
+  "severity": "consider",
+  "rule": "Causality existence: a mechanism with a quantity in it.",
+  "finding": "ca has no quantity.",
+  "proposed": "ca: 'Each look costs a few seconds in either place; people keep looking where the share of looks that find something addressed to them is highest. Chat messages are addressed to the reader or the team; in the code-host inbox most entries are not (C8).'",
+  "source": "index.html:2065",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C8>C15",
+  "severity": "consider",
+  "rule": "Tautology: two different measurements from two different systems.",
+  "finding": "C8's falsifier ('nobody on the team re-asks in a channel') measures chat traffic, which is C15 and U4.",
+  "proposed": "C8 falsify: 'In one week of code-host notifications for a sample of engineers (counts only, pooled, no names), review requests addressed to the person or their team make up more than half of the entries.'",
+  "source": "index.html:534",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C8>E22",
+  "severity": "fix",
+  "rule": "Clarity: Would two readers measure it the same way?",
+  "finding": "if 'nothing tells a person' and because 'no whose-turn' contradict reworded C8, which says the code host does list owed reviews.",
+  "proposed": "if: 'If the reviews a person owes are listed only among many irrelevant items, with no age and no escalation, then free moments pass without picking one up, and it waits for a later gap.' because: 'a free moment is used for a PR only if the person notices, in that moment, that it needs them; in a list where most entries are irrelevant and none shows its age, most free moments go to other work.'",
+  "source": "index.html:2053",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C15>U4",
+  "severity": "fix",
+  "rule": "Additional cause: the alternatives, named.",
+  "finding": "ad says C8 is drawn as a separate cause; C8 is now also the cause of C15, and C9 is narrowed.",
+  "proposed": "ad: 'C8 reaches U4 directly and through C15. C9 adds a commitment where requests are public. C26 sends requests to chat as direct messages.'",
+  "source": "index.html:1811",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:E24>E22",
+  "severity": "consider",
+  "rule": "Additional cause: the alternatives, named.",
+  "finding": "ad 'C8 (the person is not told)' no longer matches C8; C25 carries the same 'finish the one in hand first' mechanism.",
+  "proposed": "ad: 'C8 (the owed review is listed among irrelevant items) and C22 (different hours) add to it. C25 (nobody breaks off work in progress) is the norm that keeps the item in hand first; see C25>E22.'",
+  "source": "index.html:2210",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C25>E22",
+  "severity": "fix",
+  "rule": "Clarity: Would two readers measure it the same way?",
+  "finding": "if adds 'only' and names the clause of C25 that shortens waits; the clause that makes a request wait is 'nobody is expected to drop work in progress'.",
+  "proposed": "if: 'If nobody is expected to break off work in progress for a review, and pending reviews are done at the next start of new work or a new agent session, then a request waits for the next such start by someone who can judge it.'",
+  "source": "index.html:2089",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "O:C25>E22",
+  "severity": "fix",
+  "rule": "Predicted effect: a second consequence the cause must produce; Do not use a predicted effect as proof of the cause when the prediction is also explained by a rival cause.",
+  "finding": "pe, OPEN me and C25's falsifier are one measurement and test C25's existence. Reciprocal reviewing (Honeycomb, in E22 evidence) produces the same clustering. Agent session starts are not in code-host data.",
+  "proposed": "pe: 'Requests that arrive in the hour before a reviewer's next own pull request event wait less for a first review than requests that arrive in the hour after one, at the same PR size (code-host timestamps, per team, without names).' Add to me: 'Clustering after own pull requests is also produced by reciprocal reviewing; count first reviews that go to the author of a pull request the reviewer opened that day, and exclude them.'",
+  "source": "index.html:2089, index.html:2284",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "O:C25>E22",
+  "severity": "fix",
+  "rule": "House on fire: Time order or a control test, then rejected or turned into a loop.",
+  "finding": "rv calls the reverse plausible and a loop; rv is not in the OPEN keys and no loop is drawn.",
+  "proposed": "Add 'rv' to keys; add to me: 'Ask the team when the norm started, and compare with the quarter T1 began to rise. A norm older than the rise rejects the reverse.'",
+  "source": "index.html:2284",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C25>E22",
+  "severity": "fix",
+  "rule": "Additional cause: the alternatives, named.",
+  "finding": "ad names R2 and E24 as setting how often starts come (modifiers), not as other causes of E22.",
+  "proposed": "ad: 'R2 (review after project work), E13 and E24 (own work in progress), C8 (owed review listed among irrelevant items) and the meetings and focus time in E22's own text also produce the wait.'",
+  "source": "index.html:2089",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C25>E22",
+  "severity": "consider",
+  "rule": "Causality existence: a mechanism with a quantity in it; Clarity.",
+  "finding": "ca does not say whether starts are pooled across reviewers; with a direct message (C26) only one person's starts count.",
+  "proposed": "ca: 'Expected wait ≈ half the interval between consecutive starts, pooled over everyone the request reaches: one person for a direct message (C26), all who can judge it for a team request, plus the review itself.'",
+  "source": "index.html:2089",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "L:C25>E22",
+  "severity": "question",
+  "rule": "Tautology: Is the effect just the cause restated? / Additional cause.",
+  "finding": "R2 ('review is scheduled after project work') and C25 state one timing rule; R2>E22 and C25>E22 drop rules read the same timestamp clustering.",
+  "proposed": "Owner: is C25 the pending R2 rewording? If so, merge R2 and C25 and keep one link into E22.",
+  "source": "index.html:1703, index.html:2089",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "clr-audit",
+  "key": "CLOUD",
+  "severity": "question",
+  "rule": "Entity existence: Do the cause and the effect exist as stated?",
+  "finding": "C25 records want 2 as current practice. The Core conflict tab says the earlier cloud failed because both wants held at once. If R2 is want 1 in practice, both wants are again shown as holding.",
+  "proposed": "Owner decides whether R2 describes want 1. No change to the cloud proposed.",
+  "source": "index.html:630",
+  "file": "links-b-2.md"
+ },
+ {
+  "skill": "settling-measurement",
+  "key": "O:C26>U1",
+  "severity": "fix",
+  "rule": "Does a result exist that removes the link? A measurement that can only confirm the link settles nothing. / metric-design: Chat has message timestamps but no link to the review unless the team writes the PR number.",
+  "finding": "The me compares code-host requests to one named person with requests to a team. That is the comparison already written on O:C11>U1, with the opposite predicted sign, and it cannot see C26's mechanism: a PR requested from the team on the code host can still be sent by direct message to the team leader. 'Picked up' has no stopping event. Nothing is held equal. Areas with a single requested reviewer are often areas with one qualified person (C5, E2), which explains a longer wait equally well.",
+  "proposed": "Replace the me with: 'The direct message is not in code-host data. Ask authors, anonymously, one question per team of at least five: where did your last review request or reminder in chat go (team channel, direct message, nowhere)? From code-host events, compare p50 and p85 time to first review decision (approval or change request) between teams where most answers are direct message and teams where most are team channel, at the same PR size and the same number of people who approved in the area last quarter. Report per team, without names. If direct-message teams wait no longer, drop this link.' Append to both this me and O:C11>U1: 'The single-person against team comparison on code-host events is one query for C11 > U1 and C26 > U1. If single-person requests are faster, C11 > U1 holds and C26 > U1 has no code-host support; if team requests are faster, reverse C11 > U1 as its me says.'",
+  "source": "index.html OPEN['C26>U1'], OPEN['C11>U1']",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "metric-design",
+  "key": "L:C26>U1",
+  "severity": "fix",
+  "rule": "Owner: no measurement may score individual people. / metric-design: Write down the exact event that stops the clock.",
+  "finding": "'PRs whose only requested reviewer is the team leader' is the turnaround of one identifiable person per team, so 'without names' does not hide who it is. The code host does not record who leads a team. 'First review' has no stopping event; U1 defines it as an approval or change request.",
+  "proposed": "If this holds, on teams where most chat review requests go by direct message (anonymous survey, O:C26>U1), p50 and p85 time to first review decision (approval or change request) is longer than on teams where they go to the team channel, at the same PR size and number of approvers per area, and first decisions there come from fewer distinct reviewers per 100 PRs. Reported per team, without names.",
+  "source": "index.html EDGES C26>U1 pe",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "metric-design",
+  "key": "N:C26",
+  "severity": "fix",
+  "rule": "Check what the source can observe. / Chat has message timestamps but no link to the review unless the team writes the PR number.",
+  "finding": "Clause 1 ('most requests are posted where the team can see them') needs direct-message data that a channel export does not contain. Clause 2 measures the code-host request target, which says nothing about where the chat message went, and duplicates C11's comparison with the opposite sign. 'First review' has no stopping event.",
+  "proposed": "Fewer than a third of answers to an anonymous one-question survey per team (where did your last review request or reminder in chat go: team channel, direct message, nowhere) are 'direct message'; or teams where most answers are 'direct message' have the same p50 and p85 time to first review decision as teams where most are 'team channel', at the same PR size. Reported per team of at least five, without names. The one-third threshold is the owner's choice.",
+  "source": "index.html NODES C26 falsify",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "settling-measurement",
+  "key": "N:C26",
+  "severity": "question",
+  "rule": "Owner: measurements count PRs or requests, from code-host data, reported without names.",
+  "finding": "Code-host data cannot tell C26 (request sent by direct message to one person) from C11's diffusion observation (Capital One: one person ends up doing all the reviews) or from C5 (one person can judge the area): all three predict that first decisions on team-requested PRs concentrate on one reviewer and wait longer. Only a question to the people sending requests separates C26. That is a survey, not code-host data.",
+  "proposed": "Owner to decide: accept one anonymous survey question per team, counted per team of at least five, for C26 and U4; or keep code-host data only and mark C26 > U1 as not separable from C11 > U1 and C5 > E2 on the falsify and me.",
+  "source": "",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "metric-design",
+  "key": "N:C25",
+  "severity": "fix",
+  "rule": "Write down the exact event that stops the clock. / prediction-first: Explained equally well by a rival cause: it does not count as confirmation. Say which rival.",
+  "finding": "'Picked up' has no stopping event. An excess at the start of the day is also predicted by R2 > E22, E22 > U1 and C22 (requests from other time zones arrive overnight), so it does not test C25. An excess after the reviewer's own PR activity has a rival: a reviewer who is on the code host for their own PR sees the owed list there (C8), whether or not a norm says to review first. Opening one's own PR is a hand-off, not a start of new work.",
+  "proposed": "First review decisions (approval or change request) are no more frequent in the hour after the reviewer's own task boundary (own PR merged, own PR marked ready for review, or first push of a new branch) than in the hour after the reviewer's other pushes to an open PR of their own. Counted per review from code-host timestamps, reported for the team without names.",
+  "source": "index.html NODES C25 falsify",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "prediction-first",
+  "key": "L:C25>E22",
+  "severity": "fix",
+  "rule": "Make it specific enough to fail. / Explained equally well by a rival cause: it does not count as confirmation. Say which rival.",
+  "finding": "'Cluster just after reviewers open or merge their own pull requests' has no window, and the rival in N:C25 (being on the code host already) predicts the same cluster. The link's own claim, that a request waits for the next start, gives a second observable that the pe does not use. Agent sessions are not in code-host data unless they push a branch or open a draft.",
+  "proposed": "If this holds, more first review decisions follow the reviewer's own task boundary (own PR merged or marked ready, or first push of a new branch) within one hour than follow a mid-task push to their own open PR; and for requests to one named reviewer, T1 grows with the time from the request to that reviewer's next task boundary. Counted per request from code-host events, reported without names. Agent sessions that push nothing are not seen.",
+  "source": "index.html EDGES C25>E22 pe",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "settling-measurement",
+  "key": "O:C25>E22",
+  "severity": "fix",
+  "rule": "The drop rule. Name the result that would remove the link from the tree. / What to hold equal.",
+  "finding": "The drop rule needs two results at once ('spread evenly over the day, with no excess after reviewers' own starts'); a start-of-day cluster with no excess after own starts leaves it undecided. 'Spread over the day' is R2's test. 'Own starts' is not defined, and the me names opening a PR, which is a hand-off.",
+  "proposed": "From code-host timestamps, count first review decisions in the hour after the reviewer's own task boundary (own PR merged or marked ready, or first push of a new branch) and in the hour after the reviewer's other pushes to an open PR of their own; report team totals per 100 reviews, without names. If the first count is no higher than the second, drop this link.",
+  "source": "index.html OPEN['C25>E22']",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "prediction-first",
+  "key": "L:C8>C15",
+  "severity": "fix",
+  "rule": "Name where the data lives. / metric-design: GitHub has no read receipts. It cannot tell you when someone opened the pull request.",
+  "finding": "No data source records who set up a filtered view or how often anyone opens it. The pe sorts people by their own habits, and the people who build filters are those who already use the views, which is the reverse arrow this link's open reservation names (rv).",
+  "proposed": "If this holds, in weeks with more auto-merged bot and dependency-update PRs in the team's repositories, p50 and p85 time to first review decision on human PRs rise at the same human PR count and size, and fall after dependency updates are grouped into one weekly PR (code-host events only). Auto-merged PRs add notifications without review work, so the rise cannot come from capacity (E2).",
+  "source": "index.html EDGES C8>C15 pe",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "settling-measurement",
+  "key": "O:C8>C15",
+  "severity": "fix",
+  "rule": "metric-design: Write down the exact event that stops the clock. / Chat has message timestamps but no link to the review unless the team writes the PR number.",
+  "finding": "Requests that 'also got a chat message' are biased toward slow ones, because day-1 and day-2 reminders (U4) are sent after a request has waited. Direct messages (C26) are not in a channel export. 'Picked up' has no stopping event. The comparison tests chat against tool, not whether noise in the views drives people away from them.",
+  "proposed": "Ask engineers, anonymously, which they check first for owed reviews: the code host or chat. From code-host events, compare p50 and p85 time to first review decision on human PRs in weeks with many auto-merged bot and dependency PRs against weeks with few, at the same human PR count and size. If most answers name the code host, or T1 does not rise with that noise, drop this link.",
+  "source": "index.html OPEN['C8>C15']",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "metric-design",
+  "key": "N:C8",
+  "severity": "consider",
+  "rule": "Write down the exact event that stops the clock. / Check what the source can observe.",
+  "finding": "C8 now claims that owed reviews are drowned in noise. The falsify still tests chat against tool speed, which is C15 and C9, and does not test the noise.",
+  "proposed": "Review requests to the team's members are more than half of the PR events that notify them in a week (review requests, against bot and dependency PRs opened in their repositories, CI failures on their PRs and mentions), counted from repository events per team without names; or requests left in the tool reach a first review decision as fast as requests also posted in chat.",
+  "source": "index.html NODES C8 falsify",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "metric-design",
+  "key": "N:U4",
+  "severity": "fix",
+  "rule": "Chat has message timestamps but no link to the review unless the team writes the PR number. / Do not average across populations that behave differently.",
+  "finding": "The owner now says review pings in many organisations are direct messages (C26). A channel export misses them, so U4's count is lowest where C26 holds, and its falsify ('requests are rare in chat') is met there by construction. The same gap affects the pe of C8>U4, U1>U4, C14>U4, C15>U4, U13>U4 and the 50-reminder samples in O:U13>U4 and O:C14>U4.",
+  "proposed": "Add to the round-1 U4 evidence: 'Where requests go to channels, count channel messages with a PR link per 100 PRs opened. Where they go by direct message (C26), the export does not contain them: count them with one anonymous survey question per team (requests or reminders sent by direct message last week), reported per 100 PRs opened. State which applies.' In O:U13>U4 and O:C14>U4 append: 'The sample covers channel requests only.'",
+  "source": "index.html NODES U4 ev",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "settling-measurement",
+  "key": "O:E24>E22",
+  "severity": "consider",
+  "rule": "The drop rule. Name the result that would remove the link from the tree.",
+  "finding": "The five reasons have no category for C26 (request sent to one person only), a new cause of U1 that 'reviewer on own work' absorbs. The me states the E2 drop rule twice: '... if \"no qualified reviewer\" is, E2 does. If \"no qualified reviewer\" is the largest category, drop this link ...'.",
+  "proposed": "Add a sixth reason: 'request went to one person only (a single requested reviewer, from code-host events)'. Replace the last two sentences with: 'If \"on own work\" is the largest category, this link carries the wait. If \"no qualified reviewer\" is, drop this link and let E2 carry it.'",
+  "source": "index.html OPEN['E24>E22']",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "prediction-first",
+  "key": "L:E22>U1",
+  "severity": "consider",
+  "rule": "Explained equally well by a rival cause: it does not count as confirmation. Say which rival.",
+  "finding": "'First decisions cluster at gap times (start of day, after meetings)' is now also predicted by C25 > E22 and R2 > E22, and a start-of-day cluster by C22 (overnight requests). Only the second clause, long waits on quiet days, separates E22 from capacity (E2).",
+  "proposed": "If this holds, T1 is long even on days with few requests, at the same PR size; the clustering of decisions is tested on R2 > E22 and C25 > E22.",
+  "source": "index.html EDGES E22>U1 pe",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "metric-design",
+  "key": "N:C5",
+  "severity": "fix",
+  "rule": "settling-measurement: Is the metric defined so it can't be met trivially?",
+  "finding": "'Share of approvals given by the top three reviewers per area ... Above 50% establishes it' is met by arithmetic in any area with five or fewer approvers: an even split among five gives the top three 60%, among four 75%. My round-1 proposals for N:C5, N:U8, L:C5>E2 and L:R3>U8 used the same top-three share and have the same flaw.",
+  "proposed": "C5 evidence: 'Count the people who approved at least one PR in each area last quarter. Fewer than six establishes it directly. Where there are six or more, the top three making more than half of approvals establishes it (an even split among six gives exactly half). Thresholds are the owner's choice.' Use the same two-step test in the round-1 proposals for N:C5, N:U8, L:C5>E2 and L:R3>U8.",
+  "source": "index.html NODES C5 ev",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "metric-design",
+  "key": "PAGE:cloud",
+  "severity": "consider",
+  "rule": "Write down the exact event that stops the clock. / Check what the source can observe.",
+  "finding": "The note on the strong form says the two weak assumptions are measurable 'the first from who approves each area's merged PRs, the second from the time between an author's consecutive pushes on one PR'. A queue owner acts at the first review decision, not the approval. The gap between pushes measures how often someone pushes, which agent runs and batching set; the assumption is about task length against the review wait.",
+  "proposed": "'... the first from who makes the first review decision on each area's PRs, day by day; the second from the time between a branch's first commit and its PR being marked ready for review, compared with T1 at p50 and p85.'",
+  "source": "index.html:3961",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "metric-design",
+  "key": "CLOUD",
+  "severity": "consider",
+  "rule": "Keep a paired measure: throughput with change failure rate. / Count up, changed lines flat: work was split into more items; volume did not rise.",
+  "finding": "The objective pairs throughput with breakage, which the rule asks for. 'Value per week' has no count; the tree reads it as merged PRs (U3), which splitting work raises without more value.",
+  "proposed": "In the Cloud tab, under the objective: 'Read as merged PRs reaching production per week, with changed lines per week to catch splitting, paired with change failure rate (U11); team totals, never per person.'",
+  "source": "index.html CLOUD objective",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "prediction-first",
+  "key": "L:C9>U4",
+  "severity": "consider",
+  "rule": "Make it specific enough to fail.",
+  "finding": "The ad now limits the link to organisations where requests go to a channel. The pe does not name that population, so a direct-message organisation reads as a failed prediction. The round-1 'picked up' finding still stands.",
+  "proposed": "Prefix the pe with 'Where requests go to a team channel,' and apply the round-1 replacement for 'is picked up faster'.",
+  "source": "index.html EDGES C9>U4",
+  "file": "measurements-2.md"
+ },
+ {
+  "skill": "crt-reservation-round-trip",
+  "key": "PAGE:review-conflict",
+  "severity": "fix",
+  "rule": "Check the documented reservation with the originator (GSP 5, 4379–4414)",
+  "finding": "Cloud replaced on 7 December but stored answers keep key C:cloud with no text snapshot (claimText returns ''), no change note and no TREE_CHANGES entry; OPTS.side values kept their keys while need 1 and need 2 swapped meaning (old need1 'keep change flowing' is close to new need2), so a pre-7-December answer is exported against the new cloud with the need inverted",
+  "proposed": "In loadReview move a C:cloud item without text to 'C:cloud-before-7dec'; claimText returns the five cloud fields joined for C:cloud; export old answers in their own section with the old need labels; add a 'C:cloud' reworded entry with the old cloud text to TREE_CHANGES and show changeBadge/changeNote on the cloud card (code in page-2.md N1)",
+  "source": "index.html:4578, 4545-4551, 4799-4808, 5198-5204",
+  "file": "page-2.md"
+ },
+ {
+  "skill": "crt-reservation-round-trip",
+  "key": "PAGE:review-sessions",
+  "severity": "fix",
+  "rule": "Present the generic tree and listen to how they modify it: every entity and link has a free-text reservation box (GSP 6, 7545–7563)",
+  "finding": "C25 and C26 are in no SESSIONS entry, so their entity cards never appear in the Review tab, though TREE_CHANGES marks both new; their links appear through E22 and U1",
+  "proposed": "Add 'C25' to queue2 ids after 'E22' and 'C26' to chat ids after 'C15'",
+  "source": "index.html:4629-4652",
+  "file": "page-2.md"
+ },
+ {
+  "skill": "causal-graph-html",
+  "key": "PAGE:cloud-drawing",
+  "severity": "fix",
+  "rule": "Node text in a fixed-width box. Long text changes height and can push a layer into the next. Measure, do not assume.",
+  "finding": "Arrow ends are fixed coordinates; with the new wording the objective box ends at y=80 (arrows end at 72), need 1 at 232 and need 2 at 212 (arrows end at 200); the arrowhead into need 1 sits on its text",
+  "proposed": "Paths: 'M235,130 C300,110 400,98 452,82', 'M690,130 C620,110 520,98 498,82', 'M215,318 L215,236', 'M705,318 L705,216'; or set them from measured .cbox offsetTop+offsetHeight when the Core conflict tab is shown",
+  "source": "index.html:3931-3946",
+  "file": "page-2.md"
+ },
+ {
+  "skill": "crt-reservation-round-trip",
+  "key": "PAGE:review-export",
+  "severity": "fix",
+  "rule": "The export carries its own instructions … the model writes it as cause and effect tied to entity and link IDs",
+  "finding": "Card labels want 2 'for need 2, the team expects'; export writes 'so the team does' for both wants, and the card says 'The two things the team does contradict each other'; C25 says want 2 is an unchecked norm",
+  "proposed": "index.html:5204 '/ so the team expects: ' + CLOUD.want2; index.html:4805 'What the team does for need 1 and what it expects for need 2 contradict each other.'",
+  "source": "index.html:4804-4805, 5203-5204",
+  "file": "page-2.md"
+ },
+ {
+  "skill": "causal-graph-html",
+  "key": "PAGE:cloud-legs",
+  "severity": "consider",
+  "rule": "Click a node: panel with text, evidence, falsifier, causes, effects (the page's claims must match the drawn links)",
+  "finding": "Symptom-to-leg table: U1 marked focus only, but C25>E22>U1 and C26>U1 are review-leg paths in the tree; U6, U10, U11 marked both through E9, while the review-leg card says that link does not exist yet. C25, E24, R2, C26 and C8 each reach the same 13 symptoms",
+  "proposed": "U1 row 'both', path 'R2 → E22 → U1; C25 → E22 → U1 when the check is missed; C26 → U1'; U11 path add 'E24 → E18 → E11 → U11'; U6 and U10 'focus' until the tree has a review-leg link to E9, or add that link",
+  "source": "index.html:3981-3996, 3975-3976",
+  "file": "page-2.md"
+ },
+ {
+  "skill": "crt-graph-layout",
+  "key": "PAGE:tree-layout",
+  "severity": "fix",
+  "rule": "Rows and in-row order come from tools/layout-opt.mjs, which reads that section, climbs over rank and order, and writes the result into DOT_HINT.",
+  "finding": "Comment above DOT_HINT still says rows come from Graphviz dot and to regenerate with tools/dot-layout.py",
+  "proposed": "Replace with: 'Rows and in-row order from tools/layout-opt.mjs (it can start from tools/dot-layout.py). Regenerate after editing NODES or EDGES.'",
+  "source": "index.html:2503-2504",
+  "file": "page-2.md"
+ },
+ {
+  "skill": "crt-graph-layout",
+  "key": "PAGE:tree-layout",
+  "severity": "consider",
+  "rule": "on this tree 500 keeps the drawn crossing count near the row-span layout's while cutting drawn length by about a sixth and width by about a third",
+  "finding": "Re-layout: width 5,702 to 3,574 px, largest row 9 to 7 cards, but drawn crossings 189 to 245 (+30%; 3 links also added), router crossings 194 to 224, 375 row-steps in 17 rows against LP optimum 309 in 13; row 12 has 7 cards",
+  "proposed": "Owner to pick: keep the hint; or run PRICE_CROSS=900 node tools/layout-opt.mjs --out=/tmp/h900.json and adopt if drawn crossings fall and width stays under ~4,000 px; or update the skill sentence to the measured numbers",
+  "source": "index.html:2505-2506",
+  "file": "page-2.md"
+ },
+ {
+  "skill": "crt-reservation-round-trip",
+  "key": "PAGE:review-layers",
+  "severity": "consider",
+  "rule": "The Review tab tests only the basic three.",
+  "finding": "The page also asks G:control, layer 2 of the finer list ('the problem is out of my control'), and exports it",
+  "proposed": "Skill maintainer: 'The Review tab tests the basic three, plus one question for layer 2 of the finer list (G:control, in the conflict session).'",
+  "source": "index.html:4811-4813",
+  "file": "page-2.md"
+ },
+ {
+  "skill": "tree-pitch-sync",
+  "key": "PAGE:story-conflict",
+  "severity": "fix",
+  "rule": "Search every text that retells the tree for that claim ... Rewrite each sentence to a claim that still holds",
+  "finding": "'The conflict underneath' (index.html:4104) retells the cloud replaced on 7 December: 'Change has to keep flowing, and nothing should land unjudged ... the same few people produce the changes and judge them'",
+  "proposed": "'Two needs are legitimate. Each engineer needs to give one task full attention from start to finish, across as many agent sessions as it takes. Each change a teammate finishes needs a review decision without waiting days. Teams meet the first by staying on the current task until it is done, so reviews wait. They meet the second with a rule that is rarely written down: nobody drops work in progress for a review that just arrived, but before starting new work or a new agent session, an engineer does the pending reviews (C25). With agents a task runs across several sessions and days, so a request that arrives just after someone starts waits for their next start (C25 > E22). The two rules meet at the start of a new session on the same task: one says continue, the other says review first. Both rules decide whose work comes first. Neither is a person.' Also data-tabto=\"cloud\" on the link (round-1 35)",
+  "source": "index.html:4104-4105; CLOUD",
+  "file": "pitch-2.md"
+ },
+ {
+  "skill": "tree-pitch-sync",
+  "key": "PAGE:story-escalation",
+  "severity": "fix",
+  "rule": "Search every text that retells the tree for that claim ... Rewrite each sentence to a claim that still holds",
+  "finding": "Uses C8's old wording ('one notification', 'day three looks the same as day zero'), C9 without its new limit, and omits C8>C15 and C26",
+  "proposed": "'GitHub and GitLab do list the reviews a person owes, but in the same views as CI results, bot comments, dependency updates and other teams' pull requests, and nothing there shows how long a request has waited (C8). So people stop opening those views and check chat between tasks instead (C8 > C15), and requests and reminders go where the reader looks (C15 > U4). Where requests go to a team channel, an answer given in front of the team works as a commitment: Cialdini finds commitments bind hardest when they are active, public, effortful and freely chosen (C9). In many organisations they go instead by direct message to one person, often the team leader, because team leaders find the team channel too noisy to read (C26). Then nobody else on the team sees the request, and if that person is busy, it waits for them alone (C26 > U1).' Keep the Bacchelli and Bird, Nudge and Mark sentences",
+  "source": "index.html:4090, 4678; L:C8>E22 su at index.html:2059 has the same old wording",
+  "file": "pitch-2.md"
+ },
+ {
+  "skill": "tree-pitch-sync",
+  "key": "PAGE:story-what-changed",
+  "severity": "fix",
+  "rule": "Rewrite each sentence to a claim that still holds",
+  "finding": "'Nothing tells the reviewer that a change waits' contradicts reworded C8 (the code host does list owed reviews)",
+  "proposed": "'The code host lists the review among so much else that nobody opens that view (C8), and the review starts at the reviewer's next break between their own tasks, which with agents can be days away (E22, C25).'",
+  "source": "index.html:4057",
+  "file": "pitch-2.md"
+ },
+ {
+  "skill": "tree-pitch-sync",
+  "key": "PITCH:A-problem",
+  "severity": "fix",
+  "rule": "Every causal sentence matches a link that is still in the tree",
+  "finding": "A:40-44 uses C8's old wording, C9 without its limit, and the contested 'same three people'",
+  "proposed": "'Now the odd part. The pull requests live in GitHub. So why does the asking happen in Slack? (pause) GitHub does list the reviews you owe, in the same place as CI results, bot comments and dependency updates, and nothing there says this one has waited three days. So nobody opens that list. They check Slack between tasks. (pause) And where in Slack? A team channel, or a direct message to your team lead? (pause) If it's a direct message, one busy person is the only one who knows the request exists.' Links C8>C15, C15>U4, C26>U1 (open)",
+  "source": "pitch.md:40-44",
+  "file": "pitch-2.md"
+ },
+ {
+  "skill": "spin-video-script",
+  "key": "PITCH:A-close",
+  "severity": "consider",
+  "rule": "End on the asymmetry the solution must answer",
+  "finding": "Close, delivery note 252, C:204 and Story 4054 end on reading cost; the owner's cloud says the solution must answer when reviews get done",
+  "proposed": "A:105-108 'Your engineers are doing the rational thing at every step. Writing a change takes minutes now. Getting a decision on it still takes days, because a teammate reviews only between their own tasks, and with agents a task can run for days.' Note 252 'Version A ends on the asymmetry: writing a change got fast, getting a decision on it did not, because review happens only between tasks. That is what the solution has to answer.' C:204 'Writing code got fast. Getting someone to look at it didn't.' Story 4054 'Writing a change got fast. Getting a decision on it did not.' spin-video-script and short-video-hook SKILL.md carry the old example; not edited",
+  "source": "pitch.md:105-108, 204, 252-254; index.html:4054",
+  "file": "pitch-2.md"
+ },
+ {
+  "skill": "spin-video-script",
+  "key": "PITCH:A-implication",
+  "severity": "consider",
+  "rule": "Walk the causal chain ... Each step is one sentence",
+  "finding": "No sentence for want 2 (C25 > E22), which holds at every maturity level",
+  "proposed": "After A:51: 'Ask your engineers when they do reviews. Most will say: not in the middle of a task, before I start the next one. That is a sensible rule. (pause) With agents, one task runs across several sessions and often several days. A request that lands just after someone starts waits for their next start. And when they reach a new session, the rule says review first and the task says keep going.' Replaces round-1 15's first insertion",
+  "source": "pitch.md:51; O:C25>E22",
+  "file": "pitch-2.md"
+ },
+ {
+  "skill": "tree-pitch-sync",
+  "key": "PITCH:B-problem",
+  "severity": "consider",
+  "rule": "Every causal sentence matches a link that is still in the tree",
+  "finding": "B has no sentence for the cloud",
+  "proposed": "In round-1 11's text replace 'The reviewers are on their own changes and their own agents.' with 'Engineers review between their own tasks, and with agents one task can run for days, so a request waits for the reviewer's next start.' B:158 add 'Hiring more reviewers adds people who also review only between their own tasks.'",
+  "source": "pitch.md:124-128, 158",
+  "file": "pitch-2.md"
+ },
+ {
+  "skill": "short-video-hook",
+  "key": "PITCH:C-implication",
+  "severity": "consider",
+  "rule": "Give the loop in short sentences, one link per sentence",
+  "finding": "Round-1 30's loop lacks the cloud's mechanism and C26; openings assume a channel post",
+  "proposed": "Loop lines 2-4: 'Your reviewer won't drop their task for your PR. They'll look before they start the next one. / With agents, their task takes two days. / Or you DM'd your team lead, and they're in meetings.' Drop 'Your request is one notification among CI runs and bot comments.' Add opening: '[Screen: a direct message to the team lead. \"hey, could you look at my PR when you get a sec 🙏\" Sent 2 days ago.]'",
+  "source": "pitch.md:204-211, 230-235",
+  "file": "pitch-2.md"
+ },
+ {
+  "skill": "tree-pitch-sync",
+  "key": "PITCH:delivery-notes",
+  "severity": "consider",
+  "rule": "Check the branch written in the delivery notes. Each step must still be a link in the tree.",
+  "finding": "Update to round-1 21 with the new links; every step checked against EDGES",
+  "proposed": "'Version A follows the core conflict's review leg: C25 > E22 and R9 > R2 > E22 > U1; the wait loop U1 > E13 > E24 > E22; the chat branch C8 > C15 > U4 and C26 > U1; then U1 > U5 > U2 > E9 > E11 > E12, E11 > U11 > U12 and U1 > U9 > U12. C5 > E2 only for areas with one or two qualified reviewers. Eleven of these links carry open reservations (R9 > R2, R2 > E22, E22 > U1, E24 > E22, C25 > E22, C8 > C15, C15 > U4, C26 > U1, U1 > U5, U5 > U2, E11 > E12): say so if asked.'",
+  "source": "pitch.md:243",
+  "file": "pitch-2.md"
+ },
+ {
+  "skill": "pitch-claims-table",
+  "key": "PITCH:claims-table",
+  "severity": "consider",
+  "rule": "Every number in a pitch gets one row",
+  "finding": "Proposed lines from C25 and C26 have no row",
+  "proposed": "Row: 'Engineers do pending reviews before starting new work, not mid-task | Owner's observation, 7 December 2026 (C25) | No data set. A norm, not a written rule. Settled from code-host timestamps (O:C25 > E22).' Row: 'Many review requests go by direct message to one person, often the team leader | Owner's observation, 7 December 2026 (C26) | No data set; some organisations post in channels. Markey (2000) measured requests everyone could see. Settled by O:C26 > U1.'",
+  "source": "pitch.md:258-273",
+  "file": "pitch-2.md"
+ },
+ {
+  "skill": "pitch-diagnosis",
+  "key": "PITCH:live-meeting",
+  "severity": "consider",
+  "rule": "Open with the shared objective. One sentence. ... Each arrow is one question.",
+  "finding": "Update to round-1 40 for the new cloud and links",
+  "proposed": "Objective: 'Ship more value per week without shipping more breakage.' C25>E22 'When do your engineers do reviews: when a request arrives, or when they finish what they're on?' C8>C15 'Where do they look for reviews they owe: GitHub, or Slack?' C26>U1 'Where do review requests go: a team channel, or a direct message to one person?'",
+  "source": "CLOUD; pitch.md",
+  "file": "pitch-2.md"
+ },
+ {
+  "skill": "tree-pitch-sync",
+  "key": "PAGE:story-sidebar",
+  "severity": "consider",
+  "rule": "Rewrite each sentence to a claim that still holds",
+  "finding": "Update to round-1 38: C25 gives a first test from the cloud",
+  "proposed": "'That reviews happen at task boundaries, not when requests arrive. From code-host timestamps, reported without names: if first reviews cluster just after reviewers open or merge their own pull requests (C25 > E22), and the time to the first decision is long on quiet days too (E22 > U1), the wait is scheduling, not capacity (E2). Six numbers from your own pull request events settle the rest: ...' Link to C25 or E22",
+  "source": "index.html:4137-4139; O:C25>E22; O:E22>U1",
+  "file": "pitch-2.md"
+ },
+ {
+  "skill": "tree-pitch-sync",
+  "key": "PAGE:story-constraint-moved",
+  "severity": "consider",
+  "rule": "Search for the idea, not the ID",
+  "finding": "'let review fill the gaps between tasks' echoes the replaced cloud's want",
+  "proposed": "'do pending reviews when you finish a task, before you start the next one (C25)'",
+  "source": "index.html:4070, 3965",
+  "file": "pitch-2.md"
+ },
+ {
+  "skill": "tree-pitch-sync",
+  "key": "PAGE:cloud-symptom-table",
+  "severity": "consider",
+  "rule": "Update counts and lists that name entities: symptom counts, the so-what list, the core-conflict table",
+  "finding": "U2, U3, U6 rows use dropped wording; U1 and U4 paths omit C25>E22, C26>U1, C8>C15; both loop cards end in E2",
+  "proposed": "Rows 'U2 PR size, tail grew most', 'U3 PR count up', 'U6 approvals no human read'; U1 path 'C25, R2 → E22 → U1; C26 → U1; with few judges, E2 → E3 → U1'; U4 path 'C8 → C15 → U4; U1 → U4'; loop 2 'Idle engineers start the next task (E13) and hold more items at once (E24), so the next request to them waits longer (E22).'",
+  "source": "index.html renderCloud (3926-4017)",
+  "file": "pitch-2.md"
+ },
+ {
+  "skill": "tree-pitch-sync",
+  "key": "CLOUD",
+  "severity": "question",
+  "rule": "Rewrite each sentence to a claim that still holds",
+  "finding": "The arrow 'No wait → review before new work' rests on C11 ('addressed to a team or a channel, not to a named person'); C26 says chat requests often go by direct message to one person",
+  "proposed": "Owner: if C11 is about the code host and C26 about chat, say 'in the code host' in C11 and 'in chat' in the arrow's assumption",
+  "source": "index.html renderCloud; N:C11; N:C26",
+  "file": "pitch-2.md"
+ },
+ {
+  "skill": "research-fold-in",
+  "key": "O:C26>U1",
+  "severity": "fix",
+  "rule": "Supports a new cause measured in another setting: add the entity with an open reservation; see settling-measurement",
+  "finding": "The measurement compares single-named against team review_requested events, the same comparison as O:C11>U1 with the opposite prediction, so every result drops or reverses one of the two links; and it cannot see whether the chat message was private, which is C26's claim. C26 falsify and C26>U1 pe have the same problem.",
+  "proposed": "me: 'For two weeks, match each pull request's review_requested event against the team channel export: did a message naming the pull request appear in the channel within an hour? Compare time to first review for pull requests with a channel post and those without one, at the same size, reported for the team without names. Pull requests with no channel post were asked for privately or not at all. If those without a channel post are picked up as fast or faster, drop this link.' Use the same comparison in C26 falsify and C26>U1 pe.",
+  "source": "/tmp/crt-dump.json OPEN C26>U1, C11>U1; research/branches.md:117-145",
+  "file": "research-gaps-2.md"
+ },
+ {
+  "skill": "research-fold-in",
+  "key": "N:U4",
+  "severity": "fix",
+  "rule": "Confirms a link: add the source to that link's evidence",
+  "finding": "U4 ev holds only a measurement recipe; four transcripts show review requests and reminders in chat at level 0-1 companies.",
+  "proposed": "Add to U4 ev: 'Capital One (rT2Del5pwg4 00:12:04, 00:12:54): requests posted to a team channel, and re-review requests by Slack message. DevCycle (pHmgr2dCQak 00:14:22, 2023): ready PRs posted to the team channel. ThePrimeagen (UfzrF6Vwcy8 00:06:18, opinion): Slack pings answered \"I'll get to it\", then nothing for days.' Add to L:C8>U4 ad: 'Remote work removes asking in person (hrglWdu9HiA 00:22:05).'",
+  "source": "research/text/talks/aie/rT2Del5pwg4.clean.txt:35,37; research/text/talks/devinterrupted/pHmgr2dCQak.clean.txt:37; research/text/talks/other/UfzrF6Vwcy8.clean.txt:17; research/text/talks/leaddev/hrglWdu9HiA.clean.txt:57",
+  "file": "research-gaps-2.md"
+ },
+ {
+  "skill": "research-fold-in",
+  "key": "N:C25",
+  "severity": "fix",
+  "rule": "Confirms a link: add the source to that link's evidence",
+  "finding": "C25 and C25>E22 cite only the owner; DevCycle, a LeadDev tech lead and Cox ch. 38 describe the norm; two sources show teams where it is not the norm.",
+  "proposed": "Add to C25 ev: 'DevCycle (pHmgr2dCQak 00:13:34, 2023): \"if you're between tickets go check out some PRs\". A LeadDev tech lead (bgGpPWBy3pc 00:09:32) reviews each morning before writing code. Cox, TOC Handbook ch. 38 (38080): \"Try to finish what you are doing before starting the new activity\". Against: other teams expect a review within minutes (bgGpPWBy3pc 00:08:43) or ask people to drop what they are doing within a reasonable time (hrglWdu9HiA 00:31:26).' Add the DevCycle line to L:C25>E22 en.",
+  "source": "research/text/talks/devinterrupted/pHmgr2dCQak.clean.txt:35; research/text/talks/leaddev/bgGpPWBy3pc.clean.txt:23,25; research/text/talks/leaddev/hrglWdu9HiA.clean.txt:81; research/text/cox-schleier-2010-toc-handbook.txt:38080",
+  "file": "research-gaps-2.md"
+ },
+ {
+  "skill": "research-fold-in",
+  "key": "CLOUD",
+  "severity": "consider",
+  "rule": "Confirms a link: add the source",
+  "finding": "The owner's cloud matches the reviewer's dilemma in handbook notes part 3 proposal 7, whose injection is want 2; it confirms TOC README proposal 1. No source is cited for the conflict or the wants. Cox 38076 exempts wait time from the single-task rule, which bears on need 1 'across agent sessions'.",
+  "proposed": "Cite on the Core conflict tab: bgGpPWBy3pc 00:16:48 (engineers who expect immediate reviews cause friction); Cox ch. 38 38080 for want 1; Cox 38076 and the relay-runner rule 36731 on need 1, stating the wait-time exemption. Check part 3 proposal 7's assumption list (C11, R1, C22, C8) against the tab's arrow table. If need 1 allows reviews during agent runs, record that in frt-candidates.md.",
+  "source": "research/notes-toc-handbook/part3-daily-mgmt-personal.md:165-184; research/text/cox-schleier-2010-toc-handbook.txt:38076; research/text/talks/leaddev/bgGpPWBy3pc.clean.txt:43",
+  "file": "research-gaps-2.md"
+ },
+ {
+  "skill": "research-fold-in",
+  "key": "L:C8>C15",
+  "severity": "consider",
+  "rule": "Contradicts a link: remove the link, re-point what is still supported",
+  "finding": "Nudge's reminders went through Azure DevOps' ordinary PR comments and email, 'no different from other notifications', and overdue PRs closed in 77 hours against 197. A notification that shows the wait was read through the code host's noise. Supports C8's 'no age, no escalation' clause; runs against C8>C15.",
+  "proposed": "Add to en: 'Against: Nudge (Maddila et al., section 9.2) sent its age-based reminder as an ordinary PR comment and email, and overdue PRs closed in 77 hours against 197.' Add to O:C8>C15: 'If a once-a-day digest of owed reviews, sent by the code host, cuts first-review time as much as a chat message does, the noise is not what sends people to chat. Drop this link.'",
+  "source": "research/text/maddila-2022-nudge.txt section 9.2; research/branches.md:31-35",
+  "file": "research-gaps-2.md"
+ },
+ {
+  "skill": "research-fold-in",
+  "key": "N:C8",
+  "severity": "fix",
+  "rule": "Confirms a link: add the source to that link's evidence; quote the number",
+  "finding": "The dependency-update noise rests on the reviewer report alone; two transcripts support it, one with a share.",
+  "proposed": "Add to C8 ev: 'A LinearB customer (lWCOUkFN0VE 00:16:01, vendor host, 2024): \"20% of all their PRs were actually coming from a bot\" and \"these PRs were just sitting there\". DevCycle (pHmgr2dCQak 00:10:24, 2023): Dependabot PRs \"just sitting around and not being looked at\".'",
+  "source": "research/text/talks/devinterrupted/lWCOUkFN0VE.clean.txt:41,43; research/text/talks/devinterrupted/pHmgr2dCQak.clean.txt:27",
+  "file": "research-gaps-2.md"
+ },
+ {
+  "skill": "research-fold-in",
+  "key": "N:U1",
+  "severity": "consider",
+  "rule": "Check the citations before you give a verdict.",
+  "finding": "Faros 2026's 156.6% pickup rise was measured where many organisations already sent automated reminders on stalled work; U1 and O:C8>E22 do not say so.",
+  "proposed": "Append to U1's Faros sentence: '(many organisations in the dataset already sent automated reminders on stalled work, per the report)'. Add to O:C8>E22: 'Faros 2026: the pickup wait rose 156.6% in a dataset where many organisations already used automated reminders; reminders alone did not stop the rise there; the report gives no split.'",
+  "source": "research/text/sources/faros-2026-report-pdf.txt:721-723",
+  "file": "research-gaps-2.md"
+ },
+ {
+  "skill": "research-fold-in",
+  "key": "N:U1",
+  "severity": "consider",
+  "rule": "Contradicts a link ... say so where readers will see it",
+  "finding": "He et al.: post-mandate pickup +0.139 log points, review lead +0.181; pickup 'small by comparison'; p90 cycle time rose as 'volume exceeds review capacity' and fell when PRs bypassed review. Not on U1.",
+  "proposed": "Add to U1 ev: 'He et al. (one company, 196,212 PRs): after a 2x AI mandate, AI-authored PRs waited about 15% longer to first human review or comment, and spent about 20% longer from first review to merge; the tail fell again only when PRs bypassed human review.'",
+  "source": "research/text/sources/arxiv-2607.01904-msft-2x.txt:963-987",
+  "file": "research-gaps-2.md"
+ },
+ {
+  "skill": "research-fold-in",
+  "key": "N:C15",
+  "severity": "fix",
+  "rule": "Confirms a link: add the source to that link's evidence",
+  "finding": "C15 rests on the reviewer report alone; DevCycle pipes review notifications into Slack; a LeadDev tech lead is a counter-case.",
+  "proposed": "Add to C15 ev: 'DevCycle (pHmgr2dCQak 00:13:34, 2023): review notifications are routed into Slack through the GitHub and Graphite Slack integrations. Against: a LeadDev tech lead (bgGpPWBy3pc 00:09:32) starts each day in GitHub's notifications.'",
+  "source": "research/text/talks/devinterrupted/pHmgr2dCQak.clean.txt:35; research/text/talks/leaddev/bgGpPWBy3pc.clean.txt:25",
+  "file": "research-gaps-2.md"
+ },
+ {
+  "skill": "research-fold-in",
+  "key": "N:C26",
+  "severity": "consider",
+  "rule": "Supports a new cause measured in another setting: add the entity with an open reservation",
+  "finding": "No source measures DMs or team leaders as default reviewers; the handbook (32188, bypassing the response center), a Pluralsight panel ('reliable go-to's'), Capital One (one person does most team-channel reviews) and He et al. (a few high-volume reviewers) show the same concentration. Capital One runs against C26>U1 ca ('shorter when more than one person can').",
+  "proposed": "Add to C26 ev: 'Related, other settings: TOC Handbook ch. 30 (32188): customers bypass the response center to call a field engineer they know. Pluralsight Flow panel (hrglWdu9HiA 00:44:58-00:45:45): remote teams rely on \"go-to's\" who approve every PR. No source measures review requests by direct message.' Add to O:C26>U1: 'Capital One (rT2Del5pwg4 00:12:04): on teams that post requests to a channel, one person does most reviews (about 50 against 2 to 7 for the others). A public request does not by itself spread the reviews.'",
+  "source": "research/text/cox-schleier-2010-toc-handbook.txt:32188; research/text/talks/leaddev/hrglWdu9HiA.clean.txt:115,117; research/text/talks/aie/rT2Del5pwg4.clean.txt:35; research/text/sources/arxiv-2607.01904-msft-2x.txt:946-948",
+  "file": "research-gaps-2.md"
+ },
+ {
+  "skill": "research-fold-in",
+  "key": "N:C9",
+  "severity": "consider",
+  "rule": "Confirms a link: add the source",
+  "finding": "C9 says a channel shows a status email cannot; DevCycle uses emoji status on channel posts. No numbers; does not support the commitment mechanism of C9>U4.",
+  "proposed": "Add to C9 ev: 'DevCycle (pHmgr2dCQak 00:14:22, 2023): an eyes emoji marks a PR as being reviewed and a check mark as approved, with no automation.'",
+  "source": "research/text/talks/devinterrupted/pHmgr2dCQak.clean.txt:37",
+  "file": "research-gaps-2.md"
+ },
+ {
+  "skill": "research-fold-in",
+  "key": "N:C11",
+  "severity": "question",
+  "rule": "Supports a new cause measured in another setting: add the entity with an open reservation",
+  "finding": "Third source for PRs no human owns and reviewers avoid: a LinearB customer's bot PRs ('who's going to do this review ... it's not coming from a human').",
+  "proposed": "Owner to decide with round-1 finding 32: extend C11 to PRs with no human author, or add a condition.",
+  "source": "research/text/talks/devinterrupted/lWCOUkFN0VE.clean.txt:43",
+  "file": "research-gaps-2.md"
+ },
+ {
+  "skill": "source-extraction",
+  "key": "N:C8",
+  "severity": "fix",
+  "rule": "Do not leave the only copy in /tmp. A claim that cannot be re-checked is a claim you will have to withdraw later.",
+  "finding": "C8's new text states what GitHub and GitLab list and how GitHub delivers review requests; no product documentation is saved in research/.",
+  "proposed": "Save GitHub 'About notifications' and the review-requested filter docs, and GitLab 'To-Do List' docs, to research/text/sources/ with URL header and fetch date; add a README row.",
+  "source": "",
+  "file": "research-gaps-2.md"
+ },
+ {
+  "skill": "research-fold-in",
+  "key": "PAGE:frt-candidates",
+  "severity": "consider",
+  "rule": "Supports no specific link: leave it out of the tree",
+  "finding": "Sources for the public-channel candidate are in research/ and not in frt-candidates.md: an instance (DevCycle), its risk (Capital One), a reminder alternative (Nudge).",
+  "proposed": "Owner to add under 'A public channel per team': 'Instance: DevCycle (pHmgr2dCQak 00:14:22, 2023), ready PRs posted to the team channel with emoji status, spread from one team to another, no numbers. Risk: Capital One (rT2Del5pwg4 00:12:04), one person does most channel reviews. Alternative: Nudge, one age-based reminder to the identified blocker, 197 to 77 hours.'",
+  "source": "research/frt-candidates.md:7-20",
+  "file": "research-gaps-2.md"
+ },
+ {
+  "skill": "research-fold-in",
+  "key": "PAGE:research-notes",
+  "severity": "consider",
+  "rule": "Keep a change log in the page.",
+  "finding": "notes-toc-handbook/README.md:79-80 still says the cloud is the owner's call; it was decided on 7 December.",
+  "proposed": "Add under 'Applied later': '7 December 2026: core conflict replaced by the owner (want 2: pending reviews before new work or a new agent session); C25 and C25 > E22 added in the owner's wording. Part 3's C25 > C15 and C8+C15 > E13 not taken up.'",
+  "source": "research/notes-toc-handbook/README.md:79-80; research/skill-audit/MERGED.md:62-68",
+  "file": "research-gaps-2.md"
+ },
+ {
+  "skill": "crt-construction",
+  "key": "N:E3",
+  "severity": "fix",
+  "rule": "joint (conceptual AND): every cause is required; The narrowest point is where the conflict sits.",
+  "finding": "E3 is joint over E2, R2 and E22, so the scheduling branch, where the new cloud sits, cannot produce the queue without the capacity gap E2. This contradicts E2's falsifier, E2>E3 su and E22>E3 su (both 'Sufficient'), and the owner's position that scheduling dominates.",
+  "proposed": "Set E3 join:'contrib'.",
+  "source": "index.html:495",
+  "file": "structure-2.md"
+ },
+ {
+  "skill": "toc-reasoning",
+  "key": "N:E2",
+  "severity": "consider",
+  "rule": "A constraint is the step whose capacity is at or below demand. If you cannot name the step, you have not found it.",
+  "finding": "E2 does not say whether capacity is headcount or review hours offered; E22>U1 ca defines load against hours offered, which R2 and C25 set.",
+  "proposed": "Add to E2>E3 cl: 'Capacity here is the review hours the people who can judge actually have, counted by headcount and expertise. Hours lost to scheduling are E22.'",
+  "source": "index.html:492",
+  "file": "structure-2.md"
+ },
+ {
+  "skill": "crt-construction",
+  "key": "L:C25>E22",
+  "severity": "consider",
+  "rule": "If you cannot state the assumption, you do not have a link. / No two entities state the same fact.",
+  "finding": "C25's second clause is want 1 (R2). Removing C25 while R2 stays lengthens the wait; the 'only' in the ifText is R2's content.",
+  "proposed": "C25 text: 'Engineers are expected to do pending reviews before they start new work or a new agent session.' ifText: 'If pending reviews are done at the start of new work or of a new agent session and not in between (C25 with R2), then a request waits for the next such start by someone who can judge it.' su: 'Sufficient with R2. C25 sets when reviews happen; R2 rules out the time in between. When starts are hours apart the wait is hours; with C8 a request can also be missed at a start.'",
+  "source": "index.html:630, index.html:2089",
+  "file": "structure-2.md"
+ },
+ {
+  "skill": "narrowest-point",
+  "key": "CLOUD",
+  "severity": "question",
+  "rule": "The narrowest point is where the conflict sits.",
+  "finding": "R2 (want 1) and C25 (want 2) are both drawn as present-day facts; the tab rejects the old cloud because both wants held at once. The tree does not say which rule wins today at a new session on the same task.",
+  "proposed": "Owner to answer. If the task wins, add to C25 ev: 'At a new session on the same task, the task usually wins; the check happens at new tasks.'",
+  "source": "index.html:3963-3965",
+  "file": "structure-2.md"
+ },
+ {
+  "skill": "diagnosis-discipline",
+  "key": "N:C25",
+  "severity": "consider",
+  "rule": "State the boundary. Separate: what the team chooses; what is imposed; what is physical.",
+  "finding": "Team norm typed condition.",
+  "proposed": "Retype as policy (root), or list as a team choice in the base lede (text under N:C26).",
+  "source": "index.html:630",
+  "file": "structure-2.md"
+ },
+ {
+  "skill": "diagnosis-discipline",
+  "key": "N:C26",
+  "severity": "consider",
+  "rule": "State the boundary. Separate: what the team chooses; what is imposed; what is physical.",
+  "finding": "Habit of authors and team leaders typed condition. Round-1 base-lede text lacks C25 and C26.",
+  "proposed": "Base lede: \"' + base.length + ' entities have no cause inside the tree. The team chooses R4, R9, R10, C7, C11, C13, C15, C16, C17, C23, C25, C26 and the tool setup in C6. The organisation above the team sets R1, R8, C1, C14, C19 and C24. R6, R7, C2, C3, C8, C12, C18, C20 and C21 are imposed from outside: an audit, a vendor, the market, model behaviour. C9 and C22 are facts about people and time zones. The list is shown so a reader can argue with each entry.\"",
+  "source": "index.html:627, index.html:3791",
+  "file": "structure-2.md"
+ },
+ {
+  "skill": "crt-construction",
+  "key": "L:C26>U1",
+  "severity": "question",
+  "rule": "Place symptoms where their causes put them. / either (exclusive OR): any one cause is enough, in a different regime.",
+  "finding": "If the direct message is the first request, C26 and C11 are alternative regimes into U1 and the join does not say so. If it is a reminder, C26 sits above U1 (part of U4) and its own rv describes a loop U1>U4>C26>U1. C26>U1 ad names C8 and channel noise as causes.",
+  "proposed": "Owner to answer: first request or reminder? If reminder, draw C26 as caused by U1 (or fold into U4) and mark C26>U1 as the loop closure.",
+  "source": "index.html:627, index.html:2077",
+  "file": "structure-2.md"
+ },
+ {
+  "skill": "crt-construction",
+  "key": "L:C8>C15",
+  "severity": "fix",
+  "rule": "No two entities state the same fact.",
+  "finding": "su 'a request in chat also gets a public answer' contradicts C26 and the narrowed C9>U4.",
+  "proposed": "su: 'Sufficient: chat carries requests addressed to the person, in a channel or by direct message. Where requests go to a channel, C9 adds a second reason.'",
+  "source": "index.html:2065",
+  "file": "structure-2.md"
+ },
+ {
+  "skill": "diagnosis-discipline",
+  "key": "L:C8>C15",
+  "severity": "consider",
+  "rule": "would a fix change how the reader reads the map? If yes, the fix is doing work the diagnosis should do.",
+  "finding": "pe and rv test the link through engineers who set up a filtered view, a configuration fix.",
+  "proposed": "pe: 'If this holds, pull requests that also get a chat message are picked up sooner than those left only in the code host, at the same size and the same requested reviewer.' rv ending: 'test by whether the code-host views were used for review before the team's chat tool was.'",
+  "source": "index.html:2065",
+  "file": "structure-2.md"
+ },
+ {
+  "skill": "diagnosis-discipline",
+  "key": "N:C8",
+  "severity": "fix",
+  "rule": "Keep the open reservations visible ... Hiding them makes it look stronger and makes it fail faster.",
+  "finding": "Falsifier 'nobody on the team re-asks in a channel' is met trivially where re-asks go by direct message (C26).",
+  "proposed": "falsify: 'Requests left in the code host are picked up as fast as requests also sent in chat, and nobody re-asks in chat, in a channel or by direct message.'",
+  "source": "index.html:534",
+  "file": "structure-2.md"
+ },
+ {
+  "skill": "diagnosis-discipline",
+  "key": "N:U4",
+  "severity": "fix",
+  "rule": "No injections, no recommendations, no 'what a solution would have to do'.",
+  "finding": "Falsifier names a rota. Evidence counts a channel export, which misses direct messages (C26); reading them would be a per-person diagnostic.",
+  "proposed": "falsify: 'Most pull requests get their first review decision with no chat message about them, in a channel or by direct message.' ev: 'Count, per week, pull requests whose link appears in a team channel and the median delay before a second message about the same PR. Direct messages are not exported; ask one anonymous survey question: how many review requests or reminders did you send or receive by direct message last week?'",
+  "source": "index.html:647",
+  "file": "structure-2.md"
+ },
+ {
+  "skill": "narrowest-point",
+  "key": "PAGE:checks-core-cause",
+  "severity": "fix",
+  "rule": "an entity your own so-what table marks as an indicator is not in the denominator.",
+  "finding": "Lede now says the denominator is 13; table cells and 'Reading it' still divide by and print udes.length (14).",
+  "proposed": "Use pert = udes.filter(u => (SOWHAT[u.id]||['pass'])[0] === 'pass') and pert.length in the table, both percentages and 'Reading it'. Result: 18 of 30 entry points at 80% or more without loop links, 21 at 70%; 24 of 29 with loops.",
+  "source": "index.html:3722-3724, index.html:3781, index.html:3783",
+  "file": "structure-2.md"
+ },
+ {
+  "skill": "narrowest-point",
+  "key": "PAGE:checks-narrow-point",
+  "severity": "fix",
+  "rule": "Report the entity most UDEs depend on. Name it, give the count, and name the exceptions.",
+  "finding": "Note names E2 as the narrow point and hands over to the Core conflict tab at R3; the new cloud starts at R2, C25 and E22.",
+  "proposed": "Goldratt's rule of thumb is that a finished tree lands on one or two core problems. This one lands on ' + bases.length + ' entry points. The narrowest point is E3, open pull requests accumulating: without loop links, 14 of the 30 entry points reach it and all 13 pertinent symptoms lie downstream. It is where the capacity branch (E2, 10 entry points) meets the scheduling branch (R2, R9, R10, C8, C25 through E22). C11, C22 and C26 join one step later, at U1, which 17 entry points reach. A narrow point is not a core problem in Scheinkopf's sense, because it has causes. The Core conflict tab takes the scheduling branch, at E22, and draws the conflict there. R3 rests on the audit requirement and the tooling (R6, R7), which are outside the boundary of this analysis.",
+  "source": "index.html:3784",
+  "file": "structure-2.md"
+ },
+ {
+  "skill": "crt-construction",
+  "key": "PAGE:cloud-loops",
+  "severity": "fix",
+  "rule": "Loops drawn but not explained. A loop is a claim about why the system persists, so say what feeds it and what closes it.",
+  "finding": "'each side of the conflict feeds the other' is supported by two loops that both close through E2, which the new symptom table places in neither leg. The focus-leg loops E13>E22 and E13>E24 are not named.",
+  "proposed": "Lead: 'A conflict with two legitimate needs would normally be settled by someone noticing and changing the rule. Reinforcing loops stop that from happening: the wait that want 1 produces leads to more work in progress, and more work in progress lengthens the wait.' Loop 2: 'Loop 2: waiting pays for starting more. A request waits for the reviewer's next gap (E22), so the first decision takes days (U1). The waiting author starts the next task (E13), holds more items open (E24), and has fewer gaps for others' reviews (E22). Each turn lengthens the next wait.' Loop 1: add 'It acts through capacity (E2), outside the two legs.'",
+  "source": "index.html:3998-4001",
+  "file": "structure-2.md"
+ },
+ {
+  "skill": "crt-construction",
+  "key": "PAGE:cloud-legs",
+  "severity": "consider",
+  "rule": "If you cannot state the assumption, you do not have a link.",
+  "finding": "Review-leg costs name E24, E18, E9, U6 with no link from C25; symptom rows U6, U10, U11, U12 keep the old label 'both'.",
+  "proposed": "Add C25>E24 ('If engineers review before each new agent session, then each holds a review and their own task open at once') and C25>E9 ('If reviews are squeezed in before a session starts, then they get the minutes left before the session, not the minutes the diff needs') with open reservations; or relabel U6, U10, U11, U12 'focus' with paths through U1 and U2 and delete the skim sentence.",
+  "source": "index.html:3975, index.html:3987-3993",
+  "file": "structure-2.md"
+ },
+ {
+  "skill": "crt-construction",
+  "key": "PAGE:cloud-not-established",
+  "severity": "consider",
+  "rule": "Read it back, bottom up.",
+  "finding": "Card 'Whether the cost of the gate is size or missing intent' argues about the old gate cloud.",
+  "proposed": "Whether review time per PR is driven by size or by missing intent. Both are in the tree (U2 and E8). Which one dominates sets how long a review takes once it starts. The conflict covers when it starts.",
+  "source": "index.html:4010",
+  "file": "structure-2.md"
+ },
+ {
+  "skill": "diagnosis-discipline",
+  "key": "PAGE:cloud-assumptions",
+  "severity": "consider",
+  "rule": "No injections, no recommendations, no 'what a solution would have to do'.",
+  "finding": "Assumption tests are phrased against fixes: 'where a named person owns the queue each day', 'If a team already plans review time'. Assumption rows quote R2's fix wording 'Nobody owns the review queue'.",
+  "proposed": "Note: 'That every engineer has to check for reviews is false on teams where most of an area's first reviews come from one person on a given day. That is measurable from who gives first reviews, without names.' Card: 'If review time is already on the team's calendar, or tasks finish within a day, the conflict is weaker there, and the tree should say which teams it applies to.' If R2 is reworded, assumption rows: 'A request addressed to the team is nobody's assigned work (R2, C11)'.",
+  "source": "index.html:3961, index.html:4012-4013",
+  "file": "structure-2.md"
+ }
+]

@@ -1,0 +1,266 @@
+Source: https://getdx.com/report/ai-and-engineering-velocity-a-longitudinal-analysis/
+Fetched: 2026-12-12 (page text, HTML stripped)
+
+AI and engineering velocity: A longitudinal analysis
+Introducing Agent Experience (AX): Diagnosing and improving agent context. Download the full paper.
+✕
+Skip to content
+Products
+Developer Experience
+Developer Experience Index (DXI)
+Industry Benchmarking
+Workflow Analysis
+Executive Reporting
+DevSat
+Targeted Studies
+Experience Sampling
+AI Recommendations
+Engineering Productivity
+SDLC Analytics
+DX Core 4
+TrueThroughput™
+Team Dashboards
+Custom Reporting
+Engineering Allocation
+Sprint Analytics
+R&D Capitalization
+AI Measurement
+Strategic Planning
+Vendor Evaluation
+Usage Analytics
+AI Code Insights
+Impact Analysis
+AI Workflow Optimization
+AI Enablement
+Systems Catalog
+Context Management
+AI Readiness
+Agent Ops Tools
+Scorecards
+Developer Self-service
+Internal Developer Portal
+DX Platform Overview
+Data Connectors
+DX AI
+Get a demo
+Research
+Research
+Overview
+Archive
+Core 4 Benchmarks
+Featured
+Agent Experience (AX)
+How to measure context friction in agentic software work
+AI Measurement Framework
+Measure utilization, impact, and ROI of AI-assisted engineering in your organization.
+Why DX
+Customers
+Resources
+Resources
+Reports & Guides
+Webinars
+Newsletter
+Podcast
+Research
+Blog
+Featured
+Engineering Enablement Podcast
+Listen now →
+Measuring AI code assistants and agents
+Read whitepaper →
+Sign in
+Get a demo
+Sign in
+Get a demo
+Products
+Research
+Why DX
+Customers
+Resources
+Back
+Developer Experience
+Developer Experience Index (DXI)
+Industry Benchmarking
+Workflow Analysis
+Executive Reporting
+DevSat
+Targeted Studies
+Experience Sampling
+AI Recommendations
+Engineering Productivity
+SDLC Analytics
+DX Core 4
+TrueThroughput™
+Team Dashboards
+Custom Reporting
+Engineering Allocation
+Sprint Analytics
+R&D Capitalization
+AI Measurement
+Strategic Planning
+Vendor Evaluation
+Usage Analytics
+AI Code Insights
+Impact Analysis
+AI Workflow Optimization
+AI Enablement
+Systems Catalog
+Context Management
+AI Readiness
+Agent Ops Tools
+Scorecards
+Developer Self-service
+Internal Developer Portal
+Back
+Overview
+Archive
+Agent Experience (AX)
+Developer Experience Index
+Core 4 Benchmarks
+Back
+Reports & Guides
+Webinars
+Newsletter
+Podcast
+Research
+Blog
+AI and engineering velocity: A longitudinal analysis
+This report shares data from more than 400 organizations, investigates why AI gains are more modest than expected, and provides guidance for leaders to unlock additional impact.
+Download now
+First name*
+Last name*
+Work email*
+Company name*
+Would you like a free demo of DX?
+Yes, please
+Download
+Executive summary
+Many leaders feel their organizations are falling behind in the race to unlock AI-driven engineering velocity. Vendor marketing and social media set expectations at 3x or even 10x improvements. When leaders see more modest results, they assume something is wrong.
+To provide a clear, objective picture of how AI is impacting engineering velocity, DX analyzed PR throughput from November 2024 to February 2026 across a sample of more than 400 companies where AI adoption rose sharply. During the study period, AI tool usage increased by an average of 65%, while median PR throughput increased by an average 7.76%.
+For most organizations, a 5–15% throughput gain is what the current generation of AI coding tools is delivering.
+To understand why gains are more modest than expected, we conducted qualitative interviews with developers across our sample. This report lays out the themes we identified; it also discusses the nuances of measuring AI’s impact, and provides an action plan for leaders to unlock additional gains from their investment.
+Ultimately, this report offers a more grounded view of AI’s impact on engineering work: one that can help leaders reset expectations internally and take a more systematic approach to getting more out of their AI investments.
+About the author
+Abi Noda
+Abi Noda is the founder and CEO at DX, the developer intelligence platform designed by leading researchers.  In addition to DX, Abi runs the Engineering Enablement newsletter and podcast covering the latest research on developer productivity.
+DX resources
+Expert guides & tools
+Whitepaper
+Measuring AI code assistants and agents
+Download whitepaper
+Report
+Measuring developer productivity with the DX Core 4
+Download report
+Webinar
+The CAFE(S) framework: Improving AI agent effectiveness through better context (APAC)
+Watch webinar
+Powering the world's top companies
+Powering the world's top companies
+Get started
+Want to explore more?
+See the DX platform in action.
+Get a demo
+Explore
+Developer Experience
+Developer Experience Index (DXI)
+Industry Benchmarking
+Workflow Analysis
+Executive Reporting
+DevSat
+Targeted Studies
+Experience Sampling
+AI Recommendations
+Engineering Productivity
+SDLC Analytics
+DX Core 4
+TrueThroughput™
+Team Dashboards
+Custom Reporting
+Engineering Allocation
+Sprint Analytics
+R&D Capitalization
+AI Measurement
+Strategic Planning
+Vendor Evaluation
+Usage Analytics
+AI Code Insights
+Impact Analysis
+AI Workflow Optimization
+AI Enablement
+Systems Catalog
+Context Management
+AI Readiness
+Agent Ops Tools
+Scorecards
+Developer Self-service
+Internal Developer Portal
+Company
+Customers
+Careers
+Security
+About
+Developer Experience
+Developer Experience Index (DXI)
+Industry Benchmarking
+Workflow Analysis
+Executive Reporting
+DevSat
+Targeted Studies
+Experience Sampling
+AI Recommendations
+Engineering Productivity
+SDLC Analytics
+DX Core 4
+TrueThroughput™
+Team Dashboards
+Custom Reporting
+Engineering Allocation
+Sprint Analytics
+R&D Capitalization
+AI Measurement
+Strategic Planning
+Vendor Evaluation
+Usage Analytics
+AI Code Insights
+Impact Analysis
+AI Workflow Optimization
+AI Enablement
+Systems Catalog
+Context Management
+AI Readiness
+Agent Ops Tools
+Scorecards
+Developer Self-service
+Internal Developer Portal
+DX Platform
+Overview
+Industry Benchmarking
+Benchmarking
+DX AI
+Connectors
+Company
+Customers
+Careers
+Security
+Articles
+About
+Get Help
+Support
+Terms of service
+Privacy policy
+Your Privacy Choices
+Home
+© 2026 DX
+Support
+Terms of service
+Privacy policy
+Your Privacy Choices
+X
+LinkedIn
+YouTube
+Spotify
+X
+LinkedIn
+YouTube
+Spotify
+© Copyright 2026. All rights reserved.

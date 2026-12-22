@@ -1,0 +1,3 @@
+[00:00:00] Agents write code faster than we can read it. So, what if we just stop reading? That's the promise of the dark software factory, that we can turn the lights off and never see code again. And that sounds like a bad idea. Well, that's because it is a bad idea. I'm Ray Myers. I've spent 19 years preventing bugs and the last three on how we do that with coding agents. And if you ask me, keep the lights on. My new talk is dark factory considered harmful. I'll be at AI DevCon New York, November 2nd to 4th. You can register at aidevcon.io.
+
+[00:00:37] I'll see you there.

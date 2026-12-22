@@ -1,0 +1,349 @@
+URL: https://arxiv.org/pdf/2601.18749
+
+                                         Let’s Make Every Pull Request Meaningful: An Empirical Analysis
+                                                     of Developer and Agentic Pull Requests
+                                                       Haruhiko Yoshioka                                          Haruka Tokumasu                                        Yuki Ota
+                                                        Takahiro Monno                                            Taiki Wakamatsu                                Ritsumeikan University
+                                                 Nara Institute of Science and                                  Kyushu University                                 Ibaraki, Osaka, Japan
+                                                         Technology                                          Fukuoka, Fukuoka, Japan                           is0607ih@ed.ritsumei.ac.jp
+                                                      Ikoma, Nara, Japan                                 tokumasu@posl.ait.kyushu-u.ac.jp
+                                               yoshioka.haruhiko.yi4@naist.ac.jp                          wakamatsu.taiki.448@s.kyushu-
+                                                monno.takahiro.mv3@naist.ac.jp                                       u.ac.jp
+
+
+
+
+arXiv:2601.18749v1 [cs.SE] 26 Jan 2026
+                                                                                   Nimmi Weeraddana                                    Kenichi Matsumoto
+                                                                                 University of Calgary                               Nara Institute of Science and
+                                                                                Calgary, Alberta, Canada                                     Technology
+                                                                             nimmi.weeraddana@ucalgary.ca                                Ikoma, Nara, Japan
+                                                                                                                                        matumoto@is.naist.jp
+
+                                         Abstract                                                                                1    Introduction
+                                         The automatic generation of pull requests (PRs) using AI agents has                     In software development, creating pull requests (PRs) requires sub-
+                                         become increasingly common. Although AI-generated PRs are fast                          stantial effort from developers [7]. Beyond implementing code
+                                         and easy to create, their merge rates have been reported to be lower                    changes, developers must also provide contextual information, such
+                                         than those created by humans. In this study, we conduct a large-                        as clear statements of intent, references to related issues, and re-
+                                         scale empirical analysis of 40,214 PRs collected from the AIDev                         sponses to peer-reviewer feedback. Existing literature [1, 6, 13, 16,
+                                         dataset. We extract 64 features across six families and fit statistical                 20, 21] has extensively analyzed the factors influencing the accep-
+                                         regression models to compare PR merge outcomes for human and                            tance or rejection of developer-authored PRs. For example, Gousios
+                                         agentic PRs, as well as across three AI agents. Our results show that                   et al. [6] have revealed that PR acceptance is influenced by change
+                                         submitter attributes dominate merge outcomes for both groups,                           size, file activity, project scale, contributor’s track record, and the re-
+                                         while review-related features exhibit contrasting effects between                       view process. Furthermore, others have shown that the richness of
+                                         human and agentic PRs. The findings of this study provide insights                      descriptions, the nature of discussions, and the presence of tests [20]
+                                         into improving PR quality through human–AI collaboration.                               impact the acceptance of developers’ PRs.
+                                                                                                                                     To help developers create PRs, Artificial Intelligence (AI) agents
+                                         CCS Concepts                                                                            are used to automatically create change sets and submit PRs [15].
+                                                                                                                                 However, AI-generated PRs (i.e., Agentic PRs) are not without their
+                                         • Software and its engineering → Collaboration in software
+                                                                                                                                 limitations [2–5, 15]. In fact, AI-generated code has been reported
+                                         development; Software creation and management.
+                                                                                                                                 to be structurally simple and repetitive, prone to containing vul-
+                                                                                                                                 nerabilities [5], and identifiable by specific lexical and syntactic
+                                         Keywords                                                                                features [2]. Besides, PRs that include at least one ChatGPT shared
+                                         Pull Request, AI Agent, Empirical Study, Software Engineering,                          link take longer to be closed (merged or abandoned) [3]. Then, Li
+                                         Human-AI Collaboration                                                                  et al. [15] demonstrated that the acceptance rate of Agentic PRs
+                                                                                                                                 (i.e., the proportion of Agentic-PRs that are successfully merged)
+                                         ACM Reference Format:                                                                   in AIDev dataset is significantly lower than that of humans. How-
+                                         Haruhiko Yoshioka, Takahiro Monno, Haruka Tokumasu, Taiki Wakamatsu,                    ever, little is known about the quality and acceptability of such PRs
+                                         Yuki Ota, Nimmi Weeraddana, and Kenichi Matsumoto. 2026. Let’s Make                     compared to those authored by humans [5, 15].
+                                         Every Pull Request Meaningful: An Empirical Analysis of Developer and                       The primary goal of this study is to enhance PR quality by lever-
+                                         Agentic Pull Requests. In 23rd International Conference on Mining Software              aging the complementary strengths of humans and GenAI. To com-
+                                         Repositories (MSR ’26), April 13–14, 2026, Rio de Janeiro, Brazil. ACM, New             pare the factors that characterize the accepted PRs that were created
+                                         York, NY, USA, 5 pages. https://doi.org/10.1145/3793302.3793567
+                                                                                                                                 by humans and agents, we first extract 64 features across 6 families
+                                                                                                                                 from a dataset of 6,618 human-authored PRs and 33,596 agentic
+                                                                                                                                 PRs from the AIDev dataset [15]. These features include change set
+                                                                                                                                 size, number of files added/deleted/changed, task types, external
+                                                                                                                                 links, and AI agent type (e.g., OpenAI Codex, Copilot). For humans
+                                         This work is licensed under a Creative Commons Attribution 4.0 International License.
+                                         MSR ’26, Rio de Janeiro, Brazil                                                         and each of the AI models in AIDev dataset, we fit and analyze
+                                         © 2026 Copyright held by the owner/author(s).                                           regression models to uncover the features of PRs that make them
+                                         ACM ISBN 979-8-4007-2474-9/2026/04                                                      difficult for GenAI agents to get their PR merged but easy for humans
+                                         https://doi.org/10.1145/3793302.3793567
+MSR ’26, April 13–14, 2026, Rio de Janeiro, Brazil                                                                                Yoshioka et al.
+
+
+                      Table 1: Families of Features                    across 818 repositories. However, for these human PRs, the AIDev
+                                                                       dataset provides only repository-level information and task type,
+               Family                                    # Features    and does not include other metadata such as comments, reviews,
+               PR Change Size & Commit Characteristics           18
+               PR Description                                     8
+                                                                       or commits. To enable a fair comparison between agentic PRs and
+               Submitter Attributes                               6    human PRs, it is necessary to use the same set of features for both.
+               Repository Attributes                              3    Therefore, we collect the same set of metadata for human PRs
+               Issue Linkage & Surrounding Context                3
+                                                                       as those available for agentic PRs by using the same GitHub API
+               Reviews & Discussion                              26
+               Total number of features                          64    endpoints as Li et al. when constructing the AIDev dataset [15].
+                                                                           Extract features from human PRs and agentic PRs, cover-
+                                                                       ing distinct families of features. We use our dataset of metadata
+(and vice versa). By gaining insights into such features, we pro-      to extract 64 features across six families (while consulting prior
+vide actionable evidence regarding the behavior of AI agents in        work [19–21]) to represent different dimensions of a PR, ranging
+real-world projects, offering guidelines for developers and project    from code changes to social interactions. Table 1 shows these fami-
+managers to optimize development processes where AI and humans         lies of features. For example, the family that covers PR Change Size
+collaborate [15]. This study addresses the following three research    & Commit Characteristics [21] includes 18 features, such as commit
+questions (RQs):                                                       count, unique committers, and average changes per commit. Simi-
+                                                                       larly, the family that covers PR Description contains eight features,
+RQ1: To what extent can statistical regression models deter-
+                                                                       including message token count, message character count, and average
+mine whether a PR created by a human or an AI agent will be
+                                                                       line count of messages. Then, the family of Submitter Attributes [21]
+merged? As a foundation for our comparative analysis between hu-
+                                                                       contains features, such as the number of prior reviews made by the
+mans and AI agents, we analyze the extent to which the constructed
+                                                                       PR submitter, social distance (i.e., whether the submitter follows the
+regression models can perform on real-world PRs.
+                                                                       user who closes the pull request), and the submitter’s follower count.
+RQ2: How do the features contributing to merge probability             The full list of 64 features is available in our online appendix.1 After
+differ between PRs created by humans and those created by              encoding all the categorical features with one-hot encoding, our
+AI agents? This RQ aims to uncover the respective strengths and        dataset expanded to 106 model terms.
+weaknesses of humans and agents in getting their PRs merged. We
+                                                                           Label PRs with merge status. To be able to analyze differences
+investigate the explanatory power of each feature family in our
+                                                                       in families of features that contribute to merge status, we determine
+statistical models to identify which ones contribute most to PR
+                                                                       the merge status of each PR by checking if the merged_at field of
+merging, providing insights into which aspects are most critical for
+                                                                       a PR is NULL [15]. If so, the PR is considered not merged; otherwise,
+humans versus agents.
+                                                                       it is regarded as merged. Note that this labelling process is applied
+RQ3: How do the features contributing to merge probability             to both agentic PRs and human PRs.
+differ across PRs generated by different AI agents? In this RQ,
+we compare the importance of feature families in predicting the        2.2     Model Creation
+merge outcomes of agent-authored PRs across different AI agents,
+                                                                       Our goal is to study what characterizes merged PRs created by hu-
+with the goal of providing insights into which AI agents are better
+                                                                       mans and agents. Therefore, we select a statistical regression mod-
+suited for specific development contexts.
+                                                                       elling approach which, unlike many other classification techniques,
+Our key findings reveal that: (1) submitter attributes dominate        emphasizes interpretability. Such models (e.g., logistic regression)
+merge outcomes for both human and agentic PRs; (2) increased           provide clear insights into how different factors influence outcomes,
+review activity is associated with higher merge likelihood for hu-     making them suited for nuanced analysis. Below, we discuss how
+man PRs but lower for agentic PRs; and (3) AI agents show distinct     we create these models.
+merge patterns.                                                            Eliminate collinearity and multicollinearity. Collinear terms
+                                                                       distort importance estimates [12]. We use Variance Inflation Fac-
+2     Study Design                                                     tor (VIF) [17] to detect multicollinearity in our regression models,
+In this section, we describe our method for data preparation (Sec-     as VIF captures higher-order dependencies that pairwise correla-
+tion 2.1) and the model creation (Section 2.2). Figure 1 overviews     tion coefficients may fail to identify. Applying the commonly used
+our study design.                                                      threshold of VIF < 10 [18], we eliminate ten model terms (two
+                                                                       due to perfect collinearity and eight with VIF > 10), reducing the
+2.1     Data Preparation                                               number of model terms across the feature families from 106 to 96.
+                                                                           Fit the models. We fit logistic regression models using the set
+Collect metadata from AIDev dataset. We begin with the AIDev
+                                                                       of 96 model terms that remained after the collinearity elimination
+dataset (Nov. 2025) released by Li et al. [15], which consists of
+                                                                       step. First, we train two main models using the full datasets: one
+932,791 Agentic PRs created by five major autonomous AI agents.
+                                                                       on all human PRs and one on all agentic PRs. Note that our dataset
+Of these, 33,596 include rich metadata such as comments, issues,
+                                                                       contains Agentic PRs created by five AI agents: OpenAI Codex (𝑁 =
+reviews, commits, repositories, timelines, and user information.
+                                                                       21, 799), GitHub Copilot (𝑁 = 4, 970), Cursor (𝑁 = 1, 541), Devin
+   Collect metadata for human-authored PRs. For comparison
+                                                                       (𝑁 = 4, 827), and Claude Code (𝑁 = 459). Therefore, we further fit
+purposes, the AIDev dataset contains 6,618 human-authored PRs
+created by 2,515 developers (hereafter referred to as human PRs)       1 https://zenodo.org/records/18373332
+Let’s Make Every Pull Request Meaningful: An Empirical Analysis of Developer and Agentic Pull Requests                                                            MSR ’26, April 13–14, 2026, Rio de Janeiro, Brazil
+
+
+                                                                         Data Preparation                                                                                              Model Creation
+                                                                                                                                                                                                         Fit human-
+    AIDev Dataset                                                                                                                                                                                         PR model
+                                    GitHub API
+    (Li et al., 2025)
+                                                   Collect metadata for human                                                     Human PR Dataset                                  Human PR Dataset
+                                                                                      Human PR Data                                   6,618 PRs                                                            Fit all-
+                        Human PR Data              ・Commits & File Changes                                                                                                              6,618 PRs
+                                                                                        6,618 PRs                Extract             64 features                Eliminate                                agentic-PR
+                           6,618 PRs               ・Reviews & Comments                                                                                                               96 model terms
+                                                   ・Timeline Events                                         features across        106 model terms             collinearity                                model
+                        (base metadata
+                                                   ・Users                           Agentic PR Data         six families and      Agentic PR Dataset            and multi
+                             only)                                                                                                                                                  Agentic PR Dataset
+                                                                                      33,596 PRs             label PRs with          33,596 PRs                collinearity                              Fit agent-
+                                                                                                                                                                                       33,596 PRs
+                                                                                ・Commits & File Changes       merge status           64 features                                                          specific-
+                                                                                                                                                                                     96 model terms
+                                                                                ・Comments                                          106 model terms                                                       PR models
+
+
+
+
+                                                                                    Figure 1: An overview of our study design
+
+                                                                                                                                                                       PR Change
+                               Table 2: Prediction Performance                                                                                                         & Commit100%
+                                                                                                                                                         Reviews                        PR
+    Metric                Human          All-agentic      OpenAI       Copilot     Cursor      Devin      Claude                                       & Discussion                 Description
+                                                          Codex                                            Code
+    AUC                    0.878           0.960           0.997        0.775       0.969      0.810       0.904
+                                                                                                                                                                              0%
+    Precision              0.859           0.939           0.994        0.690       0.958      0.744       0.963
+    Recall                 0.911           0.909           0.984        0.582       0.904      0.809       0.768                                       Issue Linkage                Submitter
+                                                                                                                                                         & Context                  Attributes
+    F1                     0.884           0.923           0.989        0.631       0.930      0.775       0.850
+    Brier Score            0.119           0.073           0.014        0.193       0.063      0.176       0.113                                                       Repository
+                                                                                                                                                                       Attributes
+                                                                                                                                                               Human                Agentic
+Table 3: Feature Family Importance: Human vs Agentic PRs
+                                                                                                                               Figure 2: Feature family importance: human vs agentic PRs
+                                  Human PRs                                              Agentic PRs
+    Family                           𝜒 2 df p                                                𝜒 2 df p
+    Submitter Attributes       1,969.19     6 *                                       19,440.85   6 *
+    Reviews & Discussion         202.03 22 *                                           1,195.76 22 *                           achieves a higher AUC of 0.960. Besides, the precision, recall, and
+    PR Change Size & Commit      118.55 17 *                                           1,078.55 17 *                           F1-scores of our models are also closer to 1, demonstrating robust
+    Repository Attributes        189.54 37 *                                             633.78 40 *                           performance under class imbalance. In terms of the Brier score,
+    Issue Linkage & Context        4.00     3 ◦                                          250.65   3 *                          all models achieved values close to zero, indicating well-calibrated
+    PR Description                17.99     4 *                                           93.21   4 *
+                                                                                                                               probability estimates in their predicted merge probabilities. Over-
+    Entire model               2,853.86 96 *                                          25,528.61 96 *
+                                                                                                                               all, our models are strong, suggesting that the observations
+    *𝑝 < 0.001 ◦Not Significant (𝑝 = 0.262)
+                                                                                                                               derived from these models are meaningful and suitable for
+                                                                                                                               comparative analyses in upcoming RQs: RQ2 & RQ3.
+five additional models by partitioning the Agentic PR dataset by
+agent name and fitting a separate logistic regression model for each                                                           3.2      RQ2: How do the features contributing to
+agent. Our dataset and replication package is available online.1                                                                        merge probability differ between PRs created
+   To answer RQ1, we analyze model fitness, which is a prerequi-                                                                        by humans and those created by AI agents?
+site to ensure that our models provide reliable insights. We then
+                                                                                                                               Approach. In this RQ, we identify differences in strengths between
+compare the explanatory power across different feature families
+                                                                                                                               humans and AI agents in contributing to PR merges. To this end, we
+in the human-PR model and all-agentic model to answer RQ2, and
+                                                                                                                               use the human-PR model and the all-agentic-PR model to analyze
+examine agent-specific PR models to address RQ3.
+                                                                                                                               which feature families are most important for predicting merge
+                                                                                                                               probabilities for human PRs and agentic PRs.
+3         Study Results
+                                                                                                                                  We use Likelihood Ratio (LR) 𝜒 2 chunk tests [8] to estimate
+In this section, we present the approach and results for our RQs.                                                              feature family importance. A larger LR 𝜒 2 value indicates greater
+                                                                                                                               loss of explanatory power when a family is removed, signifying
+3.1           RQ1: To what extent can statistical regression                                                                   higher importance in explaining merge outcomes. We compare
+              models determine whether a PR created by a                                                                                                   𝜒 2 value of the family
+                                                                                                                               relative importance ( 𝜒 2 value of the entire model × 100%) between human
+              human or an AI agent will be merged?                                                                             and agentic PRs using radar charts.
+Approach. We evaluate the discriminatory power of our models                                                                   Results. Table 3 compares the importance of feature families be-
+using AUC (0.5 = random, 1 = perfect), precision, recall, and F1                                                               tween human PRs and agentic PRs. The 𝜒 2 column reports the LR 𝜒 2
+score (0 = worst, 1 = best), and calibration using the Brier score                                                             statistic from chunk tests, ranking feature families by explanatory
+(0 = best, 1 = worst), via five-fold cross-validation.                                                                         power. The df column indicates model terms per feature family after
+Results. Table 2 shows the performance of our logistic regres-                                                                 collinearity elimination. For comparison purposes, Figure 2 visual-
+sion models. Accordingly, all the models surpass the baseline per-                                                             izes the relative importance of each feature family as a percentage
+formance of a random guesser in terms of AUC when predicting                                                                   of the total LR 𝜒 2 in the human-PR model and all-agentic-PR model.
+whether a PR will be merged across all cases. For example, the model                                                              Table 3 and Figure 2 show that submitter attributes dominate
+for human PRs shows an AUC of 0.878, while the All-Agentic model                                                               merge outcomes for both human PRs and agentic PRs, with relative
+MSR ’26, April 13–14, 2026, Rio de Janeiro, Brazil                                                                                                                          Yoshioka et al.
+
+                                                                                          OpenAI Codex                              Copilot                               Devin
+importance of 1,969.19                      19,440.85
+                2,853.86 ×100=69.00% and 25,528.61 ×100=76.15%, respec-                         PR Change                           PR Change                            PR Change
+                                                                                                & Commit100%                        & Commit100%                         & Commit100%
+tively. A feature-level analysis of this family reveals that when the              Reviews                   PR        Reviews                    PR        Reviews                   PR
+contributor is also the integrator of a PR (i.e., when the value of              & Discussion            Description & Discussion             Description & Discussion            Description
+
+same_user feature is one), the odds of merging a PR increase by                                     0%                                  0%                                   0%
+
+approximately 219 times for human PRs and by 5,419 times for                     Issue Linkage            Submitter Issue Linkage            Submitter Issue Linkage            Submitter
+                                                                                   & Context              Attributes & Context               Attributes & Context               Attributes
+agentic PRs, compared to cases where the contributor and integra-                             Repository                         Repository                         Repository
+tor are different individuals. We find that 57.63% of merged human                             Attributes                         Attributes                         Attributes
+PRs have same_user=1, compared to 77.51% of merged agentic PRs.
+This difference is also statistically significant (two-proportion z-test:             Figure 3: Feature family importance across AI agents
+𝑧 = −29.38, 𝑝 < 0.001), confirming that agentic PRs are substan-
+tially more likely than human PRs to be merged by the submitter                  features, consistent with the RQ2 models, whereas Copilot is pri-
+of that PR.                                                                      marily driven by PR change size and commit features, and Devin
+                                                                                 by review and discussion features.
+   Implication 1. This finding provides insights into a poten-                      Such distinctions are reflected in the feature-level coefficients
+   tial risk: allowing the same entity (especially an AI agent) to               of our models as well. For example, within the PR change size and
+   both author and merge PRs may limit independent oversight.                    commit family, a unit increase in the number of commits linked to
+   Project maintainers may investigate such cases further and en-                a PR increases merge likelihood by 2.11 times for Copilot and 1.57
+   force third-party approval for PRs when deploying AI agents                   times for OpenAI Codex, but is associated with an approximately
+   in development workflows.                                                     7% decrease in merge odds for Devin. Similarly, a higher volume of
+                                                                                 submitter-reviewer interaction increases the odds of merging for
+                                                                                 OpenAI Codex-authored PRs, compared to others.
+   For both human PRs and agentic PRs, reviews and discussion
+attributes form the second most important feature family, with a                     Implication 3. Project maintainers may select agents based
+                         202.03                 1,195.76
+relative importance of 2,853.86 ×100=7.08% and 25,528.61 ×100=4.68%,                 on the specific characteristics of their development workflows.
+respectively. However, feature-level analysis shows that these sig-                  Consequently, researchers should investigate how to design
+nals carry different meanings across the two PR types. For instance,                 PR review workflows that better leverage these varying agent
+each additional reviewer comment increases merge odds by 2.7%                        characteristics.
+for human PRs, but decreases merge odds by 2.8% for agentic PRs.
+In fact, 3.7% of merged agentic PRs have more than three reviewers,
+whereas a higher percentage (i.e., 5.8%) of unmerged agentic PRs                 4     Threats to Validity
+have more than three reviewers.                                                  PRs with NULL merged_at values include both closed and open
+                                                                                 PRs; the latter may introduce noise, though the large sample size
+   Implication 2. Our finding provides insights into another                     mitigates this effect. Our models identify correlations, not causal
+   potential issue: extensive review activity around agentic PRs                 relationships. The AIDev dataset naturally excludes repositories
+   may signal the amount of correction required before merging.                  that prohibit AI-generated PRs. Additionally, Cursor and Claude
+   We encourage project maintainers to break down code changes                   Code were excluded from RQ3 due to small sample sizes (𝑁 =1,541
+   into smaller, more manageable tasks for agents, enabling easier               and 𝑁 =459), limiting generalizability of our results for these agents.
+   integration and code review.
+                                                                                 5     Discussion and Future Work
+                                                                                 Our findings reveal both shared and distinct factors influencing
+                                                                                 the merge outcomes of human-authored and agent-authored PRs,
+3.3     RQ3: How do the features contributing to
+                                                                                 suggesting that uniform PR creation and review workflows may
+        merge probability differ across PRs generated                            not be optimal for both. For instance, Khare et al. [14] show that hy-
+        by different AI agents?                                                  brid code review workflows—where AI handles routine checks and
+Approach. In this RQ, we aim to understand the characteristics                   humans focus on higher-level judgment—better leverage comple-
+of specific AI agents to provide insights into selecting the most                mentary strengths. For human-AI collaboration, Hassan et al. [11]
+suitable agent. We apply LR 𝜒 2 chunk tests to agent-specific models             advocate a shift from task-first approaches to an approach where
+(Section 2.2) to assess feature family importance. Note that we                  humans and AI discuss and refine goals through dialogues. Future
+exclude the logistic regression models for Cursor and Claude Code                work may explore collaborative development that delineates hu-
+because they exceed the degrees-of-freedom budget defined as                     man and AI roles, leveraging AI for PR generation while preserving
+ # PRs in minority class
+            15           [9, 10]. We then visualize 𝜒 2 statistics using radar   human contributions in reviews.
+          1
+charts, and identify the feature families that have the highest
+explanatory power in the remaining three models.                                 Acknowledgments
+Results. Figure 3, the radar charts, shows that different agents’ PR             This work was supported by JST SPRING Grant Number JPMJSP2140.
+merge likelihood is correlated with different feature families. In
+fact, OpenAI Codex’s most important feature family is submitter
+Let’s Make Every Pull Request Meaningful: An Empirical Analysis of Developer and Agentic Pull Requests                           MSR ’26, April 13–14, 2026, Rio de Janeiro, Brazil
+
+
+References                                                                                  [11] Ahmed E. Hassan, Gustavo A. Oliva, Dayi Lin, Boyuan Chen, and Zhen Ming
+ [1] Adam Alami, Raúl Pardo, Marisa Leavitt Cohn, and Andrzej Wąsowski. 2022.                    (Jack) Jiang. 2024. Rethinking Software Engineering in the Foundation Model
+     Pull Request Governance in Open Source Communities. IEEE Transactions on                    Era: From Task-Driven AI Copilots to Goal-Driven AI Pair Programmers.
+     Software Engineering 48, 12 (2022), 4838–4856. doi:10.1109/TSE.2021.3128356                 arXiv:2404.10225 [cs.SE] https://arxiv.org/abs/2404.10225
+ [2] Sufiyan Bukhari, Benjamin Tan, and Lorenzo De Carli. 2023. Distinguishing AI-          [12] Trevor Hastie, Robert Tibshirani, and Jerome Friedman. 2009. The Elements of
+     and Human-Generated Code: A Case Study. In Proceedings of the 2023 Workshop                 Statistical Learning: Data Mining, Inference, and Prediction (second ed.). Springer,
+     on Software Supply Chain Offensive Research and Ecosystem Defenses (Copenhagen,             New York, NY, USA. doi:10.1007/978-0-387-84858-7
+     Denmark) (SCORED ’23). Association for Computing Machinery, New York, NY,              [13] Rahul N. Iyer, S. Alex Yun, Meiyappan Nagappan, and Jesse Hoey. 2021. Effects
+     USA, 17–25. doi:10.1145/3605770.3625215                                                     of Personality Traits on Pull Request Acceptance. IEEE Transactions on Software
+ [3] Moataz Chouchen, Narjes Bessghaier, Mahi Begoug, Ali Ouni, Eman Abdullah                    Engineering 47, 11 (2021), 2632–2643. doi:10.1109/TSE.2019.2960357
+     AlOmar, and Mohamed Wiem Mkaouer. 2024. How Do Software Developers Use                 [14] Vishal Khare, Vijay Saini, Deepak Sharma, Anand Kumar, Ankit Rana, and An-
+     ChatGPT? An Exploratory Study on GitHub Pull Requests. In 2024 IEEE/ACM                     shul Yadav. 2025. DeputyDev – AI Powered Developer Assistant: Breaking the
+     21st International Conference on Mining Software Repositories (MSR). 212–216.               Code Review Logjam through Contextual AI to Boost Developer Productivity.
+ [4] Umut Cihan, Vahid Haratian, Arda İçöz, Mert Kaan Gül, Ömercan Devran,                       arXiv:2508.09676 [cs.SE] https://arxiv.org/abs/2508.09676
+     Emircan Furkan Bayendur, Baykal Mehmet Uçar, and Eray Tüzün. 2025. Auto-               [15] Hao Li, Haoxiang Zhang, and Ahmed E. Hassan. 2025. The Rise of AI Teammates
+     mated Code Review in Practice. In 2025 IEEE/ACM 47th International Conference               in Software Engineering (SE) 3.0: How Autonomous Coding Agents Are Reshap-
+     on Software Engineering: Software Engineering in Practice (ICSE-SEIP). 425–436.             ing Software Engineering. arXiv:2507.15003 [cs.SE] https://arxiv.org/abs/2507.
+     doi:10.1109/ICSE-SEIP66354.2025.00043                                                       15003
+ [5] Domenico Cotroneo, Cristina Improta, and Pietro Liguori. 2025. Human-Written           [16] Willem Meijer, Mirela Riveni, and Ayushi Rastogi. 2025. Ecosystem-wide influ-
+     vs. AI-Generated Code: A Large-Scale Study of Defects, Vulnerabilities, and                 ences on pull request decisions: insights from NPM. Empirical Softw. Engg. 30, 6
+     Complexity. In 2025 IEEE 36th International Symposium on Software Reliability               (Oct. 2025), 43 pages. doi:10.1007/s10664-025-10706-1
+     Engineering (ISSRE). 252–263. doi:10.1109/ISSRE66568.2025.00035                        [17] Douglas C. Montgomery, Elizabeth A. Peck, and G. Geoffrey Vining. 2021. In-
+ [6] Georgios Gousios, Martin Pinzger, and Arie van Deursen. 2014. An exploratory                troduction to Linear Regression Analysis (6th ed.). John Wiley & Sons, Hoboken,
+     study of the pull-based software development model. In Proceedings of the 36th              NJ, USA. https://www.wiley.com/en-jp/Introduction+to+Linear+Regression+
+     International Conference on Software Engineering (Hyderabad, India) (ICSE 2014).            Analysis%2C+6th+Edition-p-9781119578727
+     Association for Computing Machinery, New York, NY, USA, 345–355. doi:10.               [18] Robert M. O’brien. 2007. A Caution Regarding Rules of Thumb for Variance
+     1145/2568225.2568260                                                                        Inflation Factors. Quality & Quantity 41, 5 (01 Oct 2007), 673–690. doi:10.1007/
+ [7] Georgios Gousios, Margaret-Anne Storey, and Alberto Bacchelli. 2016. Work                   s11135-006-9018-6
+     practices and challenges in pull-based development: the contributor’s perspective.     [19] Daricélio Moreira Soares, Manoel Limeira de Lima Júnior, Leonardo Murta, and
+     In Proceedings of the 38th International Conference on Software Engineering (Austin,        Alexandre Plastino. 2015. Acceptance factors of pull requests in open-source
+     Texas) (ICSE ’16). Association for Computing Machinery, New York, NY, USA,                  projects. In Proceedings of the 30th Annual ACM Symposium on Applied Computing
+     285–296. doi:10.1145/2884781.2884826                                                        (Salamanca, Spain) (SAC ’15). Association for Computing Machinery, New York,
+ [8] Frank E. Harrell, Jr. 2015. Regression Modeling Strategies: With Applications to            NY, USA, 1541–1546. doi:10.1145/2695664.2695856
+     Linear Models, Logistic and Ordinal Regression, and Survival Analysis (second ed.).    [20] Jason Tsay, Laura Dabbish, and James Herbsleb. 2014. Influence of social and
+     Springer Cham. doi:10.1007/978-3-319-19425-7                                                technical factors for evaluating contribution in GitHub. In Proceedings of the
+ [9] Frank E Harrell Jr, Kerry L Lee, Robert M Califf, David B Pryor, and Robert A               36th International Conference on Software Engineering (Hyderabad, India) (ICSE
+                                                                                                 2014). Association for Computing Machinery, New York, NY, USA, 356–366.
+     Rosati. 1984. Regression modelling strategies for improved prognostic prediction.           doi:10.1145/2568225.2568315
+     Statistics in medicine 3, 2 (1984), 143–152.                                           [21] Xunhui Zhang, Yue Yu, Georgios Gousios, and Ayushi Rastogi. 2023. Pull Request
+[10] Frank E Harrell Jr, Kerry L Lee, David B Matchar, and Thomas A Reichert. 1985.              Decisions Explained: An Empirical Overview. IEEE Transactions on Software
+     Regression models for prognostic prediction: advantages, problems, and sug-                 Engineering 49, 2 (2023), 849–871. doi:10.1109/TSE.2022.3165056
+     gested solutions. Cancer treatment reports 69, 10 (1985), 1071–1077.
+

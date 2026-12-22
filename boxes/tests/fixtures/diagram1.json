@@ -1,0 +1,2499 @@
+{
+  "version": 6,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "card",
+      "x": 485.68702363967896,
+      "y": -621.9800868034363,
+      "text": "Time from a review request to approval is measured in days and rose against last year.",
+      "header": "U1",
+      "width": null,
+      "fill": "#fff0f0",
+      "headerFill": "#dc0000",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "U1",
+        "type": "ude",
+        "original": {
+          "text": "Time from a review request to the first review decision is measured in days, across the distribution, not only at the median. A review decision is an approval or a change request, GitHub’s two review states; a comment or a \"looking\" reply does not count.",
+          "header": "U1"
+        }
+      },
+      "references": [
+        {
+          "id": "ref1",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Your own PR events. Exclude bot comments and self-comments; count only the first approval or change request by someone who is not the author. Reviewer report (3 December 2026, consulting across 80+ customers): a change request can come the same day, while approval now takes days. LinearB 2026: 17.6 hours at p75 for agentic PRs against 3.4 for unassisted. For scale, Google reports median time to initial feedback under 1 hour for small changes and about 5 hours for very large ones (Sadowski et al., 2018). GitHub records no read receipts, so this wait cannot be split into \"not seen\" and seen but not acted on. Faros AI Engineering Report 2026 (about 22,000 developers, each team’s two lowest against its two highest AI-adoption quarters; vendor telemetry): the median wait before a reviewer picks up a PR grew 156.6%; time in review grew 441.5% at the median; the count of PRs merged with no review rose 31.3% (a relative change, not a share) (research/notes-primary-sources-2026.md). Uber (hX140a5klW0 00:06:27, own data): p95 time to land on trunk went from 30 minutes to 3 to 4 hours as merge requests rose from 90 to 130 an hour, January to March 2026; that is the merge queue, not human review. Uber uReview at AI Engineer (EL123UNokkI 00:00:50, own data): “Back in 2024, we were seeing that engineers would get their first review within 3 hours. Now in 2026, that has grown to 9 hours”, alongside growth in PR volume and size. This entity is pure waiting by definition: from request to first decision. Pre-AI baseline: LinearB 2022 (MXW4i_0UWes 00:03:13, 733,000 PRs from about 2,000 organisations, vendor): of an 8-day average cycle time, “five and a half days … is spent waiting for prs to be picked up … and then doing the ping pong”. LinearB 2026 (9aRcukdqGOc 00:10:37): AI PRs have “a pickup time that is more than five times longer”, “basically waiting idle”. Newsela CTO (9EoR151niMY 00:07:59): review time went from about 1 day last year to about 4 days now. Transcripts and notes: research/talks/.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "The median and the 85th percentile of time to first review decision are under one working day.",
+      "touched": true,
+      "kind": "ude",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fff0f0",
+        "headerFill": "#dc0000",
+        "border": null,
+        "kind": "ude",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 2,
+      "type": "card",
+      "x": 2067.01731300354,
+      "y": 19.032075881958036,
+      "text": "Change sets grew much larger.\n",
+      "header": "U2",
+      "width": null,
+      "fill": "#fff0f0",
+      "headerFill": "#dc0000",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "U2",
+        "type": "ude",
+        "original": {
+          "text": "A larger share of pull requests is past what one reviewer can hold in a pass (over roughly 400 changed lines or 10 files).",
+          "header": "U2"
+        }
+      },
+      "references": [
+        {
+          "id": "ref2",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Your repository history. Faros 2025: average PR size up 154% on high-adoption teams. SmartBear study of 2,500 reviews at Cisco: defect discovery is strongest at 200-400 lines per session and falls sharply past that. Minh et al. (MSR 2026, 33,707 agent PRs): agent PR size is bimodal, 85% with a mean of about 10 lines and 15% with a mean of about 240. For comparison, the median change at Google is 24 lines (Sadowski et al., 2018). Agent output feeds the tail; a rising middle points to batching (U5). Report the distribution (p50, p85, p95 and the share past 400 lines), not a median alone: PR size is skewed, and the median hides the tail. Jellyfish, 20 million PRs from about 1,000 companies (WqZq8L-v9pA 00:08:30): PRs 18% larger on teams fully using AI tools, far below Faros’s 154%. The size of the rise depends on whose teams are counted. Faros 2026: PR size up 51.3% between low- and high-adoption quarters (research/notes-primary-sources-2026.md). Reversim podcast, episode 374 (5 Aug 2019, 20:00), Bizzabo: a pull request that takes an hour of code review came to “around 300 lines of code, in our case”, so their threshold sat below the 400 lines used here. One company, one codebase, before AI tools; it shows the threshold is local. Notes: research/reversim/README.md. DX newsletter (vendor telemetry, more than 400 organizations, research/text/sources/getdx-pr-size.txt): “median PR size nearly doubled, growing from 44 lines to 72 lines per pull request between July 2025 and June 2026”, for the same cohort of companies. A median, so it does not show the tail. DX’s Q2 2026 report lists “larger PRs, slower reviews, less incremental delivery” among the new frictions (research/text/sources/getdx-q2-2026.txt); Justin Reock, DX (AI Engineer, published 30 September 2026, Se8jHLliLXE 00:08:26) puts the fall in the small-incremental-changes survey item at 10%.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "The share of PRs past 400 changed lines or 10 files, and p85 and p95 size, are flat against last year.",
+      "touched": true,
+      "kind": "ude",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fff0f0",
+        "headerFill": "#dc0000",
+        "border": null,
+        "kind": "ude",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 5,
+      "type": "card",
+      "x": 1294.8674659729004,
+      "y": -216.0479850769043,
+      "text": "Amount of pull requests created (per engineer) more than doubled.",
+      "header": "U3",
+      "width": null,
+      "fill": "#fef2f2",
+      "headerFill": "#dc2626",
+      "border": "#f87171",
+      "source": {
+        "adapter": "crt",
+        "id": "U3",
+        "type": "ude",
+        "original": {
+          "text": "Merged pull requests per engineer per week roughly doubled, or more.",
+          "header": "U3"
+        }
+      },
+      "references": [
+        {
+          "id": "ref3",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Pull requests merged per engineer per week, from your repository history, normalised by headcount and by working days. The claim is a doubling against the same measure in the four quarters before the agent rollout.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Count per engineer is flat and only total commits rose.",
+      "touched": true,
+      "kind": "ude",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fef2f2",
+        "headerFill": "#dc2626",
+        "border": "#f87171",
+        "kind": "ude",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 6,
+      "type": "card",
+      "x": 482.1239814758301,
+      "y": -299.40334129333496,
+      "text": "Requests and reminders to review happen in chat.",
+      "header": "U4",
+      "width": null,
+      "fill": "#fff0f0",
+      "headerFill": "#dc0000",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "U4",
+        "type": "ude",
+        "original": {
+          "text": "Review requests and day-1, day-2, day-3 reminders happen in chat rather than in the review tool, and they have become a daily pattern.",
+          "header": "U4"
+        }
+      },
+      "references": [
+        {
+          "id": "ref4",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Channel export. Count review-request messages per week and the median delay before a reminder appears. Capital One (rT2Del5pwg4 00:12:04, 00:12:54): requests posted to a team channel, and re-review requests by Slack message. DevCycle (pHmgr2dCQak 00:14:22, 2023): ready PRs posted to the team channel. ThePrimeagen (UfzrF6Vwcy8 00:06:18, opinion): Slack pings answered “I’ll get to it”, then nothing for days. Where requests go by direct message (C26), a channel export does not contain them; count channel messages with a PR link per 100 PRs opened, and say that direct messages are excluded.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Most pull requests get their first review decision with no chat message about them, in a channel or by direct message.",
+      "touched": true,
+      "kind": "ude",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fff0f0",
+        "headerFill": "#dc0000",
+        "border": null,
+        "kind": "ude",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 7,
+      "type": "card",
+      "x": 485.16602516174316,
+      "y": -199.36130905151367,
+      "text": "Change requests carry small unrelated fixes alongside the stated change.",
+      "header": "U5",
+      "width": null,
+      "fill": "#fff0f0",
+      "headerFill": "#dc0000",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "U5",
+        "type": "ude",
+        "original": {
+          "text": "A pull request carries small unrelated fixes alongside its stated change, and the share of pull requests that do is rising, quarter on quarter.",
+          "header": "U5"
+        }
+      },
+      "references": [
+        {
+          "id": "ref5",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Observable: PRs whose commit history shows unrelated files or a second concern added after the PR was opened. Ask three authors why they did it; the answer names the wait.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Authors open separate PRs for separate fixes even when the first PR has been waiting two days, and sampled PRs match their titles.",
+      "touched": true,
+      "kind": "ude",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fff0f0",
+        "headerFill": "#dc0000",
+        "border": null,
+        "kind": "ude",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 8,
+      "type": "card",
+      "x": 483.2984702268202,
+      "y": -101.05773100682268,
+      "text": "Amount of rubber-stamped approvals is rising.",
+      "header": "U6",
+      "width": null,
+      "fill": "#fff0f0",
+      "headerFill": "#dc0000",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "U6",
+        "type": "ude",
+        "original": {
+          "text": "Rubber-stamp approvals are rising: a growing share of merged pull requests is approved without a human having read the changed lines, and the share is measured per quarter against the year before.",
+          "header": "U6"
+        }
+      },
+      "references": [
+        {
+          "id": "ref6",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Your PR events: approvals with zero human comments, and approvals within minutes of the request. Comment counts undercount the problem where reviewers post their agent’s findings under their own name (C13). Reviewer report (3 December 2026): humans still read changes that take a minute or two; larger ones are mostly read by agents. Slack’s VP Engineering (jCVvVVXcxbQ, about 00:26 to 00:30): big PRs get no comments “because you just kind of run out of steam”. WorkOS (geMAe-PLJF4 00:01:41): “If Graphite gives me a five out of five … it doesn’t matter as much to look at the code.” Gergely Orosz (Pragmatic Engineer host, 4Cjb7691GJ8 00:25:24, from teams he talks to): human review there is “kind of theater … “LGTM” (looks good to me), but people no longer add comments; they no longer read it”. An approval nobody read is a check that passes without checking, which the software factory guide (section 11) rates worse than no check, because people stop looking. He et al., arXiv 2607.01904 (one company, 802 developers, 196,212 PRs, 2024 to 2026): the share of PRs with at least one human review fell from 89% to 68%, the human substantive-comment share fell from about 39% to about 21%, and silent approvals stayed about 50%. Duma et al. (EASE 2026, AIDev dataset): 61% of agent PRs in repositories with 100+ stars have no recorded review, and 84% have none or agent-only review (research/notes-primary-sources-2026.md). Thoughtworks’ CTO (LeadDev, zECLHcSnIoI 00:04:22), from a summit of engineering leaders: “the PR is just too big and people just sign it off”; at 00:12:33 she calls code review “seemingly … the only quality gate we have”. The practitioners listed on E16, plus Alon Nativ on Reversim podcast episode 505 (22 Nov 2025, 44:34): what he reviews for others is “the interfaces, the APIs and the tests. Inside, for me it’s a black box”, and his team works by Ship / Show / Ask with Ship as the default. These are positions and practices; none is a share of approvals. Notes: research/reversim/README.md.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Approvals with no comment are flat as a share, and review comments per PR are flat.",
+      "touched": true,
+      "kind": "ude",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fff0f0",
+        "headerFill": "#dc0000",
+        "border": null,
+        "kind": "ude",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 9,
+      "type": "card",
+      "x": 480.497645650979,
+      "y": -4.325364247929713,
+      "text": "Rework (share of rewritten lines) within 21 days grows.",
+      "header": "U7",
+      "width": null,
+      "fill": "#fff0f0",
+      "headerFill": "#dc0000",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "U7",
+        "type": "ude",
+        "original": {
+          "text": "Rework is rising: the share of merged lines rewritten within 21 days grows.",
+          "header": "U7"
+        }
+      },
+      "references": [
+        {
+          "id": "ref7",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Your repository history. Rework ratio = lines changed within 21 days of a merge, divided by lines merged. The two routes are E12 (fix-up pull requests for bugs found after merge) and E14 (conflict resolutions on open branches).",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Rework ratio is flat while throughput rose.",
+      "touched": true,
+      "kind": "ude",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fff0f0",
+        "headerFill": "#dc0000",
+        "border": null,
+        "kind": "ude",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 10,
+      "type": "card",
+      "x": 1859.184857465933,
+      "y": -534.1288307149615,
+      "text": "Senior engineers spend a growing share of their time reviewing and repairing other people's changes.",
+      "header": "U8",
+      "width": null,
+      "fill": "#fff0f0",
+      "headerFill": "#dc0000",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "U8",
+        "type": "ude",
+        "original": {
+          "text": "Senior engineers spend a growing share of the week reviewing and repairing other people’s changes, measured as calendar hours in the review tool.",
+          "header": "U8"
+        }
+      },
+      "references": [
+        {
+          "id": "ref8",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Calendar and review-event data for the three or four people who approve most PRs. Compare with last year. Capital One at AI Engineer (rT2Del5pwg4 00:12:04, the speaker’s observation of teams): a request to “one of the 10 of you” means one person does all the reviews, with counts like 50 for one reviewer and 2 to 7 for the others. Reversim podcast, episode 142 (16 Jun 2012, 43:14): one reviewer for almost the whole team, at “sometimes 50% of his time”. That is concentration, and it predates AI tools; it does not show that the share is growing. Notes: research/reversim/README.md.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Their review hours are flat and their design and mentoring hours are intact.",
+      "touched": true,
+      "kind": "ude",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fff0f0",
+        "headerFill": "#dc0000",
+        "border": null,
+        "kind": "ude",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 11,
+      "type": "card",
+      "x": 477.0557932948926,
+      "y": 219.73343269167674,
+      "text": "Lead time of commit-to-production is higher median days-per-change against a year ago.",
+      "header": "U9",
+      "width": null,
+      "fill": "#fff0f0",
+      "headerFill": "#dc0000",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "U9",
+        "type": "ude",
+        "original": {
+          "text": "Commit-to-production lead time is up, median days per change against last year, even though writing the code got faster; the added time is before merge, and the gates after merge take about as long as before.",
+          "header": "U9"
+        }
+      },
+      "references": [
+        {
+          "id": "ref9",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "DORA lead time for changes, plus the median from first commit to production deploy. Against: Jellyfish (WqZq8L-v9pA 00:06:54, about 1,000 companies) reports cycle time 24% lower going from 0% to 100% AI adoption. Typical companies mostly use interactive tools; autonomous agents are under 0.2% of their merged PRs. Jellyfish also reports about 4x throughput for centralised architectures and no gain for highly distributed ones. DORA 2025: “Teams with faster code reviews have 50% higher software delivery performance.” (research/notes-primary-sources-2026.md)",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Lead time fell in step with coding time, or the rise is after merge (deploy pipeline, release train) rather than before it.",
+      "touched": true,
+      "kind": "ude",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fff0f0",
+        "headerFill": "#dc0000",
+        "border": null,
+        "kind": "ude",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 12,
+      "type": "card",
+      "x": 477.0558018009807,
+      "y": 326.3076339634638,
+      "text": "Engineers describe their job as less rewarding than it used to be.",
+      "header": "U10",
+      "width": null,
+      "fill": "#fff0f0",
+      "headerFill": "#dc0000",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "U10",
+        "type": "ude",
+        "original": {
+          "text": "Engineers describe the job as less rewarding than it was, and name waiting and review among the worst parts: the share giving the lowest rating on the same survey question rises against last year.",
+          "header": "U10"
+        }
+      },
+      "references": [
+        {
+          "id": "ref10",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Two questions in the next developer survey: how much of your week is spent waiting, and which part of the job drains you most. Compare with last year.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Waiting does not appear in the top complaints, and review is described as useful work.",
+      "touched": true,
+      "kind": "ude",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fff0f0",
+        "headerFill": "#dc0000",
+        "border": null,
+        "kind": "ude",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 13,
+      "type": "card",
+      "x": 476.8083388083195,
+      "y": 422.5449241706061,
+      "text": "Change failure rate and incidents are higher against last year.",
+      "header": "U11",
+      "width": null,
+      "fill": "#fff0f0",
+      "headerFill": "#dc0000",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "U11",
+        "type": "ude",
+        "original": {
+          "text": "Change failure rate and incidents per 100 merged pull requests are up, against the same period last year.",
+          "header": "U11"
+        }
+      },
+      "references": [
+        {
+          "id": "ref11",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "DORA change failure rate, incident count per 100 merged PRs, and rollback count. Honeycomb, own data: its blog (“30 to 70 PRs a Day”, about July 2026) gives incidents of 1.7x the 2024 baseline in Q1 2026 on about 2.5x PR throughput, and 2.9x in Q2; it says incidents grew “in roughly the proportion you’d expect” and has no counterfactual. The podcast figure (2NhZWzBMm2E, “1.5 times as many incidents”) is lower than the blog (research/notes-primary-sources-2026.md). CodeRabbit’s CEO (4Cjb7691GJ8 00:34:43, vendor): “your defect rates maybe are not going down, but now you’re shipping more defects … because the volume has gone up”; for his own company he says defects are falling but “I still have to measure it” (00:45:47). Gergely Orosz (same talk, 00:31:35, opinion): “quality seems to have dipped across the industry … there’s a lot more things going on and a lot less review”. Faros 2026: bugs per PR up 54%. DORA 2025 (about 5,000 respondents): AI “continues its detrimental relationship with software delivery stability”. Against: Jellyfish (WqZq8L-v9pA 00:09:59) finds no statistically significant link between AI adoption and bug tickets or PR reverts; He et al. (arXiv 2607.01904, one company, 196,212 PRs) find revert rates and post-merge fixes flat after a 2x AI mandate. Against, at maturity level 4: Lauren Tan’s team (SpaceX, O_zcc6Xl12g 00:14:14, self-reported, the speaker’s company sells the agent tool) shipped 11,000 pull requests in a month and reports the share reverted “steady at about half a percent”, after turning each correction of an agent into a lint rule or test. A revert share is not a change failure rate, and no baseline before agents is given. DX Q1 2026 report (vendor data, research/text/sources/getdx-q1-2026.txt): “some companies are seeing change failure rates swing by 2% (a 50% increase in defects)”. Justin Reock, DX (AI Engineer, published 30 September 2026, Se8jHLliLXE 00:04:37) shows it per company: the rate moved in both directions, and the 2 points are against an industry benchmark of about 4%. He says the same swings existed before AI and depend on the release pipeline and tests, and that AI made them larger (00:05:25).",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Both are flat or falling against the same period last year, after removing issues reported from outside (C18).",
+      "touched": true,
+      "kind": "ude",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fff0f0",
+        "headerFill": "#dc0000",
+        "border": null,
+        "kind": "ude",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 14,
+      "type": "card",
+      "x": 480.8575261169332,
+      "y": 517.4888288936729,
+      "text": "Organisations pay more per engineer for AI tools.",
+      "header": "U12",
+      "width": null,
+      "fill": "#fff0f0",
+      "headerFill": "#dc0000",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "U12",
+        "type": "ude",
+        "original": {
+          "text": "The organisation pays more per engineer for AI tools and does not see the gain in delivery: lead time, stability and main-branch throughput are flat or worse than before the rollout.",
+          "header": "U12"
+        }
+      },
+      "references": [
+        {
+          "id": "ref12",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Faros AI, \"The AI Productivity Paradox Report 2025\" (published 23 July 2025; 10,000+ developers, 1,255 teams; analysis as of June 2025): \"we observed no significant correlation between AI adoption and improvements at the company level\", and \"the gains observed in team behavior do not scale when aggregated\" (research/text/sources/faros-2025-productivity-paradox.txt). The 2026 dataset of 22,000 developers then found the gains measurable and the quality signals worse: epics completed per developer up 66.2%, PR size up 51.3%, incidents per PR up 242.7%. CircleCI 2026 State of Software Delivery, 28 million workflows: feature-branch throughput up 15% for the median team while main-branch throughput fell 7%, and main-branch success rate fell to 70.8%, the lowest in over five years. Demirer, Musolff and Yang, NBER working paper 35275 (May 2026, 100,000+ GitHub developers, matched event study on Copilot telemetry): interactive agents raise lines of code 741% and PRs 65% but GitHub releases only 20%; autonomous agents raise commits 180% and releases 30%. The authors attribute the gap to later human stages, reviewing PRs and launching, as a model assumption; they do not measure review. A talk paired 741% with 30%; those are different tool types (research/notes-primary-sources-2026.md). Birgitta Böckeler, Thoughtworks (LeadDev, 66MSLYmcILg 00:03:49): multiplying the share of cycle time spent coding by the faster task completion gives “a ballpark impact of 13% on cycle time”, which she calls a very optimistic scenario; coding is a minority of the time from story to production. Transcripts and notes: research/talks/. Reversim podcast, episode 522 (11 Nov 2026, 04:12), Shmulik Willinger, Lusha: the tasks of a single developer can be accelerated significantly, “but the acceleration does not translate in the same ratio to the whole organisation”, and the bottleneck moved from writing code to people, including “waiting for code review”. Episode 502 (31 Aug 2025, 21:43), Nati Shalom: even with the time to write code cut to zero, the time to bring a product to market changes little. One company’s account and one argument, no measurement. Notes: research/reversim/README.md. DX, “AI and engineering velocity: A longitudinal analysis” (vendor telemetry, more than 400 companies, November 2024 to February 2026, research/text/sources/getdx-velocity-longitudinal.txt): AI tool usage rose 65% on average while median PR throughput rose 7.76%; the mean was 13.1%, and the 90th percentile about 44%. Justin Reock, DX (AI Engineer, published 30 September 2026, Se8jHLliLXE 00:15:28) presents the same study (“Nobody hit 2x”); his “70% range” for top performers is higher than the report’s 90th percentile. He puts code generation at 14 to 16% of the value stream (00:14:38), and engineers’ perceived rate of delivery up about 4.5% in a year (00:03:19, talk only). DX Q2 2026 (research/text/sources/getdx-q2-2026.txt): AI users save an estimated 4 to 6 hours a week, the innovation ratio stayed flat, and median quarterly AI spend per organisation rose from about $1.5K to $44K over four quarters.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Lead time and change failure rate improved after the AI rollout in proportion to the rise in authored output.",
+      "touched": true,
+      "kind": "ude",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fff0f0",
+        "headerFill": "#dc0000",
+        "border": null,
+        "kind": "ude",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 15,
+      "type": "card",
+      "x": 704.0872065868541,
+      "y": -547.5005586191728,
+      "text": "Time from first review to approval rose against last year.",
+      "header": "U13",
+      "width": null,
+      "fill": "#fff0f0",
+      "headerFill": "#dc0000",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "U13",
+        "type": "ude",
+        "original": {
+          "text": "Time from the first review decision to approval is measured in days, median per pull request.",
+          "header": "U13"
+        }
+      },
+      "references": [
+        {
+          "id": "ref13",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Your PR events: first review decision to first approval (T2), the number of change-request rounds, and the gap before each re-review. Reviewer report (3 December 2026): rounds did not rise everywhere; where they did, agent reviewers commenting on every round (E21) and reviewers answering only between other work (E22) are the reasons given. Sadowski et al. (2018): at Google over 80% of changes need at most one iteration of resolving comments. Rigby and Bird, as reported by Sadowski: time to approval of 17.5 hours at AMD, 15.7 at Chrome OS, and 14.7 to 19.8 hours on three Microsoft projects. Bacchelli and Bird (2013): clarification questions about the rationale of a change were the second most frequent category of review comment. Tessl (RQerOLmFiiE, vendor): at three to five rounds, review is 60% to 70% of a PR’s cost. In the software factory guide’s harness (section 7, measured), 52 of the 55 items that needed two or more starts had been sent back by review. LinearB 2026 (8.1 million PRs, vendor): AI PRs wait 4.6x longer before review but are “reviewed 2x faster once picked up”; 32.7% of AI-generated PRs merge within 30 days against 84.4% of manual ones (research/notes-primary-sources-2026.md). Every published “review time” mixes touch time and waiting: Faros’s time in review (+441.5% median), LinearB’s “reviewed in about 194 minutes” once picked up (9aRcukdqGOc 00:16:46), and He et al.’s review lead (+23%) all run from the first review to merge, including author fixes, re-review waits, rebases and CI. None measures minutes spent reading.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "The median time from first review decision to approval is under one working day.",
+      "touched": true,
+      "kind": "ude",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fff0f0",
+        "headerFill": "#dc0000",
+        "border": null,
+        "kind": "ude",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 16,
+      "type": "card",
+      "x": 475.3235502238251,
+      "y": 672.9465209025032,
+      "text": "Delays are blamed on people rather than on the queue. (Slow reviewers, careless authors, an unhelpful team)",
+      "header": "U14",
+      "width": null,
+      "fill": "#fff0f0",
+      "headerFill": "#dc0000",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "U14",
+        "type": "ude",
+        "original": {
+          "text": "Delays are blamed on people (slow reviewers, careless authors, an unhelpful team) rather than on the queue, measured as the share of messages about a slow change that name a person as its cause.",
+          "header": "U14"
+        }
+      },
+      "references": [
+        {
+          "id": "ref14",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Software factory guide, section 20: “A queue presents as a personality conflict, because a queue is invisible and a person is not.” Review 1 (3 December 2026) says it in its own words: “the less accommodative teams are just criminal at how long they take”. Goldratt (GSP 6) warns that a tree that blames people is rejected by them.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Retrospectives and chat about slow reviews name the process or a measure, not a person or a team.",
+      "touched": true,
+      "kind": "ude",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fff0f0",
+        "headerFill": "#dc0000",
+        "border": null,
+        "kind": "ude",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 17,
+      "type": "card",
+      "x": 1284.4106612836006,
+      "y": -56.41847309395183,
+      "text": "Code output per engineer rises ; More changed lines, more commits, more pull requests.",
+      "header": "E1",
+      "width": null,
+      "fill": "#fefce8",
+      "headerFill": "#ca8a04",
+      "border": "#facc15",
+      "source": {
+        "adapter": "crt",
+        "id": "E1",
+        "type": "effect",
+        "original": {
+          "text": "Code output per engineer per day rises: more changed lines, more commits and more merged PRs from the same headcount.",
+          "header": "E1"
+        }
+      },
+      "references": [
+        {
+          "id": "ref15",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "CircleCI 2026 State of Software Delivery: average daily workflow runs up 59% year over year, across more than 28 million workflows from thousands of teams. Faros AI 2025: teams with high AI adoption merge 98% more PRs. At maturity level 4, Lauren Tan (SpaceX, AI Engineer November 2026, O_zcc6Xl12g 00:03:12, self-reported): “I remember going into work in 2024 and reviewing the three pull requests that my colleagues wrote … today, that number is more like 300”; her team shipped 11,000 pull requests in a month, from about 227 contributors (00:13:37). Across more than 400 DX customers the rise is small: AI tool usage up 65%, median PR throughput up 7.76%, mean 13.1%, November 2024 to February 2026 (“AI and engineering velocity: A longitudinal analysis” (vendor telemetry, more than 400 companies, November 2024 to February 2026, research/text/sources/getdx-velocity-longitudinal.txt)). Tan’s 3 to 300 is a frontier case.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Per-engineer merged output is flat or down against last year while tool usage rose. Then the supply side of the tree is wrong.",
+      "touched": true,
+      "kind": "effect",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fefce8",
+        "headerFill": "#ca8a04",
+        "border": "#facc15",
+        "kind": "effect",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 18,
+      "type": "card",
+      "x": 1411.5608938391993,
+      "y": 248.9555684969489,
+      "text": "Nearly every engineer on the team writes code with an assistance of an AI agent.",
+      "header": "C1",
+      "width": null,
+      "fill": "#f8fafc",
+      "headerFill": "#475569",
+      "border": "#94a3b8",
+      "source": {
+        "adapter": "crt",
+        "id": "C1",
+        "type": "condition",
+        "original": {
+          "text": "Nearly every engineer on the team writes code with an assistant or an agent.",
+          "header": "C1"
+        }
+      },
+      "references": [
+        {
+          "id": "ref16",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "DORA 2025: 90% of respondents use AI at work, and more than 80% say it raised their productivity. Octoverse 2026: 55% of Copilot monthly active users use agentic features, up from 35% a year earlier. Faros AI 2025 (10,000+ developers, 1,255 teams, analysis as of June 2025): \"Across the dataset, most developers use only autocomplete features\", and chat, context-aware review and agentic task execution \"remain largely untapped\" (research/text/sources/faros-2025-productivity-paradox.txt). The assistant half of this entity held in mid-2025; the agent half is what Octoverse measures a year later.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Copilot and agent usage logs show under half the team active in a normal week. Then this entity is not present and the supply side of the tree has to be explained another way.",
+      "touched": true,
+      "kind": "condition",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#f8fafc",
+        "headerFill": "#475569",
+        "border": "#94a3b8",
+        "kind": "condition",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 19,
+      "type": "gate",
+      "x": 1547.2291777969551,
+      "y": 136.41084230949048,
+      "text": "AND",
+      "header": null,
+      "width": null,
+      "fill": "#f0f0f0",
+      "headerFill": "#64748b",
+      "border": null,
+      "source": null,
+      "references": [],
+      "falseIf": "",
+      "touched": false,
+      "kind": "gate",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": "AND",
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#f0f0f0",
+        "headerFill": "#64748b",
+        "border": null,
+        "kind": "gate",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 20,
+      "type": "card",
+      "x": 1762.513853355489,
+      "y": 264.77459372870214,
+      "text": "Agent open pull requests in minutes, changing files across several areas.\n",
+      "header": "C2",
+      "width": null,
+      "fill": "#f8fafc",
+      "headerFill": "#475569",
+      "border": "#94a3b8",
+      "source": {
+        "adapter": "crt",
+        "id": "C2",
+        "type": "condition",
+        "original": {
+          "text": "An agent can open a pull request in minutes, changing files across several areas, with no human having read the diff.",
+          "header": "C2"
+        }
+      },
+      "references": [
+        {
+          "id": "ref17",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Octoverse 2026 (published 28 October 2026): more than 40% of pull requests on GitHub in September 2026 started with an agent first draft, up from 17% in March. Merged pull requests reached 1.3 billion in the 12 months to October 2026, more than three times the level two years earlier. About 87% of agent-started PRs change more than one file, against 79% without detected agent involvement. Reversim podcast, episode 509 (11 Jan 2026, 41:14), Dotan Nahum: with LLM-generated code “there is no natural human limiting factor on the number of mistakes you can make”. Notes: research/reversim/README.md.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Agent-authored branches are rare here. Check the share of PRs whose first commit carries an agent co-author or a bot account.",
+      "touched": false,
+      "kind": "condition",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#f8fafc",
+        "headerFill": "#475569",
+        "border": "#94a3b8",
+        "kind": "condition",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 21,
+      "type": "card",
+      "x": 1414.7110960965633,
+      "y": 456.97587867493576,
+      "text": "Leadership expects AI to make teams deliver faster and judges by adoption and team's output (tickets, PRs) not by lead time.",
+      "header": "R1",
+      "width": null,
+      "fill": "#eff6ff",
+      "headerFill": "#2563eb",
+      "border": "#60a5fa",
+      "source": {
+        "adapter": "crt",
+        "id": "R1",
+        "type": "root",
+        "original": {
+          "text": "Leadership expects AI tools to make the team deliver faster.",
+          "header": "R1"
+        }
+      },
+      "references": [
+        {
+          "id": "ref18",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "SPACE (Forsgren et al., 2021) argues no single activity metric represents productivity and proposes five dimensions; counts of PRs or tickets sit in only one. DORA 2025 reports 90% AI use at work, so the expectation is close to universal. Reversim podcast, episode 519 (20 Aug 2026, 18:04): the host says every company tells investors “90% of the code is written by AI”, which “means nothing”. Notes: research/reversim/README.md.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Leadership expects no speed-up from AI tools, or expects them to cut cost rather than time. Then this entity is absent.",
+      "touched": true,
+      "kind": "root",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#eff6ff",
+        "headerFill": "#2563eb",
+        "border": "#60a5fa",
+        "kind": "root",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 22,
+      "type": "card",
+      "x": 1068.8090002382114,
+      "y": 337.1188733815731,
+      "text": "Teams build more small internal tools where they used to buy or do without.",
+      "header": "E20",
+      "width": null,
+      "fill": "#fefce8",
+      "headerFill": "#ca8a04",
+      "border": "#facc15",
+      "source": {
+        "adapter": "crt",
+        "id": "E20",
+        "type": "effect",
+        "original": {
+          "text": "Teams build small internal tools in the same repositories where they used to buy, or to do without.",
+          "header": "E20"
+        }
+      },
+      "references": [
+        {
+          "id": "ref19",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "No study measures build-versus-buy substitution after AI agents. The closest field evidence is shadow IT (Silic and Back, 2014), which shows employees building outside IT but does not measure the effect of AI. Treat this entity as a hypothesis with the reservations listed on its links.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "New repository creation and internal-tool pull requests are flat across the agent rollout, and ten engineers report nothing they would have bought three years ago.",
+      "touched": true,
+      "kind": "effect",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fefce8",
+        "headerFill": "#ca8a04",
+        "border": "#facc15",
+        "kind": "effect",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 23,
+      "type": "card",
+      "x": 1621.9820921903133,
+      "y": 836.7649093485251,
+      "text": "Built option is compared with purchase price.\n",
+      "header": "R8 (cause)",
+      "width": null,
+      "fill": "#eff6ff",
+      "headerFill": "#2563eb",
+      "border": "#60a5fa",
+      "source": {
+        "adapter": "crt",
+        "id": "R8",
+        "type": "root",
+        "original": {
+          "text": "The build option is compared with the purchase price.",
+          "header": "R8"
+        }
+      },
+      "references": [
+        {
+          "id": "ref20",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Katz and Allen (1982), 50 R&D project groups: preference for a group own solution rises with tenure and is associated with declining performance (abstract read from the publisher listing; PDF paywalled). Silic and Back (2014): employees run \"greynet, content apps, and utility tools\" outside the IT department. The planning fallacy: own estimates are optimistic and the base rate is underweighted.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Teams compare the build option with what the tool would cost to own, not with its price.",
+      "touched": true,
+      "kind": "root",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#eff6ff",
+        "headerFill": "#2563eb",
+        "border": "#60a5fa",
+        "kind": "root",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 24,
+      "type": "card",
+      "x": 912.3320067410945,
+      "y": 1190.6370406961814,
+      "text": "Working first version of a small internal tool costs an engineer hours with an agent and needs no procurement or approval step.",
+      "header": "C12",
+      "width": null,
+      "fill": "#f8fafc",
+      "headerFill": "#475569",
+      "border": "#94a3b8",
+      "source": {
+        "adapter": "crt",
+        "id": "C12",
+        "type": "condition",
+        "original": {
+          "text": "With an agent, one engineer builds a working first version of a small internal tool in hours.",
+          "header": "C12"
+        }
+      },
+      "references": [
+        {
+          "id": "ref21",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Octoverse 2026: more than 40% of pull requests in September 2026 began with an agent first draft, up from 17% in March. Minh et al. (MSR 2026), 33,707 agent PRs in 2,807 repositories: 28.3% merge in under one minute and 85% of the size distribution has a mean of about 10 changed lines. Sadowski et al. (2018): median human change at Google is 24 lines. The unit of production became cheap; no dataset counts tools built as a unit.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Engineers who built a small internal tool with an agent report that the first working version took days or longer.",
+      "touched": true,
+      "kind": "condition",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#f8fafc",
+        "headerFill": "#475569",
+        "border": "#94a3b8",
+        "kind": "condition",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 25,
+      "type": "gate",
+      "x": 1283.1882247150484,
+      "y": 42.59909428049238,
+      "text": "SUM",
+      "header": null,
+      "width": null,
+      "fill": "#f8fafc",
+      "headerFill": "#475569",
+      "border": "#94a3b8",
+      "source": null,
+      "references": [],
+      "falseIf": "",
+      "touched": false,
+      "kind": "gate",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": "SUM",
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#f8fafc",
+        "headerFill": "#475569",
+        "border": "#94a3b8",
+        "kind": "gate",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 26,
+      "type": "card",
+      "x": 1740.8341899495742,
+      "y": -33.45516975980889,
+      "text": "Number of engineers who have context to judge changes in an area falls.",
+      "header": "E17",
+      "width": null,
+      "fill": "#fefce8",
+      "headerFill": "#ca8a04",
+      "border": "#facc15",
+      "source": {
+        "adapter": "crt",
+        "id": "E17",
+        "type": "effect",
+        "original": {
+          "text": "The number of engineers who have built context to judge changes in an area falls.",
+          "header": "E17"
+        }
+      },
+      "references": [
+        {
+          "id": "ref22",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Brynjolfsson, Chandar and Chen, Stanford Digital Economy Lab, <i>Canaries in the Coal Mine?</i> (Aug 2025, updated Nov 2025): employment of software developers aged 22 to 25 in ADP payroll data fell nearly 20% from its late-2022 peak. Anthropic 2026 trial: participants who handed code writing or debugging to the assistant understood the library being learned least (24% to 39% on the quiz, against 67% coding by hand). Aviator (Hs6nyeN5-bw 00:03:53–00:04:28, vendor): citing Bacchelli and Bird, 44% of developers say they review to find bugs but 14% of comments are about bugs; “Code review is about knowledge sharing … It’s not about finding bugs.” Their spec-only attempt in January 2026, reviewing specs instead of diffs, was abandoned because “there are drifts that nobody flags” (00:02:08). Reversim podcast, episode 519 (20 Aug 2026, 22:47 and 24:06), Liran Eshel: “if we don’t have juniors today, how do we grow tomorrow’s seniors?”, “it’s like everyone in Waze, they no longer know how to read a map”, and two camps among the companies he interviews, one keeping only veterans and one announcing “the return of the junior” with pairing. Episode 497 (7 Jul 2025, 18:05): a development manager who “stopped hiring juniors, their work is over”. Episode 518 (19 Aug 2026, 31:59): “if you don’t develop the juniors today, you won’t have seniors tomorrow.” The second camp is the counter-case: pairing keeps the context set growing. Notes: research/reversim/README.md.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "People who joined in the last year are already approving PRs in core areas, and the number of distinct approvers per area is rising.",
+      "touched": true,
+      "kind": "effect",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fefce8",
+        "headerFill": "#ca8a04",
+        "border": "#facc15",
+        "kind": "effect",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 27,
+      "type": "card",
+      "x": 2347.277906681541,
+      "y": -266.7281710570577,
+      "text": "Reviewer minutes per pull request rise.\n",
+      "header": "E7",
+      "width": null,
+      "fill": "#fefce8",
+      "headerFill": "#ca8a04",
+      "border": "#facc15",
+      "source": {
+        "adapter": "crt",
+        "id": "E7",
+        "type": "effect",
+        "original": {
+          "text": "Reviewer minutes per pull request rise.",
+          "header": "E7"
+        }
+      },
+      "references": [
+        {
+          "id": "ref23",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Observable: time from first review event to approval, number of review rounds, and reviewer comments per PR. Owner, 15 December 2026 (reviews/2026-12-15-evgeny-chat.md): this holds where a human reads the changed lines; where an agent does the review (C13), human minutes per pull request fall.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Minutes per PR are flat while PR size rose, which would mean reviewers are reading less of each diff. Also absent where an agent does the review (C13): human minutes per pull request then fall, and the delay comes from the wait for each round (E29) and the human gate (R3, R6).",
+      "touched": true,
+      "kind": "effect",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fefce8",
+        "headerFill": "#ca8a04",
+        "border": "#facc15",
+        "kind": "effect",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 28,
+      "type": "card",
+      "x": 2375.22669786262,
+      "y": 28.075973636623715,
+      "text": "A reviewer has to reconstruct the author's intent from the pull request.",
+      "header": "E8",
+      "width": null,
+      "fill": "#fefce8",
+      "headerFill": "#ca8a04",
+      "border": "#facc15",
+      "source": {
+        "adapter": "crt",
+        "id": "E8",
+        "type": "effect",
+        "original": {
+          "text": "Reviewers have to reconstruct the author’s intent from the diff.",
+          "header": "E8"
+        }
+      },
+      "references": [
+        {
+          "id": "ref24",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Bacchelli and Bird (ICSE 2013), interviews and a survey at Microsoft before AI coding tools: \"no other code review challenge emerged as clearly as understanding the submitted change\", and one senior developer: \"the most difficult thing when doing a code review is understanding the reason of the change\". Observable in review threads: questions like \"what is this for\", \"why this approach\", is this the same as X. Count them as a share of all comments.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Most review comments are about the code as written, and reviewers rarely ask what the change is meant to achieve.",
+      "touched": true,
+      "kind": "effect",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fefce8",
+        "headerFill": "#ca8a04",
+        "border": "#facc15",
+        "kind": "effect",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 29,
+      "type": "gate",
+      "x": 2297.425330809406,
+      "y": -171.55508821606918,
+      "text": "SUM",
+      "header": null,
+      "width": null,
+      "fill": "#fef3c7",
+      "headerFill": "#64748b",
+      "border": null,
+      "source": null,
+      "references": [],
+      "falseIf": "",
+      "touched": false,
+      "kind": "gate",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": "SUM",
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fef3c7",
+        "headerFill": "#64748b",
+        "border": null,
+        "kind": "gate",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 30,
+      "type": "gate",
+      "x": 2504.3887670806544,
+      "y": -393.6256418266637,
+      "text": "AND",
+      "header": null,
+      "width": null,
+      "fill": "#fef3c7",
+      "headerFill": "#64748b",
+      "border": null,
+      "source": null,
+      "references": [],
+      "falseIf": "",
+      "touched": false,
+      "kind": "gate",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": "AND",
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fef3c7",
+        "headerFill": "#64748b",
+        "border": null,
+        "kind": "gate",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 31,
+      "type": "card",
+      "x": 2681.139091338824,
+      "y": -269.7495494994079,
+      "text": "Every change passes the same human approval whatever its size or risk.",
+      "header": "R3 (policy)",
+      "width": null,
+      "fill": "#eff6ff",
+      "headerFill": "#2563eb",
+      "border": "#60a5fa",
+      "source": {
+        "adapter": "crt",
+        "id": "R3",
+        "type": "root",
+        "original": {
+          "text": "Every change passes the same human approval before merge, whatever its size or risk.",
+          "header": "R3"
+        }
+      },
+      "references": [
+        {
+          "id": "ref25",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Read the branch protection settings. If the required number of approvals is the same for a one-line config change and a schema migration, the entity holds. Counter-case at maturity level 4: Lauren Tan’s team (SpaceX, O_zcc6Xl12g 00:09:23, 00:16:07) lets agents merge most of their own pull requests; review “shrunk into looking at verification artifacts” (videos, screenshots, formal checks), and “most product code that we land no longer really requires deep human review”. The speaker’s company sells the agent tool. Accelerate (Forsgren, Humble and Kim, 2018, chapter 7, research/text/forsgren-accelerate.txt): approval by an external body “had no correlation with change fail rate” and was negatively correlated with lead time, deployment frequency and restore time; segregation of duties can be met by a review “either before or immediately following commit” plus a fully automated deployment pipeline.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Approval requirements are tiered by blast radius, path or change class, or most merges come from pre-approved change classes.",
+      "touched": true,
+      "kind": "root",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#eff6ff",
+        "headerFill": "#2563eb",
+        "border": "#60a5fa",
+        "kind": "root",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 32,
+      "type": "card",
+      "x": 2786.3184207808,
+      "y": 20.476917392727245,
+      "text": "Default repo config applies approval requirements for protected branches as a fixed number of approvers, not risk of change.",
+      "header": "R7 (condition)",
+      "width": null,
+      "fill": "#f8fafc",
+      "headerFill": "#475569",
+      "border": "#94a3b8",
+      "source": {
+        "adapter": "crt",
+        "id": "R7",
+        "type": "condition",
+        "original": {
+          "text": "The default configuration of the repository tooling applies approval requirements to a protected branch as a fixed number of approvals, not to the risk of the change.",
+          "header": "R7"
+        }
+      },
+      "references": [
+        {
+          "id": "ref26",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "GitHub documentation for protected branches: an administrator can \"require that all pull requests receive a specific number of approving reviews before someone merges the pull request into a protected branch\", from any writer or a designated code owner. The setting is per branch and counts approvals; it has no risk dimension. Reversim Summit 2025, May Walter, Had (kusesp7q1KY 25:06 and 26:21): risk-based approval is now expressible outside the branch setting. She measures blast radius by component and dependency count rather than by lines changed, and a GitHub agentic workflow “asks for approval from two reviewers” when a pull request touches critical components. One company’s practice in 2025; the default setting is still a count. Notes: research/reversim/README.md. Accelerate (Forsgren, Humble and Kim, 2018, chapter 7, research/text/forsgren-accelerate.txt): approval by an external body “had no correlation with change fail rate” and was negatively correlated with lead time, deployment frequency and restore time; segregation of duties can be met by a review “either before or immediately following commit” plus a fully automated deployment pipeline.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Branch protection is configured per path or per change class here, or merges are allowed without an approval count. Then the tool is not forcing uniformity. This is starting to move: GitHub lets Copilot code review submit an approval that counts toward the required count, as an opt-in public preview with an optional file-path filter. Whether an auditor accepts a model as an \"authorized party\" is not settled. Also false here if a workflow or a bot varies the required approvals by component or risk, as Had does with GitHub agentic workflows (Reversim Summit 2025, kusesp7q1KY 26:21).",
+      "touched": true,
+      "kind": "condition",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#f8fafc",
+        "headerFill": "#475569",
+        "border": "#94a3b8",
+        "kind": "condition",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 33,
+      "type": "gate",
+      "x": 2801.993661861567,
+      "y": -180.02402636337627,
+      "text": "AND",
+      "header": null,
+      "width": null,
+      "fill": "#fef3c7",
+      "headerFill": "#64748b",
+      "border": null,
+      "source": null,
+      "references": [],
+      "falseIf": "",
+      "touched": false,
+      "kind": "gate",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": "AND",
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fef3c7",
+        "headerFill": "#64748b",
+        "border": null,
+        "kind": "gate",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 34,
+      "type": "card",
+      "x": 3067.988586796425,
+      "y": -93.52308260727276,
+      "text": "A recorded approval for each production change is required to pass compliance audits.",
+      "header": "R6 (condition)",
+      "width": null,
+      "fill": "#f8fafc",
+      "headerFill": "#475569",
+      "border": "#94a3b8",
+      "source": {
+        "adapter": "crt",
+        "id": "R6",
+        "type": "condition",
+        "original": {
+          "text": "The company’s written change-management control (its SOC 2 system description, or its PCI DSS 6.5.1 procedure) promises one recorded human approval for each change.",
+          "header": "R6"
+        }
+      },
+      "references": [
+        {
+          "id": "ref27",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "The standards do not require one human approval per change; the company’s own control does. AICPA Trust Services Criteria CC8.1, which a SOC 2 report is examined against: “The entity authorizes, designs, develops or acquires, configures, documents, tests, approves, and implements changes to infrastructure, data, software, and procedures to meet its objectives.” Its points of focus (“Approves System Changes”, segregation that restricts “unilateral code development or testing and implementation by a single user”) are not each required: “Use of the trust services criteria does not require an assessment of whether each point of focus is addressed” (research/text/sources/aicpa-tsc-2017-rev2022.txt). PCI DSS v4.0.1 requirement 6.2.3: “Code reviews may be performed using either manual or automated processes, or a combination of both”; the separate-reviewer rule in 6.2.3.1 applies only “If manual code reviews are performed”. Requirement 6.5.1 requires \"documented change approval by authorized parties\" for all changes to system components in the production environment, and its test procedure traces each recent change back to that documentation. ISO/IEC 27001:2022 Annex A 8.32 requires changes to be subject to change management procedures. Owner (13 December 2026, reviews/2026-12-13-owner-cc81-draft.md): blanket human review of every change is an organisational choice that grew around CC8.1 and PCI DSS, because branch protection with a required reviewer is the evidence auditors find easiest to test. Counter-case, self-reported by a vendor with no auditor statement: CodeRabbit (4Cjb7691GJ8 00:27:44) says it meets SOC 2 by treating a release, not a pull request, as the change; a human approves each release in Slack against per-PR risk indicators, and engineers on a “review exempt” list merge without human review. Whether the auditor tests the control as written is C34.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "The repositories are out of scope for PCI DSS, ISO 27001 and any internal audit that samples production changes. Then this entity is absent and R3 needs a different cause. Also absent if the written control approves by risk tier, or lets passing automated gates count as the approval for a defined class of changes.",
+      "touched": true,
+      "kind": "condition",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#f8fafc",
+        "headerFill": "#475569",
+        "border": "#94a3b8",
+        "kind": "condition",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 35,
+      "type": "card",
+      "x": 1934.8610702979308,
+      "y": -289.3884115084206,
+      "text": "The set of engineers who can judge a change in a given area is bounded by who has worked there.",
+      "header": "C5 (limit)",
+      "width": null,
+      "fill": "#faf5ff",
+      "headerFill": "#9333ea",
+      "border": "#c084fc",
+      "source": {
+        "adapter": "crt",
+        "id": "C5",
+        "type": "constraint",
+        "original": {
+          "text": "The people allowed to approve a change in a given area are a fixed list (its code owners, or the team that owns it).",
+          "header": "C5"
+        }
+      },
+      "references": [
+        {
+          "id": "ref28",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Owner, 13 December 2026 (reviews/2026-12-13-evgeny-chat.md): who can judge a change is no longer the limit, because an AI can read and judge code the human does not know; who is allowed to approve still is. Bird et al. (FSE 2011, Windows Vista and 7): the number of low-expertise contributors and the share of ownership held by the top owner both relate to pre-release faults and post-release failures (direction verified; coefficients not read). Bacchelli and Bird (2013): 798 surveyed Microsoft programmers (91%) said files they are not familiar with take longer to review, and 716 (82%) said reviewers who know the files give different feedback: deeper, and more likely to find subtle defects. Team-specific. Count the people who approved at least one PR in each area last quarter. Fewer than six establishes it directly. Where there are six or more, the top three making more than half of approvals establishes it (an even split among six gives exactly half). Thresholds are the owner’s choice. Reversim podcast, episode 142 (16 Jun 2012, 43:14), Gili Nahum: at his company one person did code review “for almost everyone”, and it took him “sometimes 50% of his time”. Episode 457 (2 May 2023, 33:41), Gidon Miller, Redis: “it is a shame that only that guy knows it”. Episode 407 (11 Apr 2021, 06:14), Daniel Shir, Acumen: the onboarding period of a new junior was visible in the data “on the seniors”. Episode 484 (20 Nov 2024, 06:01): an architect whose every code review and design review passed through him answered “in triplicate”. Single accounts, three of them before agent-written code. Notes: research/reversim/README.md. That the list did not grow with the number of changes is the claim of E17 > C5.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "The approver list for the busiest areas grew in proportion to pull requests, or anyone on the team may approve any area.",
+      "touched": true,
+      "kind": "constraint",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#faf5ff",
+        "headerFill": "#9333ea",
+        "border": "#c084fc",
+        "kind": "constraint",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 36,
+      "type": "card",
+      "x": 2354.592834196035,
+      "y": 227.51500383431784,
+      "text": "Work reaches agents straight from support tickets, alerts, and requests by people outside engineering.",
+      "header": "C24",
+      "width": null,
+      "fill": "#f8fafc",
+      "headerFill": "#475569",
+      "border": "#94a3b8",
+      "source": {
+        "adapter": "crt",
+        "id": "C24",
+        "type": "condition",
+        "original": {
+          "text": "Work reaches agents straight from support tickets, alerts and requests by people outside engineering; no engineer plans it first.",
+          "header": "C24"
+        }
+      },
+      "references": [
+        {
+          "id": "ref29",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "CodeRabbit’s CEO (4Cjb7691GJ8 00:26:11 to 00:27:44, vendor): the planning step before work is gone; support tickets go to Devin or a Slack bot, designers and product managers open PRs, and monitoring tools open PRs for alerts, so the reviewer first asks “is this something I need to ship? Is it slop I need to close?”. CodeRabbit’s own background agent is its second-largest committer (00:52:48). Owner’s observation (7 December 2026): some companies create changes straight from support tickets, and some have agents open changes nobody asked for. Jellyfish (about 1,000 companies): autonomous agents opened under 0.2% of merged PRs (research/notes-primary-sources-2026.md). Expected from maturity level 3 only.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Every open pull request traces to a ticket that an engineer accepted or planned before the work started, and none was opened by a bot or by someone outside engineering.",
+      "touched": true,
+      "kind": "condition",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#f8fafc",
+        "headerFill": "#475569",
+        "border": "#94a3b8",
+        "kind": "condition",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 37,
+      "type": "card",
+      "x": 1171.1264259833024,
+      "y": 825.9775764319496,
+      "text": "Starting to build a small internal tool takes less time and money than buying one.",
+      "header": "E32",
+      "width": null,
+      "fill": "#fffbeb",
+      "headerFill": "#d97706",
+      "border": "#fbbf24",
+      "source": {
+        "adapter": "crt",
+        "id": "E32",
+        "type": "effect",
+        "original": {
+          "text": "Starting to build a small internal tool takes less time and money than starting to buy one.",
+          "header": "E32"
+        }
+      },
+      "references": [
+        {
+          "id": "ref30",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Evidence is on its causes (C12, C28, C29, C30). No dataset compares time and money to first use for built and bought small tools.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "For the last ten small tools the team considered, the bought ones were in use sooner and for less money than the built ones.",
+      "touched": true,
+      "kind": "effect",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fffbeb",
+        "headerFill": "#d97706",
+        "border": "#fbbf24",
+        "kind": "effect",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 38,
+      "type": "card",
+      "x": 1089.0815041083024,
+      "y": 1315.2048174590236,
+      "text": "Money spent on a first version built with an agent is a few hours of agent usage.",
+      "header": "C28",
+      "width": null,
+      "fill": "#ffffff",
+      "headerFill": "#64748b",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "C28",
+        "type": "condition",
+        "original": {
+          "text": "The money spent on a first version built with an agent is a few hours of agent usage.",
+          "header": "C28"
+        }
+      },
+      "references": [
+        {
+          "id": "ref31",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Owner, 13 December 2026 (reviews/2026-12-13-evgeny-chat.md): “cost of few AI hours”. No source prices internal tools built this way.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "The agent usage bill for the small internal tools built last quarter is close to a year of the licence the team would otherwise have bought.",
+      "touched": true,
+      "kind": "condition",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#ffffff",
+        "headerFill": "#64748b",
+        "border": null,
+        "kind": "condition",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 39,
+      "type": "card",
+      "x": 1446.894614459865,
+      "y": 1104.1679522246486,
+      "text": "Building a tool inside the team needs no budget approval.",
+      "header": "C30",
+      "width": null,
+      "fill": "#ffffff",
+      "headerFill": "#64748b",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "C30",
+        "type": "condition",
+        "original": {
+          "text": "Building a tool inside the team needs no budget approval.",
+          "header": "C30"
+        }
+      },
+      "references": [
+        {
+          "id": "ref32",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Owner, 13 December 2026 (reviews/2026-12-13-evgeny-chat.md): “no approval”. No source measures it.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Internal tool work needs a budget line or a manager’s sign-off before it starts.",
+      "touched": true,
+      "kind": "condition",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#ffffff",
+        "headerFill": "#64748b",
+        "border": null,
+        "kind": "condition",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 40,
+      "type": "card",
+      "x": 1311.73128438174,
+      "y": 1209.1679522246486,
+      "text": "Building a tool inside the team needs no procurement step.",
+      "header": "C29",
+      "width": null,
+      "fill": "#ffffff",
+      "headerFill": "#64748b",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "C29",
+        "type": "condition",
+        "original": {
+          "text": "Building a tool inside the team needs no procurement step.",
+          "header": "C29"
+        }
+      },
+      "references": [
+        {
+          "id": "ref33",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Owner, 13 December 2026 (reviews/2026-12-13-evgeny-chat.md): “no procurement”. Procurement here means the company’s process for approving a new vendor (security, legal, data processing). No source measures how long it takes for small tools.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "The company’s vendor or security review also applies to internal tools before they run.",
+      "touched": true,
+      "kind": "condition",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#ffffff",
+        "headerFill": "#64748b",
+        "border": null,
+        "kind": "condition",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 41,
+      "type": "gate",
+      "x": 1141.8245216864275,
+      "y": 963.3708330840235,
+      "text": "SUM",
+      "header": null,
+      "width": null,
+      "fill": "#fef3c7",
+      "headerFill": "#64748b",
+      "border": null,
+      "source": null,
+      "references": [],
+      "falseIf": "",
+      "touched": true,
+      "kind": "gate",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": "SUM",
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fef3c7",
+        "headerFill": "#64748b",
+        "border": null,
+        "kind": "gate",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 42,
+      "type": "card",
+      "x": 753.1269752997086,
+      "y": 810.9775764319496,
+      "text": "A team that needs a small internal tool no longer has to buy one.",
+      "header": "E31",
+      "width": null,
+      "fill": "#fffbeb",
+      "headerFill": "#d97706",
+      "border": "#fbbf24",
+      "source": {
+        "adapter": "crt",
+        "id": "E31",
+        "type": "effect",
+        "original": {
+          "text": "A team that needs a small internal tool no longer has to buy one.",
+          "header": "E31"
+        }
+      },
+      "references": [
+        {
+          "id": "ref34",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Owner, 13 December 2026 (reviews/2026-12-13-evgeny-chat.md): AI can “prevent the need to must-buy”. McKinsey State of AI 2026 (survey published 25 August 2026, research/text/sources/mckinsey-2026-state-of-ai.txt): 32% of respondents say their organisation decided against buying at least one software product or feature because it could build it with agentic coding tools. It counts organisations that skipped at least one purchase, not purchases. Notes: research/notes-technical-debt.md.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Purchase requests for small tools are flat in teams that use agents, against teams that do not.",
+      "touched": true,
+      "kind": "effect",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fffbeb",
+        "headerFill": "#d97706",
+        "border": "#fbbf24",
+        "kind": "effect",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 43,
+      "type": "card",
+      "x": 750.5435402411149,
+      "y": 962.3520271155434,
+      "text": "An internal tool built with an agent is good enough for the team's own need.",
+      "header": "E30",
+      "width": null,
+      "fill": "#fffbeb",
+      "headerFill": "#d97706",
+      "border": "#fbbf24",
+      "source": {
+        "adapter": "crt",
+        "id": "E30",
+        "type": "effect",
+        "original": {
+          "text": "An internal tool built with an agent is good enough for the team’s own need.",
+          "header": "E30"
+        }
+      },
+      "references": [
+        {
+          "id": "ref35",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Owner, 13 December 2026 (reviews/2026-12-13-evgeny-chat.md): AI can make internal tools “good enough”. Silic and Back (2014) show employees running their own “utility tools” outside IT, without measuring AI. No dataset measures whether agent-built tools stay in use.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "Most tools built this way are abandoned, or replaced by a bought product, within six months because they do not cover the need.",
+      "touched": true,
+      "kind": "effect",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fffbeb",
+        "headerFill": "#d97706",
+        "border": "#fbbf24",
+        "kind": "effect",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 44,
+      "type": "gate",
+      "x": 723.1836464422868,
+      "y": 1077.9213273512678,
+      "text": "AND",
+      "header": null,
+      "width": null,
+      "fill": "#fef3c7",
+      "headerFill": "#64748b",
+      "border": null,
+      "source": null,
+      "references": [],
+      "falseIf": "",
+      "touched": false,
+      "kind": "gate",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": "AND",
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fef3c7",
+        "headerFill": "#64748b",
+        "border": null,
+        "kind": "gate",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 45,
+      "type": "card",
+      "x": 546.3129433172868,
+      "y": 1199.6312882887678,
+      "text": "The tool serves one team and a few tasks.\n",
+      "header": "C31",
+      "width": null,
+      "fill": "#ffffff",
+      "headerFill": "#64748b",
+      "border": null,
+      "source": {
+        "adapter": "crt",
+        "id": "C31",
+        "type": "condition",
+        "original": {
+          "text": "The tool serves one team and a few tasks.",
+          "header": "C31"
+        }
+      },
+      "references": [
+        {
+          "id": "ref36",
+          "source": "CRT evidence",
+          "url": "",
+          "locator": "",
+          "quote": "Owner, 15 December 2026 (reviews/2026-12-15-evgeny-chat.md): the missing condition on C12 > E30. No dataset counts how many tasks an internal tool serves.",
+          "grade": "",
+          "verified": false,
+          "by": "you",
+          "at": 0,
+          "acceptedFrom": null
+        }
+      ],
+      "falseIf": "The tools the team builds serve several teams, or one team across many tasks, or carry compliance requirements such as audit logs and access control.",
+      "touched": true,
+      "kind": "condition",
+      "kindChoice": null,
+      "styleMode": "manual",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#ffffff",
+        "headerFill": "#64748b",
+        "border": null,
+        "kind": "condition",
+        "styleMode": "manual"
+      }
+    },
+    {
+      "id": 46,
+      "type": "gate",
+      "x": 968.6265379910946,
+      "y": 599.2634613848498,
+      "text": "AND",
+      "header": null,
+      "width": null,
+      "fill": "#fef3c7",
+      "headerFill": "#64748b",
+      "border": null,
+      "source": null,
+      "references": [],
+      "falseIf": "",
+      "touched": false,
+      "kind": "gate",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": "AND",
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#fef3c7",
+        "headerFill": "#64748b",
+        "border": null,
+        "kind": "gate",
+        "styleMode": "auto"
+      }
+    },
+    {
+      "id": 47,
+      "type": "card",
+      "x": 1437.1703246121883,
+      "y": 687.4400192118063,
+      "text": "Cost of owning the result (review, security, dependencies, on-call and maintenance) is not in the build-vs-buy comparison.",
+      "header": "R16 (policy)",
+      "width": null,
+      "fill": "#eff6ff",
+      "headerFill": "#2563eb",
+      "border": "#60a5fa",
+      "source": null,
+      "references": [],
+      "falseIf": "",
+      "touched": true,
+      "kind": "root",
+      "kindChoice": null,
+      "styleMode": "auto",
+      "gateKind": null,
+      "predicted": false,
+      "acceptedFrom": null,
+      "origStyle": {
+        "fill": "#eff6ff",
+        "headerFill": "#2563eb",
+        "border": "#60a5fa",
+        "kind": "root",
+        "styleMode": "auto"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": 4,
+      "source": 17,
+      "target": 5,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 6,
+      "source": 18,
+      "target": 19,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 8,
+      "source": 20,
+      "target": 19,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 10,
+      "source": 21,
+      "target": 18,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 14,
+      "source": 22,
+      "target": 25,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 15,
+      "source": 19,
+      "target": 25,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 16,
+      "source": 25,
+      "target": 17,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 18,
+      "source": 20,
+      "target": 26,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 19,
+      "source": 10,
+      "target": 26,
+      "color": "#9333ea",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 20,
+      "source": 28,
+      "target": 29,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 21,
+      "source": 29,
+      "target": 27,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 22,
+      "source": 2,
+      "target": 29,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 23,
+      "source": 27,
+      "target": 30,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 24,
+      "source": 30,
+      "target": 10,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 25,
+      "source": 31,
+      "target": 30,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 26,
+      "source": 32,
+      "target": 33,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 27,
+      "source": 33,
+      "target": 31,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 28,
+      "source": 34,
+      "target": 33,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 29,
+      "source": 26,
+      "target": 35,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 30,
+      "source": 35,
+      "target": 30,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 31,
+      "source": 36,
+      "target": 28,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 37,
+      "source": 40,
+      "target": 41,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 38,
+      "source": 38,
+      "target": 41,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 39,
+      "source": 39,
+      "target": 41,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 40,
+      "source": 24,
+      "target": 41,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 41,
+      "source": 41,
+      "target": 37,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 42,
+      "source": 43,
+      "target": 42,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 43,
+      "source": 24,
+      "target": 44,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 44,
+      "source": 44,
+      "target": 43,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 45,
+      "source": 45,
+      "target": 44,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 48,
+      "source": 37,
+      "target": 46,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 49,
+      "source": 42,
+      "target": 46,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 50,
+      "source": 23,
+      "target": 47,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 51,
+      "source": 47,
+      "target": 46,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    },
+    {
+      "id": 52,
+      "source": 46,
+      "target": 22,
+      "color": "#555",
+      "crtKey": null,
+      "claim": null,
+      "loop": false,
+      "references": [],
+      "acceptedFrom": null
+    }
+  ],
+  "reservations": [],
+  "threads": [],
+  "proposals": [],
+  "checks": [],
+  "nextNodeId": 48,
+  "nextLinkId": 53,
+  "nextReservationId": 1,
+  "nextCheckId": 1,
+  "nextThreadId": 1,
+  "nextReferenceId": 37,
+  "nextProposalId": 1,
+  "deleted": {
+    "nodes": [],
+    "links": [
+      {
+        "crtKey": "R1>E1",
+        "fromLabel": "R1",
+        "toLabel": "E1"
+      },
+      {
+        "crtKey": null,
+        "fromLabel": "C12",
+        "toLabel": "E20"
+      },
+      {
+        "crtKey": null,
+        "fromLabel": "C12",
+        "toLabel": "E32"
+      },
+      {
+        "crtKey": "C28>E32",
+        "fromLabel": "C28",
+        "toLabel": "E32"
+      },
+      {
+        "crtKey": "C29>E32",
+        "fromLabel": "C29",
+        "toLabel": "E32"
+      },
+      {
+        "crtKey": null,
+        "fromLabel": "R8",
+        "toLabel": "E20"
+      }
+    ]
+  }
+}

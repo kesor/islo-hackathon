@@ -1,0 +1,455 @@
+URL: https://arxiv.org/pdf/2605.02273
+
+                                                               These Aren’t the Reviews You’re Looking For
+                                                              How Humans Review AI-Generated Pull Requests
+                                                             Kacper Duma                                               Patryk Wróblewski                                Jagoda Bobińska
+                                                 Nicolaus Copernicus University                                 Nicolaus Copernicus University                   Nicolaus Copernicus University
+                                                         Toruń, Poland                                                  Toruń, Poland                                    Toruń, Poland
+                                                      kacperd@mat.umk.pl                                              pwro@mat.umk.pl                                gusiabob@mat.umk.pl
+
+                                                                                           Julia Winiarska                                        Piotr Przymus
+                                                                                Nicolaus Copernicus University                           Nicolaus Copernicus University
+                                                                                        Toruń, Poland                                             Toruń, Poland
+
+
+
+
+arXiv:2605.02273v1 [cs.SE] 4 May 2026
+                                                                                 juliawiniarska@mat.umk.pl                                 piotr.przymus@mat.umk.pl
+
+                                        Abstract                                                                                        over exhaustive evaluation [4]. As a result, even human-authored
+                                        We analyze code review interactions for AI-generated pull requests                              pull requests (PRs) frequently receive limited substantive feedback.
+                                        (PRs) on GitHub using the AIDev dataset and compare them to                                         The emergence of AI-generated pull requests adds another di-
+                                        human-authored PRs within the same repositories. We find that                                   mension to this streamlined landscape. Coding agents now au-
+                                        most AI-generated PRs receive no review and, when reviewed,                                     tonomously propose changes across open-source repositories, but
+                                        are largely dominated by AI agents rather than humans. Human-                                   little is known about how humans respond to these contributions.
+                                        authored PRs are more likely to receive human-only review and to                                Prior work provides early evidence on the variability of automated
+                                        attract direct human feedback. In contrast, reviews of AI-generated                             review tools [14], yet almost nothing is known about human review
+                                        PRs more often take the form of automation-mediated interaction,                                behaviour when the author is an AI agent. Do developers offer
+                                        with human involvement frequently expressed through agent steer-                                meaningful technical feedback on these changes, or do interactions
+                                        ing rather than standalone evaluation. These results indicate sys-                              primarily consist of acknowledgments, workflow comments, or
+                                        tematic differences in how review activity is structured in agentic                             procedural steering? And how does this compare to reviews of
+                                        workflows and raise challenges for interpreting review metrics as                               human-authored PRs within the same repositories?
+                                        indicators of human oversight in large-scale mining studies.                                        This problem is important because AI-generated pull requests are
+                                                                                                                                        becoming increasingly common, yet we don’t have a clear under-
+                                        ACM Reference Format:                                                                           standing of how developers engage with and evaluate contributions
+                                        Kacper Duma, Patryk Wróblewski, Jagoda Bobińska, Julia Winiarska, and Pi-                       authored by AI agents. Without this knowledge, it is difficult to
+                                        otr Przymus. 2026. These Aren’t the Reviews You’re Looking For How
+                                                                                                                                        assess the quality of collaboration and broader impact of AI on
+                                        Humans Review AI-Generated Pull Requests. In Proceedings of The 30th In-
+                                        ternational Conference on Evaluation and Assessment in Software Engineering
+                                                                                                                                        software development practices.
+                                        (EASE 2026). ACM, New York, NY, USA, 6 pages. https://doi.org/10.1145/                              To investigate these questions, we conduct a large-scale empiri-
+                                        nnnnnnn.nnnnnnn                                                                                 cal study of human review activity on AI-generated (“agentic”) PRs
+                                                                                                                                        in GitHub repositories with at least 100 stars avalible in AIDev
+                                                                                                                                        dataset [9]. For analysis, we distinguish review interactions that
+                                        1     Introduction                                                                              clearly fall into non-evaluative categories—such as CI-related mes-
+                                        Code review is a central practice in software engineering, tradition-                           sages, or steering commands for AI agents—from all remaining
+                                        ally described as an evaluator-driven process in which humans in-                               comments, which we treat as evaluative for the purposes of quan-
+                                        spect code, discuss alternatives, and iteratively converge toward im-                           tification (this category varies in depth but is adequate for capturing
+                                        proved solutions. Empirical work, however, shows that real-world                                broad review differences).
+                                        reviews often diverge from this idealized model. Contemporary
+                                        reviews tend to be lightweight and brief discussions, few reviewers,                            Research Question:
+                                        and rapid approvals rather than in-depth technical critique [10]. A                             RQ1: What characterizes review activity for AI-generated PRs?
+                                        recent survey further highlights that modern practice prioritizes                               RQ2: How does this activity differ from review of human-authored
+                                        speed, pragmatism, and asynchronous, tool-supported workflows                                   pull requests in the same repositories?
+
+                                        Permission to make digital or hard copies of all or part of this work for personal or           Contributions:
+                                        classroom use is granted without fee provided that copies are not made or distributed
+                                        for profit or commercial advantage and that copies bear this notice and the full citation       • Large-scale analysis of human review activity on AI-generated
+                                        on the first page. Copyrights for components of this work owned by others than the                and human-written PRs fromSS AIDev repositories (≥ 100★).
+                                        author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or
+                                        republish, to post on servers or to redistribute to lists, requires prior specific permission   • Classification of review interactions into non-evaluative vs. other
+                                        and/or a fee. Request permissions from permissions@acm.org.                                       comments to quantify human involvement.
+                                        EASE 2026, Glasgow, United Kingdom                                                              • Replication package: https://github.com/ncusi/reviewing-ai-generated-
+                                        © 2026 Copyright held by the owner/author(s). Publication rights licensed to ACM.
+                                        ACM ISBN 978-x-xxxx-xxxx-x/YYYY/MM                                                                prs-ease2026-short
+                                        https://doi.org/10.1145/nnnnnnn.nnnnnnn
+EASE 2026, Tue 9 - Fri 12 June 2026, Glasgow, United Kingdom            Kacper Duma, Patryk Wróblewski, Jagoda Bobińska, Julia Winiarska, and Piotr Przymus
+                                                                            Dataset
+2 Related Work                                                                               Repositories         Pull Requests Code Reviews
+2.1 AI-Assisted Code Review
+Prior research explores automated support for code review, in-
+cluding defect detection, style enforcement, and maintainability
+improvement [3, 4, 7, 12]. Recent studies focus on LLM-based re-
+viewers integrated into pull request (PR) workflows. Sun et al. [14]
+analyze over 22,000 AI-generated review comments on GitHub and              AIDev
+show that actionable feedback containing concrete code sugges-                                                                         (Not in AIDev, fetched
+                                                                                                                                       from Github API)
+tions is significantly more likely to trigger code changes. Other
+studies report mixed productivity effects: while AI reviewers can           Figure 1: Overview of the AIDev-based data collection
+reduce manual effort, they may also increase comment volume                 pipeline. Pull requests and code reviews are mined from
+without shortening review latency [1, 6, 18]. Tufano et al. [16] con-       GitHub repositories, combining AIDev annotations with ad-
+duct a qualitative analysis of automated code review techniques             ditional review data retrieved via the GitHub API.
+and characterize the types of changes for which current approaches
+succeed or fail. They report that existing models handle simple
+modifications more reliably than changes requiring broader con-             between functional issues, maintainability concerns, documenta-
+textual understanding of the code base. Turzo et al. [17] propose a         tion related remarks and discussion oriented feedback. More recent
+deep learning-based classifier for review comments and show that            studies explore automated classification of review comments to sup-
+fine-grained categorization provides better informative code review         port large scale analytics [17]. In contrast, our study does not aim
+analytics than coarse-grained metrics based on counts.                      to introduce a fine-grained semantic taxonomy of comment types.
+                                                                            Rather than categorizing review content by technical topic, we focus
+2.2     Human–AI Interaction in Code Review                                 on distinguishing interaction modes—agent steering, automation-
+                                                                            related interaction, and other human-driven review. This coarser
+Several works investigate how developers perceive and use AI-
+                                                                            scheme aligns with our objective of analyzing how human over-
+assisted review. Qualitative studies indicate that AI feedback can
+                                                                            sight is expressed in agentic workflows, rather than evaluating the
+reduce social friction but introduce additional cognitive load re-
+                                                                            substantive technical quality of review feedback.
+lated to validating AI suggestions [2]. Developers therefore tend to
+treat AI comments as advisory rather than authoritative, selectively        3 Dataset and Methodology
+integrating them based on context and trust.
+                                                                            3.1 Dataset
+2.3     Agentic Software Engineering                                       We use the AIDev dataset [9], which contains over 932k pull re-
+                                                                           quests together with metadata identifying agentic and human au-
+The concept of agentic software engineering extends AI assistance
+                                                                           thorship. From AIDev, we derive the sets of AI-generated pull
+toward autonomous agents acting as participants in development
+                                                                           requests 𝑃𝐴𝐼 and human-authored pull requests 𝑃ℎ𝑢𝑚𝑎𝑛 , as well
+workflows. Tang et al. [15] propose a multi-agent system capable
+                                                                           as the repository sets 𝑅𝑝𝑜𝑝 (repositories containing at least one
+of iterative and communicative code review. Conceptual work em-
+                                                                           agent-authored PR) and 𝑅ℎ𝑢𝑚𝑎𝑛 (repositories containing at least
+phasizes the need for new evaluation criteria for such systems,
+                                                                           one human-authored PR). We further define their intersection as
+including transparency and alignment with human team norms
+[11]. Gong et al. [8] analyze the inconsistency in agent-authored                                      𝑅∩ = 𝑅𝑝𝑜𝑝 ∩ 𝑅ℎ𝑢𝑚𝑎𝑛 .
+PR and report that PRs with misaligned descriptions are less likely           AIDev includes full review activity for repositories in 𝑅𝑝𝑜𝑝 . For
+to be accepted and take longer to merge.                                   repositories in 𝑅ℎ𝑢𝑚𝑎𝑛 whose reviews were not covered by AIDev,
+                                                                           we retrieve the corresponding review and discussion records via
+2.4     Review Dynamics in Pull Requests                                   the GitHub REST API. Let 𝐶 denote the union of all collected review
+Empirical studies of human code review analyze review latency,             comments. We partition 𝐶 into 𝐶𝐴𝐼 (review comments authored by
+reviewer participation, and comment characteristics, providing im-         agents) and 𝐶ℎ𝑢𝑚𝑎𝑛 (review comments authored by humans). For
+portant baselines for understanding collaborative review processes         any PR set 𝑃 we write 𝐶 (𝑃) for all reviews targeting PRs in 𝑃, with
+[5, 10]. However, direct comparisons between traditional human                                    𝐶 (𝑃) = 𝐶𝐴𝐼 (𝑃) ∪ 𝐶ℎ𝑢𝑚𝑎𝑛 (𝑃).
+review workflows and AI-driven agent review processes remain               These sets define the slices used in our research questions:
+limited. Pirouzkhah et al. [13] examine PR descriptions at scale and       RQ1 𝐶 (𝑃𝐴𝐼 | 𝑅𝑝𝑜𝑝 )
+report that certain description elements, especially explicit state-       RQ2 𝐶 (𝑃𝐴𝐼 | 𝑅∩ ) vs. 𝐶 (𝑃ℎ𝑢𝑚𝑎𝑛 | 𝑅∩ ), 𝑅∩ = 𝑅𝑝𝑜𝑝 ∩ 𝑅ℎ𝑢𝑚𝑎𝑛 .
+ments of desired feedback, are associated with greater reviewer               Table 1 summarizes the analyzed pull requests after filtering.
+engagement and higher likelihood of merge.                                 Filtering details follow.
+
+2.5     Review Comment Classification                                       3.2     Filtering
+Prior work has proposed taxonomies to describe the content of               3.2.1 Filtering Human PRs. The AIDev dataset provides a strati-
+code review comments. Those classifications typically distinguish           fied sample of human-authored pull requests designed to match
+These Aren’t the Reviews You’re Looking For How Humans Review AI-Generated Pull Requests               EASE 2026, Tue 9 - Fri 12 June 2026, Glasgow, United Kingdom
+
+
+Table 1: PR-level overview of code review presence and reviewer composition. Review presence indicates whether a PR received
+any review. For reviewed PRs, reviewer composition distinguishes between agentic-only, human-only, and mixed (human +
+agentic) participation. R - indicates repositories subset. Percentages are relative to row totals.
+
+                                            Review Presence                                Reviewer Composition                      Reviews (mean ± std)
+    PR author    R       # PRs        # no review      # with review       AI                  Human            Human + AI         AI               Human
+    AI agent     𝑅𝑝𝑜𝑝    33596     20621 (61.38%)      12975 (38.62%)      7625 (58.77%)       1316 (10.14%)    4034 (31.09%)      2.35 ± 1.95      2.19 ± 2.37
+    AI agent     𝑅∩      9616       2781 (28.92%)      6835 (71.08%)       3939 (57.63%)       552 (8.08%)      2344 (34.29%)      2.66 ± 2.16      2.19 ± 2.46
+    Human        𝑅∩      5574       1924 (34.52%)      3650 (65.48%)       1932 (52.93%)       920 (25.21%)     798 (21.86%)       2.05 ± 1.66      2.57 ± 3.32
+
+
+the characteristics of AI-generated pull requests. During manual                    Agentic. Agent-related comments correspond to human steering
+inspection, however, we observed that some pull requests labeled                    of LLM-based coding assistants. These are detected by pairing
+as human-authored were in fact created by automated agents. To                      agent names (e.g., copilot, coderabbit, devin, claude, gemini,
+address this issue, we applied a two-step filtering procedure to clean              sourcery-ai) with imperative verbs such as “run”, “fix”, “rebase”,
+the set 𝑃 human .                                                                   “test”, or “update”. We include both inline commands (e.g., “@coder-
+   First, we identified accounts that were mislabeled as human but                  abbit fix lint failure”) and comments that start with an agent address.
+in fact corresponded to bots. These accounts were initially detected                    Automation. Automation/CI comments are matched using a
+based on the presence of the “[bot]” pattern in the username. Impor-                separate set of patterns targeting chatops commands, CI-service
+tantly, every account matching this pattern was manually inspected                  prefixes, and known bot output formats. These include commands
+and verified to ensure correct classification.                                      such as “/azp run”, “/test”, “/rebase”, auto-formatting bots, CLA
+   Second, we filtered out pull requests whose bodies contained AI-                 reminders, coverage annotations, and other system-generated di-
+related keywords (e.g., PR-Codex, Copilot, Claude, Devin, Cursor). All              agnostic notices. The defining characteristic is interaction with
+pull requests matching these patterns were subsequently manually                    infrastructure rather than with LLM agents.
+inspected to confirm that they were in fact created by AI agents.                       Human Review. All remaining human-authored comments that
+   Overall, we removed 1,044 pull requests from 𝑃human .                            do not match the agent or automation patterns are labeled as hu-
+                                                                                    man review. In the initial design, workflow-related remarks and
+3.2.2 Filtering Human Code Reviews. Similarly, we cleaned the set
+                                                                                    substantive evaluative feedback were treated as separate categories.
+of human-authored review comments to obtain a reliable 𝐶 human .
+                                                                                    However, empirical analysis of the corpus revealed substantial lexi-
+Although AIDev explicitly labels many bot accounts, some auto-
+                                                                                    cal and functional overlap between these two types of comments,
+mated review mechanisms appear under the account type “User”
+                                                                                    and attempts to separate them introduced unstable boundaries
+and are therefore are not identified as “Bot”.
+                                                                                    without analytical benefit. We therefore merged them into a single
+   To detect such cases, we applied a heuristic filtering procedure.
+                                                                                    category. This merged class includes both detailed code-review
+We first restricted attention to accounts with user type = “User”.
+                                                                                    comments about functionality, design, correctness, performance,
+Among these, we flagged usernames exhibiting bot-like patterns
+                                                                                    style, and maintainability, as well as short process-oriented state-
+(e.g., “[bot]”, “ci”, “automation”). To reduce false positives, we ad-
+                                                                                    ments that facilitate the pull-request workflow (e.g., “lgtm”, “done”,
+ditionally required that such accounts have at least 𝑘 interactions
+                                                                                    “thanks”, pings such as “@user”, merge/close notices, reminders to
+(e.g., 𝑘 = 10). All flagged accounts were then manually inspected to
+                                                                                    rerun tests or formatting, and instructions to clean or revert specific
+confirm their automated nature.
+                                                                                    files). This category is treated as the default class for human-driven
+   Repositories involving such accounts were excluded, yielding a
+                                                                                    interaction within pull requests.
+human-only set 𝑅human used for comparisons with 𝑅pop and 𝑅∩ . All
+identified accounts were labeled as “Bot Other”.
+                                                                                     4.1     Classification rules
+   In total, we removed 588 misclassified human-authored com-
+ments from 𝐶 (𝑃𝐴𝐼 ) and 539 from 𝐶 (𝑃human ).                                        Throughout development, we repeatedly sampled false positives
+                                                                                     and false negatives to refine category boundaries and ensure consis-
+4     Classification of Comments                                                     tent separation between agent, human review and automation com-
+                                                                                     ments. Particular attention was paid to ambiguous cases where in-
+To help us perform our review analysis, we designed a rule-based
+                                                                                     frastructure and agent - triggering commands, and human-authored
+classifier to assign each human-authored comment to one of three
+                                                                                     feedback might overlap. The complete implementation, all regular-
+categories. In this paper, the classifier is used only as a helper tool. It
+                                                                                     expression patterns, and representative examples for each category
+is based on regular expressions derived from a data-driven analysis
+                                                                                     are included in our replication package.
+of the corpus. To construct the rules, we grouped comments by
+                                                                                        The classifier is implemented using structured regular expres-
+normalized text, inspected the most frequent forms, and iteratively
+                                                                                     sions that encode lexical and structural signals observed in the cor-
+expanded the patterns to cover common variants. Human-authored
+                                                                                     pus. Agent-related comments are detected through the co-occurrence
+review classifier assignees each comment exactly one category:
+                                                                                     of a closed lexicon of agent identifiers (e.g., Copilot, Claude, Gemini,
+                                                                                     Devin, CodeRabbit) and a predefined set of imperative action verbs
+        𝜅 : 𝐶ℎ𝑢𝑚𝑎𝑛 → {agent, automation, human_review}.                              (e.g., run, fix, rebase, test, update, review). A comment is classified
+EASE 2026, Tue 9 - Fri 12 June 2026, Glasgow, United Kingdom                       Kacper Duma, Patryk Wróblewski, Jagoda Bobińska, Julia Winiarska, and Piotr Przymus
+
+
+Table 2: Distribution of comment-level review comments per PR (with ≥1 review), distinguishing agentic vs. human authorship.
+Human comments are categorized (𝐶 human ). 𝑅 denotes the repository subset. Percentages are coresponding to row totals.
+
+                                                                Reviews                          Human review categories (𝜅 on 𝐶 human )
+                  PR author      R        All                     𝐶𝐴𝐼     𝐶ℎ𝑢𝑚𝑎𝑛             Agentic            Automation        Human review
+                  AI agent       𝑅𝑝𝑜𝑝     39122       28004 (71.58%)      11118 (28.42%)     3154 (28.37%)      789 (7.1%)        7175 (64.53%)
+                  AI agent       𝑅        23081       16727 (72.47%)      6354 (27.53%)      1647 (25.92%)      543 (8.55%)       4164 (65.53%)
+                  Human          𝑅        10001        5589 (55.88%)      4412 (44.12%)      72 (1.63%)         212 (4.81%)       4128 (93.56%)
+
+
+as agent-directed if it matches either an address–command struc-                         These indicate that the regex rules are consistent and that the
+ture (e.g., “@agent fix lint”) or a command–entity co-occurrence                      three-class scheme preserves strong discriminative performance
+pattern within the same textual span.                                                 with a simpler structure.
+   Automation and CI-related comments are identified using prefix-
+based and format-based expressions capturing chatops commands                          5     Results
+(e.g., “/azp run”, “/rebase”), infrastructure triggers, and standardized
+                                                                                      In this study, we first analyze AI-generated pull requests from repos-
+bot output markers such as coverage annotations, conflict warnings,
+                                                                                      itories in 𝑅𝑝𝑜𝑝 as from AIDev dataset [9]. We then compare code
+or CLA reminders. These patterns rely on initial markers and service
+                                                                                      review practices between agent-authored and human-authored
+specific tokens specific for infrastructure interaction.
+                                                                                      pull requests originating from the same set of repositories (𝑅∩ ; see
+   All regular expressions are evaluated deterministically and in
+                                                                                      Section 3 for details).
+fixed order. Agent patterns are applied first, followed by automa-
+                                                                                         Table 1 summarizes pull-request–level review presence and re-
+tion patterns. Any comment that does not match these patterns
+                                                                                      viewer composition, while Table 2 reports comment-level review
+is assigned to the default human review category. This default
+                                                                                      activity and the distribution of human review categories.
+class therefore encompasses both substantive evaluative feedback
+                                                                                         Across all settings, review activity is generally lightweight, with
+(e.g., comments on functionality, design, correctness, or style) and
+                                                                                      reviewed pull requests receiving on average 2–3 comments with
+procedural workflow-related remarks (e.g., “lgtm”, merge notices).
+                                                                                      standard deviations below 3.5.
+
+4.2     Validation of the Classifier                                                   5.1     Agentic Pull Requests in 𝑅𝑝𝑜𝑝
+To ensure reliability, we conducted a manual validation of the                        We first examine review activity for agent-authored pull requests
+regular-expression rules on the datasets used for both RQs. For each                  in popular repositories (𝑅𝑝𝑜𝑝 ). In total, 33,596 agent-authored PRs
+dataset, we drew stratified random samples with equal numbers                         are included in this subset. At the pull-request level (see Table 1),
+of instances from each predicted category of human comments. In                       61.38% (20,621) receive no recorded review activity, while 38.62%
+total, 800 comments were manually inspected and re-labeled to as-                     (12,975) receive at least one review. Among those agent-authored
+sess classification correctness. After merging workflow and review                    PRs that are reviewed, 58.77% (7,625) are reviewed exclusively by
+into a single human review category, the aggregated three-class                       agents, 10.14% (1,316) receive human-only review, and 40.34% (4,034)
+confusion matrix (agentic, bot, human review) is as follows:                          involve mixed human–agent participation.
+                                                                                         Viewed from the perspective of observable human involvement,
+           Table 3: Regex classifier confusion matrix.                                84.0% (28246/33596) of agent-authored PRs either receive no recorded
+                                                                                      review or are reviewed exclusively by agents, whereas 15.9% (5350/33596)
+                                                                                      exhibit some form of human participation. We note that the ab-
+                             Agentic      Automation           Human                  sence of recorded review activity does not imply the absence of
+           Agentic             189               0              10                    human oversight; maintainers may inspect pull requests without
+           Automation           0               200              7                    leaving traceable comments. Our results capture observable review
+           Human                11               0              383                   interaction as reflected in the PR history.
+                                                                                         At the comment level (see Table 2), review discussions are dom-
+                                                                                      inated by agent-authored comments. Of 39,122 total review com-
+                                                                                      ments, 71.58% (28,004) are authored by agents and 28.42% (11,118) by
+   Overall accuracy equals 96.5% (772/800). Given the large sample
+                                                                                      humans. Within human comments, 64.53% (7,175) are categorized
+size, residual classification errors are unlikely to affect the observed
+                                                                                      as direct human review (evaluative and workflow-related feedback),
+aggregate proportions.
+                                                                                      28.37% (3,154) correspond to agent-steering interactions, and 7.10%
+   Per-class performance is consistently high: Agentic (precision
+                                                                                      (789) are automation-related messages.
+94.5%, recall 95.0%), Automation (precision 100%, recall 96.6%),
+and Human Review (precision 95.8%, recall 97.2%).
+   Misclassifications occur mainly between agentic and human                           5.2     Agentic and Human Pull Requests in 𝑅∩
+review, reflecting lexical overlap between imperative forms and                       We compare agent-authored and human-authored pull requests
+informal discourse. Confusion with bot is negligible.                                 within the same repositories (𝑅∩ ) using Pearson’s chi-square tests
+These Aren’t the Reviews You’re Looking For How Humans Review AI-Generated Pull Requests              EASE 2026, Tue 9 - Fri 12 June 2026, Glasgow, United Kingdom
+
+
+on categorical count data. To account for multiple comparisons,                      Human comments account for 28.42% and consist primarily of
+we apply the Benjamini–Hochberg false discovery rate correction                      direct human review (64.53%), alongside agent-steering (28.37%) and
+and adopt a conservative significance threshold of 𝑝 < 0.001. We                     automation-related interaction (7.10%). We initially distinguished
+report the chi-square statistic together with its degrees of freedom                 workflow comments (e.g., “LGTM”) from other types of reviews,
+(number of independent categories in the contingency table) and                      but due to frequent annotator disagreement, we merged this into
+effect sizes using Cramér’s 𝑉 .                                                      direct human review.
+   At the pull-request level (see Table 1), agent-authored pull re-
+quests are reviewed slightly more often than human-authored pull                     Answer to RQ1 AI-generated pull requests are frequently unre-
+requests (71.08% vs. 65.48%). This difference is statistically signifi-              viewed and, when reviewed, are predominantly handled by agents
+cant but small in magnitude (𝜒 2 (1) = 51.44, 𝑝 < 10−3 , 𝑉 = 0.06).                  or through mixed human–agent participation. Observable human
+   Viewed from the perspective of observable human involvement,                      involvement is limited and includes both direct review feedback
+69.9% (6720/9616) of agent-authored PRs in 𝑅∩ either receive no recorded             and agent-steering interaction.
+review or are reviewed exclusively by agents, whereas 30.1% (2896/9616)
+exhibit some form of human participation. For human-authored PRs
+in the same repositories, 69.2% (3856/5574) either receive no recorded               6.2   RQ2: How does this activity differ from
+review or are reviewed exclusively by agents, while 30.8% (1718/5574)                      review of human-authored pull requests in
+involve observable human participation. As before, the absence                             the same repositories?
+of recorded review activity does not imply the absence of human
+                                                                                    Within the same repositories (𝑅∩ ), agent-authored PRs are reviewed
+oversight; maintainers may inspect pull requests without leaving
+                                                                                    slightly more often than human-authored PRs, although this differ-
+traceable comments.
+                                                                                    ence is small (𝑉 = 0.06). Importantly, the overall rate of observable
+   Reviewer composition differs much more strongly between au-
+                                                                                    human participation is nearly identical: 30.12% for agent-authored
+thor types. For agent-authored pull requests, most reviewed cases
+                                                                                    PRs and 30.83% for human-authored PRs.
+are agent-only (57.63%), with mixed Human+AI reviews also com-
+                                                                                       The primary differences concern reviewer composition and inter-
+mon (34.29%), and human-only reviews relatively rare (8.08%). For
+                                                                                    action structure rather than the mere presence of human involve-
+human-authored pull requests, agent-only reviews remain frequent
+                                                                                    ment. Human-authored PRs are substantially more likely to re-
+(52.93%), but mixed reviews are less common (21.86%), and human-
+                                                                                    ceive human-only review (25.21%) than agent-authored PRs (8.08%),
+only reviews are substantially more frequent (25.21%). This differ-
+                                                                                    whereas mixed human–agent participation is more common for
+ence is statistically significant with a moderate effect size (𝜒 2 (2) =
+                                                                                    agent-authored PRs (34.29% vs. 21.86%) (𝑉 = 0.25).
+629.4, 𝑝 < 10−3 , 𝑉 = 0.25).
+                                                                                       At the comment level (ie. 𝐶𝐴𝐼 vs 𝐶𝐻𝑢𝑚𝑎𝑛 ), human-authored PRs
+   At the comment level (see Table 2), reviews of agent-authored
+                                                                                    attract a larger share of human comments (44.12% vs. 27.53%) (𝑉 =
+pull requests are dominated by agentic comments (72.47%), while
+                                                                                    0.16).
+human-authored pull requests attract a substantially larger share of
+                                                                                       The strongest divergence concerns human comment categories
+human comments (44.12%). This difference is statistically significant
+                                                                                    (𝑉 = 0.34): for human-authored PRs, 93.56% of human comments
+with a moderate effect size (𝜒 2 (1) = 873.7, 𝑝 < 10−3 , 𝑉 = 0.16).
+                                                                                    constitute direct human review and agent-steering is nearly ab-
+   The strongest divergence concerns the distribution of human
+                                                                                    sent (1.63%). In contrast, reviews of agent-authored PRs include a
+review comment categories. For agent-authored pull requests, com-
+                                                                                    substantially larger share of agent-steering (25.92%) and a lower
+ments unrelated to steering neither agents nor bots account for
+                                                                                    proportion of direct human review (65.53%).
+65.53% of human review comments, compared to 93.56% for human-
+authored pull requests. Conversely, agent-steering commands are
+                                                                                     Answer to RQ2 Compared to human-authored PRs in the same
+far more common when reviewing agent-authored pull requests
+                                                                                     repositories, AI-generated PRs exhibit similar overall levels of
+(25.92%) than human-authored ones (1.63%). This difference is sta-
+                                                                                     observable human participation but differ markedly in how re-
+tistically significant with a large effect size (𝜒 2 (3) = 1280, 𝑝 < 10−3 ,
+                                                                                     view effort is structured, with fewer human-only reviews and
+𝑉 = 0.34). Results remain significant under the adopted threshold.
+                                                                                     substantially more agent-steering interaction.
+6 Discussion
+                                                                                        Interpretation and Consequences. The strongest differences are
+6.1 RQ1: What characterizes review activity for                                      structural rather than quantitative. While human participation oc-
+    AI-generated PRs?                                                                curs at comparable overall rates within the same repositories, its
+AI-generated pull requests exhibit limited and automation-heavy                      form changes when the author is an AI agent. Reviews of agent-
+review activity. In 𝑅𝑝𝑜𝑝 , 61.38% of agent-authored PRs receive no                   authored PRs more frequently involve mixed participation and
+recorded review activity. Overall, 22.6% (7625/33596) are reviewed                   steering-oriented interaction, whereas human-authored PRs are
+exclusively by agents and 15.9% ( 1316+4034/33596) involve observable                predominantly evaluated through direct human review.
+human participation. Thus, most agent-authored PRs either receive                       Compared to traditional human-centric workflows, configura-
+no recorded review or are evaluated exclusively through automated                    tions with no recorded human review activity provide limited ev-
+participation.                                                                       idence of explicit human evaluation in the PR history. Although
+   At the comment level, review discussions are similarly dominated                  maintainers may inspect pull requests without leaving comments,
+by agents: 71.58% of review comments are authored by agents.                         the absence of documented interaction reduces the traceability of
+EASE 2026, Tue 9 - Fri 12 June 2026, Glasgow, United Kingdom            Kacper Duma, Patryk Wróblewski, Jagoda Bobińska, Julia Winiarska, and Piotr Przymus
+
+
+review decisions and complicates the interpretation of review met-         or undocumented reviews limit the traceability of human oversight.
+rics as indicators of oversight. Observable review activity reflects       While using PR comments for agent steering can reuse existing
+interaction patterns rather than documented reasoning.                     infrastructure and shorten feedback loops, it also blurs the bound-
+   Taken together, these findings suggest that AI authorship is asso-      ary between evaluation and interaction. As a result, conventional
+ciated with changes in the observable structure of review workflows,       review metrics should be interpreted with care when used as indi-
+even when overall levels of human participation remain similar.            cators of human oversight and, where possible, should distinguish
+Our results describe recorded interaction patterns and should not          between human review, automation, and agent-steering activity.
+be interpreted as definitive evidence of reduced human oversight.             Future work should examine the implications of the distinct re-
+                                                                           view configurations identified here. Fully automated review loops,
+7    Threats to Validity                                                   delegated steering-based interaction, and augmentative AI partici-
+                                                                           pation in human-authored PRs represent different modes of review
+Construct Validity. Agent-authored pull requests are identified
+                                                                           that may vary in effectiveness and oversight characteristics. Inte-
+using the AIDev dataset, with additional filtering and manual veri-
+                                                                           grating interaction-pattern analysis with measures of review quality
+fication to remove automation accounts from the human-authored
+                                                                           and post-merge outcomes could help clarify these effects and in-
+set. Mislabeling may still occur. Review comments are classified
+                                                                           form the development of appropriate metrics for assessing human
+using deterministic rules; short or ambiguous comments may be
+                                                                           oversight in increasingly automated development environments.
+misclassified. Such errors may affect exact proportions but are un-
+likely to change overall trends.
+                                                                            References
+   The absence of review comments does not imply that the code               [1] Fannar Steinn Aðalsteinsson, Björn Borgar Magnússon, Mislav Milicevic,
+was not reviewed (e.g., it may have received a silent approval).                 Adam Nirving Davidsson, and Chih-Hong Cheng. Rethinking Code Review
+Nevertheless, we classify all PRs without comments as not reviewed,              Workflows with LLM Assistance: An Empirical Study, May 2025.
+                                                                             [2] Adam Alami and Neil A. Ernst. Human and machine: How software engineers
+as there is no empirical basis to distinguish between these cases.               perceive and engage with ai-assisted code reviews compared to their peers, 2025.
+   Internal Validity. Differences in review activity may be influ-           [3] Alberto Bacchelli and Christian Bird. Expectations, outcomes, and challenges of
+enced by factors other than authorship, such as pull request size,               modern code review. In 2013 35th International Conference on Software Engineering
+                                                                                 (ICSE), pages 712–721, San Francisco, CA, USA, May 2013. IEEE.
+complexity, or repository-specific workflows. These factors are not          [4] Deepika Badampudi, Michael Unterkalmsteiner, and Ricardo Britto. Modern Code
+controlled for in this study.                                                    Reviews—Survey of Literature and Practice. ACM Trans. Softw. Eng. Methodol.,
+                                                                                 32(4):107:1–107:61, May 2023.
+   External Validity. Our analysis is limited to GitHub repositories         [5] H. Alperen Çetin, Emre Doğan, and Eray Tüzün. A review of code reviewer
+in the AIDev dataset and, for RQ2, to repositories containing both               recommendation studies: Challenges and future directions. Science of Computer
+agent-authored and human-authored pull requests. Results may                     Programming, 208:102652, August 2021.
+                                                                             [6] Umut Cihan, Vahid Haratian, Arda İçöz, Mert Kaan Gül, Ömercan Devran, Emir-
+not generalize to other settings.                                                can Furkan Bayendur, Baykal Mehmet Uçar, and Eray Tüzün. Automated code
+   Conclusion Validity. We report descriptive results and do not                 review in practice, 2024.
+assess code quality or review effectiveness. Findings should be              [7] Nicole Davila and Ingrid Nunes. A systematic literature review and taxonomy of
+                                                                                 modern code review. Journal of Systems and Software, 177:110951, July 2021.
+interpreted as differences in review activity.                               [8] Jingzhi Gong, Giovanni Pinna, Yixin Bian, and Jie M. Zhang. Analyzing message-
+                                                                                 code inconsistency in ai coding agent-authored pull requests, 2026.
+                                                                             [9] Hao Li, Haoxiang Zhang, and Ahmed E. Hassan. The Rise of AI Teammates in
+8    Conclusion                                                                  Software Engineering (SE) 3.0: How Autonomous Coding Agents Are Reshaping
+                                                                                 Software Engineering. arXiv preprint arXiv:2507.15003, 2025.
+This study investigates how AI-generated pull requests are reviewed         [10] Peter C. Rigby and Christian Bird. Convergent contemporary software peer
+in practice using large-scale AIDev dataset [9], comparing review                review practices. In Proceedings of the 2013 9th Joint Meeting on Foundations
+activity for agent-authored and human-authored PRs within the                    of Software Engineering, ESEC/FSE 2013, pages 202–212, New York, NY, USA,
+                                                                                 August 2013. Association for Computing Machinery.
+same repositories.                                                          [11] Ariel Rokem. Ten simple rules for scientific code review. PLOS Computational
+   AI-generated pull requests are frequently unreviewed and, when                Biology, 20(9):e1012375, September 2024.
+reviewed, are predominantly evaluated by agents or through mixed            [12] Caitlin Sadowski, Emma Söderberg, Luke Church, Michal Sipko, and Alberto
+                                                                                 Bacchelli. Modern code review: a case study at google. In Proceedings of the
+human–agent configurations. Note, that within the same reposito-                 40th International Conference on Software Engineering: Software Engineering in
+ries, overall levels of observable human participation are similar               Practice, ICSE-SEIP ’18, page 181–190, New York, NY, USA, 2018. Association for
+                                                                                 Computing Machinery.
+for agent-authored and human-authored PRs.                                  [13] Alberto Bacchelli Shirin Pirouzkhah, Pavlína Wurzel Gonçalves. The value of
+   At the comment level, reviews of agent-authored PRs are domi-                 effective pull request description, 2026.
+nated by agent-generated comments, while human participation                [14] Kexin Sun, Hongyu Kuang, Sebastian Baltes, Xin Zhou, He Zhang, Xiaoxing Ma,
+                                                                                 Guoping Rong, Dong Shao, and Christoph Treude. Does AI Code Review Lead
+includes both direct review feedback and a substantial share of                  to Code Changes? A Case Study of GitHub Actions, August 2025.
+steering-oriented interaction. In contrast, human-authored PRs are          [15] Xunzhu Tang, Kisub Kim, Yewei Song, Cedric Lothritz, Bei Li, Saad Ezzini, Haoye
+far more likely to receive human-only review and to attract predom-              Tian, Jacques Klein, and Tegawende F. Bissyande. CodeAgent: Autonomous
+                                                                                 Communicative Agents for Code Review, September 2024.
+inantly direct human feedback, whereas AI-generated PRs more                [16] Rosalia Tufano, Ozren Dabić, Antonio Mastropaolo, Matteo Ciniselli, and Gabriele
+often involve mixed participation and significantly higher levels of             Bavota. Code review automation: Strengths and weaknesses of the state of the
+                                                                                 art, 2024.
+agent-steering interaction.                                                 [17] Asif Kamal Turzo, Fahim Faysal, Ovi Poddar, Jaydeb Sarker, Anindya Iqbal, and
+   These findings indicate that AI-generated contributions are as-               Amiangshu Bosu. Towards automated classification of code review feedback to
+sociated not with the disappearance of human involvement, but                    support analytics, 2023.
+                                                                            [18] Miku Watanabe, Yutaro Kashiwa, Bin Lin, Toshiki Hirao, Ken’Ichi Yamaguchi,
+with measurable changes in how review effort is expressed and                    and Hajimu Iida. On the Use of ChatGPT for Code Review: Do Developers Like
+documented. In agentic workflows, observable review activity does                Reviews By ChatGPT? June 2024.
+not necessarily correspond to direct human evaluation, and silent
+

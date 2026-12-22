@@ -1,0 +1,10 @@
+URL: https://www.uber.com/us/en/blog/ureview/
+NOTE: direct download returned "Not Acceptable". The lines below are extracts returned by a page-reading tool (WebFetch) on 2026-12-04, not a raw copy of the page. Re-check against the live page.
+Date: August 12, 2025. Authors: Sonal Mahajan, Shauvik Roy Choudhary, Will Bond, Joseph Wang, Akshay Utture.
+"reviews every commit as part of our CI process within a median of 4 minutes"
+second human reviewer would take "10 minutes per commit" (internal benchmark)
+"approximately 1,500 hours saved weekly, equivalent to nearly 39 developer years annually"
+"Engineers who interact with the tool mark 75% of its comments as useful"
+"we see over 65% of its posted comments addressed"
+"only 51% of human-written comments are considered as bugs by the author and addressed in the same changeset"
+No first-review-time metric. No mention of a merge queue.

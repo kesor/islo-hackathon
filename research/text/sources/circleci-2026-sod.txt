@@ -1,0 +1,964 @@
+// Contents
+02 Executive summary
+
+03 Some teams are winning in the AI era. Others are falling behind.
+
+07 What's creating the AI performance gap?
+
+10 Complexity is the momentum killer
+
+15 What winning teams look like
+
+22 Break the AI bottleneck with autonomous validation
+
+24 Summary of 2026 software delivery metrics
+
+25 Methodology
+
+
+
+
+CircleCI | The 2026 State of Software Delivery                        01
+// Executive summary
+Claims about AI transforming software              THERE IS GOOD NEWS: The data also shows that
+development have circulated for years, often       this performance gap is not inevitable. Top-
+without clear proof. TODAY WE CAN                  performing teams showed that higher change
+CONFIDENTLY SAY THAT ITS IMPACT IS                 volume can translate into more shipped changes
+VISIBLE IN REAL DELIVERY DATA.                     when validation keeps pace with the speed,
+                                                   scale, and context of AI-driven code generation.
+Analysis of more than 28 million CI workflows
+across thousands of teams shows a sharp            Key Findings
+increase in development activity. Teams are
+producing more code than ever before, driven       Average throughput increased 59% year over
+largely by growing adoption of AI-assisted           year, reflecting a sharp rise in AI-driven code
+development and autonomous coding agents.            generation.
+
+But AI acceleration is not benefiting all
+                                                   Throughput gains were heavily concentrated
+                                                     among top-performing teams, while the
+teams equally.
+                                                     bottom half saw little to no improvement.
+
+This year’s data shows a widening gap between      Key stability indicators show that AI-driven
+                                                     changes are breaking more often and taking
+organizations that can effectively transform
+                                                     teams longer to fix, making validation and
+AI-driven acceleration into measurable business
+                                                     integration the primary bottleneck.
+results, and those that cannot. A small group of
+top performers is shipping faster and more         A small minority of teams demonstrated that
+                                                     change volume and delivery stability can scale
+reliably than ever, but most teams are
+                                                     together, proving that with the right systems in
+experiencing the opposite. Rising complexity is
+                                                     place, AI can accelerate work across the entire
+slowing code review, increasing failure rates
+                                                     delivery pipeline.
+during integration, and extending recovery
+cycles when things break. As a result, despite
+                                                   The data points to a clear conclusion: success in
+more code being written, a smaller number of
+                                                   the AI era is no longer determined by how fast
+changes are reaching customers.
+                                                   code can be written. The decisive factor is the
+                                                   ability to validate, integrate, and recover at scale.
+
+                                                   The sections that follow unpack these
+                                                   findings and point toward how delivery systems
+                                                   must evolve to turn AI speed into real
+                                                   business outcomes.
+
+
+
+
+CircleCI | The 2026 State of Software Delivery                                                         02
+//Some
+teams are
+winning
+big in the
+AI era.
+
+Others
+are falling
+behind.
+CircleCI | The 2026 State of Software Delivery   03
+AI is turning up the
+volume on change
+Across all projects building on CircleCI, average
+throughput (the number of daily workflows run)
+grew 59% year over year. AI-powered code
+generation and agent-driven workflows are
+
+
+
+
+                                                                                        59%
+enabling teams to explore ideas, generate
+features, and iterate at unprecedented speed.
+
+But most productivity gains are
+concentrated at the top
+A closer look at the throughput data shows                                              increase in average throughput
+
+that year-over-year improvements are most
+noticeable among the top 25% of teams.
+
+
+
+
+           Daily throughput and YoY growth trend by performance band
+
+                                                 Daily throughput         YoY throughput growth
+
+                               16                                                                   97%     100%
+
+
+
+
+                               12                                                                 13.4      75%
+
+
+
+
+                                                                                                                   YoY throughput growth
+            Daily throughput
+                               8                                                   47%                      50%
+
+
+                                                                                  7.4
+
+                                                                     25%
+                               4                                                                            25%
+
+
+                                                                    3.3
+                                                        4%
+                                        0        1.7
+                               0    1                                                                          0
+                                    Bottom 25%         Median       Top 25%       Top 10%          Top 5%
+
+
+
+
+CircleCI | The 2026 State of Software Delivery                                                                                             04
+The top 5% of teams nearly doubled their                    All 30 of the most productive teams on CircleCI
+throughput year over year, from 6.8 to 13.4                 outperformed last year’s equivalent. That finding
+daily workflow runs. The top 10% and 25% of                 is consistent with the overall increase in
+teams saw smaller but still significant increases           throughput seen at the top end of the data.
+of 47% and 25%, respectively.
+                                                            However:
+The median team, meanwhile, increased
+throughput by just 4%, while the bottom 25%                 This year’s most productive team delivered
+saw no measurable increase.                                   roughly 10x the throughput of 2024’s leader
+                                                            At positions 5-15, throughput was
+Even among elite performers,                                  approximately 3x the previous year’s
+the gap is widening                                         At positions 20-30, throughput was up ~2.5x
+Looking at a small sample of ultra-high-
+performing teams, productivity gains continue               These results mirror the broader dataset, but in a
+
+to be highest among the top performers.                     more extreme form: AI-driven acceleration is
+                                                            amplifying existing delivery strengths, allowing
+                                                            the highest-ranked teams to pull even further
+          Daily throughput for top 30 teams:
+                                                            ahead.
+                       2025 results
+
+                2025         2024         2023
+
+   135K
+   113K         10x gap
+   90K
+   68K
+                               3x gap            2.5x gap
+   45K
+   23K
+   0
+          2    6     10    14    18     22   26    30
+                     Throughput rank
+
+
+
+
+CircleCI | The 2026 State of Software Delivery                                                                 05
+Scale separates winning teams
+from the rest
+Elite teams are now operating at levels
+
+
+
+
+                                                                                            136K
+that would overwhelm many traditional
+delivery pipelines.
+
+
+Each of the top ten teams on CircleCI validates
+more than 10,000 changes every day.                                                                      workflows per day
+The most productive team ran approximately
+136,000 workflows per day, an order of
+magnitude increase over the highest daily
+throughput previously observed in the dataset.
+
+
+
+                                             Highest throughput organizations on CircleCI
+
+
+                                    #1 AI-powered software                                                         135,888
+
+                                                #2 Utilities              30,764
+
+
+
+
+    Top 10 most productive teams
+                                   #3 AI-powered software            17,261
+
+                                   #4 Consumer electronics           16,664
+
+                                   #5 AI-powered software            16,212
+
+                                             #6 IT security          15,993
+
+                                             #7 AI robotics      14,364
+
+                                   #8 AI-powered software        12,556
+
+                                             #9 IT security     10,316
+
+                                               #10 FinTech      10,075
+
+                                                           0   20K      40K   60K     80K   100K   120K     140K     160K
+
+                                                                                   Daily workflow runs
+
+
+
+At this scale, the bottleneck is no longer how fast developers can work. When teams are validating
+tens of thousands of changes per day, delivery success depends on whether the underlying
+systems can keep up.
+
+CircleCI | The 2026 State of Software Delivery                                                                               06
+//So what's
+creating the
+performance
+gap?
+And more importantly,
+how can you get ahead?
+
+
+
+
+CircleCI | The 2026 State of Software Delivery   07
+For most teams, integration is the                       Even teams in the top 10% struggled to move
+biggest bottleneck                                       changes into production. Throughput on
+Although the majority of teams saw little to no          feature branches increased by almost 50% for
+increase in overall throughput, it’s important to        this group, while main branch activity was
+note that doesn’t mean they are getting no               essentially flat.
+benefit whatsoever from AI-driven
+development. In fact, most teams saw a
+                                                                Change in throughput for p90 teams,
+noticeable increase in throughput on feature
+                                                                                 by branch
+branches, where AI can support rapid
+                                                            60%
+experimentation, prototyping, and iteration.
+                                                            50%                     49.3%
+                                                                     47.2%
+
+The challenge starts when those changes need                40%
+
+to be integrated into mainline production code.             30%
+
+                                                            20%
+The median team, for example, saw a 15%                     10%
+increase in throughput on feature branches.                                                      1.0%
+                                                            0
+Throughput on the main branch, however,                           All branches      Feature   Main branch
+                                                                                   branches
+declined 7% from last year, indicating
+new difficulties reviewing, validating, and
+promoting AI-generated changes into
+                                                         The vast majority of teams are struggling to
+shared code.
+                                                         translate increased development activity into
+                                                         shipped changes.
+    Change in throughput for median teams,
+                        by branch
+    60%
+    50%
+    40%
+    30%
+    20%
+                              15.2%
+    10%
+              4.3%
+    0
+    -10%
+                                                 -6.8%
+
+           All branches      Feature      Main branch
+                            branches
+
+
+
+CircleCI | The 2026 State of Software Delivery                                                              08
+The highest performing teams,
+however, are accelerating everywhere
+In contrast to the bottom 95%, the top 5% of
+teams are writing and shipping substantially
+more code.
+
+
+
+
+                                Change in p95 throughput by branch
+               100%
+                                 96.8%
+
+               90%
+                                                      85.1%
+               80%
+
+               70%
+
+               60%
+
+               50%
+
+               40%
+
+               30%
+                                                                            26.2%
+               20%
+
+               10%
+
+               0
+                             All branches        Feature branches        Main branch
+
+
+
+
+For this group, throughput on the main branch increased 26% while feature branch activity
+grew by 85%.
+
+
+These teams are converting raw coding speed into real, deployable changes. But they’re the
+exception, not the rule. Fewer than 1 in 20 teams are currently able to absorb AI-driven acceleration
+without slowing down their delivery pipelines. Their results show what’s possible but also highlight
+how far the majority of teams still have to go to turn AI-enabled output into shipped software.
+
+CircleCI | The 2026 State of Software Delivery                                                         09
+//Complexity
+is the
+momentum
+killer
+
+
+
+CircleCI | The 2026 State of Software Delivery   10
+One of the biggest challenges teams face in
+integrating AI-generated changes is debugging
+unfamiliar code when a build fails. Since
+generative AI began to gain traction at the end
+of 2022, we’ve been tracking an increase in the
+time required to recover from failures.
+
+
+
+
+                                       Time required to recover from failed builds
+
+                                                 All branches      Feature branches
+
+                                  80
+
+
+                                  75
+
+
+
+
+       Median MTTR (in minutes)
+                                  70
+
+
+                                  65
+
+
+                                  60
+
+
+                                  55
+
+
+                                  50
+                                          2023                  2024                  2025
+
+
+
+
+This year, the typical team takes 72 minutes to get back to green, a 13% increase in recovery
+times from last year. Recovery times are even longer on feature branches, where test suites
+generally deliver less comprehensive feedback. MTTR on those branches increased 25%, from
+64 minutes in 2024 to nearly 80 minutes in 2025.
+
+
+
+CircleCI | The 2026 State of Software Delivery                                                  11
+AI-assisted code isn’t just harder to fix.              While CI failures aren’t always negative (we
+It breaks more often, too.                              want to catch real issues before they reach
+Another measure by which we can tell                    production, after all), this result is well below
+complexity is killing AI productivity for most          our recommended benchmark of 90%, a level
+teams is that success rates on the main branch          that indicates you're catching issues efficiently
+fell to their lowest level in over 5 years, to          without being overwhelmed by bad code.
+70.8%. In other words, attempts at merging              A rapid decline like this suggests code quality is
+changes into production code bases now fail             starting to suffer.
+30% of the time.
+
+
+
+
+                                      Success rates on the main branch
+
+                             90%
+
+
+
+                             85%
+
+
+
+
+     Workflow success rate
+                             80%
+
+
+
+                             75%
+
+
+
+                             70%
+
+
+
+                             65%
+
+
+
+                             60%
+                                   2022          2023              2024                  2025
+
+
+
+
+CircleCI | The 2026 State of Software Delivery                                                              12
+What’s the impact?                                At just 60 minutes recovery time per failure,
+Declining success rates and rising recovery       you're looking at an additional 250 hours in
+times can cause a wide array of negative          debugging and blocked deployments every
+impacts on software teams, ranging from           year. And that's at a relatively modest scale.
+wasted engineering time and missed delivery       Teams pushing 500 changes per day would
+deadlines to higher burnout, runaway costs,       lose the equivalent of 12 full-time engineers.
+and frustrated customers.
+
+
+For a team pushing 5 changes to the main
+branch per day, going from a 90% success rate
+to 70% is the difference between one
+showstopping breakage every two days to
+1.5 every single day (a 3x increase).
+
+
+
+
+                                                 = +250h       in debugging and blocked
+      90%         70% at 60 minutes
+        recovery time per failure                              deployments every year
+
+
+
+
+                 500 =
+                   changes / day
+
+
+
+                                                               The loss of 12 full-time
+                                                               engineers
+
+
+
+
+CircleCI | The 2026 State of Software Delivery                                                     13
+Early signs of adaptation
+                                                                                               Change in median MTTR on the
+While the data clearly shows teams are feeling
+                                                                                                           main branch
+the strain of rising complexity, there are also
+                                                                                                               MTTR (minutes)
+signs that some are beginning to make targeted
+
+
+
+
+                                                              Median MTTR on the main branch
+                                                                                               65
+improvements to keep work moving.
+                                                                                               60
+Workflows are faster overall this year, with the
+                                                                                               55
+median duration standing at 2.2 minutes (18%
+faster than last year) and the mean clocking in                                                50
+
+at 9.9 minutes (10% faster than last year).
+                                                                                               45
+                                                                                                    2022      2023       2024   2025
+
+
+            Workflow duration difference
+                       2024-2025
+                        2024       2025                   Shorter feedback and recovery cycles can help
+                                                          alleviate the strain created by higher change
+                                                          volume. Even modest improvements can make
+                      2.7 min
+   Median                                                 a meaningful difference as AI continues to
+                    2.2 min
+                                                          increase both the pace and complexity of
+                                                 11 min   development.
+  Average
+                                             9.9 min
+
+          0       4 min         8 min      12 min
+
+
+
+
+And that faster feedback is paying off where it
+matters most, helping teams focus their
+recovery efforts on the critical path to
+production. Even as MTTR increased overall, it
+improved slightly on the main branch, falling
+back to 59.2 minutes—below the 60-minute
+benchmark—after rising sharply last year.
+
+
+
+
+CircleCI | The 2026 State of Software Delivery                                                                                         14
+What winning teams
+look like
+AI is reshaping patterns of software delivery
+performance. The data shows that success is
+not evenly distributed, nor strictly a function of
+team size, headcount, or geography. Instead,
+performance varies based on how teams are
+structured to manage complexity, validate
+change, and recover quickly when things
+break, producing clear differences across
+organizational contexts.
+
+
+Looking at delivery outcomes across factors
+like company size, team size, industry, and
+region helps clarify what high-performing
+teams have in common, and why some groups
+are better positioned to benefit from AI-driven
+acceleration than others.
+
+
+
+
+CircleCI | The 2026 State of Software Delivery       15
+Company and team size
+Both company size (total number of                                 MTTR on the main branch by
+                                                                     company size (in minutes)
+employees) and team size (total number of
+                                                             200
+contributors on a given project) can affect an                                    174.4
+organization’s ability to meet its business goals.           150
+
+For both characteristics this year, performance
+                                                             100
+appears to be roughly U-shaped.
+
+                                                             50       51.7                     46.5
+Company size: The smallest companies
+(2-5 employees) and the largest enterprises                  0
+                                                                   Small (2-5)   Medium    Large (1000+)
+(1000+ employees) perform best overall.                                          (21-50)
+They have the highest levels of main-branch
+throughput and the lowest recovery times on
+the main branch.                                         Mid-sized companies (21-50 employees)
+                                                         struggle the most, with the lowest throughput
+           Throughput on the main branch by              of any segment and recovery times of nearly
+                      company size
+                                                         3 hours. This suggests a potential “messy
+     2                                           1.96
+                                                         middle” problem, wherein companies have
+               1.63
+     1.5                                                 outgrown the speed and simplicity of small
+                                                         teams but have not yet built the systems and
+     1                          1
+                                                         practices needed to operate effectively at
+                                                         larger scale.
+     0.5
+
+
+     0
+            Small (2-5)     Medium       Large (1000+)
+                            (21-50)
+
+
+
+
+CircleCI | The 2026 State of Software Delivery                                                             16
+Team size: While the number of contributors
+to a project has a linear effect on throughput
+(that is, more contributors tends to mean
+more pipelines run), when it comes to recovery
+times, team size has an effect similar to
+company size: small and larger teams
+significantly outperform mid-size teams
+on MTTR.
+
+
+
+                                MTTR on the main branch by number
+                                   of contributors (in minutes)
+                200
+
+
+
+
+                150                                  151.4
+
+
+
+
+                100
+
+
+
+
+                50               50.2
+                                                                         33.2
+
+
+                0
+                             Small (2-5)         Medium (21-50)     Large (1000+)
+
+
+
+
+Teams with 2-5 contributors repair failed builds on the main branch in 50 minutes. Those with
+1000+ contributors recover in just 33 minutes. Those with 21-50 contributors, however, take
+more than 150 minutes.
+
+
+
+
+CircleCI | The 2026 State of Software Delivery                                                  17
+Industry
+Industry data supports the idea that
+performance begins to suffer as code
+complexity grows.
+
+
+High-throughput industries, for example, are
+not necessarily the most software-focused.
+Industries like civil engineering, utilities,
+logistics, education, and design rise to the top
+because much of their work involves small,
+frequent, predictable workflows like checking
+structured data and automating outputs.
+
+
+
+                               Top 10 industries by median throughput
+
+
+                      Civil engineering                                                               9.9
+
+
+                               Utilities                                                   7.6
+
+
+                        Legal services                         3
+
+               Mechanical or industrial
+                                                         2.3
+                          engineering
+
+
+
+  Industry
+                      Higher education               2.1
+
+
+             Logistics and supply chain              2
+
+
+                        Graphic design               2
+
+
+                         Entertainment               2
+
+
+               Education management                  2
+
+
+                                Design               2
+
+                                       0         2                 4          6            8     10
+
+                                                                       Median throughput
+
+
+CircleCI | The 2026 State of Software Delivery                                                              18
+Sectors with larger, more complex workflows
+like computer software, financial services, and
+capital markets all run fast workflows and
+produce steady throughput, but they are also
+seeing the biggest jump in recovery time.
+Many of these teams recovered in under an
+hour last year but now take 90 minutes or more
+as AI-generated changes reach deeper into
+their systems and create failures that take
+longer to address.
+
+
+
+
+                    Change in MTTR among software-intensive industries
+
+                                                           2024       2025
+
+
+
+
+                                            59.9
+                Computer software
+                                                    96.9
+
+
+                                                    98.4
+
+     Industry
+                 Financial services
+                                                     111
+
+
+                                       28.2
+                 Consumer goods
+                                                              186.5
+
+
+                                                 81.8
+                   Capital markets
+                                                                                       471.3
+
+                                  0           100          200          300     400   500
+
+
+                                                                  MTTR (in minutes)
+
+
+
+
+CircleCI | The 2026 State of Software Delivery                                                 19
+Region                                                                        But emerging regions are leveling the global
+Regional data shows that AI has made it                                       playing field at the median (p50) level, with
+easier for teams everywhere to write code                                     countries like Italy, South Africa, Argentina, and
+faster, but delivery results still vary by region.                            the Czech Republic outperforming major hubs.
+                                                                              Smaller ecosystems often mean fewer legacy
+The highest levels of throughput (p95) are still
+                                                                              systems and a higher proportion of modern,
+concentrated in major tech hubs like the US,
+                                                                              cloud-native pipelines, so the “typical” team
+UK, Germany, Japan, and Canada.
+                                                                              often moves faster even if the extremes don’t
+                                                                              reach as high.
+
+
+
+
+                                                 Top 10 countries by median throughput
+
+                         3
+                                 2.86
+
+
+                         2.5
+
+                                            2.25
+
+
+
+
+     Median throughput
+                                                      2.11
+                         2                                       2      2       1.98       1.93
+                                                                                                       1.82        1.82         1.8
+
+                         1.5
+
+
+
+                         1
+                                ly          a        ce         U                        co                      ia         nd
+                               I ta        ric
+                                                   Fr
+                                                             St nite
+                                                                at d        Re Cz      M
+                                                                                                     U
+                                                                                                  ng nit
+                                                                                                              ra l         la
+                                                                              pu ec
+                                                                  es
+                                                     an                                 ex          do ed
+                                        Af                   Ar                                               st          Ire
+                                                                                           i
+                                                                                bl h
+                                      h                        ge                                           Au
+                                      ut                          nt in a         ic                   m
+                                  So                                                              Ki
+
+
+                                                                       Country
+
+
+
+
+Where regions still differ is in recovery. The US, UK, and Australia fix broken builds far faster (often
+within 60–90 minutes), while teams in Europe, Asia, and Latin America take two to four times
+longer. AI is leveling access to development speed globally, but the ability to recover from failures
+quickly still determines whether teams can keep changes flowing into production.
+
+
+
+CircleCI | The 2026 State of Software Delivery                                                                                        20
+// Benchmark yourself
+against the best
+As AI reshapes engineering performance,
+knowing how your team compares is
+an essential first step for planning your
+next investments.
+
+
+We created the Software Delivery Data
+Explorer so you can access the same dataset
+used in this report and see how your delivery
+performance compares to the industry.
+
+
+Compare results by team size, industry, or
+region, and plot your own results for an
+at-a-glance view of where you stand relative
+to peers and top-performing teams.
+
+
+Visit the data explorer to get started.
+
+
+
+
+CircleCI | The 2026 State of Software Delivery   21
+//Break the AI
+bottleneck with
+autonomous
+validation
+
+
+CircleCI | The 2026 State of Software Delivery   22
+AI has accelerated how fast code can be              Built on CircleCI’s fast, cloud-native platform,
+created, but the systems responsible for             autonomous validation operates at the scale AI-
+building, testing, and deploying that code have      driven development demands. Teams can
+not kept pace. The mismatch is now clearly           validate more changes per day, recover faster
+visible in delivery metrics across the industry:     when things break, and focus engineering time
+more change entering pipelines, more workflows       on shipping instead of maintaining pipelines.
+failing, and far fewer teams able to turn that
+activity into delivered software.
+                                                     Ready to see what this looks like in practice?
+A small group is proving that the gap can be         Contact CircleCI for a personalized demo, or
+closed, but most are still struggling with slow      sign up for a free account and start building the
+feedback, manual workflows, and pipelines that       future today.
+can’t adapt to today’s volume or complexity.
+
+CircleCI addresses this bottleneck with
+autonomous validation, moving beyond static
+scripts to bring context and intelligence directly
+to your CI/CD pipelines.
+
+
+Rather than relying solely on fixed rules,
+autonomous validation uses signals from your
+build history to validate only what matters,
+identify sources of risk and friction, and work
+autonomously to resolve them before they slow
+your team down. The burden of maintenance
+shifts from engineers to the system itself,
+helping your team keep change moving even as
+volume and complexity increase.
+
+
+
+
+CircleCI | The 2026 State of Software Delivery                                                           23
+// Summary of 2026
+software delivery metrics
+
+
+
+
+CircleCI | The 2026 State of Software Delivery   24
+//Methodology
+
+
+
+
+CircleCI | The 2026 State of Software Delivery   25
+To create this report, we pulled data from over
+28 million CircleCI workflows within the first 28
+
+
+
+
+                                                        +28M
+days of September 2025. In an attempt to restrict
+our analysis to real companies and repeatable
+workflows, we restricted the dataset to CircleCI
+projects that have at least 2 contributors (all time)
+and workflows that ran at least 5 times on
+CircleCI during the analysis period.
+                                                         CircleCI workflows
+
+When analysis focuses on the default branch of
+the project, it is using the current value for the
+default branch, possibly missing some older data
+for projects that changed their default branch
+during the analysis window. Industry data is
+sourced from Clearbit and is not available for
+all organizations.
+
+Data details:
+• Every day between September 1, 2025 and
+September 28, 2025
+• Only projects with more than one contributor
+• Only workflows that ran at least 5 times
+• 28,738,317 workflows
+
+
+Contributors
+Report authors: Ron Powell, Jacob Schmitt
+Report editor: Gillian Kieser
+Report designers: Toni Cater, Birdy Wheeler-
+Wolowicz
+Acknowledgments: Bijan Samimi
+
+
+
+
+CircleCI | The 2026 State of Software Delivery                                26
+

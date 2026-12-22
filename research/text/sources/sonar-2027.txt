@@ -1,0 +1,549 @@
+URL: https://www.sonarsource.com/the-state-of-code/developer-survey-report/
+
+ State of Code Developer Survey 2027 | Download the report | Sonar 
+ Products Products 
+
+ SonarQube Cloud
+
+ Cloud based code verification and governance for your CI/CD workflows
+
+ SonarQube Server
+
+ Self-managed code verification and governance for your CI/CD workflows
+
+ SonarQube Advanced Security
+
+ Secure use of open source code with advanced SAST and SCA
+
+ Gitar
+
+ Reviews, fixes, and verifies your PRs - automatically, until CI passes.
+
+ Sonar Vortex
+
+ Context before the agent writes. Verification as it writes.
+
+ SonarQube Remediation Agent
+
+ Fix code issues at scale, on demand.
+
+ SonarQube Hunter Agent
+
+ The AI security agent that hunts logic flaws
+
+ Extend Your Workflow
+
+ SonarQube for IDE
+
+ Free IDE extension that provides on-the-fly analysis and coding guidance
+
+ SonarQube CLI
+
+ Code verification in your terminal
+
+ SonarQube MCP Server
+
+ Bring code quality and security into your AI and agentic workflows
+
+ Product plugins
+
+ SonarQube Claude Code Plugin
+
+ SonarQube Cursor Plugin
+
+ SonarQube Codex Plugin
+
+ SonarQube Antigravity Plugin
+
+ SonarQube GitHub Copilot CLI Plugin
+
+ Why Sonar Use cases
+
+ AI code quality
+
+ Validate AI code for security and quality
+
+ AI code review
+
+ Review, fix, and verify PRs
+
+ Developer-led security (DevSecOps) 
+
+ Secure apps and prevent vulnerabilities
+
+ Automated code review
+
+ Ensure secure, high-quality code
+
+ Compliance & reporting
+
+ Automate proof of code compliance
+
+ SDLC governance
+
+ Align AI and developer standards
+
+ Secrets detection
+
+ Catch code secrets in development
+
+ Supply chain security
+
+ Secure your software supply chain
+
+ Token optimization
+
+ Make AI-assisted development economically effective
+
+ All use cases
+
+ Explore
+
+ Agent Centric Development Cycle (ACDC)
+
+ AI solutions
+
+ Architecture management
+
+ Security solutions
+
+ Code quality solutions
+
+ ROI calculator
+
+ LLM leaderboard
+
+ All comparisons
+
+ Industries
+
+ Healthcare
+
+ Financial services
+
+ Retail
+
+ Federal government
+
+ Customer recognition
+
+ Our customers
+
+ Customer stories
+
+ Pricing Developers For developers
+
+ Developer hub
+
+ Learning center
+
+ Commitment to open source
+
+ Community
+
+ Developer guides
+
+ Documentation
+
+ SonarQube Server
+
+ SonarQube Cloud
+
+ SonarQube for IDE
+
+ Sonar Vulnerability database
+
+ Gitar
+
+ Integrations
+
+ GitHub
+
+ Bitbucket
+
+ Azure DevOps
+
+ GitLab
+
+ See all integrations
+
+ 40+ languages & frameworks
+
+ Java
+
+ JavaScript
+
+ Python
+
+ C#
+
+ See all
+
+ Resources Explore
+
+ Blog
+
+ Glossary
+
+ Documentation
+
+ ROI calculator
+
+ Solution briefs
+
+ White papers
+
+ Get started
+
+ Onboarding hub
+
+ Learning center
+
+ Interactive demos
+
+ Community
+
+ SonarQube update hub
+
+ Research 
+ Developer Survey report
+
+ The State of Code
+
+ Coding Personalities of Leading LLMs
+
+ LLM leaderboard
+
+ Company Learn about Sonar
+
+ About Us
+
+ Our customers
+
+ Partners
+
+ Events hub
+
+ Newsroom
+
+ Careers Join us! 
+
+ Contact us
+
+ Download the full report 
+
+ Products 
+
+ Why Sonar 
+
+ Pricing Developers 
+
+ Resources 
+
+ Company 
+
+ Download the full report 
+
+ State of Code Global Research Findings Developer Survey Report 2027
+
+ Last year, our first State of Code Developer Survey found that the surge in AI-generated code had not yet delivered the productivity gains teams expected. It created a verification bottleneck instead, and the largest group of organizations still reviewed AI code the same way as code written by people.
+
+ This year, we asked over 1,000 developers and engineering managers what happened next. The short answer: agents made AI coding better, and code became abundantly faster than teams could build confidence in it.
+
+ This page highlights the key findings of the report. Download it for the full picture.
+
+ Download the full report 
+
+ What we found 
+
+ The shift
+ 53%
+ now spend more time reviewing than creating code
+ Up from 18% before adopting AI
+
+ The bottleneck
+ 76%
+ generate AI code faster than they can verify it
+
+ The gap
+ 39%
+ always check their AI-generated code before committing it
+ Down from 48% last year
+
+ The fix
+ 77%
+ say strong verification tools make them trust AI code more
+
+ Explore by lens See what your peers have shared
+ Pick your industry, company size or region, and key findings highlight the experience of your peers.
+
+ Choose your lens 
+
+ Your peer group All respondents 1,026 respondents 
+
+ Preview only · The full report is in the PDF 
+ Download the full report 
+
+ What we learned about AI coding this year Key findings
+
+ Code is abundant, confidence is scarce 
+
+ The software factory is coming fast 
+
+ Security concerns dominate 
+
+ Governance is spreading 
+
+ AI amplifies code health 
+
+ Productivity is rising, but reported ROI is lagging 
+
+ AI investments are shifting and diversifying 
+
+ A year ago, respondents told us AI generated or significantly assisted 42% of the code they committed. They expected that to reach 55% within a year and 65% within two. But it turns out they got to 65% in just one year.
+
+ AI code share hit two-year forecast in one year
+ Average, respondents who write code
+
+ What percentage of the code you personally committed or contributed was (or will be) generated or significantly assisted by AI tools / agents? (average, respondents who write code)
+
+ Last year: reported
+ Last year: expected
+ This year: reported
+ This year: expected
+
+ Download the full report 
+
+ Why Sonar SonarQube: Code with agents, ship with confidence 
+
+ SonarQube users see better outcomes from AI coding.
+
+ Agents now write most of the code, but engineers need the confidence to ship it. This year's data shows SonarQube users are more likely to have that confidence, and more likely to say that AI has had a very positive impact on security, quality, and productivity. They are also more likely to have the practices this report keeps returning to: well-defined guidelines, systematic context for agents, verification in CI and measurement.
+
+ +81%
+ Code security
+
+ SonarQube users are 81% more likely to say AI-generated code has had a very positive impact on code security.
+
+ Users 
+
+ 17% 
+
+ Non-users 
+
+ 9% 
+
+ +65%
+ Vulnerability rates
+
+ SonarQube users are 65% more likely to say AI-generated code has had a very positive impact on vulnerability rates.
+
+ Users 
+
+ 14% 
+
+ Non-users 
+
+ 8% 
+
+ +42%
+ Defect rates
+
+ SonarQube users are 42% more likely to say AI-generated code has had a very positive impact on defect rates.
+
+ Users 
+
+ 12% 
+
+ Non-users 
+
+ 9% 
+
+ +46%
+ Technical debt
+
+ SonarQube users are 46% more likely to say AI-generated code has had a very positive impact on technical debt.
+
+ Users 
+
+ 18% 
+
+ Non-users 
+
+ 12% 
+
+ +66%
+ Code quality
+
+ SonarQube users are 66% more likely to say AI-generated code has had a very positive impact on code quality.
+
+ Users 
+
+ 21% 
+
+ Non-users 
+
+ 13% 
+
+ +39%
+ Productivity
+
+ SonarQube users are 39% more likely to say AI-generated code has had a very positive impact on their productivity.
+
+ Users 
+
+ 49% 
+
+ Non-users 
+
+ 36% 
+
+ “Very positive impact” only. Base: 319 current SonarQube users and 707 non-users (past and never users), all respondents.
+
+ 7M+ developers and 75% of the Fortune 100 rely on SonarQube for AI code verification and governance.
+
+ Download the full report 
+ Speak to sales 
+
+ The way forward The importance of code confidence
+
+ AI now writes or assists with most code, volumes keep climbing, and a third of respondents expect to run software factories within a year. Yet generation is outpacing verification, manual checks are slipping, and returns are hard to prove. The teams with the strongest outcomes build confidence in their AI-generated code from the start.
+
+ We organize what they do around four terms:
+
+ Code confidence = Intent × Guiderails × Verification × Evidence
+
+ In this formula, each of the elements of code confidence are multiplied, meaning, if any one of them is zero, then code confidence is zero.
+
+ × 01 · Intent 
+ Define what good looks like before you scale agents
+
+ 23%
+
+ have well-defined AI guidelines or automated checks
+
+ × 02 · Guiderails 
+ Guide and govern agents as they work
+
+ 54%
+
+ feed agents context through MCP or retrieval integrations
+
+ × 03 · Verification 
+ Check every change independently, in every loop
+
+ 61%
+
+ of AI-generated code gets automated review, on average
+
+ × 04 · Evidence 
+ Make confidence measurable and auditable
+
+ 36%
+
+ track AI's productivity impact and have insight into it
+
+ Code confidence holds when agents stay on track, issues are found before hackers find them, and reviews turn into fixes. The full report shows what the teams with the strongest outcomes do differently, and how Sonar helps make your agentic software factory better.
+
+ Download the full report 
+ Speak to sales 
+
+ Missed our previous report? Check out last year’s findings here .
+
+ Go to SonarSource homepage 
+ Solutions
+ Code security 
+ SAST 
+ SCA 
+ Secrets detection 
+ Software supply chain security 
+ Developer security 
+ AI solutions 
+ AI code quality 
+ Code quality 
+ Code review 
+ Automated review 
+ AI code review 
+ Code coverage 
+ Platform engineering 
+ Code compliance 
+ SDLC governance 
+ For developers 
+ For enterprise 
+ IaC scanning 
+ Architecture management 
+
+ Products
+ SonarQube Cloud 
+ SonarQube Server 
+ SonarQube for IDE 
+ Advanced Security 
+ Gitar AI code review 
+ MCP Server 
+ SonarSweep 
+
+ Pricing
+ Start for free 
+ Explore pricing 
+
+ Knowledge
+ Blog 
+ Languages 
+ Learning center 
+ SonarQube Server documentation 
+ SonarQube Cloud documentation 
+ SonarQube for IDE documentation 
+
+ Company
+ About 
+ Careers 
+ Commitment to open source 
+ Customers 
+ Partners 
+ Contact us 
+ Accessibility 
+ Brand identity 
+
+ Media
+ Coverage 
+ Press releases 
+
+ Resources
+ Product demos 
+ Events hub 
+ Customer stories 
+ White papers 
+ Developer guides 
+ Glossary 
+ Onboarding hub 
+ Community 
+ Support 
+ ROI calculator 
+ Legal documentation 
+
+ Compare
+ All comparisons 
+ SonarQube vs. GitHub Advanced Security 
+ SonarQube vs. GitHub Code Quality 
+ SonarQube vs. Semgrep 
+ Gitar vs. Coderabbit 
+ Gitar vs. Qodo 
+ Gitar vs. Greptile 
+
+ Follow SonarSource on Twitter 
+ Follow SonarSource on Linkedin 
+
+ System
+
+ Website Terms of Use 
+ Privacy Notice 
+ Cookie Policy 
+ Trust center 
+ Your Privacy Choices 
+ UK Modern Slavery Act Statement 
+ Unsubscribe 
+ Accessibility 
+
+ © 2026 SonarSource Sàrl. All rights reserved.
+
+ 

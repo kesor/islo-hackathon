@@ -1,0 +1,366 @@
+URL: https://www.honeycomb.io/blog/30-70-prs-day-how-we-managed-not-wreck-systems
+
+ 30 to 70 PRs a Day: How We Managed to Not Wreck Our Systems 
+ Going to AWS re:Invent 2026? Join us at booth 1871 for demos, giveaways, and more. Going to AWS re:Invent 2026? Join us at booth 1871 for demos, giveaways, and more. 
+
+ Meet with us 
+
+ Platform Understand Your Systems Investigate with Agents Observe AI Systems Manage Telemetry Operate at Scale 
+ Platform Overview Understand and debug complex software and AI systems with full production context. Explore 
+
+ See how your apps, services and experiences connect.
+ Distributed Tracing Follow requests across services and AI workflows. 
+ Log Analytics Explore structured logs to find issues faster. 
+ Time Series Metrics Track trends and investigate underlying causes. 
+ Frontend Observability Connect user experiences to backend behavior. 
+ Service Map Visualize service dependencies and system health. 
+ BubbleUp Identify what is driving unusual behavior. 
+
+ BubbleUp Identify outlier behavior. 
+
+ Let AI explore production data to resolve issues faster.
+ Honeycomb Intelligence Investigate and resolve issues with AI. 
+ Canvas Collaborate in an AI-guided investigation workspace. 
+ Goal Agents AI SRE coworkers that join your team proactively 
+ Honeycomb MCP Give AI tools access to production context. 
+ Anomaly Detection Surface meaningful changes before users are affected. 
+
+ Honeycomb Intelligence Resolve faster with AI agents. 
+
+ Understand agent behavior, performance and cost in production.
+ AI Ecosystem Track agent behavior, performance and cost across your fleet. 
+ Agent Observability Monitor and debug AI agents end to end. 
+
+ AI Observability Trace and troubleshoot your agents. 
+
+ Collect, control and route telemetry across your stack.
+ OpenTelemetry Instrument systems with open standards. 
+ Telemetry Pipeline Collect, refine and route telemetry at scale. 
+ Refinery as a Service Control data volume without losing valuable context. 
+
+ OpenTelemetry Instrument with open standards. 
+
+ Maintain reliability and efficiency at enterprise scale.
+ Private Cloud Run Honeycomb in a dedicated environment. 
+ SLOs Set and track customer-focused reliability goals. 
+ App Integrations Connect the tools across your stack. 
+ Honeycomb Services Get expert support to accelerate results. 
+ Partners Discover Honeycomb’s partner ecosystem. 
+
+ Honeycomb Services Accelerate adoption with expert support. 
+
+ Solutions By Use Case By Industry & Size Featured Technologies 
+
+ Explore solutions for specific engineering challenges.
+ Incident Response Investigate and resolve production issues faster. 
+ LLM Observability Understand LLM quality, latency and cost. 
+ Agent Observability Trace agent decisions, tools and handoffs. 
+ Migrations Maintain visibility throughout your cloud migration. 
+ Frontend Development Connect user experiences to system performance. 
+
+ Success Stories Explore real challenges and solutions. 
+
+ The industries and company sizes Honeycomb supports.
+ Financial Services Operate complex financial systems reliably. 
+ Retail & Ecommerce Protect digital experiences and critical transactions. 
+ Software & Technology Build, operate, and innovate software faster. 
+ Enterprise Scale observability across complex teams and systems. 
+ AI Startups Build and scale reliable AI-native products. 
+
+ Success Stories Explore real challenges and solutions. 
+
+ Connect Honeycomb with the technologies across your stack.
+ OpenTelemetry Send telemetry using open standards. 
+ Amazon Web Services Understand application and infrastructure behavior across AWS. 
+ Microsoft Azure Gain deeper context across your Azure environment. 
+ Kubernetes Understand application and cluster behavior together. 
+ Google Cloud Observe services and workloads across Google Cloud. 
+ AI Agents Connect agent workflows with production telemetry. 
+ All Integrations Explore every Honeycomb integration. 
+
+ Observability Engineering Download the second edition free today. 
+
+ Get a Free Demo 
+
+ Why Honeycomb Key Outcomes
+ See how Honeycomb improves your business and engineering outcomes.
+ Predictable Costs Control observability costs as telemetry grows. 
+ DevOps & Releases Ship faster with greater confidence. 
+ Meet Customer SLAs Protect reliability and customer commitments. 
+
+ Customers
+ See how teams use Honeycomb to achieve measurable results.
+ Explore customers 
+ Compare Honeycomb
+ Understand how Honeycomb differs from other approaches.
+ Compare Honeycomb 
+
+ Observability Engineering Download the second edition free today. 
+
+ Explore Why Honeycomb 
+
+ Resources Learn Hub
+ Blog Articles Read technical insights and product perspectives. 
+ Getting Started Learn the fundamentals of using Honeycomb. 
+ Docs Explore Honeycomb’s technical documentation. 
+ Guides Find practical guidance for common challenges. 
+ Success Stories See how customers achieve real results. 
+ Webinars & Videos Watch expert sessions, product demos & walkthroughs. 
+ Academy Develop skills through structured learning. 
+ Explore Resources 
+
+ Connect
+ Events 
+ Office Hours 
+ Pollinators Slack 
+ Partners 
+ Support 
+
+ Company
+ About Us 
+ Careers 
+ News 
+
+ Observability Engineering Download the second edition free today. 
+
+ Pricing 
+ Log in Sign up Get a demo 
+
+ Platform Solutions Why Honeycomb Resources Pricing 
+ Platform
+ Platform Overview Understand and debug complex software and AI systems with full production context. Understand Your Systems 
+
+ Investigate with Agents 
+
+ Observe AI Systems 
+
+ Manage Telemetry 
+
+ Operate at Scale 
+
+ Honeycomb MCP Give AI production context. 
+
+ Solutions
+ By Use Case 
+
+ By Industry & Size 
+
+ Featured Technologies 
+
+ Success Stories Explore real challenges and solutions. 
+
+ Why Honeycomb
+ Why Honeycomb Key Outcomes 
+
+ Customers Compare Honeycomb 
+ Observability Engineering Download the second edition free today. 
+
+ Resources
+ Learn Hub 
+
+ Connect 
+
+ Company 
+
+ Observability Engineering Download the second edition free today. 
+
+ Get a demo Sign up 
+ Log in 
+
+ Blog 
+
+ 30 to 70 PRs a Day: How We Managed to Not Wreck Our Systems 
+
+ 30 to 70 PRs a Day: How We Managed to Not Wreck Our Systems
+
+ The Honeycomb engineering team set out to double our productivity in a year. This is how we did it, what we did to keep things stable, what it cost us, and what we’re still figuring out.
+
+ By: Liz Fong-Jones 
+
+ | July 16, 2026 
+
+ AI & LLMs
+ Software Engineering
+
+ Blog
+ June 18, 2026 
+ The Second Edition of Observability Engineering Is Here
+ The second edition of Observability Engineering is available for download on our website.
+ Learn More 
+
+ In this two-part blog series, I give a detailed report-out on how our Honeycomb engineering team 2.5x-ed our throughput using AI without breaking everything or lowering our standards for quality. Part 1 explains how we did it and shows data about how that ramp-up happened. Part 2 shares what we learned. 
+ TL;DR
+ Peak-weekday merges roughly doubled (~30 to ~74) as AI-attributed lines went from near-zero to a floor of 82.6% of new code by June 2026. Incidents grew too, tracking that change volume about as linearly as you'd expect; the goal now is keeping each failure cheap to contain, not holding the count flat.
+ The gains came in three phases: slow experimentation (2025), a tooling-driven adoption bump (October 2025), then a step-change in delegation intensity after Opus 4.6 shipped in February 2026—same engineers, same tools, but they stopped supervising every step.
+ Our core thesis: AI amplifies your existing practices. It makes a dysfunctional org more dysfunctional and a high-autonomy, high-ownership org faster. The practices—continuous delivery, fast and AI-legible CI, closed-loop observability, CLAUDE.md, feature flags—are the actual story, not the multiplier.
+ Why did I put that big number in the title? It’s the number that gets you to click. But we’re going to dig into all of the caveats and details beyond just 2.5x-ing our throughput, including whether we let quality slip. This blog and its companion post are our report-out on what we did to achieve that result, how we kept the systems underneath that throughput from falling over, and what we learned in the process.
+ Join us for re:Invent 
+ We’ll be at AWS re:Invent 
+November 30-December 4 at Booth 1871.
+Come meet us!
+
+ Register Now 
+
+ Setting out to double productivity in a year
+ In mid-August 2025, our founders sent a letter to the whole company, not just engineering: each of us should aim to double our productivity over the next year. It was addressed to individuals; the framing underneath it was a team sport, not an individual race, and nobody was supposed to read it as a contest with their teammates. The letter named Darragh Curran’s Intercom 2x post as the framing inspiration, explicitly. Eight months later, we started to measure and reflect. This post follows on from Darragh’s retrospective on hitting 2x in nine months and Kesha Mykhailov and Niamh Young’s post on safely scaling AI auto-approval . We’re smaller than Intercom and a couple of years younger, and we’ve historically followed similar paths a few months behind them.
+ The number of merges on a peak weekday to Honeycomb’s monorepo more than doubled from about 30 in early 2025 to about 74 in April 2026. This codebase doubled in sixteen and a half months, from approximately 0.97 million lines at the end of 2024 past 1.94 million in the first week of May 2026, and it sits at 2.1 million as of early July. The previous doubling had taken nearly three years. Most of that net-new code was co-written with or reviewed by AI somewhere in its history.
+ Bee-ing honest about that number
+ It’s peak weekday, not calendar average. Wednesday no-meeting days are the most productive, both before and after AI; calendar average is roughly half of peak. That’s the peak. Don’t go looking for 70 PRs on a random Tuesday and conclude I lied to you.
+ It’s a floor, not a true count. One of our heaviest Claude Code users, by token volume, has zero AI-attributed git commits. They ran 22 sessions and 199 million tokens through Claude Code in 30 days, and git saw none of it, because their Co-Authored-By trailer is disabled at the tool level. If we can’t measure their AI usage, we can’t measure several other people’s either.
+ It’s entangled with org changes happening at the same time. In early January 2026, our founders sent a follow-up letter naming sharper strategic stakes than the August one had: rebuilding Honeycomb’s product surface and market posture to be AI-first, well beyond the original productivity target. The mid-January realignment toward greenfield, higher-AI-leverage work followed from that letter. We onboarded new engineers. We invested in platform engineering. Anyone who tells you a single factor caused their team’s gain is overstating it, including us.
+ There’s a big leap from “AI tooling makes engineering teams genuinely faster” to “any team that adopts it will get the same result.” Most of this post lives in the gap between those two claims. The interesting story isn’t the multiplier; it’s what we did to keep things stable underneath it, what it cost us, and what we’re still figuring out. The short version, and the line I keep coming back to every time I’m invited on stage: AI amplifies your existing practices . It can make a dysfunctional org more dysfunctional, or it can bring out the best in an org that already has high autonomy, ownership, and feedback loops. We weren’t setting out to prove that thesis; we took a challenge, and the thesis became visible after the fact.
+ If you caught my “AI is like chocolate” talk , you know the bit: chocolate doesn’t belong on everything, too much of it in one sitting will make you sick, and no amount of chocolate substitutes for knowing how to cook. I gave that talk as a pessimist turned realist, and that’s still who I am. What changed between then and now isn’t the metaphor; it’s that the tooling and the practices around it got good enough that chocolate’s rightful place in the kitchen got bigger. It’s more versatile and forgiving than it used to be. The concessions later in this post, in “Where the skeptics are right,” are concessions I’m still making. Being a reformed skeptic doesn’t mean I stopped being one.
+ You should take every number on this page, including ours, with a grain of salt. The methodology matters more than the magnitude. Keep your semantic bullshit defenses up against hype and plausible-sounding data, all the way through the rest of this post.
+ Join the masterclass with Liz Fong-Jones 
+ Six live sessions with Liz Fong-Jones
+turn Observability Engineering into practice.
+Starts August 3rd.
+
+ Save My Spot 
+
+ What the numbers do and don’t say about quality
+ We haven’t had a spectacular AI-caused failure. No “AI deleted my database,” no “AI shipped code that corrupted user data.” That’s not luck; it’s not new either. It’s a result of designing defensively, whether the chaos agents be human or robot. Stacking agents on top of existing infrastructure with bulkheads between components, reviews, deploy trains, feature flags, and least-privilege access has meant outages are lower-impact, rather than either non-existent or uniformly critical-severity. If you don’t have that in place yet, that’s the thing to fix before you scale up AI usage, not after. A dropped database is a systems design issue: somebody skipped building the guardrail that would have caught it, regardless of who or what wrote the code.
+ Incidents are growing in absolute count. From a 2024 baseline of about 18.5 incidents per quarter, Q1 2026 hit 32, 1.7x baseline, against PR throughput at about 2.5x baseline; for one quarter that looked sub-linear. Q2 didn’t hold: 53 incidents, 2.9x baseline, even as PR throughput itself held roughly flat once you back out the May freeze weeks and the January ramp-up swarm. Two quarters in, incident growth tracks change volume about as linearly as you’d expect. Change is the leading driver of incidents industry-wide (see the VOID report, Google’s DORA research), and we’re shipping a lot more of it. The law of large numbers caught up with us.
+ What the data actually supports is two things: the absence of spectacular failures, plus some integrated second-order effects we’re picking up on. Broader AI-causation narratives tend to be self-flattering, whichever direction they point; AI is woven in deeply enough at this point that isolating it as a single cause is rarely a meaningful exercise. Attribution-by-cause is a fairy tale we humans tell ourselves to feel better about whatever stance we already hold.
+ More changes shipped means more chances for a defect to land somewhere in the batch, at whatever the org’s baseline defect rate happens to be. We’re shipping far more change, so we get far more incidents, in roughly the proportion you’d expect. It’s too early to say whether AI assistance in debugging reduces incident severity once something breaks; in some cases it’s helped us find the root cause fast, in others it’s sent us chasing a confident, wrong answer instead. That volume showed up as real strain on the teams absorbing it, not just as a line going up on a chart. We’re leaning on better automated preflight checks, among other levers, to try to bend that curve back down. The burnout risk that comes with capturing AI’s speed as pure output rather than sustainable pace is a real one, and worth naming rather than assuming away.
+ The metric I’d rather put on the wall isn’t PRs per day. Throughput is an input metric, not the product; it’s just the coarse measure we have today to demonstrate step-change. Throughput going up while user outcomes plateau or decline is, by definition, enshittification.
+ What does “AI contribution” actually mean?
+ There’s no single “AI percentage.” There are at least four different denominators, and you have to be precise about which question you’re asking before you quote a number at anyone.
+
+ (Vendor dashboards will happily hand you an “AI-influenced PRs” number with a confidence toggle. Set to loose confidence, ours cheerfully reported a majority of PRs as AI before we’d done any of the work below. Don’t trust low confidence. The numbers in this post come from our own git history and telemetry, calibrated by hand.)
+ These are calibrated floors, not point estimates. We got there by layering three corrections onto git’s raw signal: local branch trailers (245 PRs whose AI attribution was stripped by squash-merge), GitHub-API branch trailers (117 PRs where branches were deleted post-merge but we recovered the trailers via GraphQL across all 7,952 PRs), and a smell-test telemetry override (112 PRs from engineers with zero git AI attribution but heavy Claude Code session telemetry, gated per month against their actual session activity).
+ The 95% engineer-level adoption figure, which is closer to our gut estimates, reconciles naturally with the lower PR-level (63%) and line-level (75%) floors: high adoption, selective per-PR use. We can measure floors from git history. We can’t measure ceilings. Being clear about the difference matters more than the specific numbers do.
+ Surviving lines at HEAD since 2024. The red band is a floor; lines from PRs with AI attribution somewhere in their history. The blue band is “no attribution,” not “no AI.” 
+ What happened
+ The adoption curve at Honeycomb has three distinct phases. Each one was driven by something different.
+ The first phase, April through September 2025, was sustained low-rate experimentation. About one or two new engineers adopted Claude Code per month, with support but no mandate; engineers were exploring on their own, at least until mid-August, when the founders’ letter landed and the picture blurs. AI’s share of new lines climbed modestly, peaked around 18% in June, then drifted back down to 8% by October as the honeymoon wore off. This is what “leadership opened the door” looks like in practice: not a discrete push so much as a sustained green light. The dip in the second half of 2025 was evaluation, not failure: engineers tried Claude with the model available at the time, decided it didn’t yet justify the friction, and pulled back. If the catnip is rotten, herding cats to eat the catnip is even more difficult.
+ The second phase began in October 2025 with a Claude Code harness improvement. Seven new adopters that month, with no model release behind it; tooling quality alone moved the needle. November and December were a pause (although some engineers used the holiday break to try the tools in their personal capacities). Then Claude 4.5 landed in late December, and adoption picked back up in January 2026 with eight new adopters, and AI’s share of new lines climbing to 18% by January.
+ Engineers with at least one AI-attributed commit, cumulative. Each step change lines up with a capability event, not a flat schedule. 
+
+ Opus 4.6 launched on Thursday, February 5, 2026. The session-rate takeoff in our Claude Code telemetry lands on February 11-13: the first full work-week after a Thursday launch with a Friday-and-weekend bake-in. Distinct monthly Claude Code users stayed nearly flat across January, February, and March (59, 63, 64). Sessions per user 3.3x’d over the same window (21, 35, 70). AI’s share of new lines went from 18% in January to 46% in February to 65% in March.
+ We’ve been calling this confidence to delegate. The same engineers, with the same tooling, with access to the same model family, simply changed how they used it. They stopped consulting or closely monitoring each step, and started delegating. The lift is per-user-intensity, not headcount enabled.
+ The Q1 proof, one magnitude per panel: engineer count barely moved, sessions per engineer exploded, and committed PRs-by-model shows the delegation landing on Opus 4.6 specifically. 
+
+ While the median engineer’s PR throughput grew about 45% relative to its pre-February baseline (call that baseline 1.0x), the top of the distribution moved much further. P75 went from about 1.8x baseline to about 2.9x, roughly +64% in relative terms; the weekly maximum across our active engineers went from a 3.2x-6.4x baseline range pre-February to a 7.7x-12.3x range in April. The floor barely moved at all (P25 went from about 0.5x baseline to about 0.8x). The AI uplift is concentrated at the top end of the distribution. It is not a universal rising tide that automatically boosts every engineer, and that’s okay, because not all engineering is in the bucket of things AI accelerates. As Charity says, the closer to touching bytes on disk you are, the more cautious you need to be about reviewing everything with a paranoid lens.
+ We’d never had a dozen engineers a week shipping 7+ PRs each in our entire 10-year history, until March 2026. Pre-February, two to four engineers a week hit seven or more PRs; in February that was three to seven, in March seven to twelve, in April eight to sixteen. New, and now routine. And the engineers at the top aren’t a stable cast; the March-selected and April-selected top-twelve cohorts only overlap by about half. It’s a rotating cast riding the new ceiling, not a handful of superusers carrying everyone else.
+ Weekly merged PRs (total/AI-attributed/no-attribution) and the per-engineer weekly distribution for each cut, September 2025 through the week of June 22. The top tail past 20 PRs per engineer-week appears in March and persists; the May dent is the freeze weeks, not decay. Bots excluded, including the autobot. 
+
+ Peak-weekday non-AI merges held roughly steady at 25-30 across the entire window; humans didn’t slow down on their best days to make room for AI. But at the org-wide weekly level, non-AI commit-hash volume declined notably, from about 120 PR commits a week pre-February to about 60-80 a week through February to April, while AI commit-hash volume grew from near-zero to 150-200 a week.
+ So engineers didn’t slow down on the days they were shipping; they shipped fewer human-attributed PRs in aggregate while shipping many more AI-attributed ones. Some of the +44 peak-weekday delta is genuinely new capacity. Some of it is substitution, where work that used to be human-attributed is now agent-attributed because the same engineers shifted to driving with AI rather than typing by hand. We can’t cleanly separate lift from substitution without a controlled experiment we don’t have.
+ May, June, and a third workflow
+ For this blog, we pulled a fresh data cut through June 28, rather than waiting the six months we’d originally planned since the May and June presentations. One methodology note before the numbers: this refresh also excludes mechanical bots (e.g. Dependabot) from every throughput denominator, something the April numbers above didn’t do. So the figures in this section aren’t a perfectly clean continuation of the ones above them. Same discipline as the rest of this post: check the methodology before you trust the magnitude.
+ On that basis, weekday-average merges went 38.0 in March, 47.9 in April, then dipped to 36.0 in May before climbing back to 41.9 across the four complete weeks of June. The May dip isn’t engineers slowing down; it’s a supply constraint. May carried an intense marketing push plus merge freezes around Innovation Week and O11yCon SF . June rebounded as soon as the freezes lifted, and peak-day merges hit 70 again on June 18, matching and sustaining April’s peak.
+ The more interesting news isn’t the wobble in the average. It’s that a third category of work showed up entirely.
+ honeycomb-autobot[bot] landed its first commit on main on April 23. It’s Claude Code on AgentCore , dispatched from RWX (the same CI substrate from earlier in this post) and traced by Honeycomb, triggered from a Linear issue or an @honeycomb-autobot mention on a review, with no human anywhere in the commit-generation loop, only the review loop. That’s categorically different from “AI-assisted coding.” Human-in-loop coding still means a person is driving the session and choosing what to commit. The autobot doesn’t have anyone in that seat at all, but instead back-loads the work onto the review cycle where work is more mechanical and a human feels confident going hands-free during the actual coding.
+ Three months of data on it: 3 autonomous merges in April (0.3% of the month), 13 in May (1.7%), 70 across the four weeks of June (8.4%). Over the same window, human-authored merges with zero AI attribution kept shrinking, down to 211 in four weeks of June against a 2025 baseline in the 400s a month, while total throughput held at roughly twice the 2025 baseline the whole time. Same pattern as everywhere else in this post: substitution, not addition.
+ The three-way split, January 2025 through the four full weeks of June 2026, mechanical bots excluded. The assisted band is a floor; the autonomous band is exact, because bot authorship is self-evident. 
+
+ The adoption shape looks like the rest of the story too, not a power-user phenomenon. Of the 96 autobot squashes on main through July 6, 63 carry an explicit “Triggered by” line naming 23 distinct engineers; one of the eng enablement leads who co-authored autobot is the heaviest user at 18, and everyone else in the tail is 2 to 4 each. And 55 of those 96 squashes carry no Claude co-author trailer at all, which means the same trailer-based blind spot from the “Bee-ing honest” section up top shows up here too. If we counted the autobot’s work by trailer the way we count human-driven work, we’d have missed 57% of it. We count it by author identity instead, which for a bot account is exact rather than a floor. But it’s a reminder that every attribution method has exactly one failure mode it’s blind to, and you only find out what it is by checking, not by assuming it doesn’t have one.
+ The autonomous workflow rides the frontier model the same way human delegation does: 30 of 33 model-tagged autobot squashes in the four weeks of June cite Opus 4.8. And it isn’t yet a lines-of-code story. Autonomous work has added roughly 5,500 lines total since April, about 0.3% of the codebase’s current size. (Added, not surviving; it’s too early to measure how many of those lines are still alive at HEAD.) Right now this is a merge-count phenomenon, not a codebase-composition one. It’ll be worth watching whether that changes.
+ The codebase kept growing underneath all of this. HEAD was at 1.88 million lines in April; by July 6 it’s 2,096,286, more than double the 972,000 lines at the end of 2024. Net-new code since end-2024 is now majority AI-attributed for the first time: 599,000 of 1,124,000 added lines, at least 53%, up from 41% in April. June’s line-level floor, at least 82.6% of new lines AI-attributed, is the highest month on record, ahead of April’s 75%. The projection in the April data I presented on-stage, that AI would cross a third of HEAD “around end of 2026,” turned out to be conservative; the current slope puts that closer to September, with half of HEAD by roughly mid-2027.
+ One number needs its own caveat rather than a triumphant read. Human-attributed lines surviving at HEAD actually ticked down slightly, from 1,509,000 in April to 1,497,000 in July. That’s not a clean “AI replaced human code” story. Some of it is genuine replacement; some of it is recalibration retroactively reclassifying PRs that were originally counted as human, as we keep finding hidden AI attribution in old PRs. Don’t read a precise story into that number. Read it as more evidence that the floor keeps rising as we get better at measuring it, which has been true of every number in this post so far.
+ Engineers with at least one AI-attributed commit: 70, up from 64 in April. That’s broadening, not just the same 50-plus people going faster. And the frontier-model succession kept stair-stepping exactly the way it did in February: Opus 4.6 gave way to Opus 4.7, which gave way to Opus 4.8 (366 of June’s model-tagged PRs, against 31 for 4.7 and 29 for 4.6, the same one-month displacement pattern each time). Claude Fable 5, the newest Mythos-tier model, shows up in June’s trailers too, on 34 PRs. Sonnet 5 hasn’t landed a merged PR yet, since it only just launched, but it’s already showing up on PRs out for review, which tends to be the leading indicator before it shows up in this table. And the autonomous workflow doesn’t relax the one constraint that’s held the whole way through this post: a person still has to trigger it, via a Linear ticket or an @-mention. Our human names have stopped showing up on the commit messages. The only adoption ceiling is still how many engineers choose to reach for it.
+ The succession, extended through June. Each Opus release displaces its predecessor in committed work within about a month of arriving; the February pattern wasn’t a one-off. 
+ Possible (overlapping) explanations
+ We can name several factors that line up with the inflection. None of them, on its own, explains the curve, and we can’t isolate which mattered most without a controlled test we can’t run in retrospect. What follows is a list of overlapping contributions our own team has flagged, not one single cause dressed up as several.
+ Frontier-model capability: Opus 4.6, in February 2026, was the specific release that produced the session-rate jump. Earlier Opus releases (4.1 in August 2025, 4.5 in December) shifted the floor without producing a takeoff. The rest of the model family in the same window, Sonnet 4.6 and Haiku 4.5, didn’t move the committable-delegation needle in our telemetry: Sonnet 4.6 launched February 17 with full Honeycomb adoption (41 distinct users) but produced only 35 commits in March and 27 in April, against Opus 4.6’s 232 and 127. It was frontier-model capability specifically that crossed the threshold from consultation to delegation, not “any new model.”
+ Leadership signaling, twice: August 2025’s letter set the explicit “experiment, take time to figure out what AI does for your work” frame. January 2026’s follow-up named sharper strategic stakes: rebuild the product surface and the market posture for AI-first. The mid-January realignment toward greenfield, higher-AI-leverage work followed from that. Without either signal, I doubt the throughput curve looks the same.
+ Tooling that improved over months: The October 2025 Claude Code harness improvements produced a noticeable adoption step on their own, with no model release behind them. Each release of the tooling added something some engineer needed before they could delegate. Models alone don’t explain the curve; the wrapper around the model matters just as much as the model does.
+ Substrate already in place: Continuous delivery, code-ownership practices, fast CI, blameless incident analysis, observability that links shipped code back to the PR that created it: the practices the rest of this post is about. AI work landed in an org that already had the substrate to absorb it. We can’t run the counterfactual, but the practices section below is our best account of why this didn’t go badly.
+ Cumulative engineer-level expertise: From April through September 2025, one or two engineers a month adopted Claude Code. By February 2026 we had a base of fifty-plus engineers who’d been using it for months and could mentor everyone else. That cohort effect is hard to pin to any single date; it’s the gradual accumulation of in-house expertise that the February takeoff drew on.
+ These factors overlap, and we can’t say any one of them in isolation would have gotten us here. Leadership signaling probably amplifies tooling improvements. Substrate makes it possible for engineers to share what they’re learning. Frontier-model capability matters more in an org that already has the substrate and the cohort to use it well. The factors compound rather than substitute for one another. Anyone telling you a single factor caused their team’s gain is overstating it. Including us.
+ We followed Intercom, with caveats
+ Three things are worth crediting in Intercom's playbook.
+ They set a more realistic and achievable 2x goal, not the 10x-and-up claims that were common currency during the 2024 hype cycle. Discipline matters when the temptation is to oversell what AI delivers. We wanted some of that discipline for ourselves.
+ They were transparent about both the methodology and the org-shape changes that came with the gain. The substrate Intercom built, a Claude Code plugin marketplace with 153 contributors representing 31% of their R&D org and 267 skills, is genuinely platform infrastructure that ships its own product. They spun up a dedicated team, team-2x, to build it. We’re smaller and a couple of years younger, but we’re building toward something in the same shape, at our scale.
+ They engaged their auditors, Schellman, early, before scaling auto-approval, to confirm that the evidence trail an AI-approved PR produces is the same evidence trail an auditor expects from a human-approved one. The “who” changes. The “what” doesn’t. That’s a model worth following: build for safety first, and compliance follows from it.
+ Where we differ is that we’re at zero auto-approval today, and they’re at 19.2% as of April. That’s deliberate sequencing on our part, not a sign that we're “behind.” Before you can safely scale auto-approval, which is automating the bug-catching half of PR review, you need substantial substrate underneath it. The compliance question is necessary but not sufficient; the technical preconditions sit underneath the procedural ones. You need codified rules in CLAUDE.md and skills that an auto-review agent can actually verify against; MCP-mediated dev-loop access so the agent reviews against the same context a human would have had (design intent, ticket history, production behavior); fast and AI-legible CI so the verification loop closes quickly; closed-loop production observability that links shipped code back to the PR that created it; and a dissemination layer so humans stay aware of what’s shipping even when they’re not gating it.
+ A 19% auto-approval number means radically different things at an org that invested in the substrate before turning the switch versus one that just turned the switch. Intercom’s number is downstream of substrate they built first. A company that turns on “auto-approve PRs under 20 lines” without equivalent substrate will report the same number, but it’s measuring rubber-stamping against weak constraints, not safe automation against strong ones. Different point on the same trajectory.
+ The headline finding from Intercom’s auto-approval post is the most striking parallel to our own data. They report AI-authored backend code reverting at 0.53% and AI-authored frontend code reverting at 0.22%, against human-authored revert rates of 5.39% and 2.00% respectively. It’s worth naming the selection effect here: if the easier, lower-risk changes increasingly get auto-approved, humans are left reviewing the harder residual cases, which would push human revert rates up for reasons that have nothing to do with humans getting worse at their jobs. Their downtime from breaking code changes dropped 35% even as deployment frequency doubled. Theirs is a per-PR claim about strict, decomposed, sub-agent-driven review against an Intercom-specific guidance flywheel. Ours is a per-quarter claim about severity, not volume: incident count is tracking change volume about as linearly as you’d expect, but we haven’t had a spectacular AI failure, and our guardrails are aimed at containing how bad any one incident gets rather than pretending we can hold the count flat. Different denominators, same direction. Both posts are pushing back on the naive “more code, more failures” intuition, from different evidence.
+ We had a private conversation with the Intercom team in early May 2026. They hit the same February 2026 inflection point we did. The Opus 4.6 unlock was the gut-call attribution from multiple Intercom engineers, though they noted it was almost impossible to disentangle from their internal mandates and team-2x activity in the same period. They’re partnering with a Stanford research group to try to isolate the variables, and even that group’s initial pre-January analysis missed the inflection entirely. The world’s most data-rich org on this exact question is paying academic researchers to help them figure it out, and they still don’t know.
+ That independent-org corroboration is the cleanest natural experiment either of us has. Two separate orgs, same month, same uncertainty about cause, same direction. That’s worth more than either of our individual analyses on its own. It’s also worth weighing against the broader base rate: DX’s longitudinal study across roughly 400 companies found AI usage up 65% translating to only about 8% more PR throughput on average. We’re the outlier case here, not the median one.
+ Here's the truth: Nothing I've written here will help you if your underlying org isn't already healthy and functional. AI just amplifies what you're already doing. Read part 2 of this blog series to see what we learned. 
+ AI Influence Level disclosure
+ This post: AIL-3.0 (substantial AI involvement, human steering on every load-bearing call). The data analysis, custom git-of-theseus extensions, commit-history trawling, calibration overrides, the merge-rate and incident charts, was AI-assisted. The July refresh, the May-June numbers and the autonomous-workflow analysis added above, was pulled with Claude Fable 5. The slide deck this post derives from was composed with AI assistance, and AI assistance was used to reformat the slide bullet points and speaker notes into essay form. The voice and tone polish was done in a separate Claude project tuned to my writing style, followed by a very extensive manual editing process where I further added or changed at least 20% of the words.
+ Strategic decisions, data interpretation, and judgment calls about what to keep and what to cut are mine. AI helped me move faster on a deadline; it didn’t supply the substance. The talk and this post are themselves an example of the same 2x story they describe: weeks of human work, AI-assisted, not 10x. The substance wouldn’t exist without me, and the level of polish wouldn’t exist without AI.
+ AIL framework: danielmiessler.com/blog/ai-influence-level-ail . Illustrations in the original talk: AIL-0, by bbghost.bsky.social . Art should be made by artists, not machines. Illustrations in the blog by our amazing design team.
+ Sources and context:   Fin/Intercom 2x post ;   Fin/Intercom AI PR approval safety post ;   Honeycomb-Intercom case study ;   Emily Nakashima on AI-amplified engineering leadership . This post is adapted from the   talk of the same name , delivered at Sydney Tech Leaders and LDX3 London in 2026. 
+
+ Conference Talks
+ November 25, 2026 
+ “Treat Me Like a Junior Engineer”: Why Phorest’s CTO Went Back to Coding With AI
+ Christine Yen sits down with John Doran, CTO of Phorest Salon Software, to talk about leading an engineering org through AI adoption, from pairing with teams as a “junior engineer” to cutting lead time to production in half, and why faster engineering only pays off if the rest of the business keeps up.
+
+ Getting Started
+ November 24, 2026 
+ OpenTelemetry Semantic Conventions: A Guide for Instrumentation
+ Learn how OpenTelemetry semantic conventions name your telemetry, which ones are stable, how to migrate safely, and what the GenAI conventions add.
+
+ Podcasts
+ Ep. #94, How Ambitious Can We Be? with Obie Fernandez
+
+ Case Studies
+ How Cruise.co.uk Went from Black-and-White Logs to “Technicolor” Observability with Honeycomb
+
+ Leading With Observability
+ Leading With Observability: O11ywashing
+
+ Observability Platform Pricing 
+ Platform Overview 
+ Frontend Observability 
+ Log Analytics 
+ Distributed Tracing 
+ Metrics 
+ Telemetry Pipeline 
+ Private Cloud 
+ SLOs 
+ Service Map 
+ BubbleUp 
+ OpenTelemetry 
+ App Integrations 
+
+ Solutions Why Honeycomb 
+ Enterprise 
+ AI Agents 
+ Amazon Web Services 
+ Microsoft Azure 
+ Kubernetes 
+ Google Cloud 
+
+ Company About Us 
+ Team 
+ Careers 
+ News 
+ Events 
+ Customers 
+ Partners 
+ Security 
+ Support 
+ Status 
+ Changelog 
+
+ Resources Blog 
+ Documentation 
+ Getting Started 
+ Case Studies 
+ Comparisons 
+ Webinars 
+ What Is Observability? 
+ What Is AI Observability? 
+ What Is LLM Observability? 
+ APM vs Observability 
+ OpenTelemetry Guide 
+
+ © 2026 Hound Technology, Inc. Terms of Service 
+ Acceptable Use Policy 
+ Privacy Notice 
+ Your Privacy Choices 
+
+ Sign up for updates from Honeycomb
+
+ Honeycomb.io 
+ Terms of Service 
+ Acceptable Use Policy 
+ Privacy Notice 
+ Your Privacy Choices 
+ © 2026 Hound Technology, Inc. 

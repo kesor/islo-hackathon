@@ -1,0 +1,436 @@
+URL: https://www.faros.ai/blog/key-takeaways-from-the-dora-report-2025
+
+ DORA Report 2025 Key Takeaways: AI Impact on Dev Metrics 
+
+ Available now, Faros Desktop. The spend management and productivity app for builders.
+ DOWNLOAD NOW,fREE
+
+ Platform
+
+ Platform
+ Overview
+
+ What the platform does and how it fits together
+
+ Faros Control Plane
+
+ For the organization
+
+ Faros Desktop
+ free
+
+ For each builder, on their own machine
+
+ Pricing
+
+ Options for organizations and individuals
+
+ Capabilities
+ Observe
+
+ Track token spend, outcomes, and AI engineering efficiency across your teams
+
+ Optimize
+
+ Model routing and context engineering that cut token waste, maximize outcomes
+
+ Govern
+
+ Comprehensive policies and guardrails to minimize AI adoption risk
+
+ Desktop
+ New
+ Solutions
+
+ Solutions
+ AI ROI
+
+ Maximize AI returns across development teams, tools, and outcomes
+
+ AI Spend Visibility
+
+ Track AI coding costs and uncover what drives your spend
+
+ AI Token Allocation
+
+ Allocate AI spend to team budgets and forecast what’s next
+
+ AI Governance
+
+ Enforce model, budget, and data policies across developers and agents
+
+ Developer Productivity
+
+ Understand AI's impact on delivery, quality, and productivity
+
+ Optimal Model Routing
+
+ Route tasks using model performance proven on your own code
+
+ Build Your Own Bench
+
+ Turn shipped work into benchmarks for smarter AI coding decisions
+
+ AI Engineering Report Q3 2026: The Speed Trap is now available
+
+ Read the Takeaways
+
+ Resources
+
+ RESOURCES
+ Blog
+
+ Engineering in the AI era
+
+ Research
+
+ Reports on AI engineering
+
+ Events
+
+ Upcoming and on-demand events
+
+ Guides
+
+ Playbooks that work
+
+ Customers
+
+ See who ships faster
+
+ Product News
+
+ What's new, what's next
+
+ Product Documentation
+
+ Faros Desktop
+
+ AI Engineering Report Q3 2026: The Speed Trap is now available
+
+ Read the Takeaways
+
+ Company
+
+ Company
+ About
+
+ Learn about Faros
+
+ Newsroom
+
+ Press and media
+
+ Careers
+
+ Explore our open positions
+
+ AI Engineering Report 2026: The Speed Trap is now available
+
+ Read the Takeaways
+
+ Book a demo Talk to an expert Try Now 
+
+ Sign in Get started
+
+ Book a demo
+
+ Schedule a tailored demo with our product experts
+
+ Download Faros Desktop
+ free
+
+ Track and manage your AI locally
+
+ Try Faros Platform
+ free
+
+ Explore a self-service Faros environment for your company
+
+ Contact Sales
+
+ Connect with a member of our team
+
+ AI Industry 
+
+ 13
+ min read
+
+ September 25, 2025
+
+ Key Takeaways from the DORA Report 2025: How AI is Reshaping Software Development Metrics and Team Performance
+
+ New DORA data shows AI amplifies team dysfunction as often as capability. Key action: measure productivity by actual collaboration units, not tool groupings. Seven team types need different AI strategies. Learn diagnostic framework to prevent wasted AI investments across organizations.
+
+ By
+ Naomi Lurie
+
+ AI Industry 
+
+ Key Takeaways from the DORA Report 2025: How AI is Reshaping Software Development Metrics and Team Performance
+
+ New DORA data shows AI amplifies team dysfunction as often as capability. Key action: measure productivity by actual collaboration units, not tool groupings. Seven team types need different AI strategies. Learn diagnostic framework to prevent wasted AI investments across organizations.
+
+ About the Company
+
+ Industry
+
+ Chapters
+
+ Heading 2
+ Heading 3
+ Heading 4
+
+ Copy link to blog post entry
+ Copied!
+
+ https://www.faros.ai/blog/key-takeaways-from-the-dora-report-2025
+
+ Copied!
+
+ https://www.faros.ai/blog/key-takeaways-from-the-dora-report-2025
+
+ AI
+
+ Developer Experience
+
+ Productivity
+
+ Popular
+
+ DORA Metrics
+
+ What DORA's survey data reveals about AI's real impact on engineering teams
+ In July 2025, Faros released groundbreaking telemetry analysis from over 10,000 developers. We found what we call "The AI Productivity Paradox": AI coding assistants dramatically boost individual output—21% more tasks completed, 98% more pull requests merged—but organizational delivery metrics stay flat.
+ Two months later, the much-anticipated 2025 DORA State of AI-assisted Software Development Report (hereon DORA Report 2025) arrived with survey data from nearly 5,000 developers worldwide to complement the picture.
+ Don't have time to read the full 140-page DORA Report 2025? 
+ This article distills the key findings and shows how they connect with recent telemetry research on AI's productivity impact.
+ This article covers: 
+ What DORA found about AI's impact on engineering productivity
+ DORA's seven organizational capabilities that amplify or neutralize AI benefits
+ The DORA 5: Throughput and instability metrics and benchmarks
+ The DORA report’s seven new team archetypes, and why measurement precision matters
+ What end-to-end metrics reveal about where productivity gains disappear
+ For enterprise leaders, these insights offer both validation and a roadmap—but the window for action is closing.
+ Survey and telemetry: Two views of the same reality 
+ Survey data and telemetry aren't telling different stories about AI. They reveal different sides of the same transformation.
+ While it’s true that both Stanford and METR research show that developers are poor estimators of their own productivity, in this case developer sentiment is pretty aligned with objective telemetry. 
+ Here's what both studies agree on: AI boosts individual-level output metrics. 
+ The DORA Report 2025 survey data confirms what Faros's telemetry measured. Developers report higher individual effectiveness from AI adoption. Our AI Engineering Report 2026 now adds a significant update: organizational throughput gains are finally measurable too. Epics completed per developer are up 66.2%. AI is moving roadmaps, not just individual task counts.
+ Where the picture gets complicated: the downstream effects are accelerating. 
+ While individual and organizational throughput are up, our 2026 telemetry across 22,000 developers shows the quality and stability signals have worsened considerably since our 2025 findings:
+ Median time in PR review is up 441%, compared to 91% in our 2025 dataset, and 31% more PRs are merging with no review at all
+ Pull request size is up 51.3%, continuing to create cognitive overload and longer review cycles
+ Bugs per developer are up 54%, compared to 9% in our prior dataset, a concerning acceleration
+ Incidents per PR are up 242.7%, meaning for every code change merged, the probability of a production incident has more than tripled
+ Software delivery performance metrics, like the DORA metrics of lead time, deployment frequency, change failure rate, and MTTR, remain under significant pressure
+ We call this pattern the Acceleration Whiplash : real throughput gains at the top, compounding quality costs at every stage below.
+ Metric 2025 Faros findings 2026 Faros findings Impact 
+ Tasks completed per developer +21% +33.7% Positive 
+ Epics completed per developer Not measured +66.2% Positive 
+ Pull requests merged per developer +98% +16.2% Positive, but slowing 
+ Median time in PR review +91% +441% Bottleneck deepening 
+ Pull request size +154% +51.3% Review overload 
+ Bugs per developer +9% +54% Accelerating 
+ Incidents per PR Not measured +242.7% Production risk 
+ Organizational delivery Flat Improving but at a cost Acceleration Whiplash 
+ AI's impact on development metrics: comparing 2025 and 2026 Faros telemetry across 22,000 developers 
+
+ The multitasking question: More work, harder to finish 
+ One of the most interesting findings from both studies concerns the changing cognitive load of engineers as they shift to AI-augmented workflows.
+ Faros's 2026 telemetry quantified this shift in sharper terms than our 2025 data. Developers using AI interact with 67.4% more PR contexts and 17.7% more task contexts daily, up from 47% and 9% respectively in our prior dataset. Work restarts, tasks that return to in-progress after moving to another stage, are up 13.8%. And 26% more in-progress tasks show no PR or activity for seven or more days: work that was started, claimed capacity, and then stalled. The picture is of a development environment where it is easy to begin and hard to finish.
+ Historically, context switching has been viewed negatively and linked to reduced focus.
+
+ Good news from the DORA Report AI: Survey data found no correlation between AI adoption and increased burnout or friction. Stress indicators remained neutral despite the measurably increased workload complexity. That finding is notable and worth taking seriously.
+ But there is a gap between how developers report feeling and what the workflow data shows. Stalled work, rising restarts, and dramatically higher parallel thread counts are operational consequences that compound over time even when they do not immediately register as burnout. This is also a preview of what agentic workflows will intensify: developers orchestrating multiple AI agents in parallel, reviewing outputs, unblocking agents, and deciding what to accept represents the natural evolution of this dynamic. The cognitive load of oversight scales with the number of agents.
+ Key insight for enterprises: Increased activity does not automatically mean increased stress today. But the stalled work and restart data suggests the system is accumulating strain that surveys are not yet capturing. Organizations should watch both the sentiment data and the workflow completion data, not just one or the other.
+ The AI amplifier effect and seven critical capabilities 
+ Both studies agree that AI acts as an amplifier of existing conditions rather than a universal productivity booster. The DORA Report 2025 concludes that AI magnifies the strengths of high-performing organizations and their dysfunctions alike, and that strong engineering foundations offer some protection against AI's downsides. This conclusion is based on survey data.
+ Our AI Engineering Report 2026 , drawn from two years of telemetry across more than 4,000 teams, tells a more complicated story on the maturity question specifically. We found no evidence that organizations with strong pre-AI engineering performance are insulated from the quality degradation that comes with high AI adoption. High-maturity organizations are experiencing the same downstream deterioration as everyone else. The Acceleration Whiplash appears regardless of baseline engineering maturity.
+ This does not invalidate DORA's seven capabilities model, which remains a practical guide for building the conditions that help AI succeed. It does suggest that those conditions are necessary but not sufficient to protect against the downstream effects of AI at scale. The discrepancy is methodological: surveys capture how developers feel about their work and their organization's performance; telemetry captures what engineering systems are actually producing. Right now those two instruments are pointing in different directions.
+ {{whiplash}}
+ The seven capabilities that amplify AI benefits according to DORA 
+ Clear and communicated AI stance - Organizational clarity on expectations and permitted tools
+ Healthy data ecosystems - Quality, accessible, unified internal data
+ AI-accessible internal data - Context integration beyond generic assistance
+ Strong version control practices - Mature development workflow and rollback capabilities
+ Working in small batches - Maintaining incremental change discipline
+ User-centric focus - Product strategy clarity despite accelerated velocity
+ Quality internal platforms - Technical foundations that enable scale
+ Three of these capabilities show particularly strong convergence with Faros's findings:
+ Strategic clarity over experimentation 
+ Both reports show that successful AI adoption requires explicit organizational strategy, not just tool deployment.
+ The DORA Report 2025 emphasizes "clear and communicated AI stance"—organizational clarity about expectations, permitted tools, and policy applicability.
+ Faros identifies "grassroots adoption that lacks structure and scale" as a key barrier. Bottom-up experimentation without centralized enablement creates training overhead and inconsistent outcomes.
+ Organizations moving from "AI experimentation" to "AI operationalization" establish usage guidelines, provide role-specific training, build internal playbooks, and create communities of practice.
+ The small batch challenge 
+ The DORA Report AI research shows that working in small batches amplifies AI's positive effects on product performance and reduces friction. Faros's 2025 telemetry found AI increases PR size by 154%, and our 2026 dataset shows this at 51.3%, a different magnitude reflecting different dataset composition, but the direction is consistent and the tension with small batch discipline remains.
+ Successful teams are finding ways to break AI-generated work into smaller, reviewable units—staging code across multiple PRs, using AI for prototyping but manually chunking implementation, and engineering better prompts for incremental changes.
+ Organizations that maintain small batch discipline despite AI's tendency toward larger changes see benefits scale beyond individual developers.
+ Platform prerequisites 
+ Both studies validate that AI ROI depends fundamentally on platform maturity. The DORA Report 2025 found 90% of organizations now have platform engineering capabilities, with a direct correlation between platform quality and AI's amplification of organizational performance.
+ Faros's research identifies this as a critical differentiator: Organizations seeing measurable AI gains are doubling down on platform foundations to support rapid AI experimentation and faster flow of code through development pipelines. They're implementing AI engineering consoles to create a centralized data-driven command center for monitoring effectiveness and safety.
+ The convergence is clear: AI amplification requires platform maturity. Organizations struggling with basic CI/CD reliability, observability gaps, or fragmented developer experience will see AI gains absorbed by infrastructure friction.
+ Seven team archetypes: Why measurement precision matters 
+ The DORA Report has long been known for the four key metrics: deployment frequency, lead time for changes, change failure rate, and mean time to recovery ("failed deployment recovery time"). The DORA Report 2024 marked a significant evolution of this framework.
+ What was new in 2024: 
+ The metrics expanded to five, adding "rework rate", but no benchmarks were published
+ Reorganized into two categories: three throughput metrics ( deployment frequency , lead time , and rework rate) and two instability metrics ( change failure rate and failed deployment recovery time )
+ What’s new in DORA Report 2025: 
+ Moved away from traditional low/medium/high/elite performance designations to per metric buckets 
+ Identified seven distinct team archetypes based upon performance patterns: Software delivery throughput, software delivery instability, team performance, product performance, individual effectiveness, valuable work, friction and burnout. 
+ The DORA Report 2025 identifies seven distinct team archetypes:
+ Archetype Key Characteristics 
+ Foundational Challenges Teams in survival mode with significant process gaps 
+ Legacy Bottleneck Teams in constant reaction to unstable systems 
+ Constrained by Process Teams on a treadmill consumed by inefficient workflows 
+ High Impact, Low Cadence Teams producing quality work but slowly 
+ Stable and Methodical Teams delivering deliberately with high quality 
+ Pragmatic Performers Teams with impressive speed but functional environments 
+ Harmonious High-Achievers Teams in a virtuous cycle of sustainable excellence 
+ DORA's seven team archetypes replace traditional low/medium/high/elite performance classifications 
+
+ This shift from linear performance tiers to multidimensional archetypes has profound implications for measuring AI's impact. A team's archetype determines not just how they'll adopt AI, but what benefits they'll see and what risks they'll face.
+ Why one-size-fits-all AI strategies fail 
+ The seven team types show us a big problem: AI makes existing team patterns stronger instead of fixing them. This means teams need different AI approaches based on their specific problems and strengths.
+ Consider how AI affects different team types:
+ "Legacy Bottleneck" teams dealing with old, broken code see AI help them write code faster. But their outdated systems become an even bigger problem. They get more productive as individuals, but their weak deployment systems and messy integrations eat up all those gains.
+ "Pragmatic Performers" who usually deliver work smoothly find AI creates new coordination problems. Faster code writing overwhelms their code review process. Bigger AI-generated changes break their normally smooth workflows.
+ "Harmonious High-Achievers" see AI multiply their already good teamwork. Their strong platform foundations and healthy work practices let AI benefits spread across the whole organization.
+ Regular performance measures would completely miss these differences and lead companies to use the same AI strategy everywhere. But this approach makes broken teams even more broken just as often as it helps good teams get better. The team type model gives us the precise diagnosis needed to match AI tools with each team's actual constraints.
+ Three critical measurement challenges for AI adoption 
+ The variance between these archetypes is so significant that aggregating their metrics masks the patterns needed for effective intervention. 
+ 1. Administrative groupings don't reflect actual teams 
+ Jira boards, GitHub teams, and department structures rarely align with actual working relationships where AI impact occurs. A GitHub team might contain people who rarely collaborate, while a cross-functional product team might span multiple repositories.
+ AI productivity gains happen in the context of actual collaboration, not administrative boundaries.
+ Without measuring at the real team level, you can't accurately assess which archetype a team represents or how AI affects their specific constraint pattern.
+ 2. Attribution errors compound over time 
+ When developers change teams or projects—a common occurrence—their historical data typically travels with them in most analytics platforms. This creates significant distortions.
+ A high-performing developer joining a struggling team artificially inflates that team's historical metrics. This makes it impossible to isolate the effects of actual interventions or accurately classify the team's archetype.
+ 3. Misallocated investment follows bad data 
+ Without accurate team-level measurement mapped to these archetypes, enterprises misallocate AI investment. They might invest heavily in AI coding assistants for "Legacy Bottleneck" teams whose actual constraint is deployment pipeline fragility, while ignoring the code review capacity needs of "Pragmatic Performers" whose constraint is shifting from code generation to integration.
+ The solution:  
+ Connect formal reporting hierarchies from HR systems with actual collaboration patterns inferred from development telemetry. This enables measurement at the real team level (the 5–12 person working groups who collaborate daily on shared deliverables) combined with archetype classification based on their actual throughput and instability patterns rather than proxy organizational units.
+ {{cta}}
+ Value Stream Management: Where AI gains evaporate 
+ The DORA 2025 Report identifies Value Stream Management as the practice that turns AI's individual productivity gains into organizational advantage. Faros's telemetry demonstrates why this matters:
+ While developers complete: 
+ 21% more tasks
+ 98% more PRs with AI assistance
+ Organizations see: 
+ Code review time increases 91%
+ Bug rates climb 9%
+ Organizational delivery metrics remain flat
+ Without end-to-end visibility, teams optimize locally—making code generation faster—while the actual constraint shifts to review, integration, and deployment. Organizations investing in AI without measuring their end-to-end development processes risk accelerating into a bottleneck rather than accelerating through it.
+ Finding where value gets lost: The GAINS™ Framework 
+ Finding out that gains disappear is just the start. Companies need to know exactly where and why this happens. The team type model shows that "Legacy Bottleneck" teams lose value in different ways than "Constrained by Process" teams. But regular metrics treat them the same.
+ The GAINS™ (Generative AI Impact Net Score) framework fixes this problem. It looks at ten different areas to find the specific friction points for each team type.
+ For "Foundational Challenges" teams, GAINS shows which problems hurt their delivery the most and which ones need fixing first.
+ "Legacy Bottleneck" teams find out if AI makes their stability problems worse because of bad infrastructure or missing test automation.
+ "Constrained by Process" teams see if AI creates more paperwork or if changing their workflows could free up trapped productivity.
+ This precise diagnosis lets companies target specific problems instead of using generic solutions that often make existing constraints worse. It also creates a clear path from spotting the problem (gains disappearing in work streams) to fixing it (precise measurement to understand where and why).
+ The path forward: From insight to impact 
+ Both studies point to the same conclusion: The AI productivity paradox isn't permanent, but solving it requires systematic action.
+ The DORA Report 2025 practical recommendations provide a checklist for enterprises ready to move from AI experimentation to operationalization:
+ Clarify and socialize AI policies to reduce ambiguity around permitted tools and usage
+ Treat data as a strategic asset through investment in quality, accessibility, and unification
+ Connect AI to internal context to move beyond generic assistance to company-specific value
+ Center users' needs in product strategy to maintain focus despite accelerated velocity
+ Embrace and fortify safety nets by strengthening version control and rollback capabilities
+ Reduce work item size to maintain small batch discipline despite AI's larger change tendency
+ Invest in internal platforms to build the foundation that enables AI benefits to scale
+ The telemetry data adds urgency to these recommendations. Organizations have roughly 12 months to shift from experimentation to operationalization before the AI amplifier effect compounds competitive disadvantages.
+ Early movers are already seeing organizational-level gains translate to business outcomes. Late adopters will find their individual productivity increases absorbed by systemic dysfunction.
+ The convergence of survey insights and telemetry precision provides the roadmap. The question is whether enterprise leaders will act on it with the urgency and precision the data demands.
+ {{cta}}
+ Frequently asked questions about the DORA Report 2025 
+ What are the main findings of the DORA Report on AI? 
+ The DORA Report 2025 found that 95% of developers now use AI tools, with over 80% reporting productivity gains. However, the research reveals that AI acts as an "amplifier" rather than a universal solution—it magnifies existing organizational strengths and weaknesses. 
+ The report introduces seven critical capabilities that determine whether AI benefits scale beyond individuals to organizational performance: clear AI stance, healthy data ecosystems, AI-accessible internal data, strong version control practices, working in small batches, user-centric focus, and quality internal platforms. 
+ Critically, the research shows no correlation between AI adoption and increased developer burnout or friction, suggesting teams are adapting successfully to AI-enhanced workflows despite handling more concurrent workstreams.
+ What are the seven team archetypes in the DORA Report 2025? 
+ The DORA Report 2025 identifies seven team performance archetypes based on throughput metrics, instability metrics, and team well-being measures. These replace the traditional low/medium/high/elite classifications. 
+ The archetypes are: (1) Foundational Challenges —teams in survival mode with significant process gaps; (2) Legacy Bottleneck —teams constantly reacting to unstable systems; (3) Constrained by Process —teams consumed by inefficient workflows; (4) High Impact, Low Cadence —teams producing quality work slowly; (5) Stable and Methodical —teams delivering deliberately with high quality; (6) Pragmatic Performers —teams with impressive speed and functional environments; and (7) Harmonious High-Achievers —teams in a virtuous cycle of sustainable excellence. 
+ Each archetype experiences AI adoption differently, requiring tailored intervention strategies rather than one-size-fits-all approaches.
+ What is the AI Capabilities Model in the DORA Report 2025? 
+ The DORA AI Capabilities Model identifies seven foundational organizational capabilities that amplify AI benefits rather than focusing on tool deployment alone. 
+ These capabilities are: (1) Clear and communicated AI stance —organizational clarity on expectations and permitted tools; (2) Healthy data ecosystems —quality, accessible, unified internal data; (3) AI-accessible internal data —context integration beyond generic assistance; (4) Strong version control practices —mature development workflows and rollback capabilities; (5) Working in small batches —maintaining incremental change discipline; (6) User-centric focus —product strategy clarity despite accelerated velocity; and (7) Quality internal platforms —technical foundations that enable scale. 
+ Research shows these capabilities determine whether individual productivity gains from AI translate to organizational performance improvements. Organizations lacking these foundations see AI gains absorbed by downstream bottlenecks and systemic dysfunction.
+ Why does the DORA Report 2025 emphasize Value Stream Management for AI adoption? 
+ The DORA Report 2025 identifies Value Stream Management (VSM) as critical because it reveals where AI productivity gains evaporate in the development lifecycle. Without end-to-end visibility , teams optimize locally—making code generation faster—while actual constraints shift to review, integration, and deployment stages. The report describes this as "localized pockets of productivity lost to downstream chaos." 
+ VSM provides diagnostic frameworks to identify true constraints in the value stream, enabling organizations to invest AI resources where they create the most impact. Research shows that teams with mature measurement practices successfully translate AI gains from individual developers to team and product performance improvements, while teams lacking visibility see organizational delivery metrics remain flat despite individual productivity increases.
+ Note about Value Stream Management: Industry analysts view developer productivity insights platforms and Software Engineering Intelligence (SEI) as tools and capabilities that are fueling the VSM market, which is focused on improving overall business outcomes. 
+ Since this blog was published in September 2025, Faros has released the AI Engineering Report 2026: The Acceleration Whiplash , drawing on 22,000 developers across more than 4,000 teams. Several findings from that report update the picture presented here, particularly on the question of whether maturity protects organizations from AI's quality downsides. For the most current view of how telemetry data is characterizing AI's engineering impact, the 2026 report is the place to start. Want to speak with an expert?  Contact our team for a consultation and demo of data-driven AI transformation. 
+ {{whiplash}}
+
+ Naomi Lurie
+ Naomi Lurie is Head of Product Marketing at Faros. She has deep roots in the engineering productivity, value stream management, and DevOps space from previous roles at Tasktop and Planview. 
+
+ Connect on linkedin
+
+ Leverage your data to improve the adoption and usage of AI coding tools 
+
+ AI ENGINEERING REPORT 2026
+
+ The Acceleration  Whiplash
+
+ The definitive data on AI's engineering impact. What's working, what's breaking, and what leaders need to do next.
+ Engineering throughput is up
+
+ Bugs, incidents, and rework are rising faster
+
+ Two years of data from 22,000 developers across 4,000 teams
+
+ Explore the report 
+
+ More in AI Industry
+
+ SEE ALL blog posts
+
+ AI Industry
+
+ 12
+ MIN READ
+
+ How to reduce LLM token usage: 5 sources of redundant tokens
+
+ Cut LLM token usage by fixing five sources of redundant spend: prompt cache misses, regenerated answers, re-fetched context, stale context, and retries.
+
+ AI Industry
+
+ 7
+ MIN READ
+
+ How to evaluate coding agents on your own codebase
+
+ Learn how to build a benchmark from your own engineering tasks, compare models and harnesses, and find the setup that fits your stack and standards.
+
+ AI Industry
+
+ 10
+ MIN READ
+
+ Best AI gateways for enterprise software development
+
+ Compare 8 AI gateways for enterprise software teams, including Faros, Kong, and Cloudflare, plus five questions to help you choose one.
+
+ PLATFORM
+
+ Overview Control Plane Desktop Pricing 
+
+ Solutions
+
+ AI ROI AI Spend Visibility AI Coding Cost Allocation Optimal Model Routing AI Coding Spend Governance Build Your Own Bench Developer Productivity 
+
+ Resources
+
+ Blog Route Index Guides Customers Product News Product Documentation 
+
+ Company
+
+ Company Newsroom Contact Careers Partnerships Security 
+
+ © Faros AI 2026
+ Privacy Terms Cookies Do Not Sell or Share My Personal Information 
+
+ 

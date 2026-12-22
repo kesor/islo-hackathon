@@ -1,0 +1,687 @@
+URL: https://leaddev.com/wp-content/uploads/2026/11/FINALL-AI-Code-Review-Report-2026.pdf
+
+The LeadDev
+
+
+
+AI Code Review
+Report 2026
+How 377 engineers and engineering leaders are
+trusting code they didn’t write, and what keeps
+them busy as AI output grows.
+    Introduction                                                                         A note from
+     Your team ships more code than ever, and review capacity hasn’t grown to
+                                                                                         CodeRabbit
+     match the increased volume of agentic code. That gap in code written vs. code
+     reviewed runs through every part of LeadDev’s AI Code Review Report 2026.           As agents take on more implementation tasks, engineering teams are moving
+                                                                                         away from reading the code they are responsible for shipping. They now
+     We surveyed 377 engineers and engineering leaders about how AI has                  need to govern how agents make decisions and verify the resulting changes
+     changed the way their organizations write, review, and ship code. The answers       against business intent, architectural constraints, and company standards.
+     line up with uncomfortable consistency. AI coding tools are everywhere. Pull        Engineering judgment remains central, with responsibility extending to how
+     requests (PRs) have multiplied and grown. The human-review process meant            software behaves, stays secure, and evolves in production.
+     to catch problems before production is buckling under the load.
+                                                                                         CodeRabbit helps engineering organizations scale agentic development with
+     AI coding has changed how we write code, and the rest of the software
+     development lifecycle is starting to change as well. Most teams using AI            confidence that the software they ship serves its intended purpose, meets
+     review tools report better outcomes in terms of code quality, and plenty            their standards, and can be securely maintained as it evolves. CodeRabbit is
+     of organizations are getting real value. The gains are uneven, though.              the governance and control layer for agentic software development, enabling
+     Governance is thin, measurement is patchy, and most organizations can’t yet         teams to trust the code they ship while moving at agentic speed.
+     say whether their investment in AI review is paying off.
+
+     The report is split into five sections: how far AI adoption has gone, what it has
+     done to review workloads, how humans review AI code, how organizations
+     govern it, and what AI review tools are delivering. The conclusion turns
+     the data into practical moves for engineering leaders, drawn from the
+     organizations where review is holding up.
+
+     Michael Hill
+     Managing Editor, LeadDev
+
+
+
+
+2 // The AI Code Review Report 2026 / Editor’s note
+Key findings
+                                                                           26%
+                                                                                 fully understand
+                                                                                 the AI code
+                                                                                 they review
+
+
+                    45%                              say review capacity
+                                                     is the biggest drag
+                                                     on delivery
+                                                                           68%   don’t always know
+                                                                                 which changes need
+                                                                                 deeper scrutiny
+                    Half see 25%+ more
+                    PRs per developer;
+                    67% say PRs got bigger                                 47%   of developers rely
+                                                                                 on AI coding agents
+                                                                                 to review their work
+
+
+
+
+                    38%                              say reviews
+                                                     got slower
+                                                                           43%   say it’s too early
+                                                                                 to tell ROI
+
+
+3 // The AI Code Review Report 2026 / Key findings
+AI coding tools are
+now standard issue
+                                                                                                                                                                                       Which AI coding agents
+                                                                                                             Which of the following best                                               or assistants does your
+                                                                                                             describes the stage of your                                               organization currently use?
+         The AI adoption debate is over: 95% of                                                              engineering organization’s adoption
+         engineering organizations we surveyed                                                               of AI-powered developer tools?
+         have already adopted AI-powered                                                                                                                           Claude Code                                                 84%
+         developer tools, including 24% where
+         every team uses them for all of the use                                                                                                                 GitHub Copilot                                     50%
+                                                                                   Adopted by all teams                      24%
+         cases. Just 14% have only selectively                                         for all use cases
+                                                                                                                                                                 OpenAI Codex                                 40%
+         adopted these tools for a few use cases,
+         while 4% are still running pilots.                                                                                                                               Cursor                        31%
+                                                                                Widely adopted by many
+                                                                               teams for many use cases                                  58%
+         Claude Code leads by a wide margin                                                                                                               An internally built tool                17%
+         with 84% of organizations using it as
+                                                                                                                                                          Gemini Code Assist /
+         a coding agent or assistant. GitHub                                                                                                                Jules / Antigravity
+                                                                                                                                                                                                 14%
+                                                                                    Selectively adopted
+         Copilot (50%), OpenAI Codex (40%),                                          for a few use cases               14%
+         and Cursor (31%) are other tools that                                                                                                              JetBrains AI / Junie            7%
+         have attained significant user bases.
+                                                                                      Proof-of-concept:                                                                    Devin           5%
+         Only 17% use an internally built AI coding
+                                                                                experimenting with tools          4%
+         tool or assistant, and 14% use Google’s                                      and pilot projects                                                             GitLab Duo            3%
+         Gemini Code Assist, Jules, or Antigravity.
+         Smaller shares use JetBrains AI or Junie                                                                                                                  Amazon Q /              2%
+                                                                                    Not currently using                                                         CodeWhisperer
+         (7%), Devin (5%), GitLab Duo (3%), and                                                              0%
+                                                                                    AI tools and models
+         Amazon Q (2%).                                                                                                                                                    Other                10%
+
+
+                                                                                                           % 0         20          40   60     80   100                              % 0         20      40          60   80         100
+
+
+
+
+5 // The AI Code Review Report 2026 / AI coding tools are now standard issue
+         Add those numbers up and the                             • Codex users are more likely to rely
+         average organization runs around two                       on the AI agent to review its own                               Has the scope of who can write
+         and a half AI coding tools at once. That                   work (59% vs. 47%).                                             code, in terms of both people and
+         matters for review, as each tool has its                                                                                   automated systems, expanded at your
+         own habits, failure modes, and ideas                     The population writing code is                                    organization in the last 12 months?
+         about sensible PRs. Your reviewers                       changing too, with 75% saying that
+         have to absorb all of them.                              the range of people and systems that
+                                                                  write code at their organization has
+         The tool choice also shows up in                         expanded in the past 12 months; 25%        Yes, significantly                   25%
+         how teams experience review:                             say it has expanded significantly. Wider
+                                                                  authorship means more code from
+         • Cursor users are more likely                           contributors with less history in your
+           than average to call code review                       codebase, and all of it ends up in the
+           capacity their biggest bottleneck                      same review queue.                          Yes, somewhat                                  50%
+           (56% vs. 45%).
+
+
+                                                                                                                   No change                      23%
+
+
+
+         What does this mean?
+                                                                                                                  Don’t know            2%
+         With AI adoption close to universal, the release
+         bottleneck has shifted to review. Your review
+         process now has to handle more code, from more
+         authors, shaped by more tools than it was built for.                                                                     % 0        20         40    60   80   100
+
+
+
+
+6 // The AI Code Review Report 2026 / AI coding tools are now standard issue
+Review has become the
+bottleneck in delivery
+                                                                                                                                   Where is the biggest bottleneck in your
+         If you want one number to show your leadership                                                                            delivery process since AI adoption?
+         team, use this one: 45% of respondents say code
+         review capacity has become the biggest bottleneck
+         in their software delivery process since AI adoption.                                         Code review capacity                                        45%
+         Unclear requirements came second at 19%,
+         then QA and testing (17%), CI and build pipelines
+         (7%), deployment processes (4%), and security                               Unclear requirements before work begins                      19%
+         or compliance approval (3%). Only 3% report no
+         significant bottleneck at all.                                                                          QA / testing                    17%
+
+         Half of respondents say the average number of
+         PRs per developer has risen by at least 25% since                                                 CI / build pipeline              7%
+         adopting AI coding tools, while 27% report an
+         increase of 50% or more and one in ten has seen it                                    Deployment / release process            4%
+         at least double.
+
+         They’re also getting bigger: 67% say the typical PR                                 Security or compliance approval           3%
+         has grown in lines of code, and 32% say it has grown
+         significantly. Just 5% say PRs have shrunk.                                                                   Other           3%
+
+         Review time has followed a similar pattern, with
+         40% of respondents stating the time a typical                                             No significant bottlenecks          3%
+         developer spends reviewing PRs is up at least 25%
+         (19% say it is up 50% or more).
+                                                                                                                                 % 0        10   20     30    40     50
+
+
+
+
+8 // The AI Code Review Report 2026 / Review has become the bottleneck in delivery
+                                                                                                       Compared with before your                                             Compared with before your
+                                                                                                       organization adopted AI coding                                        organization adopted AI coding
+                                                                                                       tools, how has the average                                            tools, how has the amount of
+                                                                                                       number of pull requests opened                                        time a typical developer spends
+                                                                                                       per developer changed?                                                reviewing pull requests changed?
+
+
+                                                                                     Decreased by                                                          Decreased by
+                                                                                                           2%                                                                     6%
+                                                                                      25% or more                                                           25% or more
+
+                                                                                     Decreased by                                                          Decreased by
+                                                                                                           1%                                                                    5%
+                                                                                          10-24%                                                                10-24%
+
+                                                                                       Changed by               4%                                           Changed by            8%
+         As more code arrives in larger chunks, reviewers                            less than 10%                                                         less than 10%
+         spend more time on it, and the cycle slows down.
+         More than a third (38%) say review cycles have                              Increased by                                    21%                   Increased by                       19%
+                                                                                          10-24%                                                                10-24%
+         gotten slower since AI adoption, against 25% who
+         say they’ve gotten faster.
+                                                                                     Increased by                                                          Increased by
+                                                                                                                                      23%                                                      21%
+                                                                                          25-49%                                                                25-49%
+
+                                                                                     Increased by                                                          Increased by
+                                                                                                                                17%                                                     14%
+                                                                                          50-99%                                                                50-99%
+
+                                                                                      Increased by                                                          Increased by
+                                                                                                                          10%                                                    5%
+                                                                                     100% or more                                                          100% or more
+
+                                                                                      Don’t know /                                                          Don’t know /
+                                                                                                                                      22%                                                       23%
+                                                                                     not measured                                                          not measured
+
+
+
+                                                                                                     % 0             10         20          30   40   50                   % 0    10      20         30   40    50
+
+
+
+
+9 // The AI Code Review Report 2026 / Review has become the bottleneck in delivery
+         The numbers                                                    • Among teams whose PRs grew                               to see fewer escaped defects in                 biggest bottleneck (26% vs. 17%). Speed
+         move together:                                                   significantly larger, 55% say review cycles              AI-assisted code (31% vs. 19%). The             up one step in the SDLC and the queue
+                                                                          slowed, compared with 38% overall.                       group is small, at around 57 respondents,       moves to the next one. Fixing code review
+         • Where every team uses AI for all use                                                                                    but one explanation fits: people at             alone won’t fix software delivery.
+           cases, 46% report a 50%+ jump in PRs                         • Teams with slower cycles are                             smaller companies tend to share more
+           per developer, compared with 27% overall.                      more likely to name review capacity as                   context, which makes extra volume               Finally, 22% of teams don’t know how PR
+                                                                          their biggest bottleneck (56% vs. 45%).                  easier to absorb.                               volume has changed, and 23% don’t know
+         • Organizations with a 50%+ jump in                                                                                                                                       how review time has changed. Close to
+           PRs are more than twice as likely to say                        Companies with fewer than 50 employees                 One more detail is worth a pause. Teams          a quarter of organizations are making
+           review time has risen by 50% or more                            are more likely to report a 50%+ rise in               whose reviews got faster are more likely         decisions about AI-driven workloads without
+           (41% vs. 19%).                                                  PRs (45% vs. 27%), and also more likely                to say QA and testing is now their               the numbers in front of them.
+
+
+
+
+                                                                                                                    How has the typical size
+        What does this mean?                                                                                        (lines of code) of a pull request                                              Are code review cycle times faster
+                                                                                                                    changed since AI adoption?                                                     or slower since AI adoption?
+        The extra output from AI coding tools
+        is piling up in review, which means the
+        productivity gain your leadership team                                            Significantly smaller         2%                                               Significantly slower                 9%
+        expects depends on review capacity you
+        may not have planned for. Start tracking                                           Somewhat smaller             3%                                                Somewhat slower                                   29%
+        PR volume and review time so you can
+        show them where the work is stuck.                                                    About the same                          16%                                      About the same                              26%
+
+                                                                                             Somewhat larger                                         35%                   Somewhat faster                           17%
+
+                                                                                           Significantly larger                                     32%                   Significantly faster           8%
+                                                                                                                                                                                 Don’t know /
+                                                                                                   Don’t know                      12%                                          not measured                   11%
+
+
+                                                                                                                  % 0        10          20    30         40    50                               % 0     10          20    30     40   50
+
+
+
+
+10 // The AI Code Review Report 2026 / Review has become the bottleneck in delivery
+Humans review AI code
+without enough context
+        Human review hasn’t gone away, with 82%
+        of respondents saying developers manually                                                                   Which approaches does your
+        review most or all AI-generated code before                                                                 organization use to review
+        it’s merged or deployed. Most teams also                                                                    AI-generated code before it is
+        use other checks. Asked which ones, and                                                                     merged or deployed?
+        able to pick more than one, 59% name
+        traditional static-analysis or security tools,
+        47% rely on AI coding agents to review                                                    We manually
+        their own work, 37% use internally developed                                         review most or all                                              82%                                         When you personally review a
+                                                                                            AI-generated code
+        review tools, and 18% use a specialized third-                                                                                                                                                   pull request you know was
+        party AI code-review tool. Only 4% don’t                                             We use traditional                                                                                          AI-generated, how confident are
+                                                                                             static-analysis or                                   59%                                                    you that you fully understand
+        consistently review any AI-generated code.                                               security tools
+                                                                                                                                                                                                         what the code is doing?
+        That 47% stat deserves a second look,                                                    We rely on the
+        because nearly half of teams ask an AI agent                                  AI coding agent to review                            47%
+                                                                                                  its own work
+        to check the code it just wrote. Self-review                                                                                                                         Very confident, I read
+        catches obvious slips, but it’s a bit like                                     We use tools developed                                                       and understand it as thoroughly                    26%
+                                                                                           internally to review                      37%                                   as human-written code
+        proofreading your own essay straight after                                         AI-generated code
+        writing it. The blind spots that produced the
+                                                                                                                                                                              Somewhat confident,
+        error are the same ones doing the checking.                                       We use a specialized                                                              I understand the intent                            58%
+                                                                                                   third-party                18%                                               but not every detail
+                                                                                           AI code-review tool
+        When respondents personally review a PR they
+        know was AI-generated, only 26% are very                                                                                                                                Not very confident,
+                                                                                                                                                                         I’m mostly checking that it          11%
+        confident they understand it as thoroughly                                                 Don’t know           2%                                                   runs and passes tests
+        as human-written code. More than half (58%)
+        understand the intent but not every detail, while                                          We do not                                                                       Not applicable /
+        11% admit they’re mostly checking that it runs                                     consistently review          4%                                                                                   6%
+                                                                                                                                                                                        don’t know
+                                                                                           AI-generated code
+        and passes its tests.
+
+                                                                                                                  % 0        20     40       60         80         100                                 % 0        20     40   60     80    100
+
+
+
+
+12 // The AI Code Review Report 2026 / Humans review AI code without enough context
+                                                                                                                          When reviewing AI-generated code,
+                                                                                                                          do reviewers typically have enough
+                                                                                                                          context to understand its architectural
+        Put plainly, roughly seven in ten          verifies AI review findings (64% vs. 41%).                             impact, dependencies, and potential
+        reviewers check code they don’t            Expertise breeds skepticism, which is
+                                                                                                                          blast radius?
+        fully understand.                          exactly what you want in a reviewer.
+                                                   The sharper problem relates to triaging,
+        This doesn’t reflect their skill level but with 68% of those polled saying
+        their workload; the sheer volume of        reviewers don’t consistently know
+        code drives down time available to         which changes are routine and which              Yes, consistently               18%
+        address each PR.                           need deeper scrutiny before opening
+                                                   a PR. Only 25% flag or triage every
+        The healthy counterweight is that, when change appropriately, while 44% flag
+        an AI code review tool flags an issue      only high-risk work such as security-        Sometimes, depends
+                                                                                                                                                    69%
+                                                                                                      on the change
+        or approves a change, 74% always or        sensitive, customer-facing,
+        usually have a human independently         or infrastructure-related changes, and
+        verify the finding before acting on it     24% flag nothing at all.
+        (41% always, 33% usually). Only 4%
+        rarely or never check.                     Context is just as thin with only 18%             Rarely or never           8%
+                                                   of respondents stating that
+        The reviewers who understand AI            reviewers regularly have enough
+        code best are also the most careful:       information to understand an
+        those who are very confident in their      AI-generated change’s architectural                   Don’t know           4%
+        understanding are far more likely to       impact, dependencies, and blast radius.
+        work at an organization that always
+
+                                                                                                                        % 0        20     40   60    80     100
+
+
+
+
+13 // The AI Code Review Report 2026 / Humans review AI code without enough context
+                                                                                                                                          How does the maintainability of AI-generated code
+                                                                                                                                          compare to human-written code, in your experience?
+        This is where the data offers one of                   The quieter risk sits with junior
+        its clearest lessons. Organizations                    engineers. Code review has long been
+        whose reviewers consistently have                      one of the main ways juniors learn from             Noticeably harder                           16%
+        enough context are far more likely to                  senior colleagues, and AI-assisted
+        report faster review cycles (40% vs.                   review is eating into that. Many                    Somewhat harder                                                      40%
+        25%). Context makes review safer                       respondents (36%) don’t know how
+                                                                                                                     About the same                                       25%
+        and quicker because reviewers stop                     much impact it has had on the amount
+        burning time reconstructing what a                     of substantive feedback juniors receive.            Somewhat easier                 8%
+        change is meant to do.                                 Among respondents with an opinion,
+                                                               42% say it has decreased and 26%                    Noticeably easier          3%
+        The costs of partial understanding                     say it has increased.
+                                                                                                                         Don’t know                     9%
+        show up later: 56% believe
+        AI-generated code is harder to                         If senior reviewers are stretched thin
+        maintain than human-written code,                      and AI handles the first pass, the                                       % 0        10              20         30   40         50
+        including 16% who say it is noticeably                 feedback that used to shape a junior
+        harder. A quarter (25%) see no                         engineer’s judgment is the first thing
+        difference and only 11% say AI code is                 to go. Your senior engineers of 2030                                       Has AI-assisted code review changed the amount of
+        easier to maintain. Code that nobody                   are learning their craft right now, and                                    substantive feedback junior engineers receive from
+        fully understood at review time is code                the data suggests many of them                                             senior colleagues during review?
+        that somebody will struggle with at 2                  are getting less coaching than their
+        am during an incident.                                 predecessors did.
+                                                                                                                  Significantly more          4%
+                                                                                                               substantive feedback
+                                                                                                                    Somewhat more                            13%
+
+                                                                                                                     About the same                                     21%
+        What does this mean?
+                                                                                                                     Somewhat less                             17%
+        Most reviewers are approving AI-generated code that they only partly understand,                           Significantly less                   10%
+        which slows maintenance and reduces the amount of coaching your junior                                 substantive feedback
+        engineers get. Giving reviewers clear triage guidance and context on each                         Don’t know / not applicable                                              36%
+        change’s blast radius makes reviews faster and safer.
+
+                                                                                                                                        % 0        10              20         30   40         50
+
+
+14 // The AI Code Review Report 2026 / Humans review AI code without enough context
+Governance hasn’t
+caught up with adoption
+                                                                                                                               Does your organization have consistent
+                                                                                                                               standards for reviewing AI-generated code
+                                                                                                                               across teams and projects?
+
+
+
+                                                                                                  Yes, clearly defined and
+                                                                                                     consistently applied                    14%
+
+
+
+
+        AI coding went from experiment to default in
+        a remarkably short time, but the rules around                                       Somewhat, guidelines exist but
+                                                                                                                                                              42%
+        validating its output did not keep pace. Only 14%                                      application is inconsistent
+        of organizations have clearly defined, consistently
+        applied standards for reviewing AI-generated code
+        across teams and projects, 42% have guidelines
+        that are applied inconsistently, and another 42% let
+        each team decide its own approach.                                         No, each team decides its own approach                                     42%
+
+
+
+
+                                                                                                               Don’t know          1%
+
+
+
+
+                                                                                                                             % 0        10     20   30   40         50
+
+
+
+
+16 // The AI Code Review Report 2026 / Governance hasn’t caught up with adoption
+        Autonomy helps your team in most areas, except                                                                         If an AI agent writes code, another AI
+        when it lets code reach production that hardly                                                                         agent reviews it, and an automated system
+        anyone has read. When every team sets its own bar,                                                                     merges it, who is ultimately accountable for
+        the weakest bar becomes the organization’s real                                                                        that change at your organization?
+        standard, and you only find out where it sits after
+        something breaks.
+
+        The survey put a pointed scenario to respondents:                                         The person who initiated
+                                                                                                  or requested the change                                         48%
+        an AI agent writes the code, another AI agent
+        reviews it, and an automated system merges it.
+        Who is ultimately accountable for how that change
+        behaves in production?                                                                        The team / tech lead                  16%
+
+
+        Almost half (48%) say it’s the person who
+        initiated or requested the change, 16% point                                      The person who approved the PR                   14%
+        to the team or tech lead, 14% to the person who
+        approved the PR, and 8% say accountability is
+        shared across people or teams.
+                                                                                   Shared across multiple persons or teams            8%
+        Putting responsibility on the requester is a
+        defensible option, and it is also a shift. In a
+        traditional review process, the approver shares
+        ownership of what ships. In this fully automated                                                       Don’t know             8%
+        scenario, only 14% would hold the PR approver
+        accountable, which raises a fair question about
+        what approval will mean as more of your pipeline                                                            Other           6%
+        runs without people. If approval doesn’t carry
+        accountability, decide now what it does carry.
+
+                                                                                                                             % 0     10      20    30     40     50
+
+
+
+
+17 // The AI Code Review Report 2026 / Governance hasn’t caught up with adoption
+                                                                                                                                  How often can your organization reliably
+        Over half of respondents (56%) say they can                                                                               trace every AI-assisted code change back
+        always trace every AI-assisted code change                                                                                to a specific human owner who approved it?
+        back to a specific human owner who approved
+        it. Meanwhile, 25% can do so in most cases, 9%
+                                                                                                                     Always                                   56%
+        only for some types of change, and 2% never. For
+        regulated industries, and for anyone who has sat                                                      In most cases                      25%
+        through a serious postmortem, “most cases” is not
+        a comfortable answer.                                                              Only for some types of changes                  9%
+
+                                                                                                                      Never           2%
+        Organizations that flag or triage all changes before
+        review are far more likely to have the ability to                                                        Don’t know                9%
+        always trace changes to an approver (75% vs.
+        56%). The same habit that tells reviewers where to                                                                      % 0         20         40     60    80    100
+        look also leaves a clean ownership trail behind it.
+        One process change, two problems addressed.
+
+                                                                                                                                  Do your reviewers know, before opening
+                                                                                                                                  a pull request, which changes are routine
+                                                                                                                                  versus which require deeper scrutiny?
+
+        What does this mean?                                                                    Yes, all changes are flagged                                25%
+                                                                                                   or triaged appropriately
+        Most teams set their own review standards for
+                                                                                          Sometimes, only high-risk changes
+        AI-generated code, so your weakest team’s                                  (e.g. security-sensitive, customer-facing,                                            44%
+        quality bar becomes the company standard, and                                             infrastructure) are flagged
+        ownership blurs when things break. Triaging
+        every change before review shows reviewers                                                                       No                                 24%
+        where to focus their attention to avoid costly
+        mistakes later on, and which changes are low-risk                                                        Don’t know                 7%
+        enough to be merged without significant oversight.
+
+                                                                                                                                % 0         10         20     30    40     50
+
+
+
+
+18 // The AI Code Review Report 2026 / Governance hasn’t caught up with adoption
+AI review tools help
+without proving ROI
+                                                                                                                         Where your organization uses
+         Only 18% of organizations use a specialized                                                                     AI code-review tools, what improvements
+         third-party AI code review tool, so the market is still                                                         have you observed?
+         young. CodeRabbit leads with 39%, almost four
+         times the share of Git AutoReview or Greptile (10%
+         each). Qodo (7%) and Graphite (6%) follow.
+                                                                                          Improved defect detection                                                  48%
+
+         Another 36% named a tool not on the list, and
+         GitHub Copilot and Cursor Bugbot made up 43% of                                    Broader review coverage                                              45%
+         those write-ins. CodeRabbit users were also more
+         likely to track review productivity with data (75% vs.
+         44%), though that comes from just 24 respondents.                                            Faster reviews                                           41%
+
+         The rest of this section covers a wider group: the
+         88% of organizations that have started to use                                   Reduced reviewer workload                                  28%
+         AI-assisted review, including coding agents that
+         check their own work and internally built tools.
+         Among them, 60% say AI-assisted review produces                          Greater confidence in shipped code                                27%
+         better outcomes than review without AI, including
+         47% who say somewhat better and 13% who say
+         significantly better. That’s a solid result, as only                           Fewer review cycles / rounds                          19%
+         9% say outcomes got worse.
+
+         The majority (88%) of tool users report at least                                                     Other          3%
+         one improvement. The most common are better
+         defect detection (48%), broader review coverage
+                                                                                         No noticeable improvement                     12%
+         (45%), and faster reviews (41%). Reduced reviewer
+         workload trails well behind, at 28% of respondents.
+
+                                                                                                                       % 0        10         20     30    40         50
+
+
+
+
+20 // The AI Code Review Report 2026 / AI review tools help without proving ROI
+         That last number is important,                            defects in AI-assisted code have
+         because many teams adopted AI                             decreased since AI adoption,
+         review hoping it would take pressure                      while 22% say they’ve increased.
+         off overloaded reviewers. For most,                       Meanwhile, 42% see no change and
+         it has made review better without                         19% don’t know.                                                                 Weighing the time saved against the cost
+         making it smaller. The exception is                                                                                                       of AI code-review tools (e.g. licensing, token
+         organizations where every team uses                       Excluding those who couldn’t                                                    usage, false-positive triage), how would you
+         AI for all use cases: 45% of them report                  answer, 51% say the defect rate is not                                          characterize the return so far?
+         reduced reviewer workload, compared                       significantly different. Respondents
+         with 28% overall. Deep, consistent                        who did see fewer escaped defects
+         adoption is where AI review starts to                     are far more likely to cite greater
+         save real time.                                           confidence in shipped code as a                           Clearly worth it                                       42%
+                                                                   benefit (46% vs. 27%).
+         Respondents were blunt about the
+         downsides, with 70% worrying                              Weighing time saved against licensing,
+         about false positives and noisy                           token usage, and the effort of triaging
+         feedback and 67% finding it hard to                       false positives, 42% say AI code                      Not clearly worth it                  15%
+         trust AI judgment on complex changes.                     review has clearly been worth it and
+         Over half (54%) fear over-reliance on                     15% say it has not. Slightly more (43%)
+         automation, 44% cite cost, and 23%                        say it’s too early to tell or don’t know,
+         point to a lack of transparency in how                    though that group includes the 12% of
+         issues are flagged. Only 3% have no                       respondents who don’t use AI review         Too early to tell or don’t know                                      43%
+         significant concerns.                                     tools at all. Those who see clear value
+                                                                   are more likely to report fewer escaped
+         Noise is a real cost. Every false positive                defects (30% vs. 19%), which suggests
+         is a small tax on reviewer attention, and                 quality, rather than speed, is what                                           % 0     10      20     30     40         50
+
+         attention is a resource that is already in                convinces people.
+         short supply.
+
+         AI hasn’t changed defect rates much
+         in either direction: 19% say escaped
+
+
+
+21 // The AI Code Review Report 2026 / AI review tools help without proving ROI
+                                                                                                                                                 Which of the following does your
+         The ROI split makes more sense once                       12% track reviewer workload, even                                             organization currently track related
+         you see how little most organizations                     though 45% say review capacity is                                             to code review?
+         measure: 49% track fewer than three                       their biggest bottleneck. Most teams
+         code review metrics and 24% track                         are watching the cost meter and
+         none at all.                                              the speedometer while the engine
+                                                                                                                    Review time / cycle time                                                    48%
+                                                                   overheats.
+         Throughput gets the most attention
+                                                                                                                        Pull request volume                                                     47%
+         with 48% tracking review or cycle time,                   When it comes to proving productivity
+         47% tracking PR volume, 18% tracking                      gains from AI-assisted review, 12%
+         review rounds per PR, and 62%                             of respondents rely only on actual                          Token usage                                           30%
+         tracking at least one of these. Quality                   measured data, 32% use a mix of              Change-failure rate and pull
+         and people metrics lag far behind: 25%                    data and perception, 26% rely mostly                                                                    25%
+                                                                                                                   request reversion rates
+         track change-failure and PR reversion                     on perception or anecdote, and 18%
+         rates, 24% security findings, 22%                         haven’t made any claims either way. If                  Security findings                               24%
+         escaped defects, 14% rework rate, and                     asked to justify AI review spend next
+                                                                                                                           Escaped defects
+         12% defects found before merge.                           budget cycle, most teams would be                    (found after merge)                               22%
+                                                                   doing it on gut feel.
+                                                                                                            Number of review cycles/rounds
+         More organizations track token usage                                                                              per pull request
+                                                                                                                                                                     18%
+         (30%) than escaped defects, and just
+                                                                                                                               Rework rate                      14%
+
+                                                                                                               Defects found before merge                      12%
+
+                                                                                                                         Reviewer workload                     12%
+
+         What does this mean?                                                                                                         Other          2%
+         Close to half of teams can’t say yet whether AI review pays off. That gap won’t
+         close by itself. Teams that decide now what “worth it” means will have an answer                        We don’t track any of these                               24%
+         when the budget question comes.
+                                                                                                                                               % 0        10         20         30         40   50
+
+
+
+
+22 // The AI Code Review Report 2026 / AI review tools help without proving ROI
+Conclusion   AI has changed where the hard work in software delivery sits.
+             Writing code is cheap and fast. Understanding it, validating it,
+             and maintaining it are not.
+                                                                                   Keep PRs small.
+                                                                                   When PRs grow significantly larger, 55% see review slow
+                                                                                   down, against 38% overall. Plan ahead, break down large
+                                                                                   tasks into smaller chunks, and commit often.
+             The organizations in this survey that are coping best haven’t
+             found a magic tool. Instead, they’ve just changed how review        • Write your team’s standards, and update often.
+             works around the tools they already have.                             Only 14% apply consistent review standards, and
+                                                                                   accountability defaults to the requester for 48%. Decide
+                                                                                   what approval means at your organization and write it
+             Here are six ways to put these findings                               down before an incident decides it for you.
+             into practice:
+                                                                                 • Measure quality and people, too.
+              • Plan for review capacity.                                          Throughput is tracked widely, but only 22% track
+                With 45% naming review as their biggest bottleneck,                escaped defects and 12% track reviewer workload. Add
+                review time belongs in sprint planning and headcount               both, and watch the feedback junior engineers receive,
+                conversations, alongside build time and on-call load.              since 42% of those with a view say it has dropped.
+
+              • Triage before anyone looks at a PR.                             These patterns are correlations, so treat them as strong
+                Only 25% appropriately flag or triage every change.             signals rather than proof. Still, they line up with what most
+                Those that do are far more likely to be able to always          experienced engineering leaders already know. Review
+                trace a change to its approver (75% vs. 56%), allowing          works when people know what they’re looking at, why it
+                reviewers to focus their attention where it counts.             changed, and who owns it.
+
+              • Hand reviewers the context.                                     AI will keep producing code faster. Your job is to make sure
+                Teams whose reviewers consistently understand                   your organization can still understand, validate, and maintain
+                impact, dependencies, and blast radius are more                 what ships. Teams that build this capacity now will have the
+                likely to see faster review cycles (40% vs. 25%). Link          data to show that their AI investment is paying off.
+                changes to their intent, the tickets behind them and
+                the systems they touch.
+Methodology
+The survey was conducted between 29 September and 17 October 2026. The analysis is based
+on 377 respondents, of whom 325 completed the entire survey. Margin of error: +/- 5% at a 95%
+confidence level. Due to rounding, some graphs may not add up to 100%.
+
+
+                                                                       3% Other
+                                              7% CTO or equivalent
+
+
+
+                    10%                                                                                                                  8%
+                    Other                                                                                                                1-19
+                                                                                                                         18%                     7%
+                                                                                                                       5,000+                   20-49
+                                                             12%                                 29%
+                                                                                              Manager of
+                                                           Tech lead                          engineers
+
+
+                                                                                                                                 Number of
+        36%
+                       Location   54%                                             Role                           16%            employees at
+                                  Europe                    13%                                              1,000-4,999        organization
+    North America                                        Software                                                                                   31%
+                                                         engineer                                                                                  50-249
+
+
+                                                                                              20%
+                                                                                         Senior individual
+                                                                        15%                contributor                       20%
+                                                                      Manager                                              250-999
+                                                                    of managers
+

@@ -1,0 +1,168 @@
+# Every Hebrew quotation used in research/reversim/README.md, with the file it must
+# appear in. Columns: source file, quotation. Whitespace is collapsed before the
+# check, so a quotation may wrap across lines here. A quotation joined with "…" in
+# the note is listed as one row per contiguous piece.
+#
+#   python3 research/reversim/verify-quotes.py
+#
+# A row that fails means the note quotes something the saved source does not contain.
+# Machine transcripts keep fillers and mishearings ("agentic ID", "10 10 הרות",
+# "והסיטי"); the rows below carry the transcript's wording, not a cleaned-up one.
+
+# Lusha, episode 522
+podcast/522_0000_2000.txt	ראינו שאפשר להאיץ משמעותית משימות של מפתח בודד
+podcast/522_0000_2000.txt	אבל ההאצה הזאת לא מתורגמת באותו יחס לכלל הארגון. וחלק מצווארי הבקבוק נמצאים בעצם בצמתים עליהם אחראים האנשים. צוואר הבקבוק ממש הפך מפיתוח של קוד
+podcast/522_0000_2000.txt	הפך להיות באנשים עצמם. בהבנת הדרישות, בתכנון, בבדיקת ההשפעה של שינוי, ובהמתנה ל-Code review
+podcast/522_0000_2000.txt	מעל 960 Repositories
+podcast/522_2000_4100.txt	אף אחד לא קורא את מה שהוא כותב
+podcast/522_2000_4100.txt	אולי בסוף רואים את ה-Code Review, אבל גם זה לא תמיד
+
+# Carburetor 39, episode 502
+podcast/502_1500_3320.txt	גם אם אתה מעלה את הפרודוקטיביות, זאת אומרת, לצורך העניין מוריד אפילו את זמן שלוקח לכתוב קוד לאפס, הזמן שלוקח בסוף להוציא מוצר לשוק
+podcast/502_1500_3320.txt	כולל בתוכו הרבה מאוד מרכיבים שהם כמעט הם יושפעו, אבל יחסית מעט
+podcast/502_1500_3320.txt	אתה צריך למצוא אותו והוא זמין, זה יכול לקחת יום, זה יכול לקחת שעה, זה יכול לקחת שבוע לפעמים
+podcast/502_1500_3320.txt	אני חזק כמו החוליה הכי חלשה
+
+# AI-HR, episode 497
+podcast/497_1500_2640.txt	צוואר בקבוק שהיה לך בפיתוח פתאום משתחרר
+podcast/497_1500_2640.txt	לאן הוא משתחרר? לקצוות שלו
+podcast/497_1500_2640.txt	בקצוות נמצא ה-product שהיה אחראי להביא דרישות
+podcast/497_1500_2640.txt	שיש לו אבטלה סמויה
+podcast/497_1500_2640.txt	ומהצד השני של ה
+podcast/497_1500_2640.txt	יש את ה-go to market
+podcast/497_1500_2640.txt	אני הפסקתי לגייס ג'וניורים
+
+# Final Class 19, episode 142
+podcast/142_3820_10000.txt	אצלנו למשל, יש מישהו שהוא עושה code review לרוב
+podcast/142_3820_10000.txt	הוא עושה code review לכמעט לכולם, וזה לוקח לו לפעמים 50% מהזמן
+podcast/142_3820_10000.txt	ההתייחסות ל-review היא יותר כמו auditing של הקוד ופחות כ
+
+# Tech Debt with Gidon from Redis, episode 457
+podcast/457_2000_3640.txt	רק ההוא מכיר את ה
+podcast/457_2000_3640.txt	אם למפתחים לוקח חצי שנה כדי להתחיל להיות פרודוקטיביים
+
+# Developer productivity tools with Daniel from Acumen, episode 407
+podcast/407_0000_1500.txt	על הסיניורים בדיוק את ה
+
+# Architect WTF, episode 484
+podcast/484_0000_1500.txt	בשלושה עותקים
+podcast/484_0000_1500.txt	היה לי סוג של carte blanche
+podcast/484_0000_1500.txt	הרבה מאוד דברים עוברים דרכי
+
+# Measuring Developers with Boaz Katz from Bizzabo, episode 374
+podcast/374_1500_3500.txt	הרעיון היה לגשת לזה ממקום של כמה זמן לוקח לעשות code review על pull request
+podcast/374_1500_3500.txt	גילינו שאמרנו, אוקיי, שעה code review זה משהו שהוא סביר
+podcast/374_1500_3500.txt	וראינו שאנחנו משחקים סביב ה-300 שורות קוד במקרה שלנו ל-pull request שלוקח שעה code review
+podcast/374_1500_3500.txt	אחד המדדים שהוספנו בזמנו בשביל למדוד יעילות של efficiency, זה היה ה-average pull request per מפתח
+podcast/374_1500_3500.txt	to game את הדבר הזה
+podcast/374_1500_3500.txt	גודל pull requests, זמן מ-merge ל-code review
+podcast/374_1500_3500.txt	כמה cooks in the kitchen שעושים code reviews
+
+# Carburetor 41, episode 516
+podcast/516_0640_3640.txt	בעצם בקוד שמיוצר על ידי Agent-ים, הוא שתמיד נראה טוב. הוא לא תמיד נכון. הוא הרבה פעמים גם לא נכון. אבל הוא תמיד, תמיד ייראה טוב
+podcast/516_0640_3640.txt	זה מאוד מטעה
+podcast/516_0640_3640.txt	אני לוקח את ה-intent
+podcast/516_0640_3640.txt	אני את הקוד שלי לא קורא
+podcast/516_0640_3640.txt	אני בטח שלא הולך לקרוא קוד של אחרים
+
+# The Agentic Awakening, episode 519
+podcast/519_1500_3320.txt	יש לו Context מצומצם של הפרויקט
+podcast/519_1500_3320.txt	הוא יכול להחליט שהוא שם אותו על איזה Mongo Database
+podcast/519_1500_3320.txt	אם הם בכלל קוראים מה שהוא ממליץ
+podcast/519_1500_3320.txt	איך נגדל את הסיניורים של מחר
+podcast/519_1500_3320.txt	הם כבר לא יודעים לקרוא מפה
+podcast/519_1500_3320.txt	אני אשאר עם הכי Domain Experts שלי
+podcast/519_1500_3320.txt	The return of the Junior
+podcast/519_1500_3320.txt	הוא פרסם בצורה פתוחה בכל הארגון את הסטטיסטיקות של היעילות של האנשים
+podcast/519_1500_3320.txt	ש-90% מהקוד כתוב על ידי AI
+podcast/519_1500_3320.txt	זה לא אומר כלום
+podcast/519_1500_3320.txt	ולהצליב עליהם גם משקל של מורכבות
+
+# Bumpers 90, episode 509
+podcast/509_3000_4320.txt	Party of One for Code Review
+podcast/509_3000_4320.txt	קצב הקריאה, אולי פעם הוא לא היה bottleneck, היום הוא כבר bottleneck
+podcast/509_3000_4320.txt	אני בסוף שולח את הקוד הזה ל-review של מישהו אחר, ועכשיו אני bottlenecked על ידו בזמן שאני בינתיים ממשיך לעבוד על פיצ'רים נוספים
+podcast/509_3000_4320.txt	אני כבר לא קורא את הקוד שלי
+podcast/509_3000_4320.txt	אין איזה שהוא אה גורם מגביל אנושי, טבעי לכמות הטעויות שאתה יכול לעשות
+
+# Carburetor 42, episode 518
+podcast/518_2500_4320.txt	אני יכול לבחור שלא להסתכל עליו, בסדר, אבל אני עדיין ה-gatekeeper
+podcast/518_2500_4320.txt	אם לא תפתח היום את הג'וניורים, לא יהיו לך מחר סיניורים
+
+# Bumpers 89, episode 505
+podcast/505_3820_5320.txt	קודם כל אל תכתוב קוד, תעשה הכל ב-vibe code
+podcast/505_3820_5320.txt	אם אתה לא נגעת בקוד, אז מה הבעיה שאתה תעשה עליו review
+podcast/505_3820_5320.txt	ה-interfaces, ה-APIs
+podcast/505_3820_5320.txt	ובפנים, מבחינתי זה black box
+podcast/505_3820_5320.txt	אנחנו מזמן עברנו לגישה של ה-Ship / Show / Ask
+podcast/505_3820_5320.txt	ולא Ask כמו שהפרדיגמה של רוב התעשייה
+
+# Smart software delivery with Yishai Beeri from LinearB, episode 406
+podcast/406_3500_5500.txt	תהליך ה-pickup. ללכת ולהתחיל לעשות review למישהו על קוד שלו
+podcast/406_3500_5500.txt	זה זה זמן שב הרבה מקרים מגלים שהוא ארוך, ו-PR-ים מחכים רק בשביל שיתחילו
+podcast/406_3500_5500.txt	אתה עושה מה שאני קורא לו deliberate context switch
+podcast/406_3500_5500.txt	צוותים יכולים להחליט שבבוקר ובאחר הצהריים מנקים את ה-review וחתכת את ה-pickup time שלך או שמת עליו cap של כמה שעות
+podcast/406_3500_5500.txt	GitHub לא מכיר מה קורה ב-Jira
+
+# Carburator 34, episode 452
+podcast/452_1140_2500.txt	הרבה פעמים אין לנו זמן באמת לעבור על הקוד בצורה איכותית ולתת עליו פידבק
+
+# Kenshoo, Reversim Summit 2015
+summit/transcripts/37-_V1T8-AS0EA.md	ובאופן כללי כמפתחים, אנחנו מתיישבים מול המחשב, אנחנו מעדיפים לכתוב עוד 20 שורות קוד מאשר לקרוא 40 של מישהו אחר
+summit/transcripts/37-_V1T8-AS0EA.md	ושהבוסים שלנו אומרים תעשו קוד ריוו, תעשו קוד ריוו, תעשו קוד ריוו, זה לא עובד. ניסינו
+summit/transcripts/37-_V1T8-AS0EA.md	170% יותר קומנטים, 200% יותר ריוויו
+summit/transcripts/37-_V1T8-AS0EA.md	בערך 80-יש משתתפים
+summit/transcripts/37-_V1T8-AS0EA.md	ו2300 2300 קומנטים נכתבים בחודש
+summit/transcripts/37-_V1T8-AS0EA.md	שאני כתבתי את הקומנט הזה רק בשביל הנקודות
+
+# Monday.com, Reversim Summit 2025
+summit/transcripts/53-l9Tez1wEkow.md	קרו גם לפני שהיה לנו agentic ID
+summit/transcripts/53-l9Tez1wEkow.md	אבל כן הם קיבלו אמפליפיקציה, כי אם לפני כן היינו מדוזברים והסיטי שלנו הוא יותר נמוך
+summit/transcripts/53-l9Tez1wEkow.md	הכאבים האלה צפים הרבה יותר חזק
+summit/transcripts/53-l9Tez1wEkow.md	ירידה באיכות
+summit/transcripts/53-l9Tez1wEkow.md	בין אם זה טסטים שלא תמיד נכתבים
+summit/transcripts/53-l9Tez1wEkow.md	שגם לא תרח לעמוד בסטנדרטים שלנו וכתב קוד שהוא לא מתקמפל והטסטים לא עוברים
+summit/transcripts/53-l9Tez1wEkow.md	היינו רוצים להריץ agent שיעשה קוד review
+summit/transcripts/53-l9Tez1wEkow.md	AI score cards
+summit/transcripts/53-l9Tez1wEkow.md	שכל מקטע קוד חדש שנכתב עומד בסטנדרטים
+
+# Guazio, Reversim Summit 2017
+summit/transcripts/51-Nh8BOemNs8s.md	יגרור לדיונים אינסופיים
+summit/transcripts/51-Nh8BOemNs8s.md	אתם לא תתרמו יותר קוד בחיים
+summit/transcripts/51-Nh8BOemNs8s.md	למה כתבת לי עכשיו 12,000 שורות
+summit/transcripts/51-Nh8BOemNs8s.md	אני לא הולך לעבור על כזה שינוי
+summit/transcripts/51-Nh8BOemNs8s.md	אנשים לא מדברים אחד עם השני, כותבים קומנטים, הם יושבים אחד ליד השני בחדר, ופתאום מפגיזים אחד את השני ב-200 הערות
+summit/transcripts/51-Nh8BOemNs8s.md	שינוי שהיה בו שתי מיליון קבצים
+
+# Ilai Fallach, Reversim Summit 2021
+summit/transcripts/25-tLc0OGrNRbI.md	אנחנו עובדים על פיצר מאוד מורכב, אנחנו מאוד מרוצים מהפתרון שלנו, אנחנו
+summit/transcripts/25-tLc0OGrNRbI.md	פותחים פולסט, מחכים לcode review
+summit/transcripts/25-tLc0OGrNRbI.md	ואז ה review נותן לנו איזה שתי 10 10 הרות כאלה של אחי, זה לא אנגלית, תשתמש ב present simple
+summit/transcripts/25-tLc0OGrNRbI.md	זה ממש לא פרודוקטיבי
+
+# Avi Etzioni, Reversim Summit 2014
+summit/transcripts/47-z8dYrdD2uB0.md	קוד שעשו לו קומנט אאוט ושכחו להחזיר אותו
+summit/transcripts/47-z8dYrdD2uB0.md	קונטקס אבספשן, אאוט אופ באונד
+
+# Had, Reversim Summit 2025
+summit/transcripts/38-kusesp7q1KY.md	להסתכל על כמה שורות השתנו וכמה קבצים שיניתי, זאת לא שיטה מספיק טובה בשביל להבין מה ה blast radius שלי
+summit/transcripts/38-kusesp7q1KY.md	אם נגעת ברכיבים הקריטיים האלה והאלה והאלה, תבקש אישור משנה reviewers
+summit/transcripts/38-kusesp7q1KY.md	הקוד review בא לבדוק שאנחנו באמת עובדים בדרך הזאתי
+
+# Other Summit talks cited in prose
+summit/transcripts/18-jS6FxOteQdI.md	יש לי עוד מיליון PRים בעצמי שאני רוצה למרגג
+summit/transcripts/39-FlCP2zWThpI.md	They want to merge
+summit/transcripts/19-R9CfZlbkd2g.md	אם לא שמת שמה את המילה דמו לינק
+summit/transcripts/19-R9CfZlbkd2g.md	ברגע שאתה מונע מהאנשים לשלוח pull request שכוללים קבצים משני הסוגים האלה
+summit/transcripts/35-tTmvz_EusjY.md	לעשות code review, לאזורים אחרים בקוד שהם לא בפרויקט שלנו
+summit/transcripts/35-tTmvz_EusjY.md	שרואים אותנו ושומעים אותנו
+summit/transcripts/18-RoRjItepmSo.md	גם ככה אף אחד לא קורא, ישר לוחצים על next
+
+# Next Insurance, episode 408
+podcast/408_0000_4500.txt	שם יש לנו חופש, ובגלל זה אין לנו QA, ויש לנו continuous deployment
+podcast/408_0000_4500.txt	כל קוד שאתה דוחף עובר טסטים אוטומטיים, עולה מיידית ל-production
+podcast/408_0000_4500.txt	בסדר גודל של שעה מהרגע שדחפת את הקוד
+podcast/408_0000_4500.txt	האמת שעד היום לא
+podcast/408_0000_4500.txt	זה יותר אחריות שלנו לבדוק את האיכות
+podcast/408_0000_4500.txt	מדי פעם באים ועושים ביקורת ומסתכלים על הפוליסות שהוצאנו
+podcast/408_0000_4500.txt	ביקורות תקופתיות, ותהליך פיתוח מתועד

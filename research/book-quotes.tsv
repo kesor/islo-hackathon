@@ -1,0 +1,53 @@
+# source	tree entity or link	quotation, as printed in the source
+# Sources are named in verify-book-quotes.py. "..." joins two passages of the same source.
+goal	U12	Was your plant able to ship even one more product per day as a result of what happened in the department where you installed the robots?
+goal	R13>E45	Giving the robots more to produce increased their efficiencies. But ever since then, we’ve been ending each month with a surplus of those parts.
+goal	E40	That means we’re producing parts we don’t need.
+goal	C46>U12	The constraint here is not in production. The constraint is marketing’s ability to sell.
+goal	R13>E45	activating a resource and utilizing a resource are not synonymous.
+shoulders	E40	guides the operation when not to produce (prevents overproduction).
+shoulders	E40	Local efficiencies must be abolished.
+ohno	E40	Why are we making too many parts?
+ohno	E40	Because there is no way to hold down or prevent overproduction.
+ohno	E40	the largest loss in production
+ohno	E40	Instead of waiting, the worker works on the next job, so the waiting is hidden.
+tocway	R13>E45	IF A WORKER DOESN'T HAVE ANYTHING TO DO, LET'S FIND HIM SOMETHING TO DO!
+criticalchain	E24>E22	The lead time of each step doubles.
+criticalchain	R13>E13	How come we allow multi-tasking?
+criticalchain	R13>E13	Without multi-tasking we might run into times where people don't have enough work. Efficiencies will go down.
+haystack	story	DO NOT ALLOW INERTIA TO CAUSE A SYSTEM'S CONSTRAINT.
+deming	C13>U6	If I am not Number One, I make the supposition that the first man that signed the record inspected the item, so I just go ahead and sign it.
+deming	C13>U6	each inspector depends on the other to do the job. Divided responsibility means that nobody is responsible.
+deming	E3>E9	Routine inspection becomes unreliable through boredom and fatigue.
+deming	story	Inspection to improve quality is too late, ineffective, costly.
+deming	U1>U14	most troubles and most possibilities for improvement add up to proportions something like this
+deming	U1>U14	94% belong to the system (responsibility of management)
+seddon	E11>E12	Failure demand is demand caused by a failure to do something or do something right for the customer.
+shingo	U1>U5	A marvelous solution was found to this problem, however: increasing lot size.
+shingo	U1>U5	combining several orders and producing in anticipation of demand.
+spear	C49>E43	remain contained where they were found
+brooks	C49>E43	the left hand doesn't know what the right hand is doing
+reinertsen	C27	Marketing is a common source of queueing at the front end of the development process.
+reinertsen	C27	This leads to queues that are typically unmeasured and unmanaged.
+shoulders	R20	guides the operation when not to produce (prevents overproduction)
+tocway	R20	we choke the release of material to the gating operations
+tocway	R22	the type and quantities the constraints need
+nbns	E46	trying to optimize within the noise not only doesn't help, it hurts. As long as the system is vibrating within the limits of its noise, any tampering just increases the fluctuations.
+handbook	R21	Strategy—the answer to “What for?” Tactic—the answer to “How?”
+handbook	R21	very few organizations, if any, have taken the time to develop their business strategy and tactic to this level of detail
+goal	R21>E46	an hour saved at a non-bottleneck is a mirage
+ccpm1	E24	When too many projects are executed simultaneously, many resources will find themselves under pressure to work on more than one task.
+ccpm2	R20	the only way to reduce bad multitasking is simply to lower the options, to lower the amount of different tasks that are competing at the same time on the attention of the resources.
+freeze	E46	Don't try to improve things which are inside the noise. Because if you try, you'll just worsen your situation.
+insider885	E46	improvement projects are just creating bad multitasking rather than benefits.
+satalk	R21	Both of them have to be defined in every level.
+ns3	cloud	in order to control cost, I must judge according to local impact
+ns3	cloud	if you want to protect sales, you cannot anymore judge by local impact
+ns3	R13	if in making me really work I don't have to pay something in addition.
+ns7	cloud	you must implement changes that will satisfy customer's desire as soon as possible.
+ns7	cloud	don't implement changes that will jeopardize the ability to deliver.
+holistic	cloud	The only thing that can cause the core problem to persist is a conflict.
+ns3	R23	what is good for one link may be devastating for another
+ns3	cloud	standing idle is the major waste
+anderson2004	R20	I need you to stop starting things and start finishing things or lead time is going to get too long and quality will fall off
+ccpm2020	R20	stop starting, start finishing

@@ -1,0 +1,354 @@
+URL: https://arxiv.org/pdf/2602.08915
+
+                                         Comparing AI Coding Agents: A Task-Stratified Analysis of Pull
+                                                            Request Acceptance
+                                                  Giovanni Pinna                                Jingzhi Gong                        David Williams                       Federica Sarro
+                                               University of Trieste                      King’s College London                 University College London          University College London
+                                                   Trieste, Italy                               London, UK                       London, United Kingdom            London, United Kingdom
+                                            giovanni.pinna@phd.units.it                   jingzhi.gong@kcl.ac.uk                david.williams.22@ucl.ac.uk            f.sarro@ucl.ac.uk
+
+                                        Abstract                                                                                 and creating pull requests autonomously [6]. Li et al. [17] char-
+                                        The rapid adoption of AI-powered coding assistants is transform-                         acterize this transition as “Software Engineering 3.0,” defined by
+                                        ing software development practices, yet systematic comparisons                           autonomous AI teammates capable of completing complex devel-
+                                        of their effectiveness across different task types and over time re-                     opment activities with minimal human supervision.
+
+
+
+
+arXiv:2602.08915v2 [cs.SE] 7 May 2026
+                                        main limited. This paper presents an empirical study comparing                              This phenomenon raises several fundamental questions: How
+                                        five popular agents (OpenAI Codex, GitHub Copilot, Devin, Cursor,                        do different AI coding agents compare when deployed in real-world
+                                        and Claude Code), analyzing 7,156 pull requests (PRs) from the                           software development workflows? What factors influence their effec-
+                                        AIDev dataset. Temporal trend analysis reveals heterogeneous evo-                        tiveness? Do outcome metrics vary across agents, task types, and time?
+                                        lution patterns: Devin exhibits the only consistent positive trend in                    These questions have implications for three key stakeholder groups:
+                                        acceptance rate (+0.77% per week over 32 weeks), whereas other                           practitioners selecting tools for their teams; tool developers priori-
+                                        agents remain largely stable. Our analysis suggests that the PR task                     tizing capability improvements; and researchers designing robust
+                                        type is a dominant factor influencing acceptance rates: documen-                         evaluation methodologies for AI-assisted software engineering.
+                                        tation tasks achieve 82.1% acceptance compared to 66.1% for new                             Moreover, open challenges remain regarding methodological
+                                        features—a 16 percentage point gap that exceeds typical inter-agent                      shortcomings in LLM performance evaluations [23], including the
+                                        variance for most tasks. OpenAI Codex achieves consistently high                         fact that global performance metrics may fail to distinguish between
+                                        acceptance rates across all nine task categories (59.6%–88.6%), with                     agent capability and task assignment. For instance, an agent that
+                                        stratified Chi-square tests confirming statistically significant ad-                     handles mostly documentation tasks (which tend to have higher
+                                        vantages over other agents in several task categories. However, no                       acceptance rates according to our results) may appear superior to
+                                        single agent performs best across all task types: Claude Code leads                      one that handles complex feature implementations, even if the latter
+                                        in documentation (92.3%) and features (72.6%), while Cursor excels                       has stronger underlying capabilities. This confounding effect has
+                                        in fix tasks (80.4%).                                                                    been documented in past observational studies of SE practices [15],
+                                                                                                                                 where uncontrolled variables can lead to misleading conclusions.
+                                        CCS Concepts                                                                                In this paper, we tackle some of the aforementioned questions
+                                                                                                                                 by examining temporal trends to understand how AI coding agents
+                                        • Software and its engineering → Collaboration in software
+                                                                                                                                 perform over extended deployment periods, remaining agnostic
+                                        development.
+                                                                                                                                 about underlying mechanisms such as model updates, user behavior
+                                        Keywords                                                                                 changes, or task distribution shifts. Additionally, we address work-
+                                                                                                                                 load heterogeneity through task-stratified comparisons, evaluating
+                                        GenAI, LLM4Code, Code Review, Performance Evolution, AI4SE                               agents within each task category (e.g., feature, fix, documentation)
+                                        ACM Reference Format:                                                                    to control for confounding factors in different task distributions.
+                                        Giovanni Pinna, Jingzhi Gong, David Williams, and Federica Sarro. 2026.                  Specifically, we answer the following three research questions by
+                                        Comparing AI Coding Agents: A Task-Stratified Analysis of Pull Request                   analyzing the AIDev dataset [16, 18]:
+                                        Acceptance. In 23rd International Conference on Mining Software Repositories             RQ1: Does AI coding agent performance evolve over time?
+                                        (MSR ’26), April 13–14, 2026, Rio de Janeiro, Brazil. ACM, New York, NY,
+                                                                                                                                 We investigate whether agents demonstrate measurable changes in
+                                        USA, 5 pages. https://doi.org/10.1145/3793302.3793583
+                                                                                                                                 acceptance rates over extended observation periods.
+                                                                                                                                 RQ2: What factors are associated with performance? We ex-
+                                        1    Introduction
+                                                                                                                                 amine how task type, review frequency, and other factors correlate
+                                        The Software Engineering (SE) landscape has undergone a signif-                          with acceptance rates, and whether differences in task distribution
+                                        icant transformation with the emergence of AI-powered coding                             across agents confound global comparisons.
+                                        assistants [8, 12, 14]. Tools such as GitHub Copilot [25], OpenAI                        RQ3: How do different agents compare? We perform task-
+                                        Codex [4], and autonomous agents like Devin have moved beyond                            stratified statistical comparisons of five major AI coding agents
+                                        simple code completion to generating entire functions, fixing bugs,                      to identify differences in performance.
+                                                                                                                                    Our contributions include: (i) temporal analysis revealing het-
+                                                                                                                                 erogeneous evolution patterns across agents, with Devin showing
+                                        This work is licensed under a Creative Commons Attribution 4.0 International License.    the only consistent improvement; (ii) a task-stratified comparison
+                                        MSR ’26, Rio de Janeiro, Brazil
+                                        © 2026 Copyright held by the owner/author(s).                                            methodology that controls for workload heterogeneity when evalu-
+                                        ACM ISBN 979-8-4007-2474-9/2026/04                                                       ating AI agents; (iii) empirical evidence that task type is a dominant
+                                        https://doi.org/10.1145/3793302.3793583
+MSR ’26, April 13–14, 2026, Rio de Janeiro, Brazil                                                                                                     Pinna et al.
+
+
+performance factor, with a 29 percentage point (pp) gap between            Table 1: Agent PR distributions, active weeks, and overall
+task types; and (iv) analysis of agent-specific strengths across task      acceptance rates in the filtered dataset.
+types, showing that no single agent outperforms others in all tasks.                 Agent              Start     PRs    Weeks   PRs/Wk    Acc. Rate
+                                                                                     Devin            12/24/24   2,252      32      70.4       61.6%
+                                                                                     OpenAI Codex     05/16/25   2,002      12     166.8       77.9%
+2    Background and Related Work                                                     GitHub Copilot
+                                                                                     Cursor
+                                                                                                      05/19/25
+                                                                                                      05/01/25
+                                                                                                                 2,194
+                                                                                                                   569
+                                                                                                                            11
+                                                                                                                            13
+                                                                                                                                   199.5
+                                                                                                                                    43.8
+                                                                                                                                               68.0%
+                                                                                                                                               74.5%
+The technological evolution of LLM-based development tools has                       Claude Code      02/24/25     139      19       7.3       71.9%
+
+been rapid. OpenAI Codex launched in August 2021 [4], power-                         Total                       7,156      87        —       69.3%
+
+ing GitHub Copilot, which reached general availability in June
+2022 [10]. Since then, we have witnessed the advent of autonomous
+agents: Devin by Cognition AI (March 2024) achieved 13.86% on              3.2    Metrics and Statistical Methods
+SWE-bench unassisted, a substantial improvement over the prior
+                                                                           We characterize success outcomes through acceptance rate, defined
+1.96% state-of-the-art [6]; Cursor grew to over one million users by
+                                                                           as the proportion of merged PRs (those with a non-null merged_at
+2025 [3]; and Claude Code became widely available in May 2025
+                                                                           timestamp). Since our filtering retains only closed PRs (Section 3.1),
+as Anthropic’s terminal-based agentic coding tool [1]. Research
+                                                                           the acceptance and rejection rates sum to 100% in our analysis.
+on productivity impacts presents mixed findings: Peng et al. [20]
+                                                                           We define task-stratified observations as unique (agent, task type,
+found Copilot users completed tasks 55.8% faster, yet METR [2] ob-
+                                                                           week) combinations where at least one PR was submitted. Summing
+served experienced developers were 19% slower, despite believing
+                                                                           across all agents and the 12 task types yields 552 total task-stratified
+otherwise. Yetistiren et al. [24] found that only 28.7% of Copilot sug-
+                                                                           observations (Table 2). To address RQ1, we measure temporal trends
+gestions were directly usable, with quality varying by language and
+                                                                           in acceptance rate per agent by fitting linear regression models
+task complexity. Security vulnerabilities in AI-assisted code have
+                                                                           defined as 𝑦 = 𝛽 0 + 𝛽 1 · 𝑡 + 𝜀, where 𝛽 1 represents the weekly
+also been documented [21]. Finally, He et al. [13] conducted a lon-
+                                                                           rate of change. A slope of +0.01 would indicate a one-percentage-
+gitudinal study of Cursor adoption, finding that velocity gains were
+                                                                           point weekly increase. We report 𝑅 2 values to characterize model
+concentrated in the first two months before returning to baseline,
+                                                                           fit, with values closer to 1 indicating stronger linear trends and
+while technical debt—measured through static analysis warnings
+                                                                           values near 0 suggesting no consistent temporal pattern. To capture
+and code complexity—accumulated persistently. These findings
+                                                                           non-linear patterns, we apply LOESS (Locally Estimated Scatterplot
+reinforce concerns about using acceptance rate as a sole quality
+                                                                           Smoothing) with a fraction parameter 𝑓 𝑟𝑎𝑐 = 0.5 [5], balancing
+proxy, as short-term acceptance may mask long-term maintenance
+                                                                           smoothness against sensitivity to local trends. For RQ2, we exam-
+burdens.
+                                                                           ine task-level acceptance rates and review frequency, defined as
+                                                                           the number of reviews per PR (indicating the extent of evaluation
+3 Methodology                                                              each agentic contribution undergoes). For RQ3, we conduct task-
+                                                                           stratified pairwise agent comparisons using Pearson’s Chi-square
+3.1 Dataset and Preprocessing                                              tests of independence [19]. To avoid over-interpreting sparse obser-
+We utilize the AIDev dataset [16], which contains AI-generated             vations, we exclude comparisons where at least one agent has fewer
+pull requests from GitHub repositories with at least 100+ stars (the       than 10 total PRs for a given task. We additionally exclude three
+AIDev-POP subset). The raw dataset contains 33,596 PRs, along              task types (style, revert, and other) because multiple agents
+with corresponding file-level changes, reviews, comments, and LLM-         have zero observations for these categories in our filtered dataset.
+classified task categories. From this data, we derive a filtered dataset   With these criteria, comparisons across the 10 possible agent pairs
+of 7,156 PRs by applying the following quality criteria: We retain         and 9 remaining task types yield 64 task-stratified tests. For com-
+○ closed PRs from 2
+ 1                   ○ repositories with permissive licenses (MIT or       parisons where expected cell frequencies fall below 5, we apply
+Apache-2.0) and ○  3 required that each PR receive at least one review     Fisher’s exact test [9] (17 of 64 comparisons). To control for mul-
+or comment from someone other than the creator before closure (ensur-      tiple comparisons, we apply the Bonferroni correction across the
+ing meaningful evaluation). Before analysis, we aggregate commit-          executed test set, yielding an adjusted significance threshold of
+and review-level data to the PR level, computing additions, dele-          𝛼 = 0.05/64 ≈ 0.00078. In addition, we report the phi coefficient
+tions, files changed, commits, reviews, and comments per PR. For           (𝜙) [7] to measure effect size, following standard interpretation
+temporal analysis, we group PRs by the week of their creation date;        thresholds: 𝜙 < 0.1 (negligible), 0.1 ≤ 𝜙 < 0.3 (small), 0.3 ≤ 𝜙 < 0.5
+an active week is any week containing at least one PR from a given         (medium), and 𝜙 ≥ 0.5 (large).
+agent. Table 1 summarizes the resulting agent distribution. The                Finally, we emphasize that this study is observational: we docu-
+“Start” column reflects dataset coverage rather than official releases;    ment patterns without claiming causality, acknowledging potential
+“Weeks” reports the number of active weeks containing at least one         confounders such as repository concentration, user population dy-
+PR. Cursor’s 13 active weeks span May–August 2025, representing            namics, model updates, and shifts in task distributions.
+a concentrated adoption period compared to Devin’s extended 32-
+week observation window. These temporal differences have two               4 Results
+implications: agents cannot be compared across equivalent maturity
+periods, and observed patterns may reflect deployment contexts             4.1 RQ1: Performance Over Time
+rather than intrinsic capabilities. We address this limitation through     Figure 1 illustrates heterogeneous performance patterns across
+sensitivity analysis using aligned time windows in Section 5.              agents. Devin exhibits a positive trend in acceptance rate (+0.77%
+Comparing AI Coding Agents: A Task-Stratified Analysis of Pull Request Acceptance                                                        MSR ’26, April 13–14, 2026, Rio de Janeiro, Brazil
+
+
+                                                                                                            Table 3: Task distribution by agent (% of each agent’s PRs). †
+                                                                                                            indicates <20 PRs.
+                                                                                                                      Agent             feat       fix    docs     refactor
+                                                                                                                      OpenAI Codex     28.9%    28.3%    11.3%          7.0%
+                                                                                                                      GitHub Copilot   29.2%    41.6%     8.6%          6.7%
+                                                                                                                      Devin            41.5%    25.7%    11.4%          8.3%
+                                                                                                                      Cursor           33.2%    25.1%    16.9%          6.7%
+                                                                                                                      Claude Code      52.5%    22.3%    9.4%†         9.4%†
+
+
+       Figure 1: RQ1. Acceptance rate over time per agent.
+Table 2: RQ2. Acceptance rate by task type. MAR: Mean accep-
+tance rate; SD: standard deviation; Obs: # weekly agent-task
+observations.
+        chore   docs    style      ci   build   refactor    feat     fix    test   revert   perf    other
+ MAR    84.0%   82.1%   78.1%   75.0%   72.5%     71.2%    66.1%   66.0%   61.5%   60.0%    55.4%    0.0%
+ SD     36.7%   38.4%   42.0%   43.5%   44.8%     45.3%    47.3%   47.4%   48.8%   54.8%    50.2%    0.0%
+ Obs       58      71      25      41      40        69       81      77      53       4       29       4
+
+
+
+
+per week, 𝑅 2 = 0.34), increasing from approximately 60% to 80%.                                            Figure 2: RQ3. Acceptance rates (%) by agent and task type.
+Devin’s LOESS curve suggests three phases: an initial phase (∼60%),                                         “†” indicates <20 PRs; “—” indicates zero PRs.
+an increasing phase (to ∼80%), and a stabilization phase—though we
+cannot isolate underlying causal mechanisms. Notably, while Devin
+shows improvement, its weekly variance remains high, suggesting                                             on feat tasks (52.5%). It should be noted that any results for Claude
+inconsistent performance despite the positive trend. In contrast,                                           Code must be interpreted with caution due to the limited sample
+OpenAI Codex and GitHub Copilot exhibit plateau behavior, with                                              size (139 PRs total). If one agent handles mostly documentation
+consistently high acceptance rates from their first observed week.                                          (82% acceptance rate) while another handles fixes (66% acceptance),
+ RQ1: Devin is the only agent showing consistent performance                                                global metrics are misleading. Therefore, we stratify by task type.
+ improvement over time, while other agents maintain stable accep-                                           Figure 2 visualizes acceptance rates for each agent-task combina-
+ tance rates.                                                                                               tion across nine categories (style, revert, other were excluded
+                                                                                                            due to insufficient data). Cells marked “†” contain <20 PRs; the
+4.2      RQ2: Factors Associated with Performance                                                           cell marked “—” indicates zero PRs (Claude Code has no ci PRs in
+                                                                                                            our filtered dataset). OpenAI Codex achieves consistently high ac-
+Table 2 reports acceptance rates calculated at the task level (i.e.,
+                                                                                                            ceptance rates across the nine task categories, ranging from 59.6%
+merged PRs divided by total PRs for each task type). From these
+                                                                                                            (test) to 88.6% (chore), and leads in fix (83.0%) and refactor
+results, task type emerges as a dominant factor in agentic PR out-
+                                                                                                            (74.3%) tasks. However, other agents achieve higher rates in spe-
+comes. Table 2 shows a 29pp gap between the highest (chore: 84.0%)
+                                                                                                            cific categories: Claude Code leads in docs (92.3%, albeit with few
+and lowest (perf: 55.4%) acceptance rates. Among high-volume task
+                                                                                                            samples) and feat (72.6%), while Cursor excels in test (77.8%, also
+types, documentation achieves 82.1% versus 66.1% for features—
+                                                                                                            with few samples). This task-dependent variation suggests that
+a 16 percentage-point gap. This pattern suggests that AI agents
+                                                                                                            no single agent outperforms others across all categories, though
+achieve higher acceptance on well-structured tasks, though alterna-
+                                                                                                            unobserved confounders such as user expertise or repository char-
+tive explanations exist (e.g., less stringent review standards for doc-
+                                                                                                            acteristics remain uncontrolled. This pattern is illustrated in test
+umentation PRs). Beyond task type, we observe variation in review
+                                                                                                            tasks, where Devin achieves a higher acceptance rate (64.7%) than
+frequency across agents. GitHub Copilot PRs receive substantially
+                                                                                                            OpenAI Codex (59.6%), despite exhibiting substantially lower global
+more reviews (4.94/PR) than OpenAI Codex PRs (1.39/PR), coincid-
+                                                                                                            performance (61.6% vs. 77.9%, shown in Table 1). We further ex-
+ing with lower acceptance rates (68.0% vs. 77.9%). However, this
+                                                                                                            amine whether task distributions shift over time within agents in
+does not imply a causal link: varying review counts may reflect con-
+                                                                                                            Section 5. Table 4 presents task-stratified Chi-square tests of inde-
+founders such as task complexity or repository reviewing policies.
+                                                                                                            pendence; only results passing the Bonferroni-adjusted significance
+ RQ2: PR task type is a dominant factor—the 29% acceptance rate                                             threshold (𝛼 = 0.05/64 ≈ 0.00078) are shown, with full results avail-
+ gap between task categories substantially exceeds inter-agent                                              able in the replication package [22]. Of the 64 stratified comparisons
+ variance within most categories.                                                                           across all 10 agent pairs, 6 are significant, with the strongest ef-
+                                                                                                            fect observed in fix tasks (Codex vs. Devin: 𝜙 = 0.39, medium
+4.3      RQ3: Task-Stratified Agent Comparison                                                              effect). All significant comparisons involve fix (5 of 6) or feat (1
+Global comparisons may confound agent capability with task distri-                                          of 6) tasks, suggesting that performance differences between agents
+bution. Table 3 reveals substantial differences in task distributions                                       are most detectable in these core development activities. Notably,
+across agents: GitHub Copilot handles proportionally more fix                                               comparisons involving Devin on fix tasks show consistent pat-
+tasks (41.6%) than other agents, while Claude Code focuses heavily                                          terns: Devin underperforms relative to Codex (𝜙 = 0.39), Copilot
+MSR ’26, April 13–14, 2026, Rio de Janeiro, Brazil                                                                                      Pinna et al.
+
+
+Table 4: RQ3. Pairwise agent comparisons. Only Bonferroni-                    Implications for Researchers. Task stratification should be-
+significant results are shown (𝛼 = 0.05/64 ≈ 0.00078).                     come standard practice: future studies should report task distribu-
+            Comparison          Task   p-value   Winner      𝜙    Effect   tions alongside global metrics, stratify comparisons by task type,
+            Codex vs Devin      fix    <0.0007   Codex     0.39   medium   and flag underrepresented types. Given the limitations of accep-
+            Copilot vs Devin    fix    <0.0007   Copilot   0.20   small    tance rates, complementary metrics (static analysis, complexity,
+            Devin vs Cursor     fix    <0.0007   Cursor    0.28   small
+            Codex vs Copilot    fix    <0.0007   Codex     0.19   small    maintenance burden) are needed [13]. Extended discussion of prac-
+            Codex vs Devin      feat   <0.0007   Codex     0.11   small    tical implications and actionable recommendations is available in
+            Cursor vs Copilot   fix    <0.0007   Cursor    0.11   small
+                                                                           the supplementary material [22].
+                                                                              Threats to Validity. We cannot establish causality (internal
+                                                                           validity)—observed trends could result from model updates, user
+(𝜙 = 0.20), and Cursor (𝜙 = 0.28), indicating a potential weakness in
+                                                                           learning, or task distribution shifts. Our data covers only 8 months
+bug-fixing capabilities (which can also be observed in terms of raw
+                                                                           from 100+ star repositories (external validity), limiting generaliza-
+acceptance rates in Table 2). However, it must be noted that without
+                                                                           tion to smaller projects. PR acceptance does not equal code quality
+controlling for other possible confounders, such as repository-level
+                                                                           (construct validity), as merged PRs may contain bugs [21]. Addi-
+effects, these findings remain observational.
+                                                                           tionally, repository-level clustering—where multiple PRs originate
+ RQ3: No single agent consistently outperforms all others; OpenAI          from the same repository—is not explicitly modeled in our Chi-
+ Codex shows consistent strength across categories, but Claude             square tests. If certain repositories systematically accept or reject
+ Code and Cursor lead in specific task types.                              PRs regardless of quality, this could inflate statistical significance;
+                                                                           future work should consider mixed-effects models to account for
+5    Discussion                                                            repository-level variance. Observation windows vary substantially
+Our results reveal that AI agents exhibit heterogeneous temporal           (11–32 active weeks), and some agents show discontinuous activity,
+trends: Devin’s acceptance rate increases over time, while others          requiring cautious interpretation of observed trends. Finally, agent
+remain relatively stable. OpenAI Codex’s consistently high accep-          representation ranges from 139 to 2,252 PRs, with Claude Code’s
+tance rates (60–88% across all tasks), leading in fix and refactor         sparse data limiting reliability.
+tasks, suggest strong underlying capabilities. However, Claude Code           Ethical Considerations. This study uses only publicly available
+and Cursor outperform Codex in specific tasks. The 44.4 percentage-        data from repositories with permissive licenses (Apache-2.0 and
+point gap on test tasks (Cursor 77.8% vs. Claude Code 33.3%)               MIT) [11]. Through our analysis, no attempt is made to re-identify
+represents the largest inter-agent disparity across task categories,       any individuals present in the dataset, and only aggregate findings
+suggesting that more complex tasks exhibit greater differences.            are reported. The study received ethics approval from University
+   Sensitivity Analysis: Aligned Time Windows. To address                  College London (LREC no.: 2568).
+concerns about temporal comparability, we repeated our analysis
+using only the 11-week window common to all agents (May 19–July            6   Conclusion
+30, 2025). Results remain consistent: OpenAI Codex has the highest         Analyzing 7,156 pull requests from five AI coding agents, we find
+acceptance rate (79.9%), followed by Cursor (74.4%), Claude Code           that task type is a dominant factor over acceptance rates (29pp
+(72.6%), Devin (68.0%), and GitHub Copilot (68.0%). Claude Code            gap between types), motivating our task-stratified comparison
+shows moderate variance (std=11.7%) with 113 PRs in this window.           methodology. Our stratified analysis reveals that no single agent
+   Task Distribution Heterogeneity. As shown in Table 3, task              performs best across all task types. OpenAI Codex achieves con-
+distributions vary substantially across agents, underscoring the           sistently high acceptance rates (59.6%–88.6%), but Claude Code
+importance of task-stratified comparisons. We further examined             leads in documentation (92.3%) and features (72.6%), while Cursor
+whether task type distributions shift over time within agents, as          excels in fix tasks (80.4%). These task-dependent variations provide
+such compositional changes could confound the interpretation of            evidence against simple “best agent” rankings. Temporal analysis
+performance trends. Comparing early versus late observation peri-          reveals heterogeneous evolution patterns: Devin exhibits the only
+ods, we find varying patterns: Devin and GitHub Copilot shifted            consistent positive trend (+0.77%/week over 32 weeks), while other
+toward feat tasks (+9.8pp and +8.1pp), while Codex shifted away            agents maintain stable acceptance rates. These findings underscore
+(−5.7pp), and Claude Code shows the largest compositional change           the importance of considering both task context and temporal dy-
+(+18.4pp feat, −23.0pp docs). These shifts have competing impli-           namics when evaluating AI coding agents. Future work should
+cations for trend interpretation: Devin’s acceptance rate increased        incorporate code quality metrics and static analysis warnings to
+despite handling a progressively larger proportion of more complex         complement acceptance rate analysis.
+tasks (+9.8pp shift toward feat tasks). This shift toward harder
+tasks suggests the observed improvement may understate actual              Data Availability. All data, scripts, results, and other supplemen-
+capability gains.                                                          tary materials are available on GitHub [22].
+   Implications for Practitioners. Our results indicate that agent
+choice matters most for bug fixes (Cursor 80.4%, Codex 83.0% vs.
+Devin 45.6%) and testing tasks (33–78% range); documentation
+shows minimal differentiation (>79%). Depending on the use case,
+practitioners may want to adopt a combination of agents to address
+different workflows.
+Comparing AI Coding Agents: A Task-Stratified Analysis of Pull Request Acceptance                                                 MSR ’26, April 13–14, 2026, Rio de Janeiro, Brazil
+
+
+References                                                                                     [15] Eirini Kalliamvakou, Georgios Gousios, Kelly Blincoe, Leif Singer, Daniel M.
+ [1] Anthropic. 2025. Introducing Claude 4. https://www.anthropic.com/news/claude-                  German, and Daniela Damian. 2014. The promises and perils of mining GitHub.
+     4                                                                                              In Proceedings of the 11th Working Conference on Mining Software Repositories
+ [2] Joel Becker, Nate Rush, Elizabeth Barnes, and David Rein. 2025. Measuring the                  (Hyderabad, India) (MSR 2014). Association for Computing Machinery, New York,
+     Impact of Early-2025 AI on Experienced Open-Source Developer Productivity.                     NY, USA, 92–101. doi:10.1145/2597073.2597074
+     arXiv:2507.09089 [cs.AI] https://arxiv.org/abs/2507.09089                                 [16] Hao Li, Haoxiang Zhang, and Ahmed E. Hassan. 2025. AIDev: A Large-Scale
+ [3] Bloomberg. 2025. AI Coding Assistant Cursor Draws a Million Users Without                      Dataset of AI-Generated Code Contributions. HuggingFace Datasets. https:
+     Even Trying. https://www.bloomberg.com/news/articles/2025-04-07/cursor-an-                     //huggingface.co/datasets/hao-li/AIDev
+     ai-coding-assistant-draws-a-million-users-without-even-trying                             [17] Hao Li, Haoxiang Zhang, and Ahmed E. Hassan. 2025. The Rise of AI Software
+ [4] Mark Chen et al. 2021. Evaluating Large Language Models Trained on Code.                       Engineers: A Quantitative Analysis of AI-Authored Contributions on GitHub.
+     arXiv:2107.03374 [cs.LG] https://arxiv.org/abs/2107.03374                                      arXiv preprint (2025).
+ [5] William S Cleveland. 1979. Robust Locally Weighted Regression and Smoothing               [18] Hao Li, Haoxiang Zhang, and Ahmed E. Hassan. 2025. The Rise of AI Teammates
+     Scatterplots. J. Amer. Statist. Assoc. 74, 368 (1979), 829–836.                                in Software Engineering (SE) 3.0: How Autonomous Coding Agents Are Reshap-
+ [6] Cognition AI. 2024. Introducing Devin, the First AI Software Engineer. https:                  ing Software Engineering. arXiv:2507.15003 [cs.SE] https://arxiv.org/abs/2507.
+     //www.cognition.ai/blog/introducing-devin                                                      15003
+ [7] Jacob Cohen. 1988. Statistical Power Analysis for the Behavioral Sciences (2nd ed.).      [19] Karl Pearson. 1900. On the criterion that a given system of deviations from
+     Lawrence Erlbaum Associates.                                                                   the probable in the case of a correlated system of variables is such that it can
+ [8] Angela Fan, Beliz Gokkaya, Mark Harman, Mitya Lyubarskiy, Shubho Sengupta,                     be reasonably supposed to have arisen from random sampling. The London,
+     Shin Yoo, and Jie M. Zhang. 2023. Large Language Models for Software Engi-                     Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50, 302
+     neering: Survey and Open Problems. In 2023 IEEE/ACM International Confer-                      (1900), 157–175.
+     ence on Software Engineering: Future of Software Engineering (ICSE-FoSE). 31–53.          [20] Sida Peng, Eirini Kalliamvakou, Peter Cihon, and Mert Demirer. 2023. The
+     doi:10.1109/ICSE-FoSE59343.2023.00008                                                          Impact of AI on Developer Productivity: Evidence from GitHub Copilot.
+ [9] Ronald Aylmer Fisher. 1922. On the interpretation of 𝜒 2 from contingency tables,              arXiv:2302.06590 [cs.SE] https://arxiv.org/abs/2302.06590
+     and the calculation of P. Journal of the Royal Statistical Society 85, 1 (1922), 87–94.   [21] Neil Perry, Megha Srivastava, Deepak Kumar, and Dan Boneh. 2023. Do Users
+[10] GitHub. 2022.         GitHub Copilot is generally available to all devel-                      Write More Insecure Code with AI Assistants?. In Proceedings of the 2023 ACM
+     opers.      https://github.blog/news-insights/product-news/github-copilot-is-                  SIGSAC Conference on Computer and Communications Security (Copenhagen,
+     generally-available-to-all-developers/                                                         Denmark) (CCS ’23). Association for Computing Machinery, New York, NY, USA,
+[11] Nicolas E. Gold and Jens Krinke. 2020. Ethical Mining: A Case Study on MSR                     2785–2799. doi:10.1145/3576915.3623157
+     Mining Challenges. In Proceedings of the 17th International Conference on Mining          [22] Giovanni Pinna. 2025. Comparing AI Coding Agents. https://github.com/
+     Software Repositories, MSR 2020. ACM, Seoul, Korea, 265–276. doi:10.1145/3379597.              giovannipinna96/Comparing_AI_Coding_Agents
+     3387462                                                                                   [23] David Williams, Max Hort, Maria Kechagia, Aldeida Aleti, Justyna Petke, and
+[12] Jingzhi Gong, Yixin Bian, Luis de la Cal, Giovanni Pinna, Anisha Uteem, David                  Federica Sarro. 2026. Empirical and Sustainability Aspects of Software Engineer-
+     Williams, Mar Zamorano, Karine Even-Mendoza, W. B. Langdon, Hector Menen-                      ing Research in the Era of Large Language Models: A Reflection. In Proceedings
+                                                                                                    of the 2026 IEEE/ACM 48th International Conference on Software Engineering: New
+     dez, and Federica Sarro. 2025. GA4GC: Greener Agent for Greener Code via                       Ideas and Emerging Results (ICSE-NIER’26) (Rio de Janeiro, Brazil). ACM, New
+     Multi-Objective Configuration Optimization. arXiv:2510.04135 [cs.SE] https:                    York, NY, USA. doi:10.1145/3786582.3786827
+     //arxiv.org/abs/2510.04135                                                                [24] Burak Yetistiren, Isik Ozsoy, and Eray Tuzun. 2022. Assessing the quality of
+[13] Hao He, Courtney Miller, Shyam Agarwal, Christian Kästner, and Bogdan                          GitHub copilot’s code generation (PROMISE 2022). Association for Computing
+     Vasilescu. 2026. Speed at the Cost of Quality: How Cursor AI Increases                         Machinery, New York, NY, USA, 62–71. doi:10.1145/3558489.3559072
+     Short-Term Velocity and Long-Term Complexity in Open-Source Projects.                     [25] Albert Ziegler, Eirini Kalliamvakou, X. Alice Li, Andrew Rice, Devon Rifkin,
+     arXiv:2511.04427 [cs.SE] doi:10.1145/3793302.3793349                                           Shawn Simister, Ganesh Sittampalam, and Edward Aftandilian. 2022. Productivity
+[14] Xinyi Hou, Yanjie Zhao, Yue Liu, Zhou Yang, Kailong Wang, Li Li, Xiapu Luo,                    assessment of neural code completion. In Proceedings of the 6th ACM SIGPLAN
+     David Lo, John Grundy, and Haoyu Wang. 2024. Large Language Models for                         International Symposium on Machine Programming (San Diego, CA, USA) (MAPS
+     Software Engineering: A Systematic Literature Review. ACM Trans. Softw. Eng.                   2022). Association for Computing Machinery, New York, NY, USA, 21–29. doi:10.
+     Methodol. 33, 8, Article 220 (Dec. 2024), 79 pages. doi:10.1145/3695988                        1145/3520312.3534864
+

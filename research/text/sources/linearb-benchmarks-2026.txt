@@ -1,0 +1,240 @@
+URL: https://linearb.io/resources/software-engineering-benchmarks-report
+
+ 2026 Software Engineering Benchmarks Report 
+
+ Just in
+ Agentic Studio: Engineering context on demand
+
+ Read now
+
+ Platform
+
+ Engineering Metrics Track DORA metrics and delivery health
+
+ Workflow Automation (gitStream) Policy-based PR routing, approvals, and tests
+
+ AI Assistant Chat with your data to spot patterns and boost output
+
+ MCP Server Connect your engineering data to AI tools
+
+ AI Code Reviews Catch security risks, bugs, and spec mismatches
+
+ Developer Surveys Turn feedback into actionable signals
+
+ Platform overview 
+ Integrations 
+ API Docs 
+ Security & Compliance 
+ Help Center 
+
+ LinearB is a Leader in the 2026 Gartner® Magic Quadrant™ for Developer Productivity Insight Platforms 
+
+ Solutions
+
+ Use Case 
+ Running a Software Factory 
+
+ Prove AI Impact 
+
+ Reduce Cycle Time 
+
+ Hit Delivery Dates 
+
+ Improve Developer Experience 
+
+ Govern AI code 
+
+ Justify Engineering Spend 
+
+ By Team 
+ Engineering Leaders 
+
+ Platform Engineering 
+
+ Developer Experience 
+
+ Finance 
+
+ Agents 
+
+ Compare 
+ LinearB vs. Build 
+
+ LinearB vs. Jellyfish 
+
+ LinearB vs. DX 
+
+ LinearB vs. Swarmia 
+
+ Customers
+
+ Pricing
+
+ Why LinearB
+
+ Why choose LinearB Explore your data. Measure performance. Act to improve it.
+
+ APEX framework The operating model for AI-era engineering teams
+
+ Anti-FAQ The questions other vendors won't answer
+
+ Security Enterprise-grade compliance and zero code access
+
+ Build vs. buy The hidden cost of building it yourself
+
+ Resources
+
+ Dev Interrupted Podcast Conversations with engineering leaders
+
+ Reports & Guides Deep dives on productivity and delivery
+
+ Webinars Expert sessions on productivity and AI
+
+ Metrics Benchmarks See how your engineering org stacks up
+
+ Blog Product updates and practical insights
+
+ Help Center Documentation, setup, and support
+
+ API Docs 
+
+ Status 
+
+ Integrations 
+
+ LinearB Library Engineering operations and the context layer 
+
+ Platform engineering 
+
+ AI in software development 
+
+ DevOps 
+
+ Engineering glossary 
+
+ Engineering management 
+
+ Software delivery 
+
+ Developer experience 
+
+ Engineering efficiency 
+
+ Research and data 
+
+ Engineering metrics 
+
+ Developer productivity 
+
+ LinearB is a Leader in the 2026 Gartner® Magic Quadrant™ for Developer Productivity Insight Platforms 
+
+ Book a demo
+
+ Sign in
+
+ Resource Center
+
+ 2026 Software Engineering Benchmarks Report 
+ The 2026 Software Engineering Benchmarks Report is created from an analysis of 8.1+ million pull requests from 4,800+ organizations worldwide. Inside you’ll find: 
+ State of the market: Survey results and reflections from our 2026 AI in Engineering Leadership survey.
+ 2026 benchmarks: This year’s benchmarks include 20 metrics spanning the entire SDLC – plus all-new AI metrics.
+ [NEW] AI insights: A brand new segment breaking down the impact AI tools are having on delivery velocity, code quality, and team health.
+
+ 2026 Software Engineering Benchmarks Report 
+ Download your free copy
+ Business Email * 
+
+ I'd like a demo of LinearB
+
+ Read the report
+
+ What's inside?
+
+ 2026 benchmarks breakdown
+ This year’s benchmarks include 20 metrics spanning the full SDLC – plus all-new AI metrics. Discover industry benchmarks for:
+ Delivery: Cycle Time, Deploy Frequency, PR Size, and more
+ Predictability: Change Failure Rate, Rework Rate, Planning Accuracy, and more
+ Project Management: Issues Linked to Parents, In Progress Issues with Assignees, and more
+
+ Real stories from top engineering leaders 
+ Data alone doesn’t tell the full story. 
+
+That’s why this year’s report goes beyond metrics, capturing real-world perspectives from top engineering leaders regarding questions like:
+ What’s been the biggest challenge or concern with using AI in your role?
+ How confident are you in the quality of AI-generated code or suggestions?
+ Looking ahead, how do you expect AI to influence your work in the next 12 months?
+
+ NEW AI productivity insights
+ This year’s report takes a hard look at AI’s impact on productivity. Here are a few of the standout findings from this year’s data:
+ AI PRs wait 4.6x longer before review – but are reviewed 2x faster once picked up.
+ Acceptance Rates for AI-generated PRs are significantly lower than manual PRs (32.7% vs. 84.4%).
+ Bot Acceptance Rates vary widely by tool , with Devin’s rising since April and Copilot’s slipping since May. 
+
+ Download your free copy
+ Business Email * 
+
+ I'd like a demo of LinearB
+
+ Download
+
+ More resources
+
+ Workshop
+ Deliver outcomes when human attention can't keep up
+
+ Watch a 45-minute walkthrough of LinearB's Agentic Studio and see how to decide which AI changes can ship without a reviewer and which need a person first.
+
+ Guide
+ Six questions to ask your engineering data
+
+ Six playbooks you can run through the LinearB MCP server to find who is carrying your review load, how long agent work waits and where the hours spill over.
+
+ Guide
+ Four signals your team is absorbing AI's hidden cost
+
+ When AI output outpaces your process, your engineers absorb the difference in heavier review loads, constant context switching and weekend work. Here are the...
+
+ Gartner® Magic Quadrant™
+ LinearB is a Leader
+
+ Benchmarks Report
+ Software Engineering
+
+ APEX Framework
+ Measure AI Impact
+
+ Drive productivity with engineering context
+ Book a demo
+
+ COMPANY
+ Platform Customers Pricing 
+ About Us Careers 
+
+ COMPARE
+ vs. Build vs. Jellyfish 
+ vs. DX vs. Swarmia 
+
+ Resources
+ Resource Center Library Blog 
+ Integrations Podcast 
+
+ Trust
+ Security & Compliance Trust Center 
+ DPA Security FAQ 
+
+ Support
+ Help Center API Docs Anti-FAQ 
+ Status Page Contact Us 
+
+ Connect With LinearB
+
+ COMPLIANCE
+
+ Podcast
+
+ Follow Dev Interrupted
+
+ © 2026 LinearB, Inc.
+ Terms of Service Privacy Policy 
+
+ 

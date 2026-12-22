@@ -1,0 +1,102 @@
+Price lines extracted from archive.org snapshots of https://www.coderabbit.ai/pricing (file name = snapshot timestamp, fetched with id_ and --compressed) and the live page on 20 December 2026.
+
+== 20230915061316.html 447 chars, 0 price hits
+== 20241111080531.html 63290 chars, 16 price hits
+   is required Free Get summary and release notes for each Pull request. $0 Get a free trial Includes a 14-day free trial of the Pro plan. No cre
+   es PR summarization Pro A comprehensive review of every Pull request. $12 /month, billed annually or $15/monthly per developer (PR authors) Get
+   ehensive review of every Pull request. $12 /month, billed annually or $15/monthly per developer (PR authors) Get a free trial Starts with a 14-
+== 20250320020236.html 98087 chars, 24 price hits
+    credit card is required Free Get summarization for each Pull request $0 Sign up free Includes a 14-day free usage of the Pro plan. No credit 
+   ate repositories PR summarization Lite Essential Pull request reviews $12 /month, billed annually or $15/monthly per developer Get a free trial
+   on Lite Essential Pull request reviews $12 /month, billed annually or $15/monthly per developer Get a free trial Unlimited pull request reviews
+   bbit bot Pro Comprehensive Pull request reviews and advanced insights $24 /month, billed annually or $30/monthly per developer Get a free trial
+    request reviews and advanced insights $24 /month, billed annually or $30/monthly per developer Get a free trial Everything in Lite, plus: Lint
+== 20250907131625.html 107458 chars, 24 price hits
+    No credit card required Free Get summarization for each Pull request $0 Sign up free Includes a 14-day free usage of the Pro plan. No credit 
+   s PR summarization Reviews in IDE Lite Essential Pull request reviews $12 /month, billed annually or $15/monthly per developer Get a free trial
+   DE Lite Essential Pull request reviews $12 /month, billed annually or $15/monthly per developer Get a free trial Unlimited pull request reviews
+   s in IDE Pro Comprehensive Pull request reviews and advanced insights $24 /month, billed annually or $30/monthly per developer Get a free trial
+    request reviews and advanced insights $24 /month, billed annually or $30/monthly per developer Get a free trial Everything in Lite, plus: Lint
+== 20260104125905.html 78353 chars, 19 price hits
+    No credit card required Free Get summarization for each Pull request $0 Includes a 14-day free usage of the Pro plan. No credit card required
+   for free Pro Comprehensive Pull request reviews and advanced insights $24 /month, billed annually or $30/monthly per developer Unlimited PR rev
+    request reviews and advanced insights $24 /month, billed annually or $30/monthly per developer Unlimited PR reviews Integrates with Jira & Lin
+== 20260407213503.html 96646 chars, 60 price hits
+    No credit card required Free Get summarization for each Pull request $0 Includes a 14-day free usage of the Pro plan. No credit card required
+   for free Pro Comprehensive Pull request reviews and advanced insights $24 /month, billed annually or $30/monthly per developer Unlimited PR rev
+    request reviews and advanced insights $24 /month, billed annually or $30/monthly per developer Unlimited PR reviews Integrates with Jira & Lin
+== 20260711131840.html 120664 chars, 69 price hits
+   hly Annual Save 20% Pro Comprehensive Pull Request Reviews & Insights $24 /mo/user Billed annually Linters and SAST tools support Jira & Linear
+   ks Finishing Touches: Docstring and Autofix Get a free trial Pro Plus $48 /mo/user Billed annually All Pro plan features Custom pre-merge check
+   ubscription) Buy credits Free Get summarization for each Pull request $0 /mo/user Includes a 14-day free usage of the Pro Plus plan. No credit
+   ation Reviews in IDE/CLI Free Get summarization for each Pull request $0 /mo/user Includes a 14-day free usage of the Pro Plus plan. No credit
+   ign up for free CodeRabbit Agent for Slack Pay only for what you use: $0.50 per agent minute. Investigate incidents and troubleshoot customer tic
+   eport instantly CodeRabbit Agent for Slack Pay only for what you use: $0.50 per agent minute. Investigate incidents and troubleshoot customer tic
+== 20260901074856.html 192183 chars, 98 price hits
+   pe":"Organization","@id":"https://www.coderabbit.ai/#org"}} We raised $143M to build the control layer for software change. Read more : We raise
+   to build the control layer for software change. Read more : We raised $143M to build the control layer for software change. Enterprise Security 
+   Annual Save 20% Monthly Essentials Agentic code reviews for every PR. $24 / developer / month Billed annually AI Code Review Triage Change Stac
+   ore context and control with triage, custom checks and higher limits. $48 / developer / month Billed annually AI Code Review Triage Change Stac
+   ve plan with advanced code review and continuous security monitoring. $72 / developer / month Billed annually AI Code Review Triage Change Stac
+   pending cap Manage usage Cloud Coding Agent First turn included, then $0.50 per agent minute. Run repository-backed coding tasks in the cloud Rev
+   ap Start coding CodeRabbit Agent for Slack Pay only for what you use: $0.50 per agent minute. Investigate incidents and troubleshoot customer tic
+   ming change my price? No. Essentials retains the current Pro price of $30 per developer per month, or $24 per developer per month when billed a
+   ials retains the current Pro price of $30 per developer per month, or $24 per developer per month when billed annually. Team retains the curren
+   onth when billed annually. Team retains the current Pro Plus price of $60 per developer per month, or $48 per developer per month when billed a
+   retains the current Pro Plus price of $60 per developer per month, or $48 per developer per month when billed annually. What’s the difference b
+   demand, or Off and set a monthly spending cap. Continued reviews cost $0.25 per reviewed file and are added to the monthly invoice. Enterprise cu
+   d on the scan. Cloud Coding Agent includes the first turn, then costs $0.50 per agent minute. CodeRabbit Agent for Slack costs $0.50 per active a
+   , then costs $0.50 per agent minute. CodeRabbit Agent for Slack costs $0.50 per active agent minute; only active Slack agent runtime is counted. 
+== 20261102045035.html 165147 chars, 89 price hits
+    Essentials Complete, self-learning code reviews for every developer. $24 /user/mo. Review Agentic code reviews in PR, CLI, IDE, and in agent l
+   a team needs to merge fast while ensuring code quality and standards. $48 /user/mo. Review Agentic code reviews in PR, CLI, IDE, and in agent l
+   ooking for the most advanced code analysis and continuous monitoring. $72 /user/mo. Review Agentic code reviews in PR, CLI, IDE, and in agent l
+   ming change my price? No. Essentials retains the current Pro price of $30 per developer per month, or $24 per developer per month when billed a
+   ials retains the current Pro price of $30 per developer per month, or $24 per developer per month when billed annually. Team retains the curren
+   onth when billed annually. Team retains the current Pro Plus price of $60 per developer per month, or $48 per developer per month when billed a
+   retains the current Pro Plus price of $60 per developer per month, or $48 per developer per month when billed annually. What’s the difference b
+   demand, or Off and set a monthly spending cap. Continued reviews cost $0.25 per reviewed file and are added to the monthly invoice. Enterprise cu
+    Scan uses variable pricing based on the scan. CodeRabbit Agent costs $0.40 per agent minute for cloud coding tasks, Slack, and automations. You 
+== 20261201011831.html 180672 chars, 95 price hits
+    Essentials Complete, self-learning code reviews for every developer. $24 /user/mo. Review Agentic code reviews in PR, CLI, IDE, and in agent l
+   a team needs to merge fast while ensuring code quality and standards. $48 /user/mo. Review Agentic code reviews in PR, CLI, IDE, and in agent l
+   ooking for the most advanced code analysis and continuous monitoring. $72 /user/mo. Review Agentic code reviews in PR, CLI, IDE, and in agent l
+   ing tasks, questions, investigations, and automations. Each credit is $1. Credits used vary by task. Diagnose issues & outages Turn findings i
+   ype":"Answer","text":"No. Essentials retains the current Pro price of $30 per developer per month, or $24 per developer per month when billed a
+   ials retains the current Pro price of $30 per developer per month, or $24 per developer per month when billed annually. Team retains the curren
+   onth when billed annually. Team retains the current Pro Plus price of $60 per developer per month, or $48 per developer per month when billed a
+   retains the current Pro Plus price of $60 per developer per month, or $48 per developer per month when billed annually."}},{"@type":"Question",
+   demand, or Off and set a monthly spending cap. Continued reviews cost $0.25 per reviewed file and are added to the monthly invoice. Enterprise cu
+    tasks, chat and automations. Each CodeRabbit Agent credit represents $1 USD of usage. Estimated budgets are about 1 credit for a Slack questi
+   ming change my price? No. Essentials retains the current Pro price of $30 per developer per month, or $24 per developer per month when billed a
+   retains the current Pro Plus price of $60 per developer per month, or $48 per developer per month when billed annually. What’s the difference b
+== 20261216003738.html 265705 chars, 95 price hits
+   atch issues and get actionable fixes before changes merge. 1 Carrot = $1 Essentials 1 Carrot / review Start Your 14-Day Trial Essentials The c
+   ing tasks, questions, investigations, and automations. Each credit is $1. Credits used vary by task. Auto fixes CodeRabbit Review & Security f
+    usage in Carrots. /checkout/confirmation Order confirmed Order total $80.00 Simulated charge $100.00 CodeRabbit Verify Apply the discount at chec
+   kout/confirmation Order confirmed Order total $80.00 Simulated charge $100.00 CodeRabbit Verify Apply the discount at checkout Keep the discount af
+   ith usage-based pricing, you pay per review in Carrots. One Carrot is $1. Products are on by default and use Carrots. Admins can turn each one
+   ":"Existing seat-based subscriptions keep their prices. Essentials is $30 per developer per month, or $24 when billed annually. Team is $60, or
+   ions keep their prices. Essentials is $30 per developer per month, or $24 when billed annually. Team is $60, or $48 when billed annually. Advan
+    is $30 per developer per month, or $24 when billed annually. Team is $60, or $48 when billed annually. Advanced is $90, or $72 when billed ann
+   per developer per month, or $24 when billed annually. Team is $60, or $48 when billed annually. Advanced is $90, or $72 when billed annually. E
+   illed annually. Team is $60, or $48 when billed annually. Advanced is $90, or $72 when billed annually. Enterprise pricing is set by your contr
+   nually. Team is $60, or $48 when billed annually. Advanced is $90, or $72 when billed annually. Enterprise pricing is set by your contract. \u0
+   ype":"Answer","text":"Usage beyond your included Carrots is billed at $1 per Carrot. Unused Carrots don’t roll over."}},{"@type":"Question","n
+   t? Existing seat-based subscriptions keep their prices. Essentials is $30 per developer per month, or $24 when billed annually. Team is $60, or
+   nually. Team is $60, or $48 when billed annually. Advanced is $90, or $72 when billed annually. Enterprise pricing is set by your contract. Pla
+== live-20261220.html 267337 chars, 102 price hits
+   atch issues and get actionable fixes before changes merge. 1 Carrot = $1 Essentials 1 Carrot / review Start Your 14-Day Trial Essentials The c
+   ing tasks, questions, investigations, and automations. Each credit is $1. Credits used vary by task. Auto fixes CodeRabbit Review & Security f
+    usage in Carrots. /checkout/confirmation Order confirmed Order total $80.00 Simulated charge $100.00 CodeRabbit Verify Apply the discount at chec
+   kout/confirmation Order confirmed Order total $80.00 Simulated charge $100.00 CodeRabbit Verify Apply the discount at checkout Keep the discount af
+    tab ) Standard rates only. Add-ons are billed separately. 5 Carrots ($5) Code Review before the PR In the CLI, IDE, and agent loops Included 
+    tab ) Standard rates only. Add-ons are billed separately. 5 Carrots ($5) 10 Carrots ($10) 10 Carrots ($10) Code Review before the PR In the C
+   rates only. Add-ons are billed separately. 5 Carrots ($5) 10 Carrots ($10) 10 Carrots ($10) Code Review before the PR In the CLI, IDE, and agen
+   ns are billed separately. 5 Carrots ($5) 10 Carrots ($10) 10 Carrots ($10) Code Review before the PR In the CLI, IDE, and agent loops Included 
+   ith usage-based pricing, you pay per review in Carrots. One Carrot is $1. Products are on by default and use Carrots. Admins can turn each one
+   ":"Existing seat-based subscriptions keep their prices. Essentials is $30 per developer per month, or $24 when billed annually. Team is $60, or
+   ions keep their prices. Essentials is $30 per developer per month, or $24 when billed annually. Team is $60, or $48 when billed annually. Advan
+    is $30 per developer per month, or $24 when billed annually. Team is $60, or $48 when billed annually. Advanced is $90, or $72 when billed ann
+   per developer per month, or $24 when billed annually. Team is $60, or $48 when billed annually. Advanced is $90, or $72 when billed annually. E
+   illed annually. Team is $60, or $48 when billed annually. Advanced is $90, or $72 when billed annually. Enterprise pricing is set by your contr

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Boxes and Arrows</title>
+<link rel="stylesheet" href="boxes/style.css">
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/1.94.0/lucide.min.js" integrity="sha512-Goa9EJlVpoZy65phtZglN+GSwLgU5VKFxoRf7dC2VP6CC9XT4NpxVgSngr8lhiuisKwedKw6CyGdhDOi6+Jj8g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</head>
+<body>
+<div class="toolbar toolbar-edit" id="toolbar" role="toolbar" aria-label="Editing"></div>
+<div class="toolbar toolbar-meta" id="meta-toolbar" role="toolbar" aria-label="File and theme"></div>
+<div class="toolbar toolbar-view" id="view-toolbar" role="toolbar" aria-label="View"></div>
+<div id="save-warning" role="alert" hidden>Not saved — export JSON to keep changes</div>
+<div id="view-strip" role="region" aria-label="View state"></div>
+<div id="view-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="legend" class="popover" hidden role="dialog" aria-label="Kind legend"></div>
+<div id="present-hint" role="status" hidden>Esc to leave presentation</div>
+
+<svg id="canvas" role="application" aria-label="Diagram canvas" tabindex="-1"></svg>
+<div id="node-tools-layer"></div>
+<div id="empty-hint" hidden>Press <kbd>o</kbd> for a first card, or drop a diagram file here.</div>
+
+<div id="find">
+  <div class="find-head">
+    <span id="find-prompt" class="find-prompt"></span>
+    <input id="find-input" type="text" placeholder="Find a card by id or text…" autocomplete="off" spellcheck="false">
+    <kbd>Esc</kbd>
+  </div>
+  <div class="find-filters" id="find-filters">
+    <label>Edited
+      <select id="find-edited-filter">
+        <option value="">All cards</option>
+        <option value="edited">Edited only</option>
+        <option value="untouched">Untouched only</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="find-questions"> open reservations only</label>
+    <label><input type="checkbox" id="find-notes"> threads only</label>
+  </div>
+  <div id="find-results"></div>
+</div>
+
+<div id="panel">
+  <div class="panel-head">
+    <h3 id="panel-title">Card</h3>
+    <details id="panel-actions" class="panel-actions-menu">
+      <summary class="btn btn-secondary">Actions</summary>
+      <div class="panel-actions-body">
+        <div id="node-actions" class="panel-actions" style="display:none">
+          <button id="btn-panel-fold" class="btn btn-secondary" type="button"><span class="btn-label">Fold branch</span><kbd>c</kbd></button>
+          <button id="btn-panel-isolate" class="btn btn-secondary" type="button"><span class="btn-label">Isolate branch</span><kbd>Shift+C</kbd></button>
+          <button id="btn-panel-predicted" class="btn btn-secondary" type="button"><span class="btn-label">Mark predicted</span><kbd>!</kbd></button>
+          <button class="btn btn-secondary" type="button" data-add="reservation">Add reservation<kbd>Q</kbd></button>
+          <button class="btn btn-secondary" type="button" data-add="evidence">Add evidence<kbd>E</kbd></button>
+          <button id="btn-panel-delete" class="btn btn-danger" type="button">Delete<kbd>x</kbd></button>
+        </div>
+        <div id="multi-actions" class="panel-actions" style="display:none">
+          <button id="btn-multi-normalize" class="btn btn-secondary" type="button">Use kind colours</button>
+          <button id="btn-multi-fold" class="btn btn-secondary" type="button"><span class="btn-label">Fold branches</span><kbd>c</kbd></button>
+          <button id="btn-multi-delete" class="btn btn-danger" type="button">Delete selected<kbd>x</kbd></button>
+        </div>
+        <div id="link-actions" class="panel-actions" style="display:none">
+          <button id="btn-reverse-link" class="btn btn-secondary" type="button">Reverse direction<kbd>r</kbd></button>
+          <button id="btn-link-loop" class="btn btn-secondary" type="button"><span class="btn-label">Closes a loop</span><kbd>L</kbd></button>
+          <button class="btn btn-secondary" type="button" data-add="reservation">Add reservation<kbd>Q</kbd></button>
+          <button class="btn btn-secondary" type="button" data-add="evidence">Add evidence<kbd>E</kbd></button>
+          <button id="btn-link-delete" class="btn btn-danger" type="button">Delete link<kbd>x</kbd></button>
+        </div>
+      </div>
+    </details>
+  </div>
+  <div id="multi-props" style="display:none">
+    <div class="field" id="field-multi-kind">
+      <label for="multi-kind">Set kind</label>
+      <select id="multi-kind"></select>
+    </div>
+  </div>
+  <div id="node-props">
+    <div class="field" id="field-header">
+      <label for="prop-header">ID / header</label>
+      <input type="text" id="prop-header" placeholder="e.g. E22" autocomplete="off">
+      <div id="header-dup" class="dup-warning" hidden></div>
+    </div>
+    <div class="field" id="field-gate-kind" style="display:none">
+      <label for="prop-gate-kind">Gate kind</label>
+      <select id="prop-gate-kind">
+        <option value="AND">AND</option>
+        <option value="SUM">SUM</option>
+        <option value="OR">OR</option>
+      </select>
+    </div>
+    <div class="field" id="field-kind-row">
+      <label for="prop-kind">Kind</label>
+      <select id="prop-kind"></select>
+      <div id="kind-swatches" role="group" aria-label="Kind colour"></div>
+    </div>
+    <div class="field" id="field-text">
+      <label for="prop-text">Text</label>
+      <textarea id="prop-text" placeholder="Card text"></textarea>
+    </div>
+    <div class="field" id="field-width">
+      <label for="prop-width">Card width (px)</label>
+      <input type="number" id="prop-width" min="80" max="1600" step="10" placeholder="auto">
+    </div>
+    <details id="node-ref" class="ref">
+      <summary>Evidence<span id="node-ref-state" class="summary-note"></span></summary>
+      <button id="btn-reset-original" class="btn btn-secondary" type="button" hidden>Reset to original text</button>
+      <div id="node-ref-body"></div>
+    </details>
+    <details id="node-reservations" class="ref">
+      <summary>Reservations<span id="node-reservations-state" class="summary-note"></span></summary>
+      <div id="node-reservations-body"></div>
+    </details>
+    <details id="node-thread" class="ref">
+      <summary>Thread<span id="node-thread-state" class="summary-note"></span></summary>
+      <div id="node-thread-body"></div>
+    </details>
+    <details id="custom-colours" class="custom-colours">
+      <summary>Custom colours<span id="custom-colours-state" class="summary-note"></span></summary>
+      <div class="field" id="field-palette">
+        <div id="palette" role="group" aria-label="Colour"></div>
+      </div>
+      <div class="row field">
+        <div class="field" id="field-fill">
+          <label for="prop-fill">Body</label>
+          <input type="color" id="prop-fill">
+        </div>
+        <div class="field" id="field-header-fill">
+          <label for="prop-header-fill">Header</label>
+          <input type="color" id="prop-header-fill">
+        </div>
+      </div>
+      <button id="btn-use-kind-color" class="btn btn-secondary" type="button" hidden>Use kind colour</button>
+    </details>
+  </div>
+  <div id="link-props" style="display:none">
+    <div class="field" id="field-link-colour">
+      <label for="prop-link-color">Arrow colour</label>
+      <input type="color" id="prop-link-color">
+    </div>
+    <div class="field" id="field-link-if">
+      <label for="prop-link-if">If …</label>
+      <input type="text" id="prop-link-if" placeholder="If the cause holds…" autocomplete="off">
+    </div>
+    <div class="field" id="field-link-because">
+      <label for="prop-link-because">Then … because …</label>
+      <input type="text" id="prop-link-because" placeholder="then the effect follows, because…" autocomplete="off">
+    </div>
+    <details id="link-checks" class="ref">
+      <summary>Checks<span id="link-checks-state" class="summary-note"></span></summary>
+      <div id="link-checks-body"></div>
+    </details>
+    <details id="link-reservations" class="ref">
+      <summary>Reservations<span id="link-reservations-state" class="summary-note"></span></summary>
+      <div id="link-reservations-body"></div>
+    </details>
+    <details id="link-ref" class="ref">
+      <summary>Evidence<span id="link-ref-state" class="summary-note"></span></summary>
+      <div id="link-ref-body"></div>
+    </details>
+  </div>
+</div>
+
+<div id="footer">
+  <div class="keys">
+    <span id="key-legend" aria-label="Keys for the current selection"></span>
+    <button id="btn-help" class="btn footer-help" type="button" title="Show all keybindings (? or F1)"><kbd>?</kbd> keys</button>
+  </div>
+</div>
+<div id="status-bar" role="status">
+  <span id="status-text"></span>
+  <button id="status-reservations" class="footer-chip" type="button" hidden title="Find the cards with open reservations (F)"></button>
+  <button id="walk-chip" class="footer-chip" type="button" hidden title="Walk the readings still unread (t)"></button>
+  <button id="partner-chip" class="footer-chip" type="button" hidden title="Partner status; press R to review proposals">● idle</button>
+</div>
+
+<div id="help" aria-hidden="true">
+  <div class="help-box" role="dialog" aria-modal="true" aria-label="Keybindings">
+    <div class="help-head">
+      <h3>Keys and actions</h3>
+      <span class="help-note">Changes save automatically in this browser.</span>
+      <button id="help-close" class="btn btn-secondary help-close">Close <kbd>Esc</kbd></button>
+    </div>
+    <div id="help-body"></div>
+  </div>
+</div>
+
+<div id="drop-overlay" class="drop-overlay" aria-hidden="true">
+  <div class="drop-box">
+    <strong>Drop to replace diagram</strong>
+    <span>Undo restores the current diagram and view.</span>
+  </div>
+</div>
+<div id="partner-cursor" hidden aria-hidden="true">◀ partner</div>
+<div id="partner-toast" role="status" aria-live="polite" hidden></div>
+<div id="ghost-card" role="status" aria-live="polite" hidden></div>
+<div id="talk" hidden>
+  <span id="talk-anchor" class="talk-anchor">@view</span>
+  <span id="talk-prompt" class="talk-prompt">›</span>
+  <textarea id="talk-input" rows="1" placeholder="Talk to the partner… (# mentions a card, Enter sends, Esc closes)" autocomplete="off" spellcheck="false"></textarea>
+  <kbd>Esc</kbd>
+</div>
+<div id="talk-suggest" class="talk-suggest" hidden></div>
+<div id="partner-setup" class="partner-setup" hidden aria-hidden="true">
+  <div class="partner-setup-box" role="dialog" aria-modal="true" aria-label="Partner provider">
+    <div class="help-head">
+      <h3>Partner provider</h3>
+      <button id="partner-setup-close" class="btn btn-secondary help-close">Close <kbd>Esc</kbd></button>
+    </div>
+    <label>Base URL</label>
+    <input type="text" id="partner-base-url" autocomplete="off" spellcheck="false">
+    <label>Model</label>
+    <input type="text" id="partner-model" autocomplete="off" spellcheck="false">
+    <label>Authorization token (stored only in this browser)</label>
+    <input type="password" id="partner-token" autocomplete="off" spellcheck="false">
+    <p class="partner-setup-note">The editor calls the OpenAI-compatible chat completions endpoint at <code>/chat/completions</code>. Leave the token empty for no authentication. Settings stay in this browser's localStorage.</p>
+    <div class="partner-setup-actions">
+      <button id="partner-setup-save" class="btn btn-secondary" type="button">Save</button>
+      <button id="partner-setup-clear" class="btn btn-danger" type="button">Remove provider</button>
+    </div>
+  </div>
+</div>
+<div id="review" hidden>
+  <div class="review-head">
+    <span id="review-title">Review</span>
+    <input id="review-filter" type="text" placeholder="Filter: text, pending, accepted, rejected, stale" autocomplete="off" spellcheck="false">
+    <kbd>Esc</kbd>
+  </div>
+  <div id="review-list"></div>
+</div>
+<div id="walk" hidden tabindex="-1" role="region" aria-label="Reading walk">
+  <div id="walk-stage" aria-hidden="true"></div>
+  <div class="walk-strip">
+    <div class="walk-head">
+      <span id="walk-count" class="walk-count"></span>
+      <span id="walk-kind" class="walk-kind"></span>
+      <span id="walk-state" class="walk-state"></span>
+      <button id="walk-close" class="btn footer-help" type="button" title="Leave the walk; progress stays (Esc)"><kbd>Esc</kbd></button>
+    </div>
+    <div id="walk-sentence" class="walk-sentence" aria-live="polite"></div>
+    <div id="walk-question" class="walk-question"></div>
+    <div id="walk-written" class="walk-written" hidden></div>
+    <div id="walk-extra" class="walk-extra"></div>
+    <div id="walk-line" class="walk-line" hidden>
+      <input id="walk-input" type="text" autocomplete="off" spellcheck="true">
+      <div id="walk-matches" class="walk-matches" hidden></div>
+    </div>
+    <div id="walk-keys" class="walk-keys"></div>
+  </div>
+</div>
+<div id="ghost-edit" hidden></div>
+<div id="transcript" hidden>
+  <div class="transcript-head">
+    <h3>Transcript</h3>
+    <button id="transcript-close" class="btn btn-secondary help-close">Close <kbd>Shift+Space</kbd></button>
+  </div>
+  <div id="transcript-list"></div>
+</div>
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<input type="file" id="file-import" accept=".json,.html,.htm,application/json,text/html">
+
+<script src="boxes/model.js"></script>
+<script src="boxes/kinds.js"></script>
+<script src="boxes/dom.js"></script>
+<script src="boxes/store.js"></script>
+<script src="boxes/viewport.js"></script>
+<script src="boxes/geometry.js"></script>
+<script src="boxes/routing.js"></script>
+<script src="boxes/graph.js"></script>
+<script src="boxes/readings.js"></script>
+<script src="boxes/view.js"></script>
+<script src="boxes/actions.js"></script>
+<script src="boxes/selection.js"></script>
+<script src="boxes/files.js"></script>
+<script src="boxes/demo.js"></script>
+<script src="boxes/gesture.js"></script>
+<script src="boxes/node-tools.js"></script>
+<script src="boxes/layout.js"></script>
+<script src="boxes/export.js"></script>
+<script src="boxes/proposal-rules.js"></script>
+<script src="boxes/provider.js"></script>
+<script src="boxes/partner-agent.js"></script>
+<script src="boxes/partner-views.js"></script>
+<script src="boxes/pair.js"></script>
+<script src="boxes/render-links.js"></script>
+<script src="boxes/render-nodes.js"></script>
+<script src="boxes/render-ghosts.js"></script>
+<script src="boxes/render.js"></script>
+<script src="boxes/editor-controls.js"></script>
+<script src="boxes/editor.js"></script>
+<script src="boxes/walk.js"></script>
+<script src="boxes/commands.js"></script>
+<script src="boxes/keyboard.js"></script>
+<script src="boxes/search.js"></script>
+<script src="boxes/help.js"></script>
+<script src="boxes/app.js"></script>
+</body>
+</html>

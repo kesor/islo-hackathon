@@ -1,0 +1,1878 @@
+URL: https://arxiv.org/pdf/2610.11179
+
+                                           Who Pays the Review Cost? Triage, Fairness, and Accountability
+                                                          in AI-authored Pull Requests
+
+                                                    Md Shamimur Rahman, Khairul Alam, Banani Roy, Chanchal K. Roy
+                                             Department of Computer Science, University of Saskatchewan, Saskatoon, Saskatchewan,
+                                                                                  Canada.
+
+
+
+
+arXiv:2610.11179v1 [cs.SE] 8 Oct 2026
+                                                             *Corresponding author(s). E-mail(s): mdr614@usask.ca;
+                                                  Contributing authors: kha060@usask.ca; banani.roy@usask.ca; croy@cs.usask.ca;
+
+
+                                                                                             Abstract
+                                             AI coding agents are moving from local code assistance into pull-based workflows, where generated contri-
+                                             butions must be reviewed, explained, and maintained within existing project norms. Although recent work
+                                             has begun to characterize AI-authored pull requests (AIPRs), less is known about how reviewers govern
+                                             their entry into review, how AI authorship reshapes credibility and fairness, and what intake mechanisms
+                                             protect review sustainability. We report a mixed-method questionnaire survey of 239 practitioners from 31
+                                             countries with code-review experience and varying exposure to AIPRs. In the scenarios and self-reports
+                                             elicited by the survey, AI authorship was not a categorical rejection signal. Instead, respondents described
+                                             review effort as conditional on whether an AIPR arrived as an accountable contribution, with bounded
+                                             scope, project-grounded rationale, validation beyond Continuous Integration (CI), contributor responsive-
+                                             ness, and identifiable post-merge ownership. This conditional logic extended to newcomer AIPRs, where
+                                             respondents emphasized visible participation in the current review process over profile-level reputation
+                                             alone. Qualitative responses further described shifts in mentoring, scrutiny, deferral, and routing when
+                                             human stewardship was difficult to observe. We conceptualize missing rationale, validation, and ownership
+                                             as reviewability debt, the work reviewers must absorb when generated code lacks sufficient human ground-
+                                             ing. These findings reframe AIPR governance around making human judgment observable before generated
+                                             contributions consume scarce reviewer attention.
+
+                                             Keywords: Code Review, Pull Request, AI Coding Agents, Review Governance, Developer Survey, Human-AI
+                                             Collaboration
+
+
+
+
+                                        1 Introduction
+                                        Modern Code Review (MCR) serves both as a quality gate and a socio-technical mechanism through which
+                                        software projects allocate attention, transfer knowledge, negotiate responsibility, and decide whether a contri-
+                                        bution deserves integration [1–4]. In pull-based development, reviewers examine Pull Requests (PRs), interpret
+                                        their intent, assess risks, request clarification, evaluate tests and supporting evidence, and decide whether the
+                                        project can safely accept the change [5, 6]. Prior work shows that review quality depends on technical factors
+                                        such as review coverage, change size, tests, and reviewer expertise, but also on social factors such as prior
+                                        contribution history, responsiveness, project familiarity, and author-reviewer interaction [6–10]. This socio-
+                                        technical role makes reviewer attention a limited project resource. Reviewers must decide not only whether a
+                                        change is correct, but also whether the submitted contribution is reviewable enough to justify further invest-
+                                        ment. Large, unclear, poorly tested, or weakly explained PRs can shift effort from contributors to reviewers,
+                                        increasing integration cost and delaying other work [7, 11, 12]. These costs are especially important in pull-
+                                        based ecosystems, where contributors vary in familiarity, responsiveness, and long-term responsibility for the
+                                        code they submit [5, 6, 13, 14]. Thus, code review depends on an implicit social contract: contributors make
+                                        changes reviewable, and reviewers invest scarce attention in return.
+
+
+                                                                                                  1
+    AI-assisted coding changes this contract. Coding tools and agents such as Copilot Cloud [15], Claude Code
+[16], Codex Web [17], and related systems can generate code, revise implementations, create branches, and
+prepare PRs with different levels of human involvement [18–23]. These tools can reduce the cost of producing a
+patch, but they do not necessarily reduce the cost of reviewing that patch [19, 20]. A PR may be syntactically
+plausible, accompanied by a polished description, and supported by generated tests, while still leaving reviewers
+uncertain about project context, edge cases, maintainability, and post-merge ownership [20, 24]. This creates a
+structural tension for code review: code production becomes cheaper, but review attention remains scarce [2].
+The key question, therefore, is who bears the review cost required to establish that generated code is acceptable
+for integration.
+    This paper studies that tension as a problem of reviewability and governance. We define reviewability as
+the extent to which a PR provides enough context, evidence, scope control, and accountable human engage-
+ment for reviewers to invest effort productively. Reviewability is different from correctness. A correct change
+may still be hard to review if it lacks rationale, test evidence, decomposition, or an accountable maintainer.
+Conversely, an incomplete change may be reviewable if it clearly explains intent, bounds risk, surfaces uncer-
+tainty, and supports constructive feedback. AI-authored PRs (AIPRs) make this distinction important because
+reviewers may no longer be able to infer human effort, understanding, or ownership from the submitted code
+alone [18, 20, 22, 23]. Existing research provides useful foundations, but leaves this governance problem under-
+explored. MCR research has studied PR acceptance, review quality, reviewer expertise, confusion, reviewer
+recommendation, and contributor signals [1, 2, 7, 11, 25]. Similarly, AI-assisted development research has
+examined how developers use generated code, how they validate suggestions, and how AIPRs appear in repos-
+itories [18–23]. However, less is known about how reviewers decide whether AIPRs deserve review effort, how
+low-effort AI-assisted submissions affect fairness and newcomer treatment, and what team-level rules reviewers
+expect when generated contributions enter normal review queues.
+    To address this gap, we conducted an online survey and analyzed 239 valid responses from software practi-
+tioners with code review experience and exposure to AI-authored or agent-generated PRs. We examine AIPR
+review as a social and governance problem, focusing on how AI authorship changes review work, how reviewers
+decide whether generated contributions deserve attention, how fairness and newcomer credibility are negoti-
+ated, and what safeguards reviewers expect projects to adopt. Our results show that reviewers do not reject
+AIPRs categorically. Instead, they apply a conditional review model in which AIPRs become reviewable when
+they provide clear intent, bounded scope, concrete validation, responsive human engagement, and identifiable
+ownership. When these signals are missing, reviewers are more likely to defer, route, audit, or reject the con-
+tribution because the PR shifts explanation, validation, and ownership costs onto maintainers. These findings
+position AIPR governance as a workflow problem. Projects need mechanisms that make AI use, evidence,
+ownership, risk, and reviewer-bandwidth costs visible before generated contributions consume scarce human
+attention. Overall, this paper makes the following three main contributions:
+• A reviewability-centered account of AIPR triage. We show that reviewers condition their willingness
+  to proceed on evidence, scope, ownership, responsiveness, and risk-specific context, not on AI authorship
+  alone.
+• An empirical characterization of the social contract of AIPR review. We identify how visible
+  human effort, newcomer behavior, fairness triggers, and effort asymmetry shape whether reviewers provide
+  mentoring, constructive feedback, audit-like scrutiny, or rejection.
+• Governance implications for AI-assisted review workflows. We synthesize respondent-proposed safe-
+  guards into workflow mechanisms for making AIPRs more reviewable and accountable, including AI-use
+  boundaries, risk-specific evidence, queue controls, owner routing, and generated-diff containment.
+
+2 Background and Related Work
+2.1 Signals and Decision-making in PR Review
+MCR has been widely studied as a lightweight yet consequential form of software quality assurance. Prior work
+shows that review coverage, reviewer participation, and reviewer expertise are associated with post-release
+quality and defect risk [7]. Review quality also depends on feedback usefulness, reviewer familiarity, change
+quality, actionable comments, and information about rationale, expected behavior, dependencies, tests, and
+surrounding context [1, 2, 8, 26, 27]. When such information is missing or ambiguous, reviewers can become
+confused and review progress can slow [11].
+   Pull-based development adds contributor-context judgment because reviewers often evaluate changes from
+contributors who vary in project membership, prior interaction, and familiarity with project norms. As a result,
+PR acceptance and latency are influenced by change size, test status, discussion activity, contribution history,
+
+
+                                                       2
+social connections, and other relationship-based signals [5, 6, 9, 12, 28, 29]. Reviewer recommendation and
+ownership research further shows that expertise, subsystem familiarity, and prior review activity affect who is
+considered suitable to evaluate a change [14, 25]. Newcomer research similarly shows that contribution success
+depends on understanding project norms, responding to feedback, and building trust through interaction [5,
+6, 13]. Together, these works show that PR review relies on technical, social, and historical signals. However,
+these signals were studied mainly when submitted contributions were assumed to be authored and owned by
+humans. AIPRs complicate that assumption because contributor history, explanation quality, responsiveness,
+and ownership may need to be interpreted differently when substantial parts of a PR are perceived as generated.
+Our study builds on MCR research by examining how reviewers use these signals to decide whether AIPRs
+should receive review effort, be deferred, or be governed through additional safeguards.
+
+2.2 Newcomers, Casual Contributors, and Fairness in Review
+The social signals discussed above become particularly important for contributors who have little or no prior
+relationship with a project. Casual contributors constitute a substantial part of the contributor population
+even though their individual contribution volume is small. Pinto et al. [30] found that casual contributors
+represented 48.98% of contributors to popular GitHub projects but accounted for only 1.73% of commits, with
+contributions ranging from documentation and typo fixes to bug fixes and new features. Not all attempted
+contributions become accepted contributions. Steinmacher et al. [31] studied “quasi-contributors” whose PRs
+were not accepted and identified duplicated or superseded contributions and mismatches with project direction
+among common reasons for nonacceptance. Approximately 30% of surveyed quasi-contributors reported that
+the experience demotivated them or discouraged further contribution. PR abandonment can similarly result
+from both sides of the interaction: Li et al. [32] found that lack of integrator response as well as contributors’
+loss of time or interest can cause PRs to stall or be abandoned, with consequences for project coordination
+and maintenance.
+    For contributors without an established project history, reviewers must often form judgments from the
+information that is observable in the current interaction. Marlow et al. [33] showed that developers form impres-
+sions of others on GitHub from activity traces and profile information. Such contributor-associated cues can
+also be associated with differences in PR outcomes. For example, Terrell et al. [34] found different acceptance
+patterns depending on contributor status and whether gender was identifiable, illustrating that evaluation in
+pull-based development can be associated with social information beyond the submitted code itself. These
+observations also raise questions about perceived fairness in review. Drawing on organizational justice the-
+ory [35], German et al. [36] proposed a framework for studying fairness in MCR that distinguishes distributive,
+procedural, interpersonal, and informational dimensions. These dimensions concern review outcomes, the allo-
+cation of review opportunities, the consistency of review procedures, contributors’ experiences during review,
+and the transparency of review decisions.
+    AI-assisted contribution introduces an additional source of uncertainty into these judgments. A newcomer
+may use AI extensively while still understanding, validating, and taking responsibility for the submitted change,
+whereas another contribution may transfer much of the explanation and validation burden to maintainers.
+Consequently, perceived AI authorship alone may provide limited information about contributor commitment
+or reviewability. This motivates examining which observable signals reviewers use when deciding whether to
+invest effort in newcomer AIPRs, and under what circumstances authorship-dependent review practices are
+perceived as appropriate or unfair.
+
+2.3 AI-assisted Development and Agent-authored PRs
+AI-assisted programming research shows that developers use generated suggestions to accelerate familiar tasks,
+explore implementation options, and reduce routine coding effort [18–20, 37]. Generated code, however, requires
+inspection, adaptation, debugging, and contextualization before safe use [18–20]. It can also be sensitive to
+prompt variation, contain insecure patterns, or fail on tasks requiring project-specific reasoning and broader
+execution context [38–41]. Recent work has moved from local suggestions to agentic workflows, where coding
+agents can inspect repositories, modify files, create branches, and open or update PRs [42–44]. Empirical studies
+of AI-assisted and agent-authored PRs report variation in task type, change size, Continuous Integration (CI)
+outcomes, review activity, and merge decisions [21, 23, 45–48]. These studies show that generated contributions
+are entering repository workflows, but provide less evidence on how reviewers decide whether such PRs are
+reviewable, whether the contributor supplied enough human validation, and what safeguards are needed before
+generated work consumes review effort. This paper uses Human-authored PRs (HPRs) for PRs where a human
+is perceived as the primary author and accountable decision-maker, even with minimal AI support. We use
+AI-authored PRs (AIPRs) for PRs perceived as substantially AI-produced, including agent-generated PRs
+
+
+                                                        3
+submitted with varying levels of human supervision. This distinction matters because reviewers rarely know
+how each line was produced, so they infer authorship and accountability from observable cues such as disclosure,
+PR descriptions, tests, commit history, contributor responses, and signs of manual adaptation [26, 49–51]. This
+perspective reflects ordinary review practice: reviewers proceed from visible artifacts, not complete knowledge
+of the human-AI production process.
+
+2.4 Human Review of Agent-authored PRs
+While the preceding work establishes that agent-authored contributions are increasingly present in repository
+workflows, a smaller but rapidly growing body of research focuses specifically on how those contributions are
+reviewed by humans. Repository studies suggest that the review process surrounding AIPRs differs in both
+participation and interaction. Duma et al. [52] found that many AI-generated PRs receive no review and that,
+among reviewed AIPRs, automated agents account for a substantial portion of review activity, while human
+involvement often takes the form of steering or supervising the agent rather than independently reviewing the
+submitted code. Examining the content of review feedback, Haider and Zimmermann [53] analyzed 19,450 inline
+comments from 3,177 agent-authored PRs and identified 12 recurring themes. Beyond functional correctness,
+reviewers frequently raised concerns involving documentation, refactoring, code style, testing, and security. At
+a broader interaction level, Zhong et al. [54] analyzed 278,790 review conversations and found that human
+reviewers engaged in 11.8% more review rounds when reviewing AI-generated code than human-written code.
+How agents communicate through PR artifacts can also affect subsequent review interaction. Watanabe et al.
+[48] found systematic differences in how coding agents construct PR descriptions and reported associations
+between description characteristics and human review engagement and merge outcomes. Together, these studies
+indicate that review of agent-authored contributions cannot be understood solely from whether the resulting
+PR is eventually merged: the form of the contribution, the information accompanying it, and the resulting
+human–agent interaction also matter.
+    Automation can additionally operate on the reviewer side of the interaction. Tufano et al. [55] investigated
+automatically translating reviewers’ natural-language comments into code changes and reported successful
+implementation for up to 31% of comments in their evaluation. In an industrial setting, Frömmgen et al.
+[56] reported that developers at Google used machine-learning-generated edits to address 7.5% of reviewer
+comments. Such systems demonstrate that parts of the review-response cycle can be automated, but they
+provide less evidence about the conditions under which reviewers themselves consider automated remediation
+appropriate, particularly when the original contribution is also AI-authored.
+    Repository traces provide important behavioral evidence about AIPR outcomes and observable review inter-
+actions, and qualitative inspection of those traces can recover some explicit decision rationales. However, they
+provide more limited access to reviewers’ unexpressed criteria before investing effort, the circumstances under
+which they would defer or deprioritize a contribution, or their perceptions of responsibility, reciprocity, and
+fairness. Our study complements this repository-level evidence by directly eliciting reviewers’ stated reasoning
+about these decisions.
+
+2.5 Human Oversight and Accountability in AI-mediated Work
+Research on trust in automation shows that automation can be misused, disused, or over-trusted when human
+reliance is not calibrated to system capability, task context, and available evidence [57–59]. Human-AI interac-
+tion research similarly argues that AI systems should surface uncertainty, limitations, and control boundaries so
+users can decide when to rely on, question, or override [60–62]. For software development, generated code should
+be evaluated based on its technical correctness and on whether the development workflow supports human
+understanding, validation, and accountability. Emerging work on AI-assisted and agentic software develop-
+ment makes this oversight problem explicit by emphasizing the effects of agentic workflows on documentation,
+maintainability, security, coordination, organizational risk, and task completion [53, 54, 63, 64]. However, exist-
+ing work provides limited empirical evidence on how reviewers translate these concerns into concrete review
+decisions, credibility judgments, and team-level rules for AIPRs.
+
+2.6 Review Burden and Governance of AI-assisted Contributions
+Recent studies have also examined how AI-generated contributions affect the reviewing capacity of software
+communities. Practitioner discussions increasingly describe an asymmetry between the cost of generating a
+contribution and the cost of evaluating it. Baltes et al. [65] analyzed 1,154 Reddit and Hacker News posts
+discussing low-quality AI-generated content, often described by practitioners as “AI slop,” and identified review
+friction as one of three major thematic clusters. Their analysis characterizes situations in which productivity
+
+
+                                                        4
+gains for contributors can externalize validation and quality-assurance costs to reviewers and maintainers.
+Baltes et al. [66] develops this argument through a commons perspective, describing low-cost generation and
+comparatively expensive human review as a governance problem and discussing responses grounded in principles
+for managing shared resources.
+    Evidence of similar pressures appears at the repository and community level. Afroz et al. [67] combined
+practitioner accounts, longitudinal analysis of 294 repositories, interviews, and a survey of 229 Open Source
+Software (OSS) practitioners to study the effects of AI-generated contributions on open-source sustainability.
+Their analysis reports increasing contribution pressure alongside changes in merge outcomes, including an
+18.18% decrease in the merge rate of one-time contributors relative to their estimated counterfactual. The
+study also documents defensive practices that communities use to protect limited review capacity, while noting
+potential tensions between such controls and the openness traditionally associated with OSS contribution.
+    Projects are increasingly formalizing these concerns through AI contribution policies. Hora and Robbes
+[68] identified AI-related policies in 118 of the 1,000 most-starred GitHub repositories they examined. Among
+those policies, 78% permitted AI-assisted contributions, 51% required disclosure, and 74% required human
+involvement. A subsequent analysis of 281 policies by Hora et al. [69] similarly found that most projects permit
+some AI use while frequently imposing conditions involving human participation, accountability, and disclosure.
+Robles and German [70] examined the rationales behind such policies and identified concerns involving scarce
+maintainer attention, contributor accountability, meaningful review interaction, quality and legal risk, and
+preservation of pathways through which newcomers can learn and participate. At the repository level, Chen
+et al. [71] found that adoption of explicit AI policies was associated with greater AI-use disclosure, richer review
+interaction, and differences in code-quality outcomes.
+    These aggregate patterns are also visible in individual project policies. Some projects restrict or reject
+AI-generated contributions because of provenance, quality, or accountability concerns [72–74], whereas others
+permit AI assistance while making the human contributor responsible for understanding, validating, disclosing,
+and maintaining the resulting work [75, 76]. Despite variation in implementation, these policies increasingly
+treat human stewardship and reviewer attention as resources that AI-assisted contribution workflows must
+explicitly protect. This work documents review burden at the community level and identifies the formal rules
+projects are adopting in response. It provides less evidence, however, about how individual reviewers oper-
+ationalize such concerns in everyday decisions: which conditions must be satisfied before they invest review
+effort, how they adapt communication or checking practices, and when they perceive stricter handling of AIPRs
+as appropriate. Our study examines these reviewer-level judgments directly.
+
+2.7 Interpretive Theoretical Lenses
+We use three established theories retrospectively to interpret patterns in the survey results. These theories did
+not guide questionnaire construction, coding, or confirmatory hypotheses. Instead, they provide complementary
+explanations for the credibility, reciprocity, and fairness mechanisms observed in our findings. We return to
+these theoretical interpretations in Section 5.
+    Signaling theory. Signaling theory explains how observable cues communicate qualities that are other-
+wise difficult to assess [77, 78]. Software engineering research has similarly used signaling theory to explain how
+repository artifacts communicate otherwise unobservable project qualities [79]. In AIPR review, descriptions,
+testing evidence, issue participation, responsiveness, and signs of manual adaptation can serve as signals of
+preparation and human engagement. Because generative AI can make some traditional signals easier to pro-
+duce, this lens helps interpret why reviewers may place greater weight on signals tied to observable human
+participation.
+    Social exchange theory. Social exchange theory views social interaction as a reciprocal exchange of effort
+and resources [80]. Code review similarly involves an exchange in which contributors invest effort in preparing
+and explaining changes, while reviewers invest attention, feedback, and mentoring. This lens helps interpret
+the effort asymmetry, particularly how visible contributor effort relates to reviewers’ willingness to reciprocate
+with deeper review or mentoring.
+    Organizational justice theory. Organizational justice distinguishes distributive, procedural, interper-
+sonal, and informational dimensions of perceived fairness [35]. Prior work has applied this framework to
+MCR [36]. We use it to interpret whether authorship-dependent review practices are perceived as fair when
+reviewer attention is allocated differently, procedures remain consistent, contributors are treated respectfully,
+and decisions are adequately explained.
+
+
+
+
+                                                         5
+Table 1 Positioning of this study relative to the principal streams of prior work. “Central” indicates a primary analytical focus,
+“Partial” indicates that the aspect is addressed but is not central, and “Limited” indicates that it receives little direct attention.
+
+Research stream               Primary evidence              Reviewer             Pre-review          Fairness /           Governance
+                                                            reasoning            triage              reciprocity          / account-
+                                                                                                                          ability
+
+Traditional PR and            Repository data, surveys,     Partial              Partial             Partial–Central      Partial
+newcomer studies              interviews
+[5, 6, 31, 36]
+Agent-authored PR             Repository traces             Partial              Limited             Limited              Partial
+outcome studies
+[21, 23, 46, 47]
+Human review of agent-        Review traces and             Partial              Limited             Limited              Partial
+authored PRs [48, 52–54]      conversations
+Maintainer-burden studies     Public discussions,           Partial              Partial             Partial              Central
+[65–67]                       repositories, interviews,
+                              surveys
+AI contribution-policy        Project policies and          Limited              Partial             Partial              Central
+studies [68–71]               repository data
+
+This study                    Survey of 239                 Central              Central             Central              Central
+                              practitioners
+
+
+
+2.8 Positioning of This Study
+Prior work provides complementary evidence about AIPRs from repository outcomes, observed review inter-
+actions, maintainer burden, and project-level governance. Our study focuses on a different layer of the review
+process: reviewers’ stated reasoning about when an AIPR deserves review effort, which signals make a generated
+contribution reviewable, and how triage decisions interact with fairness, reciprocity, and accountability. This
+perspective complements repository-based evidence by examining considerations that may shape review deci-
+sions before they become visible in repository traces. Table 1 summarizes this distinction across the principal
+streams of related work.
+
+3 Methodology
+3.1 Research Questions
+We organize the study around how AIPRs reshape review work, reviewability triage, and governance
+expectations. Our study is guided by the following Research Questions (RQs):
+• RQ1 : How do AIPRs change the review work that reviewers must manage? We examine whether
+  AIPRs alter communication expectations, review-volume pressure, low-effort submission patterns, and review
+  practices adopted or stopped after AIPRs became common.
+• RQ2 : What makes an AIPR reviewable enough to receive reviewer effort? We study how reviewers
+  triage AIPRs before detailed review, including willingness to proceed when CI passes, stricter entry criteria,
+  deferral triggers, suspected AI-assisted drive-by PRs, and newcomer credibility signals.
+• RQ3 : How do reviewers expect AIPR workflows to preserve fairness and accountability? This
+  RQ focuses on the social and governance norms reviewers use to make AIPR review sustainable. We analyze
+  reviewer-proposed team guidelines, effort-asymmetry concerns, and fairness triggers that shape whether
+  reviewers provide mentoring, constructive feedback, audit-like scrutiny, or rejection.
+
+3.2 Survey Design and Data Analysis Plan
+We addressed the RQs through a cross-sectional mixed-method questionnaire survey. The survey design, recruit-
+ment, and analysis followed established guidance for empirical survey research in software engineering [81, 82]
+and the ACM SIGSOFT Empirical Standards [83]. The questionnaire combined quantitative items for charac-
+terizing and comparing reviewer judgments with open-ended questions for examining the reasoning underlying
+those judgments.
+
+3.2.1 Target Population and Sampling Objective
+Our target population comprises software practitioners with code-review experience in development settings
+where AI-authored or agent-generated pull requests are relevant. Because no comprehensive sampling frame
+of such practitioners exists, we used complementary recruitment sources to reach reviewers with different
+levels of professional experience, project context, and exposure to AIPRs. In particular, recruitment included
+
+
+
+                                                                  6
+developers identified from repositories with known agent-authored PR activity, developers from mature and
+active open-source projects, and practitioners reached through professional networks.
+    Our sampling objective was to obtain a heterogeneous practitioner sample capable of providing experience-
+based evidence about AIPR review rather than to reproduce the demographic distribution of the broader
+software-development population. Accordingly, the study examines patterns in reviewers’ reported practices,
+judgments, and reasoning concerning reviewability, triage, fairness, and governance. Where HPR and AIPR
+items were paired, we additionally examine within-respondent differences while holding stable the respondent’s
+broader review experience and disposition. We characterize the achieved sample and its coverage boundaries
+explicitly and restrict our conclusions to the contexts supported by the recruited participants [83, 84].
+
+3.2.2 Instrument Construction and Validation
+We developed the questionnaire iteratively following established guidance for empirical survey research in soft-
+ware engineering [81, 85, 86]. The initial questionnaire was constructed from our RQs and prior research on
+MCR, pull-request decision-making, newcomer participation, and AI-assisted software development. In partic-
+ular, the candidate response alternatives for closed-ended and multiple-selection questions were informed by
+factors repeatedly identified in prior work, including change size and scope, testing and CI status, clarity of
+rationale and contextual information, contributor responsiveness, project familiarity, prior participation, and
+code ownership [1, 2, 5, 6, 13, 14, 26, 27]. We adapted these established factors to the AIPR setting and intro-
+duced additional alternatives specific to AI-assisted contribution, such as visible human stewardship, manual
+adaptation of generated code, AI-generated boilerplate, and responsibility for validating and maintaining the
+resulting change.
+    We then assessed the questionnaire through two stages of pre-deployment validation. First, two industry
+practitioners with 8+ and 17+ years of professional experience and two software-engineering researchers with
+11+ and 6+ years of MCR experience independently reviewed the questionnaire for relevance, clarity, ter-
+minology, and coverage of the intended review scenarios. We revised the wording, response alternatives, and
+structure iteratively based on their feedback. Second, we conducted a pilot study with 11 software practitioners
+with code-review experience. The pilot was used to assess whether the questions and response alternatives were
+understandable in realistic review contexts, whether important response possibilities were missing, and whether
+the questionnaire flow and length were appropriate. Feedback from the pilot was used to refine ambiguous
+wording, revise or clarify response alternatives, and finalize the questionnaire before deployment. Responses
+from the pilot study were not included in the reported dataset.
+    The resulting questionnaire is a literature-informed instrument developed and refined through iterative
+validation, without relying on a previously established psychometric scale. The predefined response alternatives
+capture plausible reviewer considerations identified through prior research and pre-deployment validation,
+but they are not intended as an exhaustive taxonomy. Most multiple-selection questions also included an
+Other option so that respondents could report considerations not represented by the predefined alternatives.
+Accordingly, we interpret option-level results as respondents’ endorsement of the alternatives presented in the
+questionnaire, while the open-ended responses provide a complementary source of evidence for considerations
+outside the predefined response space.
+
+3.2.3 Questionnaire Structure and Measures
+The final questionnaire combined closed-ended, multiple-selection, ordinal-rating, paired-comparison, and open-
+ended questions. We used these formats for complementary purposes: structured items support systematic
+comparison across respondents and conditions, whereas open-ended questions allow respondents to explain
+their reasoning and introduce considerations not represented by the predefined alternatives. Table 2 summarizes
+the questionnaire blocks analyzed in this paper, their response formats, and their relationship to the research
+questions. The complete questionnaire, including the original wording, response alternatives, and item order,
+is provided in the supplementary material.
+    The paired willingness block presented the same eight change types under HPR and AIPR conditions:
+low-risk cleanup, documentation updates, test additions for existing behavior, behavior-preserving refactoring,
+performance changes, concurrency or asynchronous logic, authentication/security-sensitive code, and complex
+new-feature logic. In both conditions, respondents were asked to assume that CI passed. Holding the change
+type and CI assumption constant supports a within-respondent comparison of whether perceived authorship
+is associated with different willingness to proceed without additional explanation.
+    The AIPR-specific blocks capture different stages of review. Entry-criteria items concern conditions respon-
+dents report applying before beginning detailed review, whereas deferral items concern characteristics that
+make them more likely to postpone or skip review. The newcomer block separately examines how respondents
+
+
+                                                       7
+Table 2 Structure of the questionnaire used in this study.
+
+Survey block                 Question type             Purpose                                                  RQ
+Participant background       Closed-ended and          Characterize country, software-development               Context
+                             demographic               experience, code-review experience, and self-reported
+                                                       exposure to AI-authored or agent-generated PRs.
+Communication and            Ordinal, categorical,     Examine reported differences in review                   RQ1
+review workload              and open-ended            communication, changes in review volume, and
+                                                       experiences with low-effort AI-generated
+                                                       submissions.
+Willingness to proceed       Paired ordinal ratings    Compare, within the same respondent, willingness         RQ2
+across change types                                    to proceed with HPRs and AIPRs without
+                                                       additional explanation when CI passes across eight
+                                                       change types.
+Review-practice              Open-ended and            Identify practices respondents report adopting or        RQ1 , RQ3
+adaptation and team          multiple-selection        discontinuing, desired changes to team guidelines,
+guidelines                                             and conditions for allowing an AI agent to propose
+                                                       fixes for review comments.
+Review entry and             Multiple-selection        Examine the presented conditions respondents use         RQ2
+deferral                                               when deciding whether to begin, defer, or skip
+                                                       detailed review of an AIPR.
+Newcomer credibility         Multiple-selection and    Examine reported handling of suspected AI-assisted       RQ2 , RQ3
+and suspected drive-by       ordinal ratings           drive-by PRs and the influence assigned to
+submissions                                            predefined participation, validation, scope, and
+                                                       engagement signals.
+Fairness, reciprocity,       Open-ended                Elicit situations that heighten respondents’             RQ3
+and effort asymmetry                                   perceived obligation to treat a submitter carefully or
+                                                       fairly and explore how perceived contribution-effort
+                                                       differences relate to review effort and reciprocity.
+
+
+report handling suspected AI-assisted drive-by submissions and how influential they consider predefined signals
+such as prior issue participation, response to CI failures, testing evidence, appropriate scope, manual adaptation
+of generated code, and professional response to feedback. Open-ended questions throughout the questionnaire
+provide complementary qualitative evidence about communication changes, review-practice adaptation, team
+guidelines, fairness, and perceived effort asymmetry.
+
+3.2.4 Recruitment and Sampling Frame
+We used a purposive, multi-frame recruitment strategy to reach practitioners with relevant experience in code
+review. First, we targeted reviewers from the AIDev dataset [45], which contains repositories with PRs created
+by coding agents including Claude, Codex, Devin, and Copilot. We retained projects with at least 500 stars
+and identified developers who had posted at least one review comment, yielding 516 publicly available email
+addresses. Second, we broadened the repository-based sampling frame beyond projects with known AIPR
+activity. We selected 133 active Apache Software Foundation projects and 49 additional mature GitHub projects
+using project activity, popularity, contributor count, commit history, and presence of active PRs as selection
+criteria. The selected projects covered several widely used programming languages, including Java, Python, C,
+C++, and JavaScript, and we verified that projects did not overlap across the repository sets. This broader
+repository-based process identified more than 4,000 eligible developers, of whom 3,357 had publicly available
+email addresses. Detailed project-selection criteria are reported in the supplementary material.
+    Finally, we disseminated the survey through LinkedIn to broaden participation beyond developers identi-
+fied through public repository histories. Combining repository-derived recruitment with professional-network
+dissemination was intended to reduce dependence on a single sampling frame and to capture practitioners
+working across different development contexts. The survey was administered through SurveyMonkey1 .
+
+  1
+      https://www.surveymonkey.com/
+
+
+
+
+                                                             8
+3.2.5 Response Screening and Final Sample
+The survey received 261 response records during the two-month data-collection period. Before analysis, we
+screened the records for consent and questionnaire completion. We excluded one response for which consent
+was not provided and 21 substantially incomplete responses, resulting in a final dataset of 239 participants.
+We classified a response as substantially incomplete when more than 50% of the questions were unanswered.
+Optional and open-ended questions were analyzed using the number of valid responses available for each item,
+and we report item-specific denominators when they differ from the full sample.
+    Since recruitment combined direct email invitations with open dissemination through LinkedIn, the total
+number of individuals who encountered the survey is not observable. We therefore report the observed
+response disposition instead of a single invitation-level response rate. Participant characteristics and item-level
+denominators are reported in the Results and supplementary material.
+
+3.2.6 Quantitative Analysis
+We matched the quantitative analysis to the measurement scale and dependency structure of each survey item.
+Descriptive statistics are the primary evidence for single-condition questions: for categorical and multiple-
+selection items, we report valid counts and percentages, and for ordinal items we report response distributions
+and summary statistics appropriate to ordered data.
+    For questions that directly compared HPR and AIPR conditions within the same respondent, we treated
+observations as paired. In particular, willingness to proceed across change types was analyzed using Wilcoxon
+signed-rank tests, with matched-pairs rank-biserial correlation reported as an effect-size measure [87, 88]. We
+additionally report the proportion of respondents whose AIPR rating was lower than, equal to, or higher than
+the corresponding HPR rating to make the direction of within-participant change transparent. For multiple-
+selection questions, each response alternative was represented as a binary indicator and selection rates were
+reported independently. We treat these rates as endorsement of the response alternatives presented in the
+questionnaire rather than as an exhaustive ranking of all possible reviewer considerations. For the newcomer-
+credibility matrix, in which each participant rated the same set of signals on a common ordinal scale, we used
+the Friedman test [89] with Kendall’s W as an effect-size measure [90] to assess overall within-respondent
+differences among the presented signals. Where post-hoc paired comparisons were examined, we used Wilcoxon
+signed-rank tests.
+    Exploratory analyses examined whether selected patterns varied with respondents’ AIPR exposure,
+software-development experience, or code-review experience. Depending on the outcome type, we used Spear-
+man’s rank correlation [91], Kruskal–Wallis tests [92], Fisher’s exact tests [93], or logistic regression [94]. These
+analyses are treated as contextual rather than confirmatory. In addition, some analyses involved multiple related
+comparisons addressing the same construct, such as the paired HPR–AIPR comparisons across change types
+and the post-hoc comparisons among newcomer-credibility signals. Testing each comparison independently at
+α = .05 would increase the probability of at least one false-positive result within such a family. We therefore
+controlled the family-wise error rate within each set of related comparisons using the Holm procedure [95].
+Holm’s sequential procedure provides strong control of the family-wise error rate while being less conserva-
+tive than the standard Bonferroni correction. All tests were two-sided with α = .05. We interpret statistical
+significance together with effect sizes and response distributions rather than relying on p-values alone.
+
+3.2.7 Qualitative Analysis
+We analyzed the open-ended responses using codebook-based thematic coding [96]. We use this term to dis-
+tinguish our procedure from reflexive thematic analysis, because our analysis employed an explicit codebook,
+independent coders, and inter-rater agreement.
+    Two researchers with 10+ and 8+ years of software-development experience first independently examined
+a random sample of 100 responses. They identified recurring concepts, compared the independently generated
+categories, and iteratively consolidated them into a shared codebook using a card-sorting procedure [97].
+Categories were defined with descriptions and decision rules, and responses could receive multiple codes when
+they expressed more than one concept. After stabilizing the codebook, the two coders independently applied
+it to the remaining responses. For open-ended items with fewer than 20 valid responses, both coders examined
+all available responses. We measured inter-rater agreement on independently coded samples using Cohen’s κ
+[98]. Disagreements were resolved through discussion and cases that remained unresolved were adjudicated by
+a third evaluator with more than 20 years of software-engineering experience.
+    The final codes were subsequently grouped into higher-level themes where conceptually related categories
+described the same broader review phenomenon. Because multi-label coding was permitted, theme percentages
+
+
+                                                         9
+are not mutually exclusive. We use the qualitative responses to explain, contextualize, and occasionally qualify
+the quantitative patterns rather than to estimate population prevalence.
+
+4 Evaluation and Results
+4.1 Overview of Participant Demographics
+Over two months, the survey received 261 responses. After excluding 22 responses, one without consent and
+21 substantially incomplete, we analyzed 239 valid responses. Participants came from 31 countries, with the
+largest groups from the United States (19.7%, 47), Canada (15.5%, 37), Bangladesh (10.9%, 26), Germany
+(10.9%, 26), and India (7.1%, 17). The top five countries accounted for 64.0% of responses, while the top 10
+accounted for 83.7%, indicating geographic breadth with some concentration in major respondent countries.
+    Participants varied in professional experience. Most had substantial software development experience, with
+58.2% (139) reporting more than seven years and 30.1% (72) at least 16 years. Code review experience was
+also broad, with 48.5% (116) reporting more than seven years and 32.6% (78) reporting 0–3 years. The sample
+therefore includes many experienced developers and reviewers while retaining early-career perspectives. Par-
+ticipants also reported meaningful exposure to AIPRs: 78.2% (187) had reviewed at least 10 AIPRs, 62.8%
+(150) more than 20, and 49.4% (118) more than 40. Overall, the sample is grounded in practical AIPR review
+experience while still including respondents with more limited exposure. Figure 1 shows the full respondent
+distributions.
+
+
+                                                                Survey participant demographics
+
+                               (a) AI-authored PR exposure                                                          (b) Development experience
+                     140
+                                                                              118                              80                                                       72
+                                                                             49.4%                                                                                     30.1%
+                     120                                                                                                             61
+                                                                                                                                    25.5%
+                     100                                                                                       60
+
+
+
+      Participants                                                                              Participants
+                          80                                                                                             39
+                                                                                                                        16.3%                     35
+                                  52                                                                           40                                14.6%        32
+                          60     21.8%                                                                                                                       13.4%
+                                             37
+                                            15.5%
+                          40                           21
+                                                      8.8%                                                     20
+                                                                  11
+                          20                                     4.6%
+
+                           0                                                                                    0
+                                Less than   10 - 20   21 - 30    31 - 40   More than                                     0-3         4-7         8-11        12-15   16 or more
+                                   10                                         40
+                                                                                                                                                 Years
+
+
+
+                               (c) Code review experience                                                           (d) Top represented countries
+                                                                                          United States                                                                 47
+                                  78
+                                 32.6%                                                         Canada                                                         37
+                          80
+                                                                                              Germany                                             26
+
+
+
+
+           Participants
+                          60                                                  48
+                                             45                                            Bangladesh                                             26
+                                                                             20.1%
+                                            18.8%      40
+                                                      16.7%                                            India                             17
+                          40                                      28
+                                                                 11.7%                                                              14
+                                                                                        United Kingdom
+
+                          20                                                               Switzerland                          9
+
+                                                                                           Netherlands                          9
+                           0
+                                  0-3        4-7      8-11       12-15     16 or more                               0          10        20         30        40        50
+                                                      Years                                                                                   Participants
+
+Fig. 1 Participant demographics. (a) shows participants’ self-reported exposure to reviewing AI-authored or agent-generated
+PRs; (b) and (c) summarize software development and code review experience, respectively; (d) shows the eight most represented
+countries in the analyzed sample. Percentages are computed over the 239 valid responses.
+
+
+
+
+                                                                                         10
+4.2 RQ1 - Review Work Under AI Authorship
+RQ1 examines how AIPRs reshape review work before approval decisions, including communication expec-
+tations, review-volume pressure, low-effort submission patterns, and practices reviewers adopted after AIPRs
+became common.
+
+4.2.1 Communication and workload conditions
+Figure 2 shows that reviewers perceived AIPRs as changing both communication and workload. For com-
+munication expectations, 90.8% reported at least some change and 74.1% reported a moderate or significant
+change (Figure 2A). Responses were concentrated in the moderate and significant change categories. The 95%
+confidence intervals were 86.5–93.8% for any change and 68.2–79.2% for moderate or significant change. This
+suggests that AIPRs are not reviewed under the same interaction norms as HPRs, since reviewers expect
+different forms of explanation, accountability, or engagement when a contribution is perceived as AI-authored.
+
+
+               A. Change in Communication                         B. PRs requiring review                         C. Low-effort newcomer AIPRs
+                    7.1%                                              2.5%                                              16.7%
+      None                                         Decreased          (n=6)                                N.A.
+                    (n=17)                                                                                              (n=40)
+                                                                        12.6%
+                                                        Same            (n=30)                                          16.3%
+                      16.7%                                                                       Not observed          (n=39)
+      Slight          (n=40)                                              20.1%
+                                                    Slight inc.           (n=48)                                      6.3%
+                                                                                                  Not a problem       (n=15)
+                             41.8%                                            26.8%
+  Moderate                   (n=100)            Moderate inc.                 (n=64)
+                                                                                                                               34.7%
+                                                                              31.0%                 Minor issue                (n=83)
+                                               Significant inc.               (n=74)
+                           32.2%
+ Significant               (n=77)                                                                                         25.9%
+                                                                       7.1%                       Major problem           (n=62)
+                                                Not sure/N.A.          (n=17)
+                   2.1%
+      Other        (n=5)                                Other                                            Other
+
+
+               0      25       50   75   100                      0      25      50    75   100                   0     25       50     75   100
+                    Respondents (%)                                    Respondents (%)                                Respondents (%)
+
+
+
+Fig. 2 Reviewers’ communication and workload adaptations to AIPRs.
+
+
+    Respondents also reported increased review-volume pressure. Since AIPRs became common in their
+projects, 77.8% reported an increase in PRs requiring review, including 57.7% who reported a moderate or
+significant increase (Figure 2B). The 95% confidence intervals were 72.1–82.6% and 51.4–63.8%, respectively.
+Respondents also distinguished volume from workload quality: 60.7% characterized low-effort AI-generated
+newcomer PRs as a minor issue or major problem, including 25.9% who described them as a major problem
+(Figure 2C). The 95% confidence intervals were 54.4–66.6% and 20.8–31.8%, respectively. Optional comments
+were few (5, 2.1%), but they reinforced the same interpretation: communication changed most when AI-
+authored submissions appeared unaccountable, uncontextualized, or merely repeated tool output. Together,
+these results show that AIPRs reshape review practice by changing both the amount and kind of review work
+that maintainers must manage.
+
+ Finding 1.1: AIPRs changed review communication and workload conditions. Most respondents reported
+ changed communication expectations, increased PR volume, and low-effort newcomer AIPRs as a review-
+ pressure problem.
+
+
+4.2.2 Communication shifts toward evidence and accountability
+To explain how communication expectations changed, we thematically coded the 239 open-ended responses
+using the multi-label procedure described in Section 3.2.7. The initial coding produced 12 groups, which were
+merged into six higher-level themes for reporting. Inter-coder agreement on the independently coded sample
+was substantial (κ = 0.89). Overall, 195 responses (81.6%) were assigned to at least one substantive theme,
+while 44 responses were too brief, unclear, neutral-only, or indicated no relevant AIPR review experience.
+    Table 3 shows that AIPRs changed the communicative purpose of review. Reviewers shifted from conver-
+sational feedback grounded in author intent toward evidence-gated, accountability-focused interaction. The
+dominant theme was concrete validation, followed by concerns about missing intent, project context, and
+
+
+                                                                                 11
+Table 3 Themes in open-ended responses explaining how communication changes when reviewing AIPRs. Percentages are over
+195 substantive responses and a response can carry several themes.
+
+ Theme                    Theme context                                     Example responses
+ Validation-first com-    Responses describe asking for tests, edge         “[....] but difference starts when the PR looks pasted from a tool.
+ munication (n = 117,     cases, manual validation, logs, benchmarks,       Then I ask who reviewed the generated code and whether they tested
+ 60.0%)                   local runs, security checks, or other artifacts   it.”, “[....] more direct about rejecting AI PRs that do not show
+                          because generated code can look correct           human review. [....] I am reviewing the submitter’s work, not the
+                          while missing important behavior.                 model’s output, so they need to stand behind it.”
+ Reconstructing miss-     It captures AIPRs as lacking tacit project        “[......] in both positive and negative ways. In case of human
+ ing intent and context   knowledge, business context, architectural        submission, it is easy to infer the thought process, trade-off con-
+ (n = 74, 37.9%)          history, or an intelligible rationale, making     sideration, and level of understanding.”, “AI does not have tacit
+                          reviewers ask for intent and context before       knowledge, a human does. Forces me to front load a lot of tacit
+                          approval.                                         knowledge as context, over and over again.”
+ Human       ownership    Responses report shifting attention from the      “AI generated code make me more explicit about accountability. I
+ and explicit account-    model to the accountable human submitter,         ask the person submitting it to confirm they understand the change
+ ability (n = 56,         including whether the person understands,         and will maintain it.”, “[...] ask the submitter to take responsibility
+ 28.7%)                   edited, disclosed, can explain, and will main-    for the generated code. want to know they check it, not just that
+                          tain the generated change.                        the tool produced something that passes tests.”
+ Tone     shifts  from    It summarizes communication becoming              “Human reviews require empathy and explaining things so the
+ mentoring to transac-    more direct, checklist-like, or less mentoring-   author learns. AI reviews are purely transactional. I can be totally
+ tional review (n = 54,   oriented for AIPRs, while human-authored          blunt. [...]”, “I usually communicate more directly on AI-authored
+ 27.7%)                   reviews remain more collaborative and edu-        PRs. With human-authored PRs, I explain the reasoning and try
+                          cational.                                         to teach the pattern. [...]”
+ Conditional    dif-      Responses emphasize no change, similar            “All PRs where I work are ultimately submitted by a human. Thus
+ ferences     under       standards, or positive and efficient commu-       the human is responsible in the same way [....] whether it is gen-
+ ownership (n = 48,       nication when a trusted human owns the AI         erated with AI or not.”, “ The difference is not always negative.
+ 24.6%)                   output and provides adequate context, tests,      Some AI-assisted PRs from experienced developers are very well
+                          and rationale.                                    prepared, and then communication is efficient [.....].
+ Reviewability   and      This theme describes generated PRs as             “Usually I communicate more explicitly. If an AI-generated PR is
+ governance concerns      broad, verbose, noisy, low-effort, or costly to   broad, vague, or unowned, I tell the submitter that it is not review-
+ (n = 43, 22.1%)          review, leading reviewers to ask for smaller      able in its current form.”, “AI-generated PRs in open source has
+                          scope, clearer boundaries, or to stop review      been wholly negative. The amount of spam and verbosity of indi-
+                          until entry conditions are met.                   vidual PRs has increased greatly. Projects I maintain have adopted
+                                                                            a policy for this.”
+
+
+human ownership. Respondents reported minimal difference when a trusted human clearly owned the AI out-
+put. Still, many described AIPRs as requiring more explicit proof, narrower scope, and clearer accountability
+before review could proceed productively. As a secondary check, we tested whether communication orienta-
+tion (positive, neutral/mixed, or negative) differed by respondents’ code-review experience. The association
+between code-review experience and communication orientation was not significant (χ2 (8) = 6.29, p = .615,
+Monte Carlo p = .623, and Cramer’s V = 0.12). This suggests that evidence-gated communication was not
+driven mainly by junior or senior reviewers, but reflected a broadly shared response to AIPRs.
+
+ Finding 1.2: Communication around AIPRs shifted from conversational review toward evidence-gated
+ accountability, with reviewers asking for concrete validation, reconstructed intent and context, explicit
+ human ownership, and clearer reviewability conditions before engaging deeply.
+
+4.2.3 Reviewers adopt concrete safeguards for AIPR work
+We next examined whether communication shifts translated into concrete review-practice changes. Respondents
+described practices they adopted or stopped following AIPR exposure. The initial coding of 239 responses
+produced 12 subthemes, which were merged into five higher-level themes. Inter-coder agreement was substantial
+(κ = 0.89). Overall, 200 responses (83.7%) were assigned to at least one substantive practice-adaptation theme,
+while 39 (16.3%) indicated no substantive change, were unclear, or contained limited information.
+   Table 4 shows that reviewers described concrete safeguards, not only changed attitudes. The most com-
+mon adaptation was replacing surface-level trust with active validation, followed by intent, provenance, and
+ownership gates, and reviewability or bandwidth controls. These themes often co-occurred, suggesting a com-
+pound safeguard: establish technical evidence, confirm accountable human ownership, and then decide whether
+the AIPR warrants deeper review. Exploratory checks found no robust association between these themes and
+reported AIPR pressure (Figure 2), code-review experience, or AIPR exposure. Given the limited power of these
+checks, the findings only suggest that these safeguards were not confined to a specific pressure or experience
+group.
+
+
+
+                                                                       12
+Table 4 Themes in open-ended responses describing review practices adopted or stopped after AIPRs became common.
+Percentages are over 200 substantive responses and a response can carry several themes.
+
+ Theme                     Theme context                                  Example responses
+ Active validation over    Respondents adopted deeper checks of tests,    “I now routinely run AI changes locally and inspect the tests myself
+ surface trust (n = 125,   local execution, business logic, edge cases,   [....]. They often look right, pass tests and CI but fails on edge
+ 62.5%)                    security, and production behavior because      cases or references APIs that do not exist, [...].”, “I stopped glanc-
+                           AI-generated code can look clean while still   ing over boilerplate and test additions and started reviewing them
+                           being wrong.                                   with maximum scrutiny. AI generates massive amounts of tests
+                                                                          instantly, but it frequently hallucinates mock data, tests tautologies,
+                                                                          or misses critical edge cases while making coverage look perfect.”
+ Intent,   provenance,     Respondents ask for human rationale,           “I now ask who will own the change after merge. If a PR is mostly
+ and ownership gates       AI-use disclosure, generated-versus-manual     AI-generated but no human can explain or maintain it, I do not
+ (n = 119, 59.5%)          provenance, PR-description consistency, and    treat it as review-ready.”, “[..] ask what was AI-generated and what
+                           a clear human owner before review.             was manually edited. It helps me decide where to focus the review
+                                                                          and whether the submitter actually shaped the final solution.”
+ Reviewability   and       Respondents manage generated PR load by        “I no longer review broad generated refactors in one pass. I ask for
+ bandwidth controls(n      asking for smaller scope, issue-first sub-     smaller staged PRs because the review cost grows very quickly when
+ = 90, 45.0%)              missions, templates, queueing, rejection, or   the change is mechanical but spread across many files.”, “I started
+                           pausing review until basic entry conditions    using a short template response for obvious low-effort AI PRs. It
+                           are met.                                       asks for tests, issue context, and confirmation that the contributor
+                                                                          understands the change.”
+ AI-assisted     review    Some respondents adopted AI tools as pre-      “Added code-review instructions and run an AI model before the
+ triage (n = 18, 9.0%)     reviewers, secondary reviewers, triage aids,   human review to catch the most common issues. Then human
+                           or consistency checkers so that human          review can focus on design, architecture, and big picture.”, “Using
+                           reviewers can focus on design, architecture,   AI to review the PR looking for consistency beyond the current
+                           and risk.                                      repository.”
+ Procedural feedback       Respondents      describe   using   shorter    “I stopped writing long educational comments for PRs that look like
+ over mentoring (n =       checklist-like responses, fewer educational    unmodified AI output. I still help genuine newcomers, but I first
+ 12, 6.0%)                 comments, or more command-like feedback        ask them to show they understand the change.”, “I started giving
+                           when a PR appears to be unmodified AI          one clear checklist comment rather than many inline comments on
+                           output.                                        low-effort AI submissions. It is fairer to the contributor and less
+                                                                          exhausting for reviewers.”
+
+
+
+ Finding 1.3: Reviewers responded to AIPR-related communication and workload pressure with safeguards.
+ Most reported active validation, ownership and provenance gates, and reviewability or bandwidth controls,
+ with adaptations broadly distributed across respondents.
+
+    Answer for RQ1 - AIPRs reshape review work by turning reviewer attention toward a cost-aware intake
+before investing sustained review effort. Reviewers do not treat AI authorship as unacceptable, but they
+resist broad, weakly explained, or unvalidated generated changes that shift preparation work to maintainers.
+Productive AIPR review begins when a responsible human scopes, explains, validates, and owns the change.
+
+4.3 RQ2 - Reviewability Triage for AIPRs
+RQ2 investigates how reviewers triage AIPRs before investing detailed effort, including whether passing CI
+is sufficient, which entry and deferral gates reviewers apply, how they handle suspected drive-by submissions,
+and which signals make newcomer AIPRs credible.
+
+4.3.1 Willingness to proceed across change types
+We asked respondents how willing they were to accept CI passed human- and AI-generated revisions without
+requesting additional explanation. The eight change types covered low-risk routine changes, claim-sensitive
+changes, and high-risk reasoning-intensive changes. We summarize willingness using the share of respondents
+selecting likely or very likely, while inferential tests use the original five-point paired ordinal ratings.
+    Figure 3 shows that willingness was significantly lower for AIPRs than HPRs across all eight change types.
+The gap appeared even for low-risk changes: willingness decreased for cleanup (86.2% to 73.6%, ∆ = −12.6
+pp), documentation updates (85.4% to 66.9%, ∆ = −18.4 pp), and test additions (79.5% to 61.5%, ∆ = −18.0
+pp), all with pHolm < .001. Thus, passing CI did not make AI-generated revisions as readily acceptable as
+human-authored revisions, even for routine work. The largest authorship difference appeared for claim-sensitive
+changes, where correctness depends on preserved behavior, performance effects, or hidden side effects that CI
+may not expose. For refactors claiming no behavior change, willingness dropped from 52.3% for HPRs to 19.7%
+for AIPRs (∆ = −32.6 pp, pHolm < .001, rrb = −0.837), the largest observed drop. Performance changes also
+decreased from 23.0% to 12.1% (∆ = −10.9 pp, pHolm < .001, rrb = −0.712). For high-risk changes, willingness
+
+
+                                                                     13
+                    Complex      -4.2 pp                                                                                    HPR
+                      feature                                                                                               AIPR
+                       Auth / -2.9 pp
+                     security
+                Concurrency /      -0.8 pp
+                        async
+                                            -10.9 pp
+                 Performance
+                                                              -32.6 pp
+                  Refactoring
+                                                                                                 -18.0 pp
+                Test additions
+                                                                                                     -18.4 pp
+               Documentation
+                                                                                                          -12.6 pp
+           Low-risk cleanup
+                                   0            20                  40                   60                  80                    100
+                                       Likely or very likely to accept without additional explanation (%)
+Fig. 3 Participants reported willingness to accept CI-passing PRs.
+
+
+was already low in both conditions, but paired ordinal tests still showed significant downward shifts for AIPRs
+in concurrency or async logic, auth/security-sensitive code, and complex feature logic (pHolm < .001 for all).
+Therefore, small top-two gaps for high-risk changes should not be read as equivalent acceptance. Reviewers
+were already reluctant to proceed without explanation, and AI authorship pushed ratings further downward.
+At the respondent level, more respondents rated the AI-generated revision lower than higher for every change
+type, from 81 versus 39 for test additions to 146 versus 21 for refactors (Table 5). Because the AIPR item
+asked about additional human explanation and always followed the HPR item, these differences are upper
+bounds on the effect of authorship alone (Section 6). We also tested whether the AIPR explanation penalty
+varied by code-review experience and found no evidence that it did. The respondent-level mean penalty showed
+no significant monotonic association with code-review experience overall (ρ = 0.049, 95% CI [−0.08, 0.17],
+p = .455), or within low-, medium-, or high-risk change groups. Kruskal–Wallis tests across the five experience
+groups were also non-significant after Holm correction. This suggests that the AIPR explanation penalty was
+broadly distributed rather than driven mainly by less experienced reviewers.
+
+Table 5 Paired HPR–AIPR comparisons for willingness to accept without additional explanation across change types. Top-two
+denotes the percentage selecting “Likely” or “Very likely.” Direction columns report the percentage of respondents whose AIPR
+rating was lower than, equal to, or higher than their HPR rating (n = 239).
+
+ Change type           Risk tier            HPR top-two      AIPR top-two       Gap        rrb    pHolm     AIPR lower      Same     AIPR higher
+ Low-risk cleanup      Low-risk / routine            86.2                73.6   -12.6   -0.606   < .001              40.2    49.8           10.0
+ Documentation         Low-risk / routine            85.4                66.9   -18.4   -0.602   < .001              50.2    36.0           13.8
+ Test additions        Low-risk / routine            79.5                61.5   -18.0   -0.419   < .001              33.9    49.8           16.3
+ Refactor with no      Claim-sensitive /             52.3                19.7   -32.6   -0.837   < .001              61.1    30.1            8.8
+ behavior change       medium-risk
+ Performance           Claim-sensitive /             23.0                12.1   -10.9   -0.712   < .001              54.0    36.4            9.6
+                       medium-risk
+ Concurrency       /   High-risk        /            12.1                11.3    -0.8   -0.739   < .001              49.0    44.8            6.3
+ async logic           reasoning-
+                       intensive
+ Auth / security-      High-risk        /              8.4                5.4    -2.9   -0.562   < .001              17.2    78.2            4.6
+ sensitive code        reasoning-
+                       intensive
+ Complex    feature    High-risk        /            11.7                 7.5    -4.2   -0.723   < .001              39.7    52.7            7.5
+ logic                 reasoning-
+                       intensive
+
+
+
+
+                                                                   14
+  Finding 2.1: Even when CI passed, reviewers were less willing to accept AIPRs without additional expla-
+  nation across all eight change types. The largest drop occurred for behavior-preserving refactors, and the
+  penalty was not reliably moderated by code review experience.
+
+4.3.2 Entry gates and deferral triggers
+Having shown that CI was not sufficient for AIPR acceptance, we next focus on what makes an AIPR reviewable
+before reviewers invest effort. We analyze two multi-selection items: stricter entry criteria and deferral or skip
+triggers. We report selection rates as primary evidence, with 95% confidence intervals, and use exact McNemar
+tests to compare options.
+
+                            A. Stricter entry criteria for AIPRs                                       B. Deferral or skip triggers for AIPRs                                             C. Credibility signals for newcomer AIPRs
+                                                                                                                                                                                                                                     4.33
+                                                                                                                                                             Professional response          IQR
+     Passing CI/tests                                      66.5%          Vague AI boilerplate                                            64.9%
+                                                                                                                                                                                            Mean                                    4.21
+                                                                                                                                                                  Testing evidence
+                                                                             Large PR without                                     51.0%                                                     Median
+                                                                               decomposition                                                                                                                                   4.03
+    Clear description                                 56.9%                                                                                                     Appropriate scope
+                                                                                   Lacks tests                                    51.0%
+                                                                                                                                                                                                                             3.87
+  Known maintainer                            41.8%                                                                                                          Prior issue discussion
+                                                                          Unfamiliar code, no                                  46.4%
+                                                                                      context                                                                                                                                3.87
+                                                                                                                                                             Responded to CI/bots
+       Check PR size                       39.7%                              Failing CI, no fix                          39.7%
+                                                                                                                                                                                                                             3.87
+                                                                                                                                                                      Follows style
+                                                                               No response to                          33.9%
+Ownership statement                     32.2%                                      comments                                                                                                                                  3.86
+                                                                                                                                                                Manual adaptation
+                                                                               Multiple AI PRs                         32.2%
+                                                                                                                                                                                                                             3.83
+       Same criteria            19.2%                                                                                                                          Custom description
+                                                                          Low-priority change                  17.2%
+                                                                                                                                                                                                            2.75
+                                                                                                                                                              Active GitHub profile
+  Review AI PRs last          13.4%                                       None / review fairly          8.4%                                                                                               2.67
+                                                                                                                                                               Intent to contribute
+
+                        0      20        40           60       80   100                            0       20           40          60            80   100                            1              2             3           4             5
+                             Respondents selecting option (%)                                             Respondents selecting option (%)                                                               Influence rating
+                                                                                                                                                                                          (1 = not influential, 5 = extremely influential)
+
+
+
+
+Fig. 4 Review-entry gates, deferral triggers, and credibility signals for AIPRs.
+
+
+    Figure 4A shows that most respondents applied at least one additional entry gate before reviewing AIPRs.
+The most common requirement was passing CI or tests first (66.5%), followed by a clear PR description or intent
+(56.9%). Respondents also looked for accountable ownership: 41.8% required evidence that a known human
+would maintain the code, and 32.2% checked for an explicit ownership statement. Only 19.2% reported applying
+the same criteria regardless of authorship, and 13.4% said they now review AIPRs last. Exact McNemar tests
+with Holm correction showed that passing CI or tests was selected more often than every other criterion,
+and a clear description more often than ownership statements, PR size, and a known maintainer, indicating
+that stricter AIPR triage centered on technical readiness, reviewability, and ownership rather than categorical
+deprioritization. Deferral triggers followed the same logic (Figure 4B). Respondents most often deferred AIPRs
+with vague or generic AI-generated descriptions (64.9%), very large PRs without clear decomposition (51.0%),
+or missing tests despite behavior changes (51.0%). Other common triggers were unfamiliar code without context
+or rationale (46.4%), failing CI with no attempted fix (39.7%), and contributors who had not responded to
+previous review comments (33.9%). Only 8.4% selected that they try to review all PRs fairly regardless of these
+factors. A vague AI-generated description was selected more often than every other trigger (exact McNemar
+tests, Holm-corrected). These results suggest that reviewers defer AIPRs when submitters shift review cost
+onto them by omitting explanation, evidence, decomposition, or responsiveness.
+    Optional open-ended responses provided by 40 respondents for entry gates (16.7%) and 36 for deferral
+triggers (15.1%) reinforced the earlier pattern, and were coded with high agreement (κ = 0.97 and κ =
+0.98). Respondents requested risk-specific evidence, such as reproduction notes, failing-before-passing tests,
+benchmarks, stress traces, screenshots, API-version checks, domain-owner confirmation, threat models, and
+rollback plans. They also described AIPRs as too costly to review when broad refactors were not split, CI
+failures were left unexplained, unfamiliar code lacked an owner, or generated submissions were repeatedly
+opened and abandoned. Overall, reviewers did not reject AIPRs categorically, but required evidence, context,
+decomposition, and human accountability before investing substantial review effort.
+
+  Finding 2.2: Reviewers use AIPR-specific entry and deferral gates before investing review effort, prioritiz-
+  ing CI/test readiness, clear intent, manageable scope, human ownership, and contributor responsiveness.
+
+
+4.3.3 Conditional credibility for newcomer AIPRs
+We next characterize suspected AI-assisted drive-by PRs from newcomers, where reviewers face uncertainty
+about both generated code and contributor commitment. Respondents did not favor automatic closure. Instead,
+they preferred conditional review: 193 respondents (80.8%) selected at least one special-handling strategy,
+
+
+                                                                                                                       15
+Table 6 Specific team-level rule themes respondents proposed for governing AIPRs. Percentages are over 171 cleaned responses
+and a response can carry several themes.
+
+ Rule theme                Problem solved by the rule                        Example responses
+ AI-use boundary and       Clarifies when AI-authored work is accept-        “[..] guideline should distinguish between AI-assisted editing and
+ admissibility policy (n   able, restricted, or rejected, and distin-        fully agent-generated PRs.”, “No matter ai or human made, make
+ = 63, 36.8%)              guishes light AI assistance from agent-           prs small, it’s manageable then. But prefer only giving boilerplate/-
+                           generated PRs or low-value generated sub-         tooling to ai.”
+                           missions.
+ Change-type evidence      Replaces generic requests for tests with evi-     “I would require generated SQL or migration PRs to include an
+ bundles (n = 57,          dence tailored to the risk introduced by a        explain plan, sample table size, and rollback note.”, “For AI-
+ 33.3%)                    generated change, such as explain plans, dry-     authored accessibility changes, I would ask for screen reader or
+                           runs, rollback plans, screenshots, or accessi-    browser accessibility-tree evidence.”
+                           bility checks.
+ AI-generated volume       Protects reviewer bandwidth from cheap,           “I would set a soft limit on how many AI-authored PRs one con-
+ and queue controls (n     repeated, or unsolicited AIPR submissions         tributor can have open at once.”, “No unsolicited PRs, ever. It is
+ = 30, 17.5%)              by limiting open PRs, requiring issue-            too easy to add features we don’t need.”
+                           first discussion, and closure or reopen-with-
+                           evidence rules.
+ Risk-based     routing    Routes generated changes to the appropriate       “AI-authored changes touching auth, permissions, or secrets
+ and stakeholder sign-     human authority for security, permissions,        require a domain owner review.”, “I would require product or legal
+ off (n = 26, 15.2%)       migrations, performance, user-facing text,        approval for AI-generated user-facing wording in sensitive areas.”
+                           accessibility, legal policy, or cross-subsystem
+                           behavior.
+ Generated-diff con-       Keeps generated diffs reviewable by requir-       “For AI PRs, I would require smaller staged changes when the diff
+ tainment rules (n =       ing focused behavior changes, staged PRs,         crosses modules.”, “I would add a rule that AI-generated refactors
+ 24, 14.0%)                coherent commits, narrow refactors, or            need to be narrow and mechanical.”
+                           explicit behavior-preservation invariants.
+ Agent-workflow            Makes agentic development governable by           “For any comment, which ended up changing the code in a mean-
+ hygiene and learning      documenting prompt or workflow context,           ingful way, we update the AI’s instruction file(s), so this is now
+ loops (n = 16, 9.4%)      aligning agents with project instructions,        documented for the future.”, “Use prompt template aligned to com-
+                           and feeding review corrections back into          pany guidelines.”
+                           future agent behavior.
+
+
+while only 40 (16.7%) selected “no special handling.” The most common strategies required the contributor
+to demonstrate understanding before review (55.6%), participate in issue discussion before submitting a PR
+(38.1%), meet a stricter quality bar than established contributors (33.1%), or pass automated screening before
+human review (29.7%). Each of these strategies was selected significantly more often than no special handling
+(Holm p < .001, paired OR = 1.81 to 3.35). By contrast, more punitive or bandwidth-limiting options, such
+as template closure if imperfect (20.1%), queue deprioritization (23.8%), or closing apparently unmodified AI
+output (12.6%), did not differ significantly from no special handling after correction. Open-ended responses (37,
+15.5%) reinforced this conditional-review pattern. Respondents described moving PRs to triage until ownership
+was clear, routing security-sensitive changes to domain owners, tagging a human maintainer, and asking for
+validation artifacts such as explain plans, migration dry-runs, rollback plans, smaller follow-up PRs, issue-
+discussion links, or evidence of manual adaptation. Targeted association tests found no robust Holm-significant
+concentration of these strategies by AIPR-related pressure, code-review experience, or AIPR exposure. Thus,
+reviewers generally kept a path open for newcomer AIPRs, but expected submitters to establish accountability,
+evidence, and reviewability before receiving deeper human review.
+    This conditional-review pattern raises a follow-up question: what observable signals make a newcomer AIPR
+credible enough to move from suspected low-effort submission to reviewable contribution? Respondents rated
+10 credibility signals on a five-point ordinal scale. Figure 4C shows that the strongest signals were concrete
+behaviors within the current review process. Professional response to initial feedback was rated highly or
+extremely influential by 82.4% of respondents, followed by testing evidence beyond “it works for me” (81.2%),
+appropriate scope (77.8%), and response to CI failures or bot comments (71.5%). By contrast, profile-level or
+future-commitment cues were much weaker: an active GitHub profile was rated highly or extremely influential
+by 23.4%, and stated intent to contribute more or become a maintainer by 21.3%. A Friedman test confirmed
+significant differences among signals (χ2 (9) = 564.14, p < .001, Kendall’s W = .262), and Holm-corrected
+post-hoc tests showed that process-level signals were consistently rated higher than profile-level or future-
+commitment signals. Together, these results show how newcomer AIPRs can become credible without relying on
+prior reputation. Newcomers reduce reviewer skepticism by making the current PR easy to evaluate: keeping the
+change focused, explaining intent in project-specific terms, providing testing evidence, responding to CI or bot
+feedback, adapting generated code to project conventions, and engaging professionally with reviewer comments.
+
+
+
+                                                                        16
+AIPRs may lower the barrier to producing a contribution, but they also raise the burden of demonstrating
+visible human effort before reviewers invest review time.
+
+ Finding 2.3: Reviewers kept a conditional path open for newcomer AIPRs, requiring suspected AI-assisted
+ drive-by submissions to earn credibility through understanding, testing evidence, appropriate scope, CI
+ responsiveness, and professional engagement.
+
+   Answer for RQ2 - AIPRs become reviewable when they demonstrate readiness beyond passing CI:
+bounded scope, project-specific rationale, relevant validation, responsive engagement, and human ownership.
+For newcomers and suspected drive-by submissions, credibility depends on visible participation in the current
+review, not profile reputation or stated future commitment. Overall, AIPR triage protects reviewer effort while
+preserving a path for accountable AI-assisted contributions.
+
+4.4 RQ3 - Fairness and Governance in AIPR Workflows
+RQ3 focuses on how reviewers preserve fairness and accountability in AIPR workflows. We organize the analysis
+around two connected concerns: the project-level rules reviewers want for AIPR intake, and the social conditions
+under which stricter AIPR handling remains fair.
+
+Table 7 Themes in open-ended responses about effort asymmetry in AIPR review. Percentages are over 128 codeable responses
+and a response can carry several themes.
+
+ Theme                  What it explains                                Example responses
+ Accountable human      AI use becomes acceptable when the human        “If the contributor clearly validates and explains the AI-generated
+ stewardship(n = 78,    submitter visibly understands, can validate     change, I treat it much more like a normal contribution.”, “If they
+ 60.9%)                 and explain change rationale, and responds      show that care, I will show similar care.”
+                        as an accountable participant.
+ Reciprocal reviewer    Reviewers are more willing to invest time,      “When I know someone invested significant human effort in writ-
+ investment (n = 73,    explain reasoning, and mentor when they see     ing the code, I usually feel more willing to spend time [.....] and
+ 57.0%)                 that the contributor invested effort, while     giving detailed feedback.”, “When someone worked hard on some-
+                        low-effort submissions weaken this sense of     thing I feel more like I should put in the effort to give real
+                        reciprocity.                                    feedback.”
+ Audit     mode  for    AIPRs with little visible human work make       “With AI-generated stuff I’m more just checking whether it’s safe
+ prompt-only AIPRs      review feel more transactional, risk-focused,   to merge.”, “I experience it as a document to audit rather than a
+ (n = 58, 45.3%)        and less mentoring-oriented.                    collaboration to participate in.”
+ Offloaded strain and   Reviewers feel that low-effort AI submissions   “It feels like they are treating the reviewer as a human debugger to
+ frustration (n = 55,   can shift debugging, edge-case reasoning,       clean up after their bot.”, “If it saves the author ten minutes and
+ 43.0%)                 and validation work onto them.                  costs the reviewer an hour, it feels unfair and unsustainable.”
+ Tool-neutral review    A smaller group emphasized that review          “I try to evaluate code based on quality and correctness rather than
+ standards (n = 22,     should focus on correctness, quality, and       how it was produced.”, “If they have put the effort in to understand
+ 17.2%)                 ownership rather than whether the code was      the change and worked to ensure its quality, it does not matter who
+                        manually written or AI-assisted.                typed it.”
+
+
+
+
+4.4.1 Governance rules for AIPR intake
+We asked respondents what one team guideline they would change to better handle AIPRs and what problem
+the change would solve. The goal was to identify concrete workflow rules beyond individual reviewer judgment.
+We analyzed 171 cleaned responses using multi-label thematic coding because many responses proposed more
+than one rule. During open coding (κ = 0.91), we identified 24 rule subthemes and grouped related subthemes
+into six higher-level rule families. We coded this item at the level of concrete workflow mechanisms rather than
+broad attitudes because RQ1 and RQ2 already captured general reviewability, evidence, and accountability
+concerns.
+    Table 6 summarizes the resulting rule themes, showing that respondents wanted AIPR governance embedded
+in project workflow infrastructure rather than left to reviewer caution alone. They proposed concrete rules for
+AI-use boundaries and admissibility policies (63 responses, 36.8%), clarifying when AI use must be disclosed,
+accepted, or restricted. The second most prevalent theme was change-type evidence bundles (57, 33.3%),
+where respondents asked teams to replace generic test requirements with evidence matched to the generated
+change, such as explain plans, migration dry-run notes, UI screenshots, or performance benchmarks. Other
+themes addressed the workflow burden of generated submissions, including queue controls (30, 17.5%), risk-
+based routing to domain owners or stakeholders (26, 15.2%), generated-diff containment rules (24, 14.0%), and
+
+
+                                                                   17
+agent-workflow hygiene (16, 9.4%). Overall, respondents wanted AIPR governance encoded into PR templates,
+review queues, owner-routing rules, agent instructions, and admissibility policies.
+
+  Finding 3.1: Reviewers proposed workflow-specific governance rules for AIPRs, especially AI-use admis-
+  sibility policies and risk-specific evidence requirements, followed by queue controls, owner routing,
+  generated-diff containment, and agent-workflow hygiene.
+
+
+Table 8 Fairness triggers in open-ended responses and how they transfer to AIPRs. Percentages are over 129 codeable
+responses and a response can carry several triggers.
+
+ Fairness trigger              How it works in review                                     How it transfers to AIPRs
+ Visible effort, newcomer      Reviewers become more patient and mentoring-oriented       The trigger transfers only when the human behind the AIPR shows
+ status, or learning intent    when a newcomer, junior developer, or learner clearly      learning intent and can explain the generated change in their own
+ (n = 76, 58.9%)               invested effort.                                           words.
+ Engaged    communication      Thoughtful descriptions, uncertainty statements,           For AI generated changes, reviewers look for the submitter’s behav-
+ and humility (n = 63,         follow-up questions, responsiveness, and willingness to    ior between review rounds, not just the polish of the generated
+ 48.8%)                        revise make reviewers feel obligated to give construc-     code. Mechanical fixes without understanding weaken the trigger.
+                               tive feedback.
+ Validation evidence and       Tests, screenshots, explain plans, rollback notes, issue   The same evidence matters more for AIPRs because reviewers can-
+ reproducible      context     links, commands run, and other validation artifacts        not infer human understanding from generated code. Validation
+ (n = 57, 44.2%)               show respect for reviewer time.                            must be human-owned rather than merely generated.
+ Risk, ownership, and stake-   Reviewers become more careful when changes affect          For AIPRs, these triggers require an accountable human owner or
+ holder context (n = 51,       security, billing, deployment, accessibility, customer     stakeholder because the agent cannot own production, policy, or
+ 39.5%)                        incidents, or user-facing policy.                          post-merge consequences.
+ Prior relationship and com-   Familiar contributors, trusted teammates, and commu-       The trigger is weaker for anonymous or drive-by AIPRs unless the
+ munity stewardship (n =       nity members who are likely to remain engaged receive      submitter demonstrates continued engagement and responsibility.
+ 24, 18.6%)                    more patient and constructive review.
+ Tool-neutral fairness stan-   Some respondents argued that all PRs should receive        Even in this group, several respondents still expected the human
+ dard (n = 20, 15.5%)          the same quality bar regardless of tool use, contributor   submitter to understand and own the AI-generated result before
+                               status, or authorship.                                     review care could be extended.
+
+
+
+
+4.4.2 Fairness under effort asymmetry
+The intake rules above show (Table 6) what reviewers want projects to require. We next analyze why those
+rules matter socially. Respondents described code review as a reciprocal exchange of effort: reviewers invest
+more constructively when submitters visibly understand, validate, and own their changes, but shift toward
+audit, triage, or rejection when AIPRs appear to offload explanation, debugging, or validation onto maintainers.
+We analyzed two open-ended items to characterize this fairness logic. First, 137 respondents discussed how
+reviewing substantial human effort versus prompt-produced code affected their willingness to invest review time,
+emotional response, and sense of reciprocity. After excluding brief or low-information entries, 128 responses
+were codeable. Open coding produced 14 subthemes grouped into five mechanisms (κ = 0.81). Second, 136
+respondents described when they feel a stronger obligation to treat a submitter fairly or carefully, and whether
+the same trigger applies to HPRs and AIPRs. Of these, 129 responses were codeable. Open coding produced 18
+trigger subthemes grouped into six trigger families (κ = 0.84). Tables 7 and 8 show a consistent pattern. Visible
+human effort increased patience, detailed feedback, and mentoring investment, while prompt-only AIPRs often
+moved reviewers into audit mode. Reviewers did not reject AI use uniformly. They described the asymmetry
+as repaired when the submitter explained intent, validated the output, responded to feedback, and accepted
+post-merge responsibility. Similarly, fairness triggers such as newcomer status, uncertainty, preparation, and
+learning transferred to AIPRs only when human engagement was visible. Because generated code can look
+polished regardless of the submitter’s understanding, reviewers looked for human-side signals around the PR:
+explanation, uncertainty disclosure, validation, responsiveness, and ownership. This pattern reconciles the
+tension between fairness and stricter AIPR handling. Reviewers did not define fairness as identical treatment
+of every submission. Instead, they treated fairness as a conditional obligation shaped by evidence of human
+engagement. When submitters demonstrated learning, ownership, and responsiveness, reviewers were more
+willing to be patient and constructive. When an AIPR appeared to be low-effort prompt output that transferred
+work to maintainers, reviewers narrowed their response to audit, triage, or rejection.
+
+  Finding 3.2: Stricter AIPR handling was viewed as fair when it addressed effort asymmetry, not AI
+  authorship alone. Reviewers extended mentoring when human engagement was visible, but shifted to audit,
+  triage, or rejection when AIPRs offloaded work onto maintainers.
+
+
+
+                                                                             18
+   Answer for RQ3 - Reviewers expect AIPR governance to make human stewardship visible before ordinary
+review. They want rules for acceptable AI use, risk-specific evidence, generated-diff containment, owner routing,
+and queue control. Stricter handling is viewed as fair when it protects reviewer effort while keeping a clear
+path for accountable contributors.
+
+5 Discussion
+5.1 A Conditional Review Model for AIPRs
+Reviewers are not deciding whether AI-authored work should be rejected as a category, but whether a generated
+contribution exposes enough human accountability to justify scarce review attention. This extends prior work
+showing that PR evaluation depends on technical signals, contributor history, project membership, and inter-
+action quality [1, 2, 5, 6]. AIPRs add a new condition to this social contract: artifact quality no longer reliably
+implies human understanding. A polished diff, fluent description, or passing CI result may still leave unclear
+who shaped the change, checked its assumptions, and will maintain it after merge. Thus, reviewing AIPRs
+requires reviewers to calibrate their effort alongside their trust in AI-generated contributions. Human-AI trust
+research argues that reliance should be calibrated to task risk, uncertainty, and available evidence [57, 58, 60].
+AIPR review requires parallel calibration of reviewer effort: how much reasoning reviewers must supply before
+generated code becomes acceptable. This explains why reviewers can be open to AIPRs while still requiring
+stronger intake signals before sustained review begins.
+
+5.2 Cheap Signals, Costly Signals, and Reciprocity
+The lenses in Section 2.7 help explain this pattern. In signaling terms, generative AI has made several traditional
+signals of contributor effort cheap. A fluent description no longer shows that the contributor understood
+the change, and a vague or generic AI-generated description was the most frequent deferral trigger (64.9%).
+Respondents also gave little weight to signals that say nothing about the current change: an active GitHub
+profile and a stated intent to keep contributing were rated highly or extremely influential by only 23.4% and
+21.3%, although activity traces and profiles have been an important basis for impressions on GitHub [33]. The
+signals they valued most concern the contributor’s behavior in the current review, such as professional responses
+to initial feedback (82.4%) and testing evidence (81.2%). Responding well to feedback, in particular, is hard
+to do without understanding the change. Similarly, the most common way of handling suspected drive-by PRs
+was to ask the contributor to demonstrate understanding before review (55.6%). In social exchange terms,
+57.0% of the codeable effort-asymmetry responses described reciprocal reviewer investment: reviewers offered
+explanation and mentoring in proportion to the effort they saw. Finally, respondents judged stricter handling
+fair when it responded to missing evidence or effort rather than to AI authorship (Finding 3.2). In justice
+terms, this favors procedural fairness, because rules about observable behavior can be applied consistently to
+every contributor [35, 36]. However, these interpretations are post hoc and should be examined in future studies
+using designs that manipulate the relevant signals directly, such as vignette experiments.
+
+5.3 Reviewability Debt and Recoverable Fairness
+We term the remaining gap reviewability debt : the cost transferred to reviewers when a PR appears complete but
+leaves intent, scope, validation, or ownership unresolved [8, 12]. Unlike technical debt [99, 100], its immediate
+cost is paid at the review interface through defensive checking, repeated clarification, queue delay, or reduced
+mentoring. The concept also explains why CI is necessary but insufficient [7, 27]: CI can show that checks
+passed, but not whether a generated refactor preserved behavior, a performance claim is meaningful, or a
+security-sensitive change was understood by an accountable human. Reviewability debt also changes fairness.
+Prior work shows that fairness shapes contributor experience, while newcomer success depends on learning
+project norms, receiving guidance, and responding constructively [6, 13, 36]. AIPRs complicate these norms
+because generated code can conceal whether the submitter is learning or merely forwarding model output. Fair
+AIPR review should therefore mean recoverable access, not identical treatment: contributors receive a clear
+path into review, while maintainers are not expected to absorb unlimited validation and explanation work.
+Issue-first discussion, template closure, owner requests, and reopen-with-evidence rules can be fair when they
+explain what is missing and how to proceed.
+
+5.4 Designing for Stewardship at PR Intake
+Disclosure alone is too weak as an AIPR governance mechanism. Projects need a stewardship trace : a visible
+chain from generated output to human judgment that shows what was generated, what was manually revised,
+
+
+                                                        19
+what validation was run, what assumptions remain open, and who will maintain the change. This connects to
+work cautioning that repository events may not reveal meaningful human oversight, and to developer-centered
+AI studies calling for bounded delegation, provenance, authority scoping, and uncertainty signaling [52, 101].
+For AIPRs, these principles should be embedded before ordinary review begins. For tool builders, the design
+target should be reviewability, not only code generation. Coding agents should produce reviewability artifacts
+alongside code, including provenance summaries, risk-specific evidence, validation logs, and ownership decla-
+rations. This aligns with human-AI design guidance on visibility, user control, and appropriate reliance, and
+with evidence that repository traces alone may not capture human oversight in AI-generated PRs [52, 60, 101].
+PR platforms should support generated-diff containment, human-edited rationale, and routing to responsible
+owners for sensitive changes. For practitioners, policies should avoid one-size-fits-all AI rules: routine gener-
+ated changes may need lightweight checks, while refactors, migrations, security, performance, accessibility, and
+user-facing changes require stronger evidence and ownership. This intake layer should also preserve newcomer
+access. Since review fairness shapes contributor experience and newcomers often need explicit guidance to
+learn project norms [6, 13, 36], clear entry rules, issue-first discussion, and reopen-with-evidence mechanisms
+can teach responsible AI-assisted contribution while giving maintainers a principled way to defer poorly pre-
+pared work. The goal is not to make AIPRs harder to submit, but to make responsibility visible before scarce
+reviewer effort is spent.
+
+5.5 From Project Policies to Reviewer Judgments
+Our results converge with recent studies that used other kinds of evidence. The rationales that Robles and
+German [70] found in project AI policies, protecting maintainer attention, preserving accountability, sustaining
+meaningful review interaction, and keeping pathways open for newcomers, correspond to our respondents’
+deferral triggers, ownership gates, reciprocity theme, and preference for conditional handling of newcomer
+AIPRs. The review friction and workload asymmetry that Baltes et al. [65] found in public discussions match
+the effort asymmetry our respondents described (Section 4.4). Two differences stand out. First, policy studies
+report mainly whether AI may be used, whether its use must be disclosed, and whether a human must be
+involved and accountable [68, 69]. Our respondents also asked for rules on what an AIPR must contain and how
+it is handled: evidence matched to the type of change (33.3%), routing risky changes to domain owners or other
+stakeholders (15.2%), and keeping generated diffs focused (14.0%). Second, aggressive PR closure was the most
+common countermeasure in project policies [69], and Afroz et al. [67] found that communities often default to
+defensive strategies. In contrast, when asked about suspected AI-assisted drive-by PRs from newcomers, only
+12.6% of our respondents would close PRs that appear to be unmodified AI output, and the most common
+strategies asked the contributor to demonstrate understanding (55.6%) or to discuss the issue first (38.1%).
+Individual reviewers may prefer to keep a path open, whereas projects facing high review volume may formalize
+closure practices. The gap may also partly reflect social desirability in self-reported responses (Section 6).
+
+5.6 Research Agenda
+Our findings suggest three directions for future work. First, longitudinal studies should examine the post-merge
+life of AIPRs by linking provenance, review-time evidence, and later outcomes such as defects, refactoring
+effort, and other maintenance. Second, controlled and field studies should investigate how AIPRs affect reviewer
+cognition, including automation bias, fatigue, calibration, and skill development, especially for junior and mid-
+level reviewers. Third, future work should evaluate which evidence actually improves AIPR review, including
+provenance traces, validation logs, rationale records, human-adaptation signals, and AI-to-AI review. The cen-
+tral research challenge is to understand when generated contributions provide independent, verifiable assurance
+rather than shifting uncertainty to human reviewers.
+
+6 Threats to Validity
+6.1 Construct Validity
+The constructs examined in this study, including reviewability, fairness, and accountability, were operational-
+ized through study-specific questionnaire items rather than established psychometric scales. As described in
+Section 3.2.2, the instrument was grounded in prior research and refined through expert review and pilot testing.
+We therefore interpret the individual items as indicators of reviewers’ stated judgments rather than as vali-
+dated latent measures of these constructs. Confidence in the resulting interpretations comes from convergence
+across structured responses and open-ended explanations.
+
+
+
+                                                       20
+    An important measurement choice concerns what constitutes an AIPR. The study captures perceived author-
+ship rather than verified line-level provenance. In contemporary development workflows, AI generation, human
+prompting, manual editing, validation, and human submission can be intertwined, making a strict boundary
+between AI-assisted and AI-authored code difficult to observe during review. The questionnaire nevertheless
+provided a consistent context by referring to PRs substantially produced using AI-based code generation sys-
+tems and by distinguishing the generated contribution from the human responsible for prompting, validating,
+submitting, or maintaining it. The open-ended responses also consistently discuss generated code, prompting,
+AI-use disclosure, human validation, and post-merge ownership. We therefore interpret AIPR throughout the
+paper as a PR that respondents perceived to be substantially produced by AI, while acknowledging that indi-
+vidual respondents may have applied somewhat different thresholds for that perception. AIPR exposure was
+likewise self-reported in ordinal bands and is therefore more appropriate for characterizing the sample and
+exploratory comparisons than for precise exposure measurement.
+    Predefined response alternatives can make listed considerations more salient than alternatives respondents
+must generate independently [102, 103]. As described in Section 3.2.2, the questionnaire included oppor-
+tunities to report considerations beyond the predefined options. Importantly, open-ended questions about
+review-practice changes and desired team guidelines preceded the more detailed lists of entry criteria, deferral
+conditions, and newcomer signals. These unconstrained responses independently surfaced concerns involving
+validation, intent, ownership, scope, and reviewer bandwidth that also appeared in the structured items. This
+convergence supports the relevance of the predefined alternatives, but not their exhaustiveness. We therefore
+interpret selection frequencies as endorsement of the alternatives presented rather than as estimates of what
+reviewers would identify spontaneously.
+    Some item wording intentionally made particular review situations salient. For example, the question-
+naire referred to low-effort AI-generated contributions, stricter review criteria, suspected drive-by submissions,
+and differences in visible human effort. Such formulations allow us to examine how reviewers reason when
+those situations are present, but they may also influence the framing through which respondents con-
+sider AI-assisted contribution. The questionnaire provided counter-positions, including no observed problem,
+authorship-independent review criteria, and no special handling, and these positions were selected and also
+appeared in the qualitative responses. We therefore interpret these results as conditional judgments under the
+stated scenarios, rather than as estimates of how often the same concerns would emerge in an unprompted
+setting. Finally, the study captures respondents’ reported experiences and judgments rather than behavior
+reconstructed from repository histories. Self-reports can differ from actual practice and can be affected by recall
+and social desirability [104, 105]. We mitigate this concern by asking about concrete review situations and prac-
+tices, retaining countervailing and tool-neutral responses, and using open-ended explanations to contextualize
+structured answers. The findings should therefore be interpreted as evidence about reviewers’ perceptions and
+stated judgments, rather than direct observations of review behavior. Similarly, reviewability debt is an inter-
+pretive concept synthesized from recurring patterns in the responses rather than a directly measured quantity
+of reviewer time, downstream defects, or maintenance cost.
+
+6.2 Internal Validity
+The study is cross-sectional and observational and was designed to characterize reviewer judgments rather
+than establish a causal effect of AI authorship on review behavior. The situations respondents recalled may
+differ in generated code quality, change risk, repository maturity, subsystem familiarity, contributor history,
+organizational AI policy, and prior experience with AI tools. We therefore avoid interpreting the reported
+differences as effects caused solely by AI authorship.
+    The paired HPR–AIPR questions strengthen comparison by asking the same respondent to evaluate both
+conditions. In the willingness block, the same change types and the same assumption that CI passes were used
+for both HPRs and AIPRs, reducing between-person variation and holding important aspects of the scenario
+constant. However, the HPR condition preceded the corresponding AIPR condition and the order was not
+randomized. The comparison may therefore be affected by order, contrast, or increased authorship salience
+[106]. The wording also placed somewhat greater emphasis on the need for human explanation in the AIPR
+condition. We therefore interpret the paired results as within-respondent contrasts under an explicit authorship
+comparison rather than as causal estimates of authorship in natural review settings.
+    The broader questionnaire context may also have influenced later responses. Because the questionnaire
+followed a fixed order, earlier items may have made certain considerations more salient when respondents
+answered subsequent questions. However, the open-ended responses introduced a broader range of concerns
+than those explicitly prompted earlier in the questionnaire. We therefore cannot rule out context or order
+effects, although the observed patterns were not limited to considerations made salient by preceding items.
+
+
+                                                        21
+    The study description also made the comparison between human- and AI-authored review explicit. Such
+transparency was necessary for informed participation, but it may create demand characteristics if respondents
+infer the kinds of differences the researchers expect [107]. The response patterns were nevertheless not uniformly
+unfavorable toward AIPRs: substantial groups reported equivalent treatment, selected authorship-neutral cri-
+teria, and described conditions under which AIPRs should receive ordinary review. The observed differences
+also varied across change types and review situations. These patterns provide some assurance against a sim-
+ple uniform demand effect, but they cannot eliminate it. Our conclusions therefore emphasize the conditional
+structure of reviewers’ judgments rather than treating every HPR–AIPR difference as an isolated effect of
+authorship.
+
+6.3 External Validity
+We used complementary recruitment sources to obtain practitioners with varied review backgrounds and oppor-
+tunities for exposure to AI-assisted development. Participants were recruited from repositories with known
+agent-authored PR activity, from mature Apache and GitHub projects selected independently of known AIPR
+activity, and through LinkedIn to broaden participation beyond repository-derived contacts. The final sample
+contains 239 respondents from 31 countries and spans a wide range of software-development and code-review
+experience. Most respondents also reported substantial prior exposure to AIPRs, providing an experience base
+relevant to the phenomenon under study.
+    The recruitment strategy is nevertheless purposive and non-probabilistic. Repository-based recruitment
+favors practitioners visible in mature open-source projects and those with publicly available contact infor-
+mation, whereas private repositories, smaller projects, regulated organizations, non-GitHub ecosystems, and
+organizations with different review processes may be less represented. Professional-network dissemination
+broadens the sampling frame but also introduces self-selection. Geographic participation is similarly broad
+but uneven. Following recommendations for sampling in software engineering, we therefore use the sample to
+support analytical generalization to comparable review settings rather than statistical estimates for the entire
+software-development population [83, 84]. Participants varied in the extent of their experience reviewing AIPRs,
+but the achieved sample had substantial direct exposure. In particular, 78.2% reported reviewing at least 10
+AIPRs and 49.4% reported reviewing more than 40. Respondents with lower exposure may reflect emerging
+expectations rather than well-established review routines. We therefore report AIPR exposure explicitly and
+treat exposure-based analyses as contextual rather than as a basis for population-level generalization.
+    Self-selection and nonresponse provide an additional boundary. Recruitment combined direct email invi-
+tations with open dissemination through LinkedIn, so the number of individuals who encountered the survey
+cannot be determined reliably and anonymous responses cannot be assigned to recruitment channels. A single
+invitation-level response rate would therefore be misleading. Practitioners who chose to participate may differ
+from non-participants in AI exposure, workload, organizational policy, or strength of opinion. We address this
+through transparent reporting of the recruitment process and achieved sample rather than weighting against
+an unknown population distribution.
+    The findings are also temporally situated. Coding agents, provenance mechanisms, contribution policies,
+and reviewer familiarity with generated code are evolving rapidly. Exact selection rates may therefore change
+as tools and governance practices mature. Replication across industrial settings, repository ecosystems, orga-
+nizational policies, and later generations of coding agents will be needed to establish the longer-term stability
+and transferability of the reported patterns.
+
+6.4 Conclusion Validity
+The quantitative analyses were matched to the measurement scale and dependency structure of the ques-
+tionnaire. Within-respondent ordinal comparisons were analyzed using paired non-parametric procedures and
+accompanied by effect-size measures. Repeated ordinal ratings were analyzed using methods appropriate for
+within-respondent comparisons, and Holm correction was applied within families of related tests. We addition-
+ally report response distributions and direction-of-change information so that interpretation does not depend
+on statistical significance alone.
+    Some analyses, particularly those involving AIPR exposure, software-development experience, and code-
+review experience, are exploratory. Smaller subgroups and sparse categories reduce statistical precision, so
+non-significant results are not interpreted as evidence that no association exists. Similarly, selection frequencies
+from multiple-selection questions are not treated as a complete ranking of reviewer concerns, especially where
+respondents were limited to a fixed number of choices.
+    We also considered response completeness and data quality. From 261 received records, one non-consenting
+response and 21 responses with more than 50% of the questionnaire unanswered were excluded, resulting in 239
+
+
+                                                        22
+responses for analysis. Optional and open-ended questions were analyzed using their item-specific denominators,
+and missing responses were not interpreted as absence of the corresponding view. Because the survey was
+anonymous and did not include dedicated attention-check or automated-response detection items, undetected
+inattentive, repeated, or machine-assisted responses cannot be ruled out completely. However, the questionnaire
+required substantive engagement with several open-ended questions, participation was not incentivized, and
+the open-ended responses were subsequently examined during qualitative coding. Responses that were too
+brief, unclear, or otherwise not interpretable were not assigned substantive themes.
+    For the qualitative analysis, two coders independently applied a shared codebook with multi-label cod-
+ing permitted. Disagreements were resolved through discussion, with unresolved cases adjudicated by a third
+evaluator. Cohen’s κ indicated strong agreement across the independently coded items, supporting the con-
+sistency of category assignment while recognizing that qualitative coding remains interpretive. Open-ended
+survey responses also offer less opportunity for probing and clarification than interviews. We therefore use
+the qualitative findings to explain, contextualize, and qualify the quantitative patterns, including identifying
+counterexamples, rather than to claim theoretical saturation or estimate population prevalence.
+
+7 Conclusion
+As AI-generated contributions become easier to produce, code review increasingly depends on whether the
+surrounding human judgment is visible enough for reviewers to act on. Our study suggests that the central
+governance challenge is therefore not AI authorship itself, but whether generated contributions arrive with suf-
+ficient evidence of understanding, validation, scope control, responsiveness, and responsibility. This perspective
+connects technical reviewability with the social conditions under which reviewers decide to invest attention,
+provide mentoring, or defer a contribution. We capture the resulting burden through the concept of reviewabil-
+ity debt : work left to reviewers when rationale, validation, context, or ownership remain unresolved. This shifts
+the design problem from detecting AI-generated code toward making stewardship visible at review intake. Tools
+and project workflows should therefore support evidence that helps reviewers assess whether a generated con-
+tribution is ready for sustained human attention, while still preserving a clear path for responsible AI-assisted
+contributors.
+     Future work should test these mechanisms beyond self-reported judgments. Repository and longitudinal
+studies can examine whether reviewability signals predict review latency, rework, maintenance effort, or post-
+merge outcomes, while controlled and field studies can evaluate which forms of provenance, validation evidence,
+rationale, and ownership actually reduce reviewer burden. As coding agents improve, the sustainability of
+AI-assisted development will depend increasingly on how well software workflows connect generated code to
+observable human responsibility.
+
+Declarations
+Funding
+This research is supported in part by the Natural Sciences and Engineering Research Council of Canada
+(NSERC) Discovery Grants Program, the Canada Foundation for Innovation’s John R. Evans Leaders Fund
+(CFI-JELF), and the industry-stream NSERC CREATE program in Software Analytics Research (SOAR).
+
+Ethical approval
+This study received ethics approval from the University of Saskatchewan Behavioural Research Ethics Board
+(Approval No. BEH#6412) prior to data collection.
+
+Informed consent
+Informed consent was obtained from all participants before participation in the study.
+
+Author Contributions
+Md Shamimur Rahman led the conceptualization and design of the study, developed the survey instrument,
+conducted participant recruitment and data collection, performed the quantitative and qualitative analyses,
+interpreted the findings, and drafted the manuscript. Khairul Alam contributed to the qualitative coding and
+validation of the open-ended responses and reviewed the manuscript. Banani Roy provided research guidance,
+contributed to the interpretation of the findings, and critically reviewed the manuscript. Chanchal K. Roy
+
+
+                                                       23
+supervised the overall research, provided methodological and strategic guidance, contributed to the interpre-
+tation of the findings, and critically reviewed and revised the manuscript. All authors reviewed and approved
+the final version of the manuscript.
+
+Data Availability Statement
+Our replication package and supplementary materials can be found in the following repository: https://doi.
+org/10.5281/zenodo.21053770
+
+Conflict of Interest
+We have no conflict of interest.
+
+Clinical Trial Number on the title page
+“Not applicable”
+
+References
+  [1] Bacchelli, A., Bird, C.: Expectations, outcomes, and challenges of modern code review. In: 2013 35th
+      International Conference on Software Engineering (ICSE), pp. 712–721 (2013). IEEE
+
+  [2] Kononenko, O., Baysal, O., Godfrey, M.W.: Code review quality: How developers see it. In: Proceedings
+      of the 38th International Conference on Software Engineering (ICSE), pp. 1028–1038 (2016)
+
+  [3] Rigby, P.C., Bird, C.: Convergent contemporary software peer review practices. In: Proceedings of the
+      2013 9th Joint Meeting on Foundations of Software Engineering, pp. 202–212 (2013)
+
+  [4] Beller, M., Bacchelli, A., Zaidman, A., Juergens, E.: Modern code reviews in open-source projects: Which
+      problems do they fix? In: Proceedings of the 11th Working Conference on Mining Software Repositories,
+      pp. 202–211 (2014)
+
+  [5] Gousios, G., Pinzger, M., Deursen, A.v.: An exploratory study of the pull-based software development
+      model. In: Proceedings of the 36th International Conference on Software Engineering, pp. 345–355 (2014)
+
+  [6] Tsay, J., Dabbish, L., Herbsleb, J.: Influence of social and technical factors for evaluating contribution
+      in github. In: Proceedings of the 36th International Conference on Software Engineering, pp. 356–366
+      (2014)
+
+  [7] McIntosh, S., Kamei, Y., Adams, B., Hassan, A.E.: An empirical study of the impact of modern code
+      review practices on software quality. Empirical Software Engineering 21(5), 2146–2189 (2016)
+
+  [8] Bosu, A., Greiler, M., Bird, C.: Characteristics of useful code reviews: An empirical study at microsoft.
+      In: 2015 IEEE/ACM 12th Working Conference on Mining Software Repositories, pp. 146–156 (2015).
+      IEEE
+
+  [9] Baysal, O., Kononenko, O., Holmes, R., Godfrey, M.W.: Investigating technical and non-technical factors
+      influencing modern code review. Empirical Software Engineering (EMSE) 21(3), 932–959 (2016)
+
+ [10] Sadowski, C., Söderberg, E., Church, L., Sipko, M., Bacchelli, A.: Modern code review: a case study
+      at google. In: Proceedings of the 40th International Conference on Software Engineering: Software
+      Engineering in Practice, pp. 181–190 (2018)
+
+ [11] Ebert, F., Castor, F., Novielli, N., Serebrenik, A.: An exploratory study on confusion in code reviews.
+      Empirical Software Engineering 26, 1–48 (2021)
+
+ [12] Yu, Y., Wang, H., Filkov, V., Devanbu, P., Vasilescu, B.: Wait for it: Determinants of pull request evalua-
+      tion latency on github. In: 2015 IEEE/ACM 12th Working Conference on Mining Software Repositories,
+      pp. 367–371 (2015). IEEE
+
+
+
+
+                                                       24
+[13] Steinmacher, I., Conte, T., Gerosa, M.A., Redmiles, D.: Social barriers faced by newcomers placing their
+     first contribution in open source software projects. In: Proceedings of the 18th ACM Conference on
+     Computer Supported Cooperative Work & Social Computing, pp. 1379–1392 (2015)
+
+[14] Ruangwan, S., Thongtanunam, P., Ihara, A., Matsumoto, K.: The impact of human factors on the
+     participation decision of reviewers in modern code review. Empirical Software Engineering (EMSE) 24(2),
+     973–1016 (2019)
+
+[15] GitHub: About GitHub Copilot cloud agent. [Online]. Available: https://docs.github.com/en/copilot/
+     concepts/agents/cloud-agent/about-cloud-agent. Accessed: 2026-06-29 (2026)
+
+[16] Anthropic: Claude Code GitHub Actions. [Online]. Available: https://code.claude.com/docs/en/
+     github-actions. Accessed: 2026-06-29 (2026)
+
+[17] OpenAI: Codex web. [Online]. Available: https://developers.openai.com/codex/cloud. Accessed: 2026-
+     06-29 (2026)
+
+[18] Bird, C., Ford, D., Zimmermann, T., Forsgren, N., Kalliamvakou, E., Lowdermilk, T., Gazit, I.: Taking
+     flight with copilot: Early insights and opportunities of ai-powered pair-programming tools. Queue 20(6),
+     35–57 (2022)
+
+[19] Vaithilingam, P., Zhang, T., Glassman, E.L.: Expectation vs. experience: Evaluating the usability of code
+     generation tools powered by large language models. In: Chi Conference on Human Factors in Computing
+     Systems Extended Abstracts, pp. 1–7 (2022)
+
+[20] Barke, S., James, M.B., Polikarpova, N.: Grounded copilot: How programmers interact with code-
+     generating models. Proceedings of the ACM on Programming Languages 7(OOPSLA1), 85–111 (2023)
+
+[21] Watanabe, M., Li, H., Kashiwa, Y., Reid, B., Iida, H., Hassan, A.E.: On the use of agentic coding: An
+     empirical study of pull requests on github. ACM Transactions on Software Engineering and Methodology
+     (2025)
+
+[22] Li, H., Zhang, H., Hassan, A.E.: The rise of ai teammates in software engineering (se) 3.0: How
+     autonomous coding agents are reshaping software engineering. arXiv preprint arXiv:2507.15003 (2025)
+
+[23] Ehsani, R., Pathak, S., Rawal, S., Al Mujahid, A., Imran, M.M., Chatterjee, P.: Where do ai coding
+     agents fail? an empirical study of failed agentic pull requests in github. In: Proceedings of the 23rd
+     International Conference on Mining Software Repositories, pp. 807–811 (2026)
+
+[24] Perry, N., Srivastava, M., Kumar, D., Boneh, D.: Do users write more insecure code with ai assistants?
+     In: Proceedings of the 2023 ACM SIGSAC Conference on Computer and Communications Security, pp.
+     2785–2799 (2023)
+
+[25] Thongtanunam, P., McIntosh, S., Hassan, A.E., Iida, H.: Revisiting code ownership and its relationship
+     with software quality in the scope of modern code review. In: Proceedings of the 38th International
+     Conference on Software Engineering, pp. 1039–1050 (2016)
+
+[26] Pascarella, L., Spadini, D., Palomba, F., Bruntink, M., Bacchelli, A.: Information needs in contemporary
+     code review. Proceedings of the ACM on human-computer interaction 2(CSCW), 1–27 (2018)
+
+[27] Spadini, D., Aniche, M., Storey, M.-A., Bruntink, M., Bacchelli, A.: When testing meets code review:
+     Why and how developers review tests. In: Proceedings of the 40th International Conference on Software
+     Engineering, pp. 677–687 (2018)
+
+[28] Tsay, J., Dabbish, L., Herbsleb, J.: Let’s talk about it: evaluating contributions through discussion in
+     github. In: Proceedings of the 22nd ACM SIGSOFT International Symposium on Foundations of Software
+     Engineering, pp. 144–154 (2014)
+
+[29] Gousios, G., Zaidman, A., Storey, M.-A., Van Deursen, A.: Work practices and challenges in pull-based
+     development: The integrator’s perspective. In: 2015 IEEE/ACM 37th IEEE International Conference on
+
+
+
+                                                     25
+    Software Engineering, vol. 1, pp. 358–368 (2015). IEEE
+
+[30] Pinto, G., Steinmacher, I., Gerosa, M.A.: More common than you think: An in-depth study of casual
+     contributors. In: 2016 IEEE 23rd International Conference on Software Analysis, Evolution, and
+     Reengineering (SANER), vol. 1, pp. 112–123 (2016). IEEE
+
+[31] Steinmacher, I., Pinto, G., Wiese, I.S., Gerosa, M.A.: Almost there: A study on quasi-contributors in open
+     source software projects. In: Proceedings of the 40th International Conference on Software Engineering,
+     pp. 256–266 (2018)
+
+[32] Li, Z., Yu, Y., Wang, T., Yin, G., Li, S., Wang, H.: Are you still working on this? an empirical study on
+     pull request abandonment. IEEE Transactions on Software Engineering 48(6), 2173–2188 (2021)
+
+[33] Marlow, J., Dabbish, L., Herbsleb, J.: Impression formation in online peer production: activity traces and
+     personal profiles in github. In: Proceedings of the 2013 Conference on Computer Supported Cooperative
+     Work, pp. 117–128 (2013)
+
+[34] Terrell, J., Kofink, A., Middleton, J., Rainear, C., Murphy-Hill, E., Parnin, C., Stallings, J.: Gender
+     differences and bias in open source: Pull request acceptance of women versus men. PeerJ Computer
+     Science 3, 111 (2017)
+
+[35] Colquitt, J.A.: On the dimensionality of organizational justice: a construct validation of a measure.
+     Journal of applied psychology 86(3), 386 (2001)
+
+[36] German, D.M., Robles, G., Poo-Caamaño, G., Yang, X., Iida, H., Inoue, K.: ” was my contribution fairly
+     reviewed?” a framework to study the perception of fairness in modern code reviews. In: Proceedings of
+     the 40th International Conference on Software Engineering, pp. 523–534 (2018)
+
+[37] Peng, S., Kalliamvakou, E., Cihon, P., Demirer, M.: The impact of ai on developer productivity: Evidence
+     from github copilot. arXiv preprint arXiv:2302.06590 (2023)
+
+[38] Mastropaolo, A., Pascarella, L., Guglielmi, E., Ciniselli, M., Scalabrino, S., Oliveto, R., Bavota, G.: On
+     the robustness of code generation techniques: An empirical study on github copilot. In: 2023 IEEE/ACM
+     45th International Conference on Software Engineering (ICSE), pp. 2149–2160 (2023). IEEE
+
+[39] Pearce, H., Ahmad, B., Tan, B., Dolan-Gavitt, B., Karri, R.: Asleep at the keyboard? assessing the
+     security of github copilot’s code contributions. Communications of the ACM 68(2), 96–105 (2025)
+
+[40] Fu, Y., Liang, P., Tahir, A., Li, Z., Shahin, M., Yu, J., Chen, J.: Security weaknesses of copilot-
+     generated code in github projects: An empirical study. ACM Transactions on Software Engineering and
+     Methodology 34(8), 1–34 (2025)
+
+[41] Corso, V., Mariani, L., Micucci, D., Riganelli, O.: Generating java methods: An empirical assessment
+     of four ai-based code assistants. In: Proceedings of the 32nd IEEE/ACM International Conference on
+     Program Comprehension, pp. 13–23 (2024)
+
+[42] Liu, X., Lan, B., Hu, Z., Liu, Y., Zhang, Z., Wang, F., Shieh, M.Q., Zhou, W.: Codexgraph: Bridging
+     large language models and code repositories via code graph databases. In: Proceedings of the 2025
+     Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics:
+     Human Language Technologies (Volume 1: Long Papers), pp. 142–160 (2025)
+
+[43] Huang, D., Zhang, J.M., Luck, M., Bu, Q., Qing, Y., Cui, H.: Agentcoder: Multi-agent-based code
+     generation with iterative testing and optimisation. arXiv preprint arXiv:2312.13010 (2023)
+
+[44] Yang, J., Jimenez, C., Wettig, A., Lieret, K., Yao, S., Narasimhan, K., Press, O.: Swe-agent: Agent-
+     computer interfaces enable automated software engineering. Advances in Neural Information Processing
+     Systems 37, 50528–50652 (2024)
+
+[45] Li, H., Zhang, H., Hassan, A.E.: Aidev: studying ai coding agents on github. In: Proceedings of the 23rd
+     International Conference on Mining Software Repositories, pp. 1029–1033 (2026)
+
+
+
+                                                     26
+[46] Ogenrwot, D., Businge, J.: How ai coding agents modify code: A large-scale study of github pull requests.
+     In: Proceedings of the 23rd International Conference on Mining Software Repositories, pp. 924–928 (2026)
+
+[47] Peralta, S.R.O., Hoshi, F., Washizaki, H., Ubayashi, N., Kondo, I., Higo, Y., Mukai, H., Yoshida, N.,
+     Kusama, K., Tanaka, H., et al.: Why are agentic pull requests merged or rejected? an empirical study. In:
+     Proceedings of the 23rd International Conference on Mining Software Repositories, pp. 787–791 (2026)
+
+[48] Watanabe, K., Tsuchida, R., Monno, T., Huang, B., Yamasaki, K., Fan, Y., Shimari, K., Matsumoto, K.:
+     How ai coding agents communicate: A study of pull request characteristics and human review responses.
+     In: Proceedings of the 23rd International Conference on Mining Software Repositories, pp. 878–882 (2026)
+
+[49] Liu, Z., Xia, X., Treude, C., Lo, D., Li, S.: Automatic generation of pull request descriptions. In: 2019 34th
+     IEEE/ACM International Conference on Automated Software Engineering (ASE), pp. 176–188 (2019).
+     IEEE
+
+[50] Tang, N., Chen, M., Ning, Z., Bansal, A., Huang, Y., McMillan, C., Li, T.J.-J.: A study on developer
+     behaviors for validating and repairing llm-generated code using eye tracking and ide actions. arXiv
+     preprint arXiv:2405.16081 (2024)
+
+[51] Tufano, R., Pepe, F., Zampetti, F., Mastropaolo, A., Dabić, O., Di Penta, M., Bavota, G.: Developers
+     and generative ai: A study of self-admitted usage in open source projects. Empirical Software Engineering
+     31(4), 108 (2026)
+
+[52] Duma, K., Wróblewski, P., Bobińska, J., Winiarska, J., Przymus, P.: These aren’t the reviews you’re
+     looking for how humans review ai-generated pull requests. arXiv preprint arXiv:2605.02273 (2026)
+
+[53] Haider, M.A., Zimmermann, T.: Understanding dominant themes in reviewing agentic ai-authored code.
+     In: Proceedings of the 23rd International Conference on Mining Software Repositories, pp. 742–746 (2026)
+
+[54] Zhong, S., Noei, S., Zou, Y., Adams, B.: Human-ai synergy in agentic code review. arXiv preprint
+     arXiv:2603.15911 (2026)
+
+[55] Tufano, R., Pascarella, L., Tufano, M., Poshyvanyk, D., Bavota, G.: Towards automating code review
+     activities. In: 2021 IEEE/ACM 43rd International Conference on Software Engineering (ICSE), pp. 163–
+     174 (2021). IEEE
+
+[56] Frömmgen, A., Austin, J., Choy, P., Ghelani, N., Kharatyan, L., Surita, G., Khrapko, E., Lamblin,
+     P., Manzagol, P.-A., Revaj, M., et al.: Resolving code review comments with machine learning. In:
+     Proceedings of the 46th International Conference on Software Engineering: Software Engineering in
+     Practice, pp. 204–215 (2024)
+
+[57] Parasuraman, R., Riley, V.: Humans and automation: Use, misuse, disuse, abuse. Human factors 39(2),
+     230–253 (1997)
+
+[58] Lee, J.D., See, K.A.: Trust in automation: Designing for appropriate reliance. Human factors 46(1),
+     50–80 (2004)
+
+[59] Hoff, K.A., Bashir, M.: Trust in automation: Integrating empirical evidence on factors that influence
+     trust. Human factors 57(3), 407–434 (2015)
+
+[60] Amershi, S., Weld, D., Vorvoreanu, M., Fourney, A., Nushi, B., Collisson, P., Suh, J., Iqbal, S., Bennett,
+     P.N., Inkpen, K., et al.: Guidelines for human-ai interaction. In: Proceedings of the 2019 CHI Conference
+     on Human Factors in Computing Systems, pp. 1–13 (2019)
+
+[61] Cai, C.J., Reif, E., Hegde, N., Hipp, J., Kim, B., Smilkov, D., Wattenberg, M., Viegas, F., Corrado,
+     G.S., Stumpe, M.C., et al.: Human-centered tools for coping with imperfect algorithms during medical
+     decision-making. In: Proceedings of the 2019 Chi Conference on Human Factors in Computing Systems,
+     pp. 1–14 (2019)
+
+[62] Chen, V., Liao, Q.V., Wortman Vaughan, J., Bansal, G.: Understanding the role of human intuition on
+
+
+
+                                                       27
+    reliance in human-ai decision-making with explanations. Proceedings of the ACM on Human-computer
+    Interaction 7(CSCW2), 1–32 (2023)
+
+[63] Roychoudhury, A., Pasareanu, C., Pradel, M., Ray, B.: Ai software engineer: Programming with trust.
+     arXiv e-prints, 2502 (2025)
+
+[64] Dorner, M., Bauer, A., Šmite, D., Thode, L., Mendez, D., Britto, R., Lukasczyk, S., Zabardast, E., Kor-
+     mann, M.: Quo vadis, code review? exploring the future of code review. arXiv preprint arXiv:2508.06879
+     (2025)
+
+[65] Baltes, S., Cheong, M., Treude, C.: “an endless stream of ai slop”: How developers discuss the burden of
+     ai-assisted software development. IEEE Software (2026)
+
+[66] Baltes, S., Cheong, M., Treude, C.: Ai slop and the software commons. arXiv preprint arXiv:2604.16754
+     (2026)
+
+[67] Afroz, S., Miller, C., Menezes, T., Gilmour, E., Sarma, A., Feng, Z.: ” ai slop is ddosing open source”:
+     Understanding the impact of ai-generated contributions on open source sustainability. arXiv preprint
+     arXiv:2607.04003 (2026)
+
+[68] Hora, A., Robbes, R.: Ai policy, disclosure, and human in the loop: How are contribution guidelines
+     adapting to genai? arXiv preprint arXiv:2605.16706 (2026)
+
+[69] Hora, A., Robbes, R., Zacchiroli, S.: ” we permit the use of ai, but [...]”: The landscape of ai policies in
+     popular open source projects. arXiv preprint arXiv:2609.07542 (2026)
+
+[70] Robles, G., German, D.M.: You can contribute if you... an empirical framework of ai contribution policies
+     in oss. arXiv preprint arXiv:2609.07919 (2026)
+
+[71] Chen, Y., Zimmermann, T., Trinkenreich, B.: Making ai visible, not vanished: How ai policies reshape
+     developer experience on github. arXiv preprint arXiv:2608.03329 (2026)
+
+[72] Gentoo Council: AI Policy. https://wiki.gentoo.org/wiki/Project:Council/AI policy. Adopted 14 April
+     2024; accessed 2026-10-01 (2024)
+
+[73] The NetBSD Foundation: Commit Guidelines. https://www.netbsd.org/developers/commit-guidelines.
+     html. Section on code generated by large language models; accessed 2026-10-01 (2024)
+
+[74] QEMU Project: Code Provenance. https://www.qemu.org/docs/master/devel/code-provenance.html.
+     Section “Use of AI-generated content”; accessed 2026-10-01 (2025)
+
+[75] LLVM Project: LLVM AI Tool Use Policy. https://llvm.org/docs/AIToolPolicy.html. Accessed 2026-10-
+     01 (2026)
+
+[76] Fedora Council: Policy on AI-Assisted Contributions. https://pagure.io/Fedora-Council/tickets/issue/
+     542. Approved by the Fedora Council on 22 October 2025; reported at https://lwn.net/Articles/1042947/
+     (2025)
+
+[77] Spence, M.: Job market signaling. In: Uncertainty in Economics, pp. 281–306. Academic Press, New York
+     (1978)
+
+[78] Connelly, B.L., Certo, S.T., Ireland, R.D., Reutzel, C.R.: Signaling theory: A review and assessment.
+     Journal of management 37(1), 39–67 (2011)
+
+[79] Trockman, A., Zhou, S., Kästner, C., Vasilescu, B.: Adding sparkle to social coding: an empirical study
+     of repository badges in the npm ecosystem. In: Proceedings of the 40th International Conference on
+     Software Engineering, pp. 511–522 (2018)
+
+[80] Blau, P.: Exchange and Power in Social Life. Routledge, New York (2017)
+
+[81] Pfleeger, S.L., Kitchenham, B.A.: Principles of survey research: part 1: turning lemons into lemonade.
+
+
+                                                      28
+     ACM SIGSOFT Software Engineering Notes 26(6), 16–18 (2001)
+
+ [82] Kitchenham, B.A., Pfleeger, S.L.: Personal opinion surveys. In: Guide to Advanced Empirical Software
+      Engineering, pp. 63–92. Springer, London (2008)
+
+ [83] Ralph, P., Ali, N.b., Baltes, S., Bianculli, D., Diaz, J., Dittrich, Y., Ernst, N., Felderer, M., Feldt, R.,
+      Filieri, A., et al.: Empirical standards for software engineering research. arXiv preprint arXiv:2010.03525
+      (2020)
+
+ [84] Baltes, S., Ralph, P.: Sampling in software engineering research: A critical review and guidelines.
+      Empirical Software Engineering 27(4), 94 (2022)
+
+ [85] Linåker, J., Sulaman, S.M., Mello, R., Höst, M.: Guidelines for conducting surveys in software engineering,
+      65 (2015)
+
+ [86] Molléri, J.S., Petersen, K., Mendes, E.: Survey guidelines in software engineering: An annotated review.
+      In: Proceedings of the 10th ACM/IEEE International Symposium on Empirical Software Engineering
+      and Measurement, pp. 1–6 (2016)
+
+ [87] Wilcoxon, F.: Individual comparisons by ranking methods. In: Breakthroughs in Statistics: Methodology
+      and Distribution, pp. 196–202. Springer, New York, NY (1992)
+
+ [88] Kerby, D.S.: The simple difference formula: An approach to teaching nonparametric correlation.
+      Comprehensive Psychology 3, 11 (2014)
+
+ [89] Friedman, M.: The use of ranks to avoid the assumption of normality implicit in the analysis of variance.
+      Journal of the american statistical association 32(200), 675–701 (1937)
+
+ [90] Kendall, M.G., Smith, B.B.: The problem of m rankings. The Annals of Mathematical Statistics 10(3),
+      275–287 (1939)
+
+ [91] Spearman, C.: The proof and measurement of association between two things. American Journal of
+      Psychology, 45–58 (1961)
+
+ [92] Kruskal, W.H., Wallis, W.A.: Use of ranks in one-criterion variance analysis. Journal of the American
+      statistical Association 47(260), 583–621 (1952)
+
+ [93] Fisher, R.A.: On the interpretation of χ 2 from contingency tables, and the calculation of p. Journal of
+      the royal statistical society 85(1), 87–94 (1922)
+
+ [94] Hosmer Jr, D.W., Lemeshow, S., Sturdivant, R.X.: Applied Logistic Regression. John Wiley & Sons,
+      Hoboken, NJ (2013)
+
+ [95] Holm, S.: A simple sequentially rejective multiple test procedure. Scandinavian journal of statistics, 65–70
+      (1979)
+
+ [96] Braun, V., Clarke, V.: Using thematic analysis in psychology. Qualitative research in psychology 3(2),
+      77–101 (2006)
+
+ [97] Zimmermann, T.: Card-sorting: From text to themes. In: Perspectives on Data Science for Software
+      Engineering, pp. 137–141. Elsevier, Boston, MA (2016)
+
+ [98] Cohen, J.: A coefficient of agreement for nominal scales. Educational and psychological measurement
+      20(1), 37–46 (1960)
+
+ [99] Tom, E., Aurum, A., Vidgen, R.: An exploration of technical debt. Journal of Systems and Software
+      86(6), 1498–1516 (2013)
+
+[100] Murillo, M.I., López, G., Spı́nola, R., Guzmán, J., Rios, N., Pacheco, A.: Identification and management
+      of technical debt: A systematic mapping study update. Journal of Software Engineering Research and
+      Development 11(1), 8–1 (2023)
+
+
+                                                        29
+[101] Choudhuri, R., Bird, C., Badea, C., Sarma, A.: To copilot and beyond: 22 ai systems developers want
+      built. arXiv preprint arXiv:2604.07830 (2026)
+
+[102] Krosnick, J.A.: Response strategies for coping with the cognitive demands of attitude measures in surveys.
+      Applied cognitive psychology 5(3), 213–236 (1991)
+
+[103] Krosnick, J.A.: Survey research. Annual review of psychology 50(1), 537–567 (1999)
+
+[104] Devanbu, P., Zimmermann, T., Bird, C.: Belief & evidence in empirical software engineering. In:
+      Proceedings of the 38th International Conference on Software Engineering, pp. 108–119 (2016)
+
+[105] Tourangeau, R., Rips, L.J., Rasinski, K.: The Psychology of Survey Response vol. 595. Cambridge
+      University Press, New York (2000)
+
+[106] Schuman, H., Presser, S.: Questions and Answers in Attitude Surveys: Experiments on Question Form,
+      Wording, and Context. Sage, Thousand Oaks, CA (1996)
+
+[107] Orne, M.T.: On the social psychology of the psychological experiment: With particular reference to
+      demand characteristics and their implications. In: Sociological Methods, pp. 279–299. Routledge, New
+      York (2017)
+
+
+
+
+                                                      30
+
