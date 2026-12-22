@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { randomBytes, createHash } from 'node:crypto';
+import { closingIssueReferences } from '../lib.mjs';
 
 const usage = 'Usage: export-timelines.sh github OWNER/REPO [YYYY-MM-DD]\n       export-timelines.sh gitlab GROUP/PROJECT [YYYY-MM-DD]\nOptional date retains PRs or MRs updated on or after midnight UTC. Output is timeline JSON on stdout.';
 const [provider, project, since, ...extra] = process.argv.slice(2);
@@ -73,12 +74,15 @@ function githubTimeline(number) {
     events.push(event(type, review.submitted_at, review.user));
   }
   for (const comment of inline) events.push(event('commented', comment.created_at, comment.user));
-  const refs = new Set([...(item.body ?? '').matchAll(/(?:^|[\s,(])#(\d+)\b/g)].map(match => Number(match[1])));
   const linked = [];
-  for (const ref of refs) {
-    if (!issueCache.has(ref)) issueCache.set(ref, api(`${projectPath}/issues/${ref}`, true));
-    const issue = issueCache.get(ref);
-    if (issue && !issue.pull_request) linked.push({ number: ref, labels: labelNames(issue.labels) });
+  for (const ref of closingIssueReferences(item.body ?? '')) {
+    if (ref.host && ref.host !== (process.env.GH_HOST ?? 'github.com')) continue;
+    const repo = ref.project || project;
+    if (!/^[\w-][\w.-]*\/[\w-][\w.-]*$/.test(repo) || !Number.isSafeInteger(ref.number)) continue;
+    const path = `repos/${repo}/issues/${ref.number}`;
+    if (!issueCache.has(path)) issueCache.set(path, api(path, true));
+    const issue = issueCache.get(path);
+    if (issue && !issue.pull_request) linked.push({ number: ref.number, project: ref.project, labels: labelNames(issue.labels), closes: true });
   }
   return timeline(item, number, item.user, events, item, linked);
 }

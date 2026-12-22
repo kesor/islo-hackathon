@@ -42,7 +42,34 @@ function matchesLabel(labels, wanted) {
 }
 
 function prReferences(changelog) {
-  return new Set([...changelog.matchAll(/(?:#|\/(?:pull|merge_requests)\/)(\d+)\b/g)].map(match => Number(match[1])));
+  return new Set([...changelog.matchAll(/(?:[#!]|\/(?:pull|merge_requests)\/)(\d+)\b/g)].map(match => Number(match[1])));
+}
+
+export function closingIssueReferences(body) {
+  const reference = String.raw`(?:https?:\/\/[^\s,;()]+\/(?:issues|work_items)\/\d+|(?:[\w.-]+\/)*[\w.-]+#\d+|#\d+)`;
+  const list = new RegExp(String.raw`\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+(${reference}(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)${reference})*)`, 'gi');
+  const refs = [];
+  for (const [, matches] of body.matchAll(list)) {
+    for (const [raw] of matches.matchAll(new RegExp(reference, 'gi'))) {
+      if (/^https?:/i.test(raw)) {
+        try {
+          const url = new URL(raw);
+          const match = /^\/(.+?)(?:\/-)?\/(?:issues|work_items)\/(\d+)$/.exec(url.pathname);
+          if (match) refs.push({ number: Number(match[2]), project: match[1].toLowerCase(), host: url.hostname });
+        } catch {
+          // Malformed links carry no issue metadata.
+        }
+      } else {
+        const [project, number] = raw.split('#');
+        refs.push({ number: Number(number), project: project.toLowerCase(), host: '' });
+      }
+    }
+  }
+  return refs;
+}
+
+function issueKey(number, project = '') {
+  return `${String(project).toLowerCase()}#${number}`;
 }
 
 function classify(pr, issues, changelogRefs, customerRef) {
@@ -56,13 +83,11 @@ function classify(pr, issues, changelogRefs, customerRef) {
   for (const issue of pr.linked_issues ?? []) {
     const labels = labelSet(issue?.labels);
     if (issue?.closes === true && matchesLabel(labels, CUSTOMER)) return 'customer';
-    linked.set(issue?.number, labels);
+    linked.set(issueKey(issue?.number, issue?.project), labels);
   }
-  const closing = /\b(?:close[sd]?|fix(?:e[sd])?|resolv(?:e[sd]?|ing))\s*:?\s*((?:(?:[#]?[\w.-]+\/[\w./-]+)?#\d+|https?:\/\/[^\s,]+\/(?:issues|work_items)\/\d+)(?:(?:\s*,\s*|\s+and\s+)(?:#\d+))*)/gi;
-  for (const [, references] of body.matchAll(closing)) {
-    for (const [, number] of references.matchAll(/(?:#|\/(?:issues|work_items)\/)(\d+)\b/g)) {
-      if (matchesLabel(linked.get(Number(number)) ?? new Set(), CUSTOMER)) return 'customer';
-    }
+  for (const { number, project } of closingIssueReferences(body)) {
+    const matches = linked.get(issueKey(number, project));
+    if (matches && matchesLabel(matches, CUSTOMER)) return 'customer';
   }
   return 'unclassified';
 }
@@ -100,7 +125,7 @@ export async function loadTimelines(input, options = {}) {
   if (!cryptoProvider?.subtle) throw new Error('SHA-256 is unavailable in this environment. Open the page from disk or a secure origin.');
   const hashActor = actorHasher(cryptoProvider);
   const changelogRefs = prReferences(options.changelog ?? '');
-  const issues = new Map((source.issues ?? []).map(issue => [issue?.number, labelSet(issue?.labels)]));
+  const issues = new Map((source.issues ?? []).map(issue => [issueKey(issue?.number, issue?.project), labelSet(issue?.labels)]));
   const numbers = new Set();
   return Promise.all(rows.map(async pr => {
     if (!Number.isSafeInteger(pr?.number) || pr.number < 1 || numbers.has(pr.number)) {
