@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Review Wait Radar</title>
+<style>
+:root {
+  color-scheme: dark;
+  --background: #111219;
+  --surface: #191b25;
+  --raised: #202330;
+  --line: #303342;
+  --text: #f4f3fa;
+  --muted: #afb1c4;
+  --soft: #cfd0df;
+  --mint: #7be2c5;
+  --violet: #b7a7ff;
+  --amber: #ffd293;
+  --sans: Geist, Inter, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  font: 16px/1.5 var(--sans);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--text); }
+button, select, textarea, input { font: inherit; }
+button, select, .file-picker {
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+button { padding: .54rem .8rem; font-size: .84rem; font-weight: 650; }
+button:hover, select:hover, .file-picker:hover { border-color: var(--muted); }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+.primary { background: var(--mint); border-color: var(--mint); color: #101e1b; }
+.primary:hover { background: #a2f0da; border-color: #a2f0da; }
+.topbar { border-bottom: 1px solid var(--line); background: #151620; }
+.shell { width: min(100% - 3rem, 75rem); margin-inline: auto; }
+.topbar-inner {
+  min-height: 4.15rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .85rem;
+}
+.brand, .actions { display: flex; align-items: center; gap: .65rem; }
+.brand { font-size: .9rem; font-weight: 680; letter-spacing: -.025em; white-space: nowrap; }
+.mark {
+  width: 1.65rem; height: 1.65rem; position: relative; border-radius: 50%;
+  border: 1px solid #65b9a3;
+  background: conic-gradient(from 27deg, #7be2c552, transparent 35%, transparent);
+}
+.mark::before { content: ""; position: absolute; inset: 4px; border: 1px solid #65b9a3; border-radius: 50%; }
+.mark::after { content: ""; position: absolute; inset: 0; margin: auto; width: 4px; height: 4px; background: var(--mint); border-radius: 50%; }
+.main { padding-block: 2.4rem 3.5rem; }
+.intro { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.6rem; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(2.1rem, 4.2vw, 3.5rem); font-weight: 690; letter-spacing: -.068em; line-height: 1.05; }
+h2 { font-size: 1.12rem; letter-spacing: -.025em; }
+h3 { font-size: .85rem; font-weight: 650; }
+.intro p { color: var(--muted); margin-top: .6rem; font-size: .92rem; }
+.intro .source {
+  border: 1px solid var(--line); border-radius: 30px; color: var(--soft); background: var(--surface);
+  font: .7rem var(--mono); padding: .45rem .65rem; white-space: nowrap; margin: 0;
+}
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin-bottom: .9rem; }
+.card, .panel { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+.card { padding: .85rem 1rem .9rem; }
+.card h2 { color: var(--soft); font-size: .78rem; letter-spacing: 0; }
+.metric-values {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .45rem;
+  font-weight: 660; font-size: clamp(1.17rem, 2.4vw, 1.65rem); letter-spacing: -.055em;
+  font-variant-numeric: tabular-nums; margin-top: .23rem;
+}
+.metric-values span { white-space: nowrap; }
+.metric-values .first { color: var(--soft); }
+.metric-values .arrow { color: var(--muted); font-size: .88rem; }
+.metric-values .last { color: var(--mint); }
+.card p, .subtle { color: var(--muted); font-size: .78rem; }
+.card p { margin-top: .12rem; }
+.analysis-grid { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr); gap: .9rem; align-items: stretch; }
+.panel { padding: 1.1rem 1.2rem 1.2rem; }
+.panel-heading { display: flex; justify-content: space-between; align-items: start; gap: .5rem 1rem; flex-wrap: wrap; }
+.panel-heading p { margin-top: .22rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .45rem .95rem; padding: 0; margin: 1.3rem 0 1.1rem; list-style: none; }
+.legend li { display: inline-flex; align-items: center; gap: .38rem; font-size: .74rem; color: var(--soft); }
+.swatch { width: .68rem; height: .68rem; border-radius: 3px; display: inline-block; }
+.t1 { background: var(--mint); }
+.t2 { background: var(--violet); }
+.review-row + .review-row { margin-top: 1.12rem; }
+.review-label { display: flex; justify-content: space-between; align-items: baseline; gap: .65rem; }
+.queue-name { overflow-wrap: anywhere; }
+.total { color: var(--text); white-space: nowrap; font: 600 .87rem var(--mono); }
+.review-meta { color: var(--muted); font-size: .72rem; margin: .22rem 0 .4rem; overflow-wrap: anywhere; }
+.bar-track { display: flex; min-height: .72rem; background: var(--raised); border-radius: 4px; overflow: hidden; }
+.axis { display: flex; justify-content: space-between; gap: .3rem; color: var(--muted); font: .68rem var(--mono); margin-top: .5rem; }
+.cohort-overview { display: grid; gap: .42rem; border-top: 1px solid var(--line); margin-top: 1rem; padding-top: .75rem; }
+.cohort-note { font-size: .73rem; color: var(--muted); }
+.cohort-note strong { color: var(--soft); font-weight: 590; overflow-wrap: anywhere; }
+.simulator .subtle { max-width: 42ch; }
+.model-result { display: flex; align-items: baseline; gap: .42rem .65rem; flex-wrap: wrap; margin-top: .62rem; }
+.model-result output { color: var(--violet); font-size: 1.27rem; font-weight: 650; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.model-result output[data-overload] { color: var(--amber); }
+#model-chart { display: block; width: 100%; height: 8.6rem; margin-top: .1rem; }
+.model-rates { min-height: 1.2em; margin-top: .15rem; }
+.sliders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .78rem; margin-top: .6rem; }
+.slider > span { display: flex; justify-content: space-between; gap: .2rem .55rem; flex-wrap: wrap; font-size: .74rem; color: var(--soft); }
+.slider input { width: 100%; margin: .2rem 0 0; accent-color: var(--violet); cursor: pointer; }
+.slider output { color: var(--text); font: .73rem var(--mono); }
+.queue-panel { margin-top: .9rem; }
+.queue-panel select { min-width: 9rem; max-width: 100%; padding: .4rem .63rem; font-size: .78rem; }
+.table-scroll { overflow-x: auto; margin-top: .65rem; }
+table { border-collapse: collapse; width: 100%; text-align: right; font-size: .76rem; }
+th, td { padding: .57rem .58rem; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { color: var(--muted); font-weight: 600; }
+tbody th, tbody td { border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+tbody th { color: var(--soft); }
+.queue-definition { margin-top: .5rem; }
+dialog {
+  width: min(33rem, 100% - 2rem); color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem;
+}
+dialog::backdrop { background: #0b0c14bc; }
+dialog header { display: flex; align-items: center; justify-content: space-between; gap: .55rem; margin-bottom: .55rem; }
+dialog label[for="timeline-json"] { display: block; color: var(--soft); font-size: .84rem; font-weight: 600; margin-top: .75rem; }
+textarea {
+  display: block; width: 100%; min-height: 10rem; max-height: 52vh; resize: vertical; margin: .3rem 0;
+  padding: .65rem; border-radius: 7px; border: 1px solid var(--line);
+  background: var(--background); color: var(--text); font: .77rem/1.5 var(--mono);
+}
+.dialog-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+.file-picker { display: inline-block; padding: .54rem .8rem; font-size: .84rem; font-weight: 650; }
+.file-picker:focus-within { outline: 2px solid var(--mint); outline-offset: 4px; }
+.error { color: #ffacae; font-size: .8rem; min-height: 1.2em; overflow-wrap: anywhere; }
+kbd { display: inline-block; min-width: 1.5rem; padding: .12rem .3rem; text-align: center; font: .75rem var(--mono); background: var(--raised); border: 1px solid var(--line); border-radius: 4px; }
+.shortcuts { padding: 0; margin: .8rem 0 0; list-style: none; }
+.shortcuts li + li { margin-top: .45rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (max-width: 880px) {
+  .analysis-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 650px) {
+  .shell { width: calc(100% - 1.65rem); }
+  .intro { flex-wrap: wrap; align-items: start; }
+  .main { padding-top: 1.65rem; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+  .panel { padding: .9rem; }
+  .card { padding-inline: .72rem; }
+}
+@media (max-width: 380px) {
+  .brand span:last-child { display: none; }
+  .actions { gap: .35rem; }
+  .sliders { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span>Review Wait Radar</span></div>
+    <div class="actions" aria-label="Data and help">
+      <button id="load-demo" type="button" aria-keyshortcuts="D">Demo</button>
+      <button id="show-import" class="primary" type="button" aria-keyshortcuts="I">Import JSON</button>
+      <button id="show-help" type="button" aria-label="Keyboard shortcuts" aria-keyshortcuts="?">?</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell main">
+  <div class="intro">
+    <div>
+      <h1>Review wait radar</h1>
+      <p>See where pull requests wait between review request and approval.</p>
+    </div>
+    <p class="source" id="data-source">Demo data</p>
+  </div>
+  <p class="sr-only" id="load-status" role="status"></p>
+
+  <section class="cards" aria-label="Queue metrics" id="metrics"></section>
+
+  <div class="analysis-grid">
+    <section class="panel" aria-labelledby="breakdown-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="breakdown-title">Request to approval</h2>
+          <p class="subtle">Mean hours across PRs approved in each request window</p>
+        </div>
+      </div>
+      <ul class="legend">
+        <li><span class="swatch t1" aria-hidden="true"></span>T1 · Queue wait</li>
+        <li><span class="swatch t2" aria-hidden="true"></span>T2 · First action to approval</li>
+      </ul>
+      <div id="review-bars"></div>
+      <div class="axis" id="review-axis" aria-hidden="true"></div>
+      <div class="cohort-overview" id="cohort-overview"></div>
+    </section>
+
+    <section class="panel simulator" aria-labelledby="simulator-title">
+      <h2 id="simulator-title">Utilisation cliff</h2>
+      <p class="subtle">Model queue wait for one review station as demand approaches capacity.</p>
+      <div class="model-result">
+        <output id="modeled-wait" for="utilisation service-time" aria-label="Expected queue wait"></output>
+        <span class="subtle" id="wait-caption">expected queue wait</span>
+      </div>
+      <canvas id="model-chart" aria-hidden="true"></canvas>
+      <p class="subtle model-rates" id="model-rates"></p>
+      <div class="sliders">
+        <label class="slider">
+          <span>Utilisation <output id="utilisation-value" for="utilisation" aria-hidden="true"></output></span>
+          <input id="utilisation" type="range" min="0" max="110" value="85">
+        </label>
+        <label class="slider">
+          <span>Mean service time <output id="service-value" for="service-time" aria-hidden="true"></output></span>
+          <input id="service-time" type="range" min="5" max="120" step="5" value="45">
+        </label>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel queue-panel" aria-labelledby="queue-title">
+    <div class="panel-heading">
+      <div>
+        <h2 id="queue-title">Little’s Law diagnostics</h2>
+        <p class="subtle">Compare implied time from inventory and departures with observed departure times.</p>
+      </div>
+      <select id="queue-select" aria-label="Queue to inspect"></select>
+    </div>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Queue diagnostics table">
+      <table>
+        <thead><tr>
+          <th scope="col">Stage</th><th scope="col">Avg. WIP</th><th scope="col">Exits/day</th>
+          <th scope="col">Implied time</th><th scope="col">Observed time</th>
+          <th scope="col">Entries</th><th scope="col">Exits</th>
+          <th scope="col">Carry-in</th><th scope="col">Carry-out</th>
+        </tr></thead>
+        <tbody id="queue-rows"></tbody>
+      </table>
+    </div>
+    <p class="subtle queue-definition">Stage exits include PRs closed without approval. Carry-in and carry-out show open work at the window boundaries.</p>
+  </section>
+</main>
+
+<dialog id="import-dialog" aria-labelledby="import-title">
+  <header>
+    <h2 id="import-title">Import review timelines</h2>
+    <button type="button" data-close aria-label="Close import">Close</button>
+  </header>
+  <p class="subtle">Load an exported JSON dataset, or compare two datasets supplied as an array.</p>
+  <form id="import-form">
+    <label for="timeline-json">Timeline JSON</label>
+    <textarea id="timeline-json" autocomplete="off" spellcheck="false" aria-describedby="import-error"></textarea>
+    <p class="error" id="import-error" role="alert"></p>
+    <div class="dialog-actions">
+      <label class="file-picker">
+        Choose JSON file
+        <input class="sr-only" id="timeline-file" type="file" accept=".json,application/json">
+      </label>
+      <button class="primary" type="submit">Use timelines</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="help-dialog" aria-labelledby="help-title">
+  <header>
+    <h2 id="help-title">Keyboard shortcuts</h2>
+    <button type="button" data-close aria-label="Close shortcuts">Close</button>
+  </header>
+  <ul class="shortcuts">
+    <li><kbd>D</kbd> Load the demo</li>
+    <li><kbd>I</kbd> Import JSON</li>
+    <li><kbd>?</kbd> Show shortcuts</li>
+    <li><kbd>Esc</kbd> Close a dialog</li>
+    <li><kbd>←</kbd> <kbd>→</kbd> Adjust the focused slider</li>
+  </ul>
+</dialog>
+
+<script type="application/json" id="demo-timelines">
+[
+{
+  "queue": "Overloaded review queue",
+  "window": {"start": "2025-12-01T00:00:00Z", "end": "2025-12-08T00:00:00Z"},
+  "prs": [
+    {"id": 201, "additions": 220, "deletions": 58, "events": [
+      {"type": "review_requested", "at": "2025-11-27T22:00:00Z"},
+      {"type": "comment", "at": "2025-11-27T23:00:00Z", "actor": "bot"},
+      {"type": "changes_requested", "at": "2025-12-01T10:00:00Z", "actor": "human"},
+      {"type": "synchronized", "at": "2025-12-02T03:00:00Z"},
+      {"type": "approved", "at": "2025-12-02T11:00:00Z", "actor": "human"}
+    ]},
+    {"id": 202, "additions": 26, "deletions": 7, "events": [
+      {"type": "review_requested", "at": "2025-11-28T10:00:00Z"},
+      {"type": "comment", "at": "2025-11-28T12:00:00Z", "actor": "author"},
+      {"type": "approved", "at": "2025-12-02T09:00:00Z", "actor": "human"}
+    ]},
+    {"id": 203, "additions": 165, "deletions": 42, "closedAt": "2025-12-04T16:00:00Z", "events": [
+      {"type": "review_requested", "at": "2025-11-28T17:00:00Z"},
+      {"type": "comment", "at": "2025-11-28T20:00:00Z", "actor": "bot"},
+      {"type": "review_requested", "at": "2025-12-01T09:00:00Z"}
+    ]},
+    {"id": 204, "additions": 7, "deletions": 3, "events": [
+      {"type": "review_requested", "at": "2025-12-01T09:00:00Z"},
+      {"type": "comment", "at": "2025-12-01T09:15:00Z", "actor": "bot"},
+      {"type": "comment", "at": "2025-12-02T11:00:00Z", "actor": "author"},
+      {"type": "approved", "at": "2025-12-03T09:00:00Z", "actor": "human"}
+    ]},
+    {"id": 205, "additions": 200, "deletions": 81, "events": [
+      {"type": "review_requested", "at": "2025-12-01T10:00:00Z"},
+      {"type": "comment", "at": "2025-12-01T11:00:00Z", "actor": "unknown"},
+      {"type": "comment", "at": "2025-12-03T11:00:00Z", "actor": "human"},
+      {"type": "changes_requested", "at": "2025-12-03T12:00:00Z", "actor": "human"},
+      {"type": "synchronized", "at": "2025-12-04T06:00:00Z"},
+      {"type": "approved", "at": "2025-12-04T13:00:00Z", "actor": "human"}
+    ]},
+    {"id": 206, "additions": 16, "deletions": 5, "events": [
+      {"type": "review_requested", "at": "2025-12-01T11:00:00Z"},
+      {"type": "review_requested", "at": "2025-12-02T14:00:00Z"},
+      {"type": "reviewed", "at": "2025-12-03T21:00:00Z", "actor": "human"},
+      {"type": "approved", "at": "2025-12-04T13:00:00Z", "actor": "human"}
+    ]},
+    {"id": 207, "additions": 174, "deletions": 68, "events": [
+      {"type": "review_requested", "at": "2025-12-01T13:00:00Z"},
+      {"type": "changes_requested", "at": "2025-12-03T12:00:00Z", "actor": "human"},
+      {"type": "synchronized", "at": "2025-12-04T21:00:00Z"},
+      {"type": "approved", "at": "2025-12-05T13:00:00Z", "actor": "human"}
+    ]},
+    {"id": 208, "additions": 42, "deletions": 4, "events": [
+      {"type": "review_requested", "at": "2025-12-01T14:00:00Z"},
+      {"type": "approved", "at": "2025-12-03T07:00:00Z", "actor": "human"}
+    ]},
+    {"id": 209, "additions": 9, "deletions": 2, "events": [
+      {"type": "review_requested", "at": "2025-12-02T08:00:00Z"},
+      {"type": "comment", "at": "2025-12-03T11:00:00Z", "actor": "human"},
+      {"type": "approved", "at": "2025-12-04T11:00:00Z", "actor": "human"}
+    ]},
+    {"id": 210, "additions": 213, "deletions": 72, "events": [
+      {"type": "review_requested", "at": "2025-12-02T10:00:00Z"},
+      {"type": "review_comment", "at": "2025-12-04T09:00:00Z", "actor": "human"},
+      {"type": "changes_requested", "at": "2025-12-04T11:00:00Z", "actor": "human"},
+      {"type": "synchronized", "at": "2025-12-05T08:00:00Z"},
+      {"type": "changes_requested", "at": "2025-12-05T16:00:00Z", "actor": "human"},
+      {"type": "approved", "at": "2025-12-06T17:00:00Z", "actor": "human"}
+    ]},
+    {"id": 211, "additions": 160, "deletions": 40, "events": [
+      {"type": "review_requested", "at": "2025-12-02T12:00:00Z"},
+      {"type": "comment", "at": "2025-12-03T19:00:00Z", "actor": "human"},
+      {"type": "changes_requested", "at": "2025-12-03T20:00:00Z", "actor": "human"},
+      {"type": "synchronized", "at": "2025-12-04T10:00:00Z"},
+      {"type": "approved", "at": "2025-12-04T14:00:00Z", "actor": "human"}
+    ]},
+    {"id": 212, "additions": 288, "deletions": 65, "closedAt": "2025-12-07T07:00:00Z", "events": [
+      {"type": "review_requested", "at": "2025-12-03T11:00:00Z"},
+      {"type": "review_requested", "at": "2025-12-05T11:00:00Z"},
+      {"type": "changes_requested", "at": "2025-12-05T16:00:00Z", "actor": "human"}
+    ]},
+    {"id": 213, "additions": 12, "deletions": 2, "events": [
+      {"type": "review_requested", "at": "2025-12-03T15:00:00Z"},
+      {"type": "approved", "at": "2025-12-04T18:00:00Z", "actor": "human"}
+    ]},
+    {"id": 214, "additions": 79, "deletions": 10, "events": [
+      {"type": "review_requested", "at": "2025-12-04T11:00:00Z"},
+      {"type": "comment", "at": "2025-12-05T13:00:00Z", "actor": "human"},
+      {"type": "changes_requested", "at": "2025-12-05T14:00:00Z", "actor": "human"},
+      {"type": "approved", "at": "2025-12-08T10:00:00Z", "actor": "human"}
+    ]},
+    {"id": 215, "additions": 251, "deletions": 29, "events": [
+      {"type": "review_requested", "at": "2025-12-05T09:00:00Z"},
+      {"type": "comment", "at": "2025-12-05T10:00:00Z", "actor": "bot"},
+      {"type": "approved", "at": "2025-12-08T13:00:00Z", "actor": "human"}
+    ]},
+    {"id": 216, "events": [
+      {"type": "review_requested", "at": "2025-12-05T13:00:00Z"},
+      {"type": "comment", "at": "2025-12-05T14:00:00Z", "actor": "author"},
+      {"type": "comment", "at": "2025-12-05T19:00:00Z", "actor": "bot"}
+    ]},
+    {"id": 217, "additions": 12, "deletions": 3, "closedAt": "2025-12-07T11:00:00Z", "events": [
+      {"type": "review_requested", "at": "2025-12-06T12:00:00Z"},
+      {"type": "comment", "at": "2025-12-06T13:00:00Z", "actor": "bot"}
+    ]}
+  ]
+},
+{
+  "queue": "Paced review queue",
+  "window": {"start": "2025-12-08T00:00:00Z", "end": "2025-12-15T00:00:00Z"},
+  "prs": [
+    {"id": 301, "additions": 19, "deletions": 5, "events": [
+      {"type": "review_requested", "at": "2025-12-05T10:00:00Z"},
+      {"type": "comment", "at": "2025-12-08T09:00:00Z", "actor": "human"},
+      {"type": "approved", "at": "2025-12-08T11:00:00Z", "actor": "human"}
+    ]},
+    {"id": 302, "additions": 8, "deletions": 2, "events": [
+      {"type": "review_requested", "at": "2025-12-08T09:00:00Z"},
+      {"type": "comment", "at": "2025-12-08T09:06:00Z", "actor": "bot"},
+      {"type": "approved", "at": "2025-12-08T10:00:00Z", "actor": "human"}
+    ]},
+    {"id": 303, "additions": 38, "deletions": 10, "events": [
+      {"type": "review_requested", "at": "2025-12-08T13:00:00Z"},
+      {"type": "comment", "at": "2025-12-08T14:00:00Z", "actor": "human"},
+      {"type": "approved", "at": "2025-12-08T15:00:00Z", "actor": "human"}
+    ]},
+    {"id": 304, "additions": 72, "deletions": 15, "events": [
+      {"type": "review_requested", "at": "2025-12-09T08:00:00Z"},
+      {"type": "review_comment", "at": "2025-12-09T09:30:00Z", "actor": "human"},
+      {"type": "approved", "at": "2025-12-09T12:00:00Z", "actor": "human"}
+    ]},
+    {"id": 305, "additions": 16, "deletions": 4, "events": [
+      {"type": "review_requested", "at": "2025-12-09T09:00:00Z"},
+      {"type": "approved", "at": "2025-12-09T12:00:00Z", "actor": "human"}
+    ]},
+    {"id": 306, "additions": 187, "deletions": 44, "events": [
+      {"type": "review_requested", "at": "2025-12-09T13:00:00Z"},
+      {"type": "comment", "at": "2025-12-09T13:15:00Z", "actor": "author"},
+      {"type": "changes_requested", "at": "2025-12-09T15:00:00Z", "actor": "human"},
+      {"type": "synchronized", "at": "2025-12-09T17:00:00Z"},
+      {"type": "approved", "at": "2025-12-09T20:00:00Z", "actor": "human"}
+    ]},
+    {"id": 307, "additions": 14, "deletions": 3, "events": [
+      {"type": "review_requested", "at": "2025-12-10T09:00:00Z"},
+      {"type": "comment", "at": "2025-12-10T11:00:00Z", "actor": "human"},
+      {"type": "approved", "at": "2025-12-10T12:00:00Z", "actor": "human"}
+    ]},
+    {"id": 308, "additions": 80, "deletions": 11, "events": [
+      {"type": "review_requested", "at": "2025-12-10T11:00:00Z"},
+      {"type": "approved", "at": "2025-12-10T11:30:00Z", "actor": "human"}
+    ]},
+    {"id": 309, "additions": 41, "deletions": 8, "events": [
+      {"type": "review_requested", "at": "2025-12-11T10:00:00Z"},
+      {"type": "reviewed", "at": "2025-12-11T11:00:00Z", "actor": "human"},
+      {"type": "approved", "at": "2025-12-11T13:00:00Z", "actor": "human"}
+    ]},
+    {"id": 310, "additions": 102, "deletions": 17, "events": [
+      {"type": "review_requested", "at": "2025-12-11T14:00:00Z"},
+      {"type": "changes_requested", "at": "2025-12-11T15:00:00Z", "actor": "human"},
+      {"type": "synchronized", "at": "2025-12-11T16:00:00Z"},
+      {"type": "approved", "at": "2025-12-11T18:00:00Z", "actor": "human"}
+    ]},
+    {"id": 311, "additions": 22, "deletions": 5, "events": [
+      {"type": "review_requested", "at": "2025-12-12T10:00:00Z"},
+      {"type": "comment", "at": "2025-12-12T10:30:00Z", "actor": "unknown"},
+      {"type": "approved", "at": "2025-12-12T11:30:00Z", "actor": "human"}
+    ]},
+    {"id": 312, "additions": 39, "deletions": 10, "events": [
+      {"type": "review_requested", "at": "2025-12-12T14:00:00Z"},
+      {"type": "review_comment", "at": "2025-12-12T15:00:00Z", "actor": "human"},
+      {"type": "approved", "at": "2025-12-12T16:00:00Z", "actor": "human"}
+    ]},
+    {"id": 313, "additions": 33, "deletions": 4, "events": [
+      {"type": "review_requested", "at": "2025-12-14T16:00:00Z"},
+      {"type": "comment", "at": "2025-12-14T16:15:00Z", "actor": "bot"},
+      {"type": "approved", "at": "2025-12-15T05:00:00Z", "actor": "human"}
+    ]}
+  ]
+}
+]
+</script>
+<script>
+(() => {
+'use strict';
+
+// BEGIN SHARED METRICS
+const HOUR_MS = 60 * 60 * 1000;
+const HOURS_PER_DAY = 24;
+const HUMAN_ACTIONS = new Set(['comment', 'review_comment', 'reviewed', 'changes_requested', 'approved']);
+const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
+
+function record(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function timestamp(value, path) {
+  if (typeof value === 'string' && TIMESTAMP.test(value)) {
+    const time = Date.parse(value);
+    const day = new Date(value.slice(0, 10) + 'T00:00:00Z');
+    // Date.parse can roll impossible calendar dates into the following month.
+    if (Number.isFinite(time) && Number.isFinite(day.getTime()) &&
+        day.toISOString().slice(0, 10) === value.slice(0, 10) && value.slice(11, 13) !== '24') {
+      return time;
+    }
+  }
+  throw new Error(path + ' must be an ISO 8601 timestamp with a time zone');
+}
+
+function changedLines(pr, path) {
+  if (pr.additions == null && pr.deletions == null) return null;
+  const counts = [pr.additions, pr.deletions];
+  if (!counts.every(count => Number.isSafeInteger(count) && count >= 0) ||
+      !Number.isSafeInteger(pr.additions + pr.deletions)) {
+    throw new Error(path + ' must provide both additions and deletions as nonnegative line counts');
+  }
+  return pr.additions + pr.deletions;
+}
+
+function reviewCycle(pr, path, ids) {
+  if (!record(pr) || !Array.isArray(pr.events)) {
+    throw new Error(path + ' must be an object with an events array');
+  }
+  if (!((typeof pr.id === 'string' && pr.id.trim()) || Number.isSafeInteger(pr.id))) {
+    throw new Error(path + '.id must be a nonempty string or an integer');
+  }
+  const id = String(pr.id);
+  if (ids.has(id)) throw new Error(path + '.id must be unique within the queue');
+  ids.add(id);
+
+  const lines = changedLines(pr, path);
+  const closed = pr.closedAt == null ? Infinity : timestamp(pr.closedAt, path + '.closedAt');
+  const events = pr.events.map((event, index) => {
+    const eventPath = path + '.events[' + index + ']';
+    if (!record(event) || typeof event.type !== 'string') {
+      throw new Error(eventPath + ' must be an object with an event type');
+    }
+    if (HUMAN_ACTIONS.has(event.type) && !['human', 'author', 'bot', 'unknown'].includes(event.actor)) {
+      throw new Error(eventPath + '.actor must be human, author, bot, or unknown');
+    }
+    return {type: event.type, actor: event.actor, time: timestamp(event.at, eventPath + '.at')};
+  }).sort((a, b) => a.time - b.time);
+
+  const requestIndex = events.findIndex(event => event.type === 'review_requested' && event.time <= closed);
+  if (requestIndex === -1) return null;
+  const request = events[requestIndex].time;
+  let firstAction = null;
+  let approval = null;
+  let changesRequested = false;
+  // Sorting is stable, so input order breaks ties at a shared timestamp.
+  for (const event of events.slice(requestIndex + 1)) {
+    if (event.time > closed) break;
+    if (event.actor !== 'human' || !HUMAN_ACTIONS.has(event.type)) continue;
+    firstAction ??= event.time;
+    if (event.type === 'approved') {
+      approval = event.time;
+      break;
+    }
+    if (event.type === 'changes_requested') changesRequested = true;
+  }
+  return {request, firstAction, approval, closed, changesRequested, lines};
+}
+
+function average(values) {
+  return values.length ? values.reduce((total, value) => total + value, 0) / values.length : null;
+}
+
+function percentile(sorted, fraction) {
+  if (!sorted.length) return null;
+  const position = (sorted.length - 1) * fraction;
+  const lower = Math.floor(position);
+  return sorted[lower] + (sorted[Math.ceil(position)] - sorted[lower]) * (position - lower);
+}
+
+function distribution(hours) {
+  hours.sort((a, b) => a - b);
+  return {count: hours.length, medianHours: percentile(hours, 0.5), p90Hours: percentile(hours, 0.9)};
+}
+
+function queueStats(intervals, start, end) {
+  let arrivals = 0;
+  let departures = 0;
+  let carryIn = 0;
+  let carryOut = 0;
+  let occupiedMs = 0;
+  const departedHours = [];
+  for (const [from, to] of intervals) {
+    if (from >= start && from < end) arrivals++;
+    if (to >= start && to < end) {
+      departures++;
+      departedHours.push((to - from) / HOUR_MS);
+    }
+    if (from < start && to >= start) carryIn++;
+    if (from < end && to >= end) carryOut++;
+    occupiedMs += Math.max(0, Math.min(to, end) - Math.max(from, start));
+  }
+  const durationHours = (end - start) / HOUR_MS;
+  const averageWip = occupiedMs / (end - start);
+  const departuresPerDay = departures / durationHours * HOURS_PER_DAY;
+  return {
+    arrivals, departures, carryIn, carryOut, averageWip, departuresPerDay,
+    impliedWaitHours: departures ? occupiedMs / HOUR_MS / departures : null,
+    observedDepartureHours: average(departedHours),
+  };
+}
+
+function fraction(numerator, denominator) {
+  return {numerator, denominator, share: denominator ? numerator / denominator : null};
+}
+
+function analyzeReviewQueue(input) {
+  if (!record(input) || !record(input.window) || !Array.isArray(input.prs)) {
+    throw new Error('Dataset must contain a window object and a prs array');
+  }
+  if (input.queue !== undefined && (typeof input.queue !== 'string' || !input.queue.trim())) {
+    throw new Error('queue must be a nonempty string when supplied');
+  }
+  const {window, prs} = input;
+  const start = timestamp(window.start, 'window.start');
+  const end = timestamp(window.end, 'window.end');
+  if (end <= start) throw new Error('window.end must be later than window.start');
+
+  const ids = new Set();
+  const awaiting = [];
+  const inReview = [];
+  const fullReview = [];
+  const t1 = [];
+  const t2 = [];
+  const pairedT1 = [];
+  const sizes = [];
+  let requests = 0;
+  let firstRoundApprovals = 0;
+  let openBeforeAction = 0;
+  let openAfterAction = 0;
+  let closedBeforeAction = 0;
+  let closedAfterAction = 0;
+
+  prs.forEach((pr, index) => {
+    const cycle = reviewCycle(pr, 'prs[' + index + ']', ids);
+    if (!cycle) return;
+    const {request, firstAction, approval, closed, changesRequested, lines} = cycle;
+    const exit = approval ?? closed;
+    awaiting.push([request, firstAction ?? exit]);
+    if (firstAction !== null) inReview.push([firstAction, exit]);
+    fullReview.push([request, exit]);
+
+    if (request < start || request >= end) return;
+    requests++;
+    if (lines !== null) sizes.push(lines);
+    if (firstAction === null || firstAction >= end) {
+      if (closed < end) closedBeforeAction++;
+      else openBeforeAction++;
+      return;
+    }
+    const t1Hours = (firstAction - request) / HOUR_MS;
+    t1.push(t1Hours);
+    if (approval === null || approval >= end) {
+      if (closed < end) closedAfterAction++;
+      else openAfterAction++;
+      return;
+    }
+    t2.push((approval - firstAction) / HOUR_MS);
+    pairedT1.push(t1Hours);
+    if (!changesRequested) firstRoundApprovals++;
+  });
+
+  const meanT1 = average(pairedT1);
+  const meanT2 = average(t2);
+  return {
+    queue: input.queue ?? 'Review queue',
+    window: {start: new Date(start).toISOString(), end: new Date(end).toISOString()},
+    cohort: {requests, openBeforeAction, openAfterAction, closedBeforeAction, closedAfterAction},
+    t1: distribution(t1),
+    t2: distribution(t2),
+    approvedMean: {
+      t1Hours: meanT1,
+      t2Hours: meanT2,
+      totalHours: t2.length ? meanT1 + meanT2 : null,
+    },
+    heavyTail: fraction(sizes.filter(lines => lines > 200).length, sizes.length),
+    rolledThroughputYield: fraction(firstRoundApprovals, t2.length),
+    littleLaw: {
+      awaitingAction: queueStats(awaiting, start, end),
+      inReview: queueStats(inReview, start, end),
+      fullReview: queueStats(fullReview, start, end),
+    },
+  };
+}
+
+function modelQueue(utilization, serviceHours) {
+  if (!Number.isFinite(utilization) || utilization < 0 || !Number.isFinite(serviceHours) || serviceHours <= 0) {
+    throw new Error('The model requires nonnegative utilization and positive service time');
+  }
+  return {
+    waitHours: utilization < 1 ? serviceHours * utilization / (1 - utilization) : null,
+    arrivalsPerHour: utilization / serviceHours,
+    capacityPerHour: 1 / serviceHours,
+  };
+}
+// END SHARED METRICS
+
+const find = id => document.getElementById(id);
+const number = new Intl.NumberFormat('en', {maximumFractionDigits: 2});
+const percent = new Intl.NumberFormat('en', {style: 'percent', maximumFractionDigits: 1});
+const format = value => value === null ? '—' : number.format(value);
+const hours = value => value === null ? '—' : format(value) + ' h';
+const ratio = value => value.share === null ? '—' : percent.format(value.share);
+const demo = JSON.parse(find('demo-timelines').textContent);
+let reports = [];
+
+function element(tag, className, content) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+
+function renderMetrics() {
+  const definitions = [
+    ['T1 · Median queue wait', r => hours(r.t1.medianHours), 'p90 ', r => hours(r.t1.p90Hours)],
+    ['T2 · Median time to approval', r => hours(r.t2.medianHours), 'p90 ', r => hours(r.t2.p90Hours)],
+    ['Heavy tail · >200 LOC', r => ratio(r.heavyTail), 'Known diff sizes · ', r => r.heavyTail.denominator],
+    ['Rolled Throughput Yield', r => ratio(r.rolledThroughputYield), 'First-round approvals · ', r =>
+      r.rolledThroughputYield.numerator + '/' + r.rolledThroughputYield.denominator],
+  ];
+  find('metrics').replaceChildren(...definitions.map(([label, value, note, detail]) => {
+    const card = element('article', 'card');
+    const values = element('div', 'metric-values');
+    reports.forEach((report, index) => {
+      if (index) {
+        const arrow = element('span', 'arrow', '→');
+        arrow.setAttribute('aria-hidden', 'true');
+        values.append(arrow);
+      }
+      const entry = element('span', index === reports.length - 1 ? 'last' : 'first');
+      entry.append(element('span', 'sr-only', report.queue + ' '), value(report));
+      values.append(entry);
+    });
+    card.append(element('h2', '', label), values,
+      element('p', '', note + reports.map(detail).join(' → ')));
+    return card;
+  }));
+}
+
+function windowLabel(at) {
+  return at.endsWith('T00:00:00.000Z') ? at.slice(0, 10) : at.replace('T', ' ').replace('.000Z', ' UTC');
+}
+
+function renderBreakdown() {
+  const highest = Math.max(...reports.map(r => r.approvedMean.totalHours ?? 0));
+  const step = highest > 4 ? Math.ceil(highest / 4) : highest > 0 ? 1 : 0;
+  const max = step * 4;
+  find('review-bars').replaceChildren(...reports.map(report => {
+    const {t1Hours, t2Hours, totalHours} = report.approvedMean;
+    const row = element('div', 'review-row');
+    const label = element('div', 'review-label');
+    label.append(element('h3', 'queue-name', report.queue), element('span', 'total', hours(totalHours)));
+    const dates = windowLabel(report.window.start) + ' → ' + windowLabel(report.window.end);
+    const detail = totalHours === null ? 'No approvals in window' :
+      'T1 ' + hours(t1Hours) + '  ·  T2 ' + hours(t2Hours) + '  ·  ' + report.t2.count + ' approved';
+    const track = element('div', 'bar-track');
+    track.setAttribute('aria-hidden', 'true');
+    for (const [color, duration] of [['t1', t1Hours], ['t2', t2Hours]]) {
+      const segment = element('span', color);
+      segment.style.width = max ? duration / max * 100 + '%' : '0%';
+      track.append(segment);
+    }
+    row.append(label, element('p', 'review-meta', dates + '  ·  ' + detail), track);
+    return row;
+  }));
+  const ticks = step ? Array.from({length: 5}, (_, index) => element('span', '', hours(index * step))) : [];
+  find('review-axis').replaceChildren(...ticks);
+
+  find('cohort-overview').replaceChildren(...reports.map(report => {
+    const {requests, openBeforeAction, openAfterAction, closedBeforeAction, closedAfterAction} = report.cohort;
+    const note = element('p', 'cohort-note');
+    note.append(element('strong', '', report.queue + '  ·  '),
+      requests + ' requested  ·  ' + openBeforeAction + ' awaiting action  ·  ' +
+      openAfterAction + ' awaiting approval  ·  ' + (closedBeforeAction + closedAfterAction) + ' closed without approval');
+    return note;
+  }));
+}
+
+function renderQueue() {
+  const {littleLaw} = reports[Number(find('queue-select').value)];
+  const stages = [
+    ['Awaiting first action', littleLaw.awaitingAction],
+    ['Action to exit', littleLaw.inReview],
+    ['Request to exit', littleLaw.fullReview],
+  ];
+  find('queue-rows').replaceChildren(...stages.map(([label, stage]) => {
+    const row = element('tr');
+    const heading = element('th', '', label);
+    heading.scope = 'row';
+    const values = [format(stage.averageWip), format(stage.departuresPerDay), hours(stage.impliedWaitHours),
+      hours(stage.observedDepartureHours), stage.arrivals, stage.departures, stage.carryIn, stage.carryOut];
+    row.append(heading, ...values.map(value => element('td', '', value)));
+    return row;
+  }));
+}
+
+function render(data, source) {
+  const datasets = Array.isArray(data) ? data : [data];
+  if (datasets.length < 1 || datasets.length > 2) throw new Error('Provide one or two timeline datasets.');
+  reports = datasets.map(analyzeReviewQueue);
+  find('data-source').textContent = source + ' · ' + reports.length + (reports.length === 1 ? ' window' : ' windows');
+  find('load-status').textContent = 'Loaded ' + reports.map(report => report.queue).join(' and ');
+  renderMetrics();
+  renderBreakdown();
+  const select = find('queue-select');
+  select.replaceChildren(...reports.map((report, index) => {
+    const option = element('option', '', report.queue);
+    option.value = index;
+    return option;
+  }));
+  select.disabled = reports.length === 1;
+  renderQueue();
+}
+
+function drawModel(utilization, serviceHours) {
+  const canvas = find('model-chart');
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const context = canvas.getContext('2d');
+  if (!context || width < 95) return;
+  context.scale(scale, scale);
+  const left = 43;
+  const right = width - 11;
+  const top = 7;
+  const bottom = height - 21;
+  const gridStep = Math.ceil(serviceHours * 4 * 2) / 2;
+  const topHours = gridStep * 3;
+  const x = rho => left + rho / 1.1 * (right - left);
+  const y = hours => bottom - hours / topHours * (bottom - top);
+
+  context.fillStyle = '#ffd29314';
+  context.fillRect(x(1), top, right - x(1), bottom - top);
+  context.font = '10px ui-monospace, monospace';
+  context.textBaseline = 'middle';
+  for (let i = 0; i <= 3; i++) {
+    const at = y(i * gridStep);
+    context.strokeStyle = '#36394a';
+    context.beginPath();
+    context.moveTo(left, at);
+    context.lineTo(right, at);
+    context.stroke();
+    context.fillStyle = '#afb1c4';
+    context.textAlign = 'right';
+    context.fillText(hours(i * gridStep), left - 6, at);
+  }
+  for (const tick of [0, 0.25, 0.5, 0.75, 1]) {
+    context.fillStyle = '#afb1c4';
+    context.textAlign = 'center';
+    context.fillText(percent.format(tick), x(tick), bottom + 13);
+  }
+
+  context.save();
+  context.beginPath();
+  context.rect(left - 5, top - 5, right - left + 10, bottom - top + 10);
+  context.clip();
+  context.setLineDash([4, 4]);
+  context.strokeStyle = '#c09c70';
+  context.beginPath();
+  context.moveTo(x(1), top);
+  context.lineTo(x(1), bottom);
+  context.stroke();
+  context.setLineDash([]);
+
+  const limit = topHours / (topHours + serviceHours);
+  context.lineWidth = 2;
+  context.strokeStyle = '#b7a7ff';
+  context.beginPath();
+  context.moveTo(left, bottom);
+  for (let i = 1; i <= 100; i++) {
+    const rho = limit * i / 100;
+    context.lineTo(x(rho), y(modelQueue(rho, serviceHours).waitHours));
+  }
+  context.stroke();
+
+  const {waitHours} = modelQueue(utilization, serviceHours);
+  const markerY = waitHours === null ? top + 4 : Math.max(top, y(waitHours));
+  context.strokeStyle = '#b7a7ff6b';
+  context.beginPath();
+  context.moveTo(x(utilization), bottom);
+  context.lineTo(x(utilization), markerY);
+  context.stroke();
+  context.beginPath();
+  context.arc(x(utilization), markerY, 4, 0, 2 * Math.PI);
+  context.fillStyle = waitHours === null ? '#ffd293' : '#d4c8ff';
+  context.fill();
+  context.restore();
+}
+
+function renderModel() {
+  const utilisation = find('utilisation');
+  const service = find('service-time');
+  const rho = utilisation.valueAsNumber / 100;
+  const serviceHours = service.valueAsNumber / 60;
+  const model = modelQueue(rho, serviceHours);
+  const overload = model.waitHours === null;
+  const waitLabel = overload ? 'No steady-state wait' : hours(model.waitHours);
+  if (find('modeled-wait').value !== waitLabel) find('modeled-wait').value = waitLabel;
+  find('modeled-wait').toggleAttribute('data-overload', overload);
+  find('wait-caption').hidden = overload;
+  find('utilisation-value').value = percent.format(rho);
+  find('service-value').value = service.value + ' min';
+  utilisation.setAttribute('aria-valuetext', percent.format(rho));
+  service.setAttribute('aria-valuetext', service.value + ' minutes');
+  find('model-rates').textContent = format(model.arrivalsPerHour) + ' arrivals/h  ·  ' +
+    format(model.capacityPerHour) + ' capacity/h';
+  drawModel(rho, serviceHours);
+}
+
+const importer = find('import-dialog');
+const help = find('help-dialog');
+const jsonInput = find('timeline-json');
+const importError = find('import-error');
+const fileInput = find('timeline-file');
+
+function loadDemo() {
+  render(demo, 'Demo data');
+}
+
+function showImport() {
+  importError.textContent = '';
+  importer.showModal();
+  jsonInput.focus();
+}
+
+function loadImported(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    importError.textContent = 'The input is not valid JSON.';
+    return;
+  }
+  try {
+    render(data, 'Imported data');
+    importer.close();
+  } catch (error) {
+    importError.textContent = error.message;
+  }
+}
+
+find('load-demo').addEventListener('click', loadDemo);
+find('show-import').addEventListener('click', showImport);
+find('show-help').addEventListener('click', () => help.showModal());
+find('queue-select').addEventListener('change', renderQueue);
+find('utilisation').addEventListener('input', renderModel);
+find('service-time').addEventListener('input', renderModel);
+window.addEventListener('resize', renderModel);
+
+for (const dialog of [importer, help]) {
+  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+}
+find('import-form').addEventListener('submit', event => {
+  event.preventDefault();
+  loadImported(jsonInput.value);
+});
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    if (importer.open && fileInput.files[0] === file) {
+      jsonInput.value = text;
+      loadImported(text);
+    }
+  } catch {
+    if (importer.open) importError.textContent = 'Could not read the selected file.';
+  } finally {
+    if (fileInput.files[0] === file) fileInput.value = '';
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.repeat || importer.open || help.open ||
+      event.target.closest('input, textarea, select, [contenteditable]')) return;
+  const shortcuts = {d: find('load-demo'), i: find('show-import'), '?': find('show-help')};
+  const button = shortcuts[event.key.toLowerCase()];
+  if (!button) return;
+  event.preventDefault();
+  button.focus();
+  button.click();
+});
+
+loadDemo();
+renderModel();
+})();
+</script>
+</body>
+</html>
