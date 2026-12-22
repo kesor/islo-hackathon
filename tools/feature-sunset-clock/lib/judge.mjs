@@ -19,13 +19,13 @@ function requesterIds(issue) {
 
 function annotationCleaner(input) {
   const known = new Set()
-  const personal = /^(?:(?:author|committer|reviewer|assignee|user)(?:s|_.*)?|(?:full_?|display_?|first_?|last_?)?name|(?:.*_)?(?:email|login|username))$/i
+  const personal = /^(?:(?:author|committer|reviewer|assignee|actor|user)(?:s|_.*)?|(?:full_?|display_?|first_?|last_?)?name|(?:.*_)?(?:email|login|username|handle))$/i
   function collect(value, privateField = false) {
     if (typeof value === 'string' && privateField && value.trim()) known.add(value.trim())
     if (Array.isArray(value)) {
       for (const entry of value) collect(entry, privateField)
     } else if (value && typeof value === 'object') {
-      for (const [field, child] of Object.entries(value)) collect(child, personal.test(field))
+      for (const [field, child] of Object.entries(value)) collect(child, privateField || personal.test(field))
     }
   }
   collect(input)
@@ -35,7 +35,7 @@ function annotationCleaner(input) {
   return value => {
     if (!value) return null
     const plain = value.replace(/[\w.+%'-]+@[\w.-]+\.[a-z]{2,}/gi, '[redacted]')
-      .replace(/(^|[\s(])@[\w-]+/g, '$1[redacted]')
+      .replace(/(?<![\w@])@[\w-]+/g, '[redacted]')
     return matches ? plain.replace(matches, '[redacted]') : plain
   }
 }

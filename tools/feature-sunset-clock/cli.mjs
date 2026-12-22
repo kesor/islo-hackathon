@@ -18,6 +18,7 @@ const HELP = `Feature Sunset Clock · post-release customer adoption
   node cli.mjs judge --features FILE --usage FILE [--accounts FILE] [--spend FILE]
                     [--prs FILE] [--as-of YYYY-MM-DD] [--out FILE]
   node cli.mjs report --in FILE [--format md|json|csv] [--out FILE]
+  node cli.mjs report --in FILE --json [--out FILE]
   node cli.mjs check --in FILE --max-expired-unadopted N
   node cli.mjs --help
 
@@ -103,7 +104,8 @@ export async function run(args = process.argv.slice(2)) {
         break
       }
       case 'report': {
-        const args = options(rest, ['--in', '--format', '--out'], ['--in'])
+        const args = options(rest.flatMap(arg => arg === '--json' ? ['--format', 'json'] : [arg]),
+          ['--in', '--format', '--out'], ['--in'])
         const report = verifyReport(await jsonFile(args['--in']))
         await output(renderReport(report, args['--format'] ?? 'md'), args['--out'])
         break
