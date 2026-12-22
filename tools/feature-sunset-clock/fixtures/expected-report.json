@@ -1,0 +1,1554 @@
+{
+  "as_of": "2026-12-22",
+  "policy": {
+    "default_deadline_days": 90,
+    "adoption_threshold": 0.1,
+    "min_exposed_accounts": 20,
+    "grace_days": 7,
+    "flag_patterns": [
+      "(?:\\b(?:defineFlag|featureFlag|registerFlag|flag)\\s*\\(\\s*|\\bflag_key\\s*[:=]\\s*)['\"](?<key>[A-Za-z0-9_.:/-]+)['\"]",
+      "\\bFEATURE_FLAG_([A-Za-z0-9_]+)\\s*="
+    ],
+    "fix_subject_pattern": "^(?:revert\\b|(?:bug\\s*fix|fix|hotfix|regression)(?:[!:( ]|$))",
+    "ci_cost_per_minute": 0.1,
+    "failure_demand_cost_per_commit": 100
+  },
+  "team_summary": {
+    "features_live": 9,
+    "clocks_running": 1,
+    "adopted_before_deadline": 2,
+    "expired_unadopted": 3,
+    "extended": 1,
+    "adoption_throughput_per_quarter": [
+      {
+        "quarter": "2026-Q3",
+        "shipped": 8,
+        "adopted_before_deadline": 1
+      },
+      {
+        "quarter": "2026-Q4",
+        "shipped": 1,
+        "adopted_before_deadline": 1
+      }
+    ],
+    "carrying_cost_total": 1979.52,
+    "arr_touched": 216100
+  },
+  "features": [
+    {
+      "key": "guided-tour",
+      "launch_commit": "70b792f2df97686333d08992f242c6c94d7802ce",
+      "launch_date": "2026-07-13",
+      "deadline": "2026-10-05",
+      "deadline_source": "pr",
+      "hypothesis": "Trial accounts will complete the guided tour.",
+      "metric": "Accounts completing the first guided tour",
+      "exposed_accounts": 100,
+      "adopted_accounts": 3,
+      "adoption_rate": 0.03,
+      "adopted_on": null,
+      "adopted_before_deadline": false,
+      "arr_touched": 6000,
+      "requesting_accounts": 4,
+      "requesters_who_used": 2,
+      "failure_demand_commits": 5,
+      "failure_demand_lines": 5,
+      "spend_share": 199.39,
+      "ci_minutes_share": 579.5,
+      "ci_cost_share": 57.95,
+      "ai_review_cost_share": 141.44,
+      "carrying_cost": 699.39,
+      "days_overdue": 78,
+      "verdict": "sunset-candidate",
+      "reasons": [
+        "The deadline passed with enough exposure and adoption below the target."
+      ],
+      "adoption_history": [
+        {
+          "date": "2026-07-13",
+          "exposed_accounts": 5,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-14",
+          "exposed_accounts": 10,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-15",
+          "exposed_accounts": 15,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-16",
+          "exposed_accounts": 20,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-17",
+          "exposed_accounts": 25,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-18",
+          "exposed_accounts": 30,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-19",
+          "exposed_accounts": 35,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-20",
+          "exposed_accounts": 40,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-21",
+          "exposed_accounts": 45,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-22",
+          "exposed_accounts": 50,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-23",
+          "exposed_accounts": 55,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-24",
+          "exposed_accounts": 60,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-25",
+          "exposed_accounts": 65,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-26",
+          "exposed_accounts": 70,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-27",
+          "exposed_accounts": 75,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-28",
+          "exposed_accounts": 80,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-29",
+          "exposed_accounts": 85,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-30",
+          "exposed_accounts": 90,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-31",
+          "exposed_accounts": 95,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-01",
+          "exposed_accounts": 100,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-25",
+          "exposed_accounts": 100,
+          "adopted_accounts": 1,
+          "adoption_rate": 0.01
+        },
+        {
+          "date": "2026-09-26",
+          "exposed_accounts": 100,
+          "adopted_accounts": 2,
+          "adoption_rate": 0.02
+        },
+        {
+          "date": "2026-09-27",
+          "exposed_accounts": 100,
+          "adopted_accounts": 3,
+          "adoption_rate": 0.03
+        }
+      ]
+    },
+    {
+      "key": "legacy-export",
+      "launch_commit": "b6fef756d970fa17105a66983ff309732b2e9458",
+      "launch_date": "2026-07-24",
+      "deadline": "2026-10-22",
+      "deadline_source": "policy",
+      "hypothesis": null,
+      "metric": "Distinct adopted accounts / distinct exposed accounts",
+      "exposed_accounts": 60,
+      "adopted_accounts": 4,
+      "adoption_rate": 0.06666666666666667,
+      "adopted_on": null,
+      "adopted_before_deadline": false,
+      "arr_touched": 4700,
+      "requesting_accounts": 4,
+      "requesters_who_used": 2,
+      "failure_demand_commits": 3,
+      "failure_demand_lines": 3,
+      "spend_share": 173.3,
+      "ci_minutes_share": 414,
+      "ci_cost_share": 41.4,
+      "ai_review_cost_share": 131.9,
+      "carrying_cost": 473.3,
+      "days_overdue": 61,
+      "verdict": "sunset-candidate",
+      "reasons": [
+        "The deadline passed with enough exposure and adoption below the target."
+      ],
+      "adoption_history": [
+        {
+          "date": "2026-07-24",
+          "exposed_accounts": 3,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-25",
+          "exposed_accounts": 6,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-26",
+          "exposed_accounts": 9,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-27",
+          "exposed_accounts": 12,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-28",
+          "exposed_accounts": 15,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-29",
+          "exposed_accounts": 18,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-30",
+          "exposed_accounts": 21,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-31",
+          "exposed_accounts": 24,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-01",
+          "exposed_accounts": 27,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-02",
+          "exposed_accounts": 30,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-03",
+          "exposed_accounts": 33,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-04",
+          "exposed_accounts": 36,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-05",
+          "exposed_accounts": 39,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-06",
+          "exposed_accounts": 42,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-07",
+          "exposed_accounts": 45,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-08",
+          "exposed_accounts": 48,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-09",
+          "exposed_accounts": 51,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-10",
+          "exposed_accounts": 54,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-11",
+          "exposed_accounts": 57,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-12",
+          "exposed_accounts": 60,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-29",
+          "exposed_accounts": 60,
+          "adopted_accounts": 2,
+          "adoption_rate": 0.03333333333333333
+        },
+        {
+          "date": "2026-09-30",
+          "exposed_accounts": 60,
+          "adopted_accounts": 3,
+          "adoption_rate": 0.05
+        },
+        {
+          "date": "2026-10-01",
+          "exposed_accounts": 60,
+          "adopted_accounts": 4,
+          "adoption_rate": 0.06666666666666667
+        }
+      ]
+    },
+    {
+      "key": "partner-inbox",
+      "launch_commit": "975ab8c2ff9236e01d360fd151669bda4de376f8",
+      "launch_date": "2026-09-11",
+      "deadline": "2026-11-30",
+      "deadline_source": "pr",
+      "hypothesis": "Partner accounts will reply from the shared inbox.",
+      "metric": "Accounts sending a reply from the inbox",
+      "exposed_accounts": 70,
+      "adopted_accounts": 2,
+      "adoption_rate": 0.02857142857142857,
+      "adopted_on": null,
+      "adopted_before_deadline": false,
+      "arr_touched": 8950,
+      "requesting_accounts": 2,
+      "requesters_who_used": 1,
+      "failure_demand_commits": 3,
+      "failure_demand_lines": 3,
+      "spend_share": 109.53,
+      "ci_minutes_share": 223,
+      "ci_cost_share": 22.3,
+      "ai_review_cost_share": 87.23,
+      "carrying_cost": 409.53,
+      "days_overdue": 22,
+      "verdict": "sunset-candidate",
+      "reasons": [
+        "The deadline passed with enough exposure and adoption below the target."
+      ],
+      "adoption_history": [
+        {
+          "date": "2026-09-11",
+          "exposed_accounts": 4,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-12",
+          "exposed_accounts": 8,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-13",
+          "exposed_accounts": 12,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-14",
+          "exposed_accounts": 16,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-15",
+          "exposed_accounts": 20,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-16",
+          "exposed_accounts": 24,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-17",
+          "exposed_accounts": 28,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-18",
+          "exposed_accounts": 32,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-19",
+          "exposed_accounts": 36,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-20",
+          "exposed_accounts": 40,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-21",
+          "exposed_accounts": 43,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-22",
+          "exposed_accounts": 46,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-23",
+          "exposed_accounts": 49,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-24",
+          "exposed_accounts": 52,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-25",
+          "exposed_accounts": 55,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-26",
+          "exposed_accounts": 58,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-27",
+          "exposed_accounts": 61,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-28",
+          "exposed_accounts": 64,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-29",
+          "exposed_accounts": 67,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-30",
+          "exposed_accounts": 70,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-23",
+          "exposed_accounts": 70,
+          "adopted_accounts": 1,
+          "adoption_rate": 0.014285714285714285
+        },
+        {
+          "date": "2026-11-24",
+          "exposed_accounts": 70,
+          "adopted_accounts": 2,
+          "adoption_rate": 0.02857142857142857
+        }
+      ]
+    },
+    {
+      "key": "onboarding-templates",
+      "launch_commit": "dc21e8a7bf9ac1fcb2a8832aa410f5f050560dfa",
+      "launch_date": "2026-09-05",
+      "deadline": "2026-12-04",
+      "deadline_source": "policy",
+      "hypothesis": null,
+      "metric": "Distinct adopted accounts / distinct exposed accounts",
+      "exposed_accounts": 100,
+      "adopted_accounts": 19,
+      "adoption_rate": 0.19,
+      "adopted_on": "2026-12-09",
+      "adopted_before_deadline": false,
+      "arr_touched": 47150,
+      "requesting_accounts": 2,
+      "requesters_who_used": 1,
+      "failure_demand_commits": 1,
+      "failure_demand_lines": 1,
+      "spend_share": 59.76,
+      "ci_minutes_share": 172,
+      "ci_cost_share": 17.2,
+      "ai_review_cost_share": 42.56,
+      "carrying_cost": 159.76,
+      "days_overdue": 18,
+      "verdict": "keep",
+      "reasons": [
+        "Adoption met the target after the deadline."
+      ],
+      "adoption_history": [
+        {
+          "date": "2026-09-05",
+          "exposed_accounts": 5,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-06",
+          "exposed_accounts": 10,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-07",
+          "exposed_accounts": 15,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-08",
+          "exposed_accounts": 20,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-09",
+          "exposed_accounts": 25,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-10",
+          "exposed_accounts": 30,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-11",
+          "exposed_accounts": 35,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-12",
+          "exposed_accounts": 40,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-13",
+          "exposed_accounts": 45,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-14",
+          "exposed_accounts": 50,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-15",
+          "exposed_accounts": 55,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-16",
+          "exposed_accounts": 60,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-17",
+          "exposed_accounts": 65,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-18",
+          "exposed_accounts": 70,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-19",
+          "exposed_accounts": 75,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-20",
+          "exposed_accounts": 80,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-21",
+          "exposed_accounts": 85,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-22",
+          "exposed_accounts": 90,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-23",
+          "exposed_accounts": 95,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-24",
+          "exposed_accounts": 100,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-12-08",
+          "exposed_accounts": 100,
+          "adopted_accounts": 7,
+          "adoption_rate": 0.07
+        },
+        {
+          "date": "2026-12-09",
+          "exposed_accounts": 100,
+          "adopted_accounts": 13,
+          "adoption_rate": 0.13
+        },
+        {
+          "date": "2026-12-10",
+          "exposed_accounts": 100,
+          "adopted_accounts": 19,
+          "adoption_rate": 0.19
+        }
+      ]
+    },
+    {
+      "key": "saved-views",
+      "launch_commit": "1d5de2d5e4232b94555341f7ff36a38595aa08a2",
+      "launch_date": "2026-07-03",
+      "deadline": "2026-09-20",
+      "deadline_source": "pr",
+      "hypothesis": "Repeat visitors will save views they use weekly.",
+      "metric": "Weekly account adoption of saved views",
+      "exposed_accounts": 85,
+      "adopted_accounts": 26,
+      "adoption_rate": 0.3058823529411765,
+      "adopted_on": "2026-08-03",
+      "adopted_before_deadline": true,
+      "arr_touched": 65650,
+      "requesting_accounts": 4,
+      "requesters_who_used": 2,
+      "failure_demand_commits": 1,
+      "failure_demand_lines": 1,
+      "spend_share": 20.6,
+      "ci_minutes_share": 36,
+      "ci_cost_share": 3.6,
+      "ai_review_cost_share": 17,
+      "carrying_cost": 120.6,
+      "days_overdue": 93,
+      "verdict": "keep",
+      "reasons": [
+        "Adoption met the exposure floor and threshold by the deadline."
+      ],
+      "adoption_history": [
+        {
+          "date": "2026-07-03",
+          "exposed_accounts": 5,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-04",
+          "exposed_accounts": 10,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-05",
+          "exposed_accounts": 15,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-06",
+          "exposed_accounts": 20,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-07",
+          "exposed_accounts": 25,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-08",
+          "exposed_accounts": 29,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-09",
+          "exposed_accounts": 33,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-10",
+          "exposed_accounts": 37,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-11",
+          "exposed_accounts": 41,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-12",
+          "exposed_accounts": 45,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-13",
+          "exposed_accounts": 49,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-14",
+          "exposed_accounts": 53,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-15",
+          "exposed_accounts": 57,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-16",
+          "exposed_accounts": 61,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-17",
+          "exposed_accounts": 65,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-18",
+          "exposed_accounts": 69,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-19",
+          "exposed_accounts": 73,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-20",
+          "exposed_accounts": 77,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-21",
+          "exposed_accounts": 81,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-07-22",
+          "exposed_accounts": 85,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-03",
+          "exposed_accounts": 85,
+          "adopted_accounts": 9,
+          "adoption_rate": 0.10588235294117647
+        },
+        {
+          "date": "2026-08-04",
+          "exposed_accounts": 85,
+          "adopted_accounts": 18,
+          "adoption_rate": 0.21176470588235294
+        },
+        {
+          "date": "2026-08-05",
+          "exposed_accounts": 85,
+          "adopted_accounts": 26,
+          "adoption_rate": 0.3058823529411765
+        }
+      ]
+    },
+    {
+      "key": "fast-reorder",
+      "launch_commit": "8433d49d802755b259791364a51b37c32b1398e6",
+      "launch_date": "2026-08-10",
+      "deadline": "2026-11-08",
+      "deadline_source": "policy",
+      "hypothesis": null,
+      "metric": "Distinct adopted accounts / distinct exposed accounts",
+      "exposed_accounts": 100,
+      "adopted_accounts": 22,
+      "adoption_rate": 0.22,
+      "adopted_on": "2026-10-15",
+      "adopted_before_deadline": true,
+      "arr_touched": 68750,
+      "requesting_accounts": 2,
+      "requesters_who_used": 1,
+      "failure_demand_commits": 1,
+      "failure_demand_lines": 1,
+      "spend_share": 16.95,
+      "ci_minutes_share": 52.5,
+      "ci_cost_share": 5.25,
+      "ai_review_cost_share": 11.7,
+      "carrying_cost": 116.94,
+      "days_overdue": 44,
+      "verdict": "keep",
+      "reasons": [
+        "Adoption met the exposure floor and threshold by the deadline."
+      ],
+      "adoption_history": [
+        {
+          "date": "2026-08-10",
+          "exposed_accounts": 5,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-11",
+          "exposed_accounts": 10,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-12",
+          "exposed_accounts": 15,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-13",
+          "exposed_accounts": 20,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-14",
+          "exposed_accounts": 25,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-15",
+          "exposed_accounts": 30,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-16",
+          "exposed_accounts": 35,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-17",
+          "exposed_accounts": 40,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-18",
+          "exposed_accounts": 45,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-19",
+          "exposed_accounts": 50,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-20",
+          "exposed_accounts": 55,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-21",
+          "exposed_accounts": 60,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-22",
+          "exposed_accounts": 65,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-23",
+          "exposed_accounts": 70,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-24",
+          "exposed_accounts": 75,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-25",
+          "exposed_accounts": 80,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-26",
+          "exposed_accounts": 85,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-27",
+          "exposed_accounts": 90,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-28",
+          "exposed_accounts": 95,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-29",
+          "exposed_accounts": 100,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-10-14",
+          "exposed_accounts": 100,
+          "adopted_accounts": 8,
+          "adoption_rate": 0.08
+        },
+        {
+          "date": "2026-10-15",
+          "exposed_accounts": 100,
+          "adopted_accounts": 15,
+          "adoption_rate": 0.15
+        },
+        {
+          "date": "2026-10-16",
+          "exposed_accounts": 100,
+          "adopted_accounts": 22,
+          "adoption_rate": 0.22
+        }
+      ]
+    },
+    {
+      "key": "audit-digest",
+      "launch_commit": "2213847589011c8b704c28a4981c77d66a5bb8d0",
+      "launch_date": "2026-08-22",
+      "deadline": "2026-11-20",
+      "deadline_source": "policy",
+      "hypothesis": null,
+      "metric": "Distinct adopted accounts / distinct exposed accounts",
+      "exposed_accounts": 12,
+      "adopted_accounts": 2,
+      "adoption_rate": 0.16666666666666666,
+      "adopted_on": null,
+      "adopted_before_deadline": false,
+      "arr_touched": 3850,
+      "requesting_accounts": 2,
+      "requesters_who_used": 1,
+      "failure_demand_commits": 0,
+      "failure_demand_lines": 0,
+      "spend_share": 0,
+      "ci_minutes_share": 0,
+      "ci_cost_share": 0,
+      "ai_review_cost_share": 0,
+      "carrying_cost": 0,
+      "days_overdue": 32,
+      "verdict": "insufficient-exposure",
+      "reasons": [
+        "Only 12 distinct accounts were exposed. The minimum is 20."
+      ],
+      "adoption_history": [
+        {
+          "date": "2026-08-22",
+          "exposed_accounts": 1,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-23",
+          "exposed_accounts": 2,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-24",
+          "exposed_accounts": 3,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-25",
+          "exposed_accounts": 4,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-26",
+          "exposed_accounts": 5,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-27",
+          "exposed_accounts": 6,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-28",
+          "exposed_accounts": 7,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-29",
+          "exposed_accounts": 8,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-30",
+          "exposed_accounts": 9,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-08-31",
+          "exposed_accounts": 10,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-01",
+          "exposed_accounts": 11,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-02",
+          "exposed_accounts": 12,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-10-08",
+          "exposed_accounts": 12,
+          "adopted_accounts": 1,
+          "adoption_rate": 0.08333333333333333
+        },
+        {
+          "date": "2026-10-09",
+          "exposed_accounts": 12,
+          "adopted_accounts": 2,
+          "adoption_rate": 0.16666666666666666
+        }
+      ]
+    },
+    {
+      "key": "team-presets",
+      "launch_commit": "1763147ff49d325e931eeb9600b3175a3087da1f",
+      "launch_date": "2026-11-12",
+      "deadline": "2027-02-10",
+      "deadline_source": "policy",
+      "hypothesis": null,
+      "metric": "Distinct adopted accounts / distinct exposed accounts",
+      "exposed_accounts": 30,
+      "adopted_accounts": 1,
+      "adoption_rate": 0.03333333333333333,
+      "adopted_on": null,
+      "adopted_before_deadline": false,
+      "arr_touched": 3950,
+      "requesting_accounts": 2,
+      "requesters_who_used": 1,
+      "failure_demand_commits": 0,
+      "failure_demand_lines": 0,
+      "spend_share": 0,
+      "ci_minutes_share": 0,
+      "ci_cost_share": 0,
+      "ai_review_cost_share": 0,
+      "carrying_cost": 0,
+      "days_overdue": 0,
+      "verdict": "clock-running",
+      "reasons": [
+        "The observation window is open."
+      ],
+      "adoption_history": [
+        {
+          "date": "2026-11-12",
+          "exposed_accounts": 1,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-13",
+          "exposed_accounts": 2,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-14",
+          "exposed_accounts": 3,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-15",
+          "exposed_accounts": 4,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-16",
+          "exposed_accounts": 5,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-17",
+          "exposed_accounts": 6,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-18",
+          "exposed_accounts": 7,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-19",
+          "exposed_accounts": 8,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-20",
+          "exposed_accounts": 9,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-21",
+          "exposed_accounts": 10,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-22",
+          "exposed_accounts": 11,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-23",
+          "exposed_accounts": 12,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-24",
+          "exposed_accounts": 13,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-25",
+          "exposed_accounts": 14,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-26",
+          "exposed_accounts": 15,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-27",
+          "exposed_accounts": 16,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-28",
+          "exposed_accounts": 17,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-29",
+          "exposed_accounts": 18,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-11-30",
+          "exposed_accounts": 19,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-12-01",
+          "exposed_accounts": 20,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-12-02",
+          "exposed_accounts": 21,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-12-03",
+          "exposed_accounts": 22,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-12-04",
+          "exposed_accounts": 23,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-12-05",
+          "exposed_accounts": 24,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-12-06",
+          "exposed_accounts": 25,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-12-07",
+          "exposed_accounts": 26,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-12-08",
+          "exposed_accounts": 27,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-12-09",
+          "exposed_accounts": 28,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-12-10",
+          "exposed_accounts": 29,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-12-11",
+          "exposed_accounts": 30,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-12-18",
+          "exposed_accounts": 30,
+          "adopted_accounts": 1,
+          "adoption_rate": 0.03333333333333333
+        },
+        {
+          "date": "2026-12-22",
+          "exposed_accounts": 30,
+          "adopted_accounts": 1,
+          "adoption_rate": 0.03333333333333333
+        }
+      ]
+    },
+    {
+      "key": "bulk-actions",
+      "launch_commit": "d2480211788e90cc611faa6564eeb04aab5079f1",
+      "launch_date": "2026-09-22",
+      "deadline": "2026-12-21",
+      "deadline_source": "policy",
+      "hypothesis": null,
+      "metric": "Distinct adopted accounts / distinct exposed accounts",
+      "exposed_accounts": 70,
+      "adopted_accounts": 4,
+      "adoption_rate": 0.05714285714285714,
+      "adopted_on": null,
+      "adopted_before_deadline": false,
+      "arr_touched": 7100,
+      "requesting_accounts": 2,
+      "requesters_who_used": 1,
+      "failure_demand_commits": 0,
+      "failure_demand_lines": 0,
+      "spend_share": 0,
+      "ci_minutes_share": 0,
+      "ci_cost_share": 0,
+      "ai_review_cost_share": 0,
+      "carrying_cost": 0,
+      "days_overdue": 1,
+      "verdict": "extend",
+      "reasons": [
+        "The policy grace period is open."
+      ],
+      "adoption_history": [
+        {
+          "date": "2026-09-22",
+          "exposed_accounts": 4,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-23",
+          "exposed_accounts": 8,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-24",
+          "exposed_accounts": 12,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-25",
+          "exposed_accounts": 16,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-26",
+          "exposed_accounts": 20,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-27",
+          "exposed_accounts": 24,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-28",
+          "exposed_accounts": 28,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-29",
+          "exposed_accounts": 32,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-09-30",
+          "exposed_accounts": 36,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-10-01",
+          "exposed_accounts": 40,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-10-02",
+          "exposed_accounts": 43,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-10-03",
+          "exposed_accounts": 46,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-10-04",
+          "exposed_accounts": 49,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-10-05",
+          "exposed_accounts": 52,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-10-06",
+          "exposed_accounts": 55,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-10-07",
+          "exposed_accounts": 58,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-10-08",
+          "exposed_accounts": 61,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-10-09",
+          "exposed_accounts": 64,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-10-10",
+          "exposed_accounts": 67,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-10-11",
+          "exposed_accounts": 70,
+          "adopted_accounts": 0,
+          "adoption_rate": 0
+        },
+        {
+          "date": "2026-12-09",
+          "exposed_accounts": 70,
+          "adopted_accounts": 2,
+          "adoption_rate": 0.02857142857142857
+        },
+        {
+          "date": "2026-12-10",
+          "exposed_accounts": 70,
+          "adopted_accounts": 3,
+          "adoption_rate": 0.04285714285714286
+        },
+        {
+          "date": "2026-12-11",
+          "exposed_accounts": 70,
+          "adopted_accounts": 4,
+          "adoption_rate": 0.05714285714285714
+        }
+      ]
+    }
+  ]
+}

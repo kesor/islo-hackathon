@@ -1,0 +1,1279 @@
+␀␞62df8f6c40d4ec658c19572c50f232457d3d7c7e␀2026-06-01T12:00:00+00:00␀docs: update release notes␀␀
+1	0	work.txt␀␀diff --git a/work.txt b/work.txt
+new file mode 100644
+index 0000000..24a3e63
+--- /dev/null
++++ b/work.txt
+@@ -0,0 +1 @@
++Workflow revision 1
+␀␞553dfba5ffdba1a40be6c6cd4f9dc910a1f6243c␀2026-06-02T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 24a3e63..c48b650 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 1
++Workflow revision 2
+␀␞25189e025423dc91489f4c71ef78ae4ba0ed3c4e␀2026-06-03T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index c48b650..c6bc38a 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 2
++Workflow revision 3
+␀␞52aaa457c692b165018a8e22260b1e46ac9ecd40␀2026-06-04T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index c6bc38a..0de0d9f 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 3
++Workflow revision 4
+␀␞3524470499a4dd148f6afcc003cdd2b582869221␀2026-06-06T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 0de0d9f..c275b6a 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 4
++Workflow revision 5
+␀␞9ab7355d23e78007448bcef725059788fb94f7b6␀2026-06-07T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index c275b6a..4f632f7 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 5
++Workflow revision 6
+␀␞914495fbc6dd4014fe4c44b25e56c9d644072af7␀2026-06-08T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 4f632f7..6116571 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 6
++Workflow revision 7
+␀␞25f2701485316bbdb3a60aa9bacdbe52c64ae2fd␀2026-06-09T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 6116571..42b9c52 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 7
++Workflow revision 8
+␀␞2a71a4d91fe6793ce6a8a7c1ea5e7bf99e1cff1d␀2026-06-11T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 42b9c52..28ca2c6 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 8
++Workflow revision 9
+␀␞6307f47549aa448feaf78a029a8f91dca856c52f␀2026-06-12T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 28ca2c6..2f425e0 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 9
++Workflow revision 10
+␀␞0e2cc912dda8eefa7e58f4dcc92c1c3e584b6be9␀2026-06-13T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 2f425e0..2eef654 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 10
++Workflow revision 11
+␀␞72d68f10384b19ec43f881d176257683a51f389b␀2026-06-14T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 2eef654..70647b6 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 11
++Workflow revision 12
+␀␞7e43c12526df975f2067d00508f3d032e57dd06b␀2026-06-16T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 70647b6..166ba7e 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 12
++Workflow revision 13
+␀␞f1f1068db842ff256e60d8e78b16f9bdfde21bfc␀2026-06-17T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 166ba7e..b954613 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 13
++Workflow revision 14
+␀␞eb2ff175e1c240448a0d696c434ffcb95a1c9d05␀2026-06-18T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index b954613..c8a345b 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 14
++Workflow revision 15
+␀␞41540c32ac1dd902ac620a2c583770a026c48483␀2026-06-19T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index c8a345b..661f3b0 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 15
++Workflow revision 16
+␀␞6b5a28cf1d928d69bc883f64f4d3666fe81c66fe␀2026-06-21T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 661f3b0..a0d8a23 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 16
++Workflow revision 17
+␀␞c86245a46a72069bdcc8f92df867661927b651f1␀2026-06-22T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index a0d8a23..adf778b 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 17
++Workflow revision 18
+␀␞8ffee41440fd35b9798bc0abed1a78141cc0ac70␀2026-06-23T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index adf778b..77b58f9 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 18
++Workflow revision 19
+␀␞c296738527986007e9f5d3a5e9efeb19be0576d2␀2026-06-24T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 77b58f9..764a7a5 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 19
++Workflow revision 20
+␀␞6230e0da5a6193a7f268626d567683a6c4b78cfd␀2026-06-26T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 764a7a5..1e34ec9 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 20
++Workflow revision 21
+␀␞893f9d485efd81699584f8e449faae918dbc5c93␀2026-06-27T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 1e34ec9..501795b 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 21
++Workflow revision 22
+␀␞69633e6c6337ac7d95a544cdd55310b36d593e37␀2026-06-28T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 501795b..8eb9e56 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 22
++Workflow revision 23
+␀␞424e55a5e6dafce5bcf5083473aa84693155ae01␀2026-06-29T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 8eb9e56..3f17ac4 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 23
++Workflow revision 24
+␀␞43ae164ba29b01de9e14823880d88c9fd5549a75␀2026-07-01T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 3f17ac4..5433267 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 24
++Workflow revision 25
+␀␞c201f17775dfa596feb53d399f8677e5958267de␀2026-07-02T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 5433267..5b87421 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 25
++Workflow revision 26
+␀␞1d5de2d5e4232b94555341f7ff36a38595aa08a2␀2026-07-03T12:00:00+00:00␀feat: launch saved-views␀␀
+1	0	flags/saved-views.js␀1	1	work.txt␀␀diff --git a/flags/saved-views.js b/flags/saved-views.js
+new file mode 100644
+index 0000000..63ad2bf
+--- /dev/null
++++ b/flags/saved-views.js
+@@ -0,0 +1 @@
++export const enabled = defineFlag("saved-views");
+diff --git a/work.txt b/work.txt
+index 5b87421..fd63ade 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 26
++Workflow revision 27
+␀␞fc8599bb450b1232e2cf11adb7073863e7f862a6␀2026-07-04T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index fd63ade..0acd8b4 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 27
++Workflow revision 28
+␀␞e59a2ef1501926affe27eb2f60e583404d179528␀2026-07-05T12:00:00+00:00␀fix(saved-views): retain selected columns␀␀
+1	0	flags/saved-views.js␀1	1	work.txt␀␀diff --git a/flags/saved-views.js b/flags/saved-views.js
+index 63ad2bf..b02eaed 100644
+--- a/flags/saved-views.js
++++ b/flags/saved-views.js
+@@ -1,0 +2 @@ export const enabled = defineFlag("saved-views");
++// Maintenance revision 29
+diff --git a/work.txt b/work.txt
+index 0acd8b4..b9189bb 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 28
++Workflow revision 29
+␀␞fa3b49fd0318a6f907b60540ce43fef6da9058b7␀2026-07-06T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index b9189bb..1f42c00 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 29
++Workflow revision 30
+␀␞37b1e9c59eee033e76b61eca4d4b8154ca546bdc␀2026-07-07T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 1f42c00..2d637a5 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 30
++Workflow revision 31
+␀␞2ea708710408896a8574fa92d3747800b55a267b␀2026-07-08T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 2d637a5..6cb665d 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 31
++Workflow revision 32
+␀␞126224e63304d4c17b00a98834b2a589310a9524␀2026-07-09T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 6cb665d..8143910 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 32
++Workflow revision 33
+␀␞d9da2b939ae7f9f10a9b3283284dc128e7029152␀2026-07-10T12:00:00+00:00␀fix: repair an unrelated test␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 8143910..47a4f54 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 33
++Workflow revision 34
+␀␞5d2c4dd2ff3557adcebe2358d51a743a6c7b37ff␀2026-07-11T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 47a4f54..b4d3335 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 34
++Workflow revision 35
+␀␞85f37a7294834005593bd184b487e12ac9ef9dc7␀2026-07-12T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index b4d3335..d01ad61 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 35
++Workflow revision 36
+␀␞70b792f2df97686333d08992f242c6c94d7802ce␀2026-07-13T12:00:00+00:00␀feat: launch guided-tour␀␀
+1	0	flags/guided-tour.js␀1	1	work.txt␀␀diff --git a/flags/guided-tour.js b/flags/guided-tour.js
+new file mode 100644
+index 0000000..7ca986b
+--- /dev/null
++++ b/flags/guided-tour.js
+@@ -0,0 +1 @@
++export const enabled = defineFlag("guided-tour");
+diff --git a/work.txt b/work.txt
+index d01ad61..d3c5388 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 36
++Workflow revision 37
+␀␞e8645dac3fd6e9b5b0a2b6fc1df29ae2158db905␀2026-07-14T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index d3c5388..9405535 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 37
++Workflow revision 38
+␀␞08f315336d670f1bd24a12ccf7c9e28931afcf67␀2026-07-16T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 9405535..53fd1b7 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 38
++Workflow revision 39
+␀␞43e4b3d377f5b241b1e33199f6a6e0e42f2fed3d␀2026-07-17T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 53fd1b7..8087796 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 39
++Workflow revision 40
+␀␞cce0f408a982644b115d855471ad6dca9d539879␀2026-07-18T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 8087796..961abc8 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 40
++Workflow revision 41
+␀␞2803d97993f281fb6d8c00ebe4c517370778230e␀2026-07-19T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 961abc8..7c41113 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 41
++Workflow revision 42
+␀␞71b64a7d097ad7149c7dafc2a8344476d753093e␀2026-07-20T12:00:00+00:00␀fix: guard guided tour step␀␀
+1	0	flags/guided-tour.js␀1	1	work.txt␀␀diff --git a/flags/guided-tour.js b/flags/guided-tour.js
+index 7ca986b..c166176 100644
+--- a/flags/guided-tour.js
++++ b/flags/guided-tour.js
+@@ -1,0 +2 @@ export const enabled = defineFlag("guided-tour");
++// Maintenance revision 43
+diff --git a/work.txt b/work.txt
+index 7c41113..77a9a60 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 42
++Workflow revision 43
+␀␞04e67b60f94d5012e3a6ce8f5da35d9183bc7ec0␀2026-07-21T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 77a9a60..18b4a75 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 43
++Workflow revision 44
+␀␞5babe33da8fbab5d84f25989d8cf2f2d7e549251␀2026-07-22T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 18b4a75..66ec1f2 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 44
++Workflow revision 45
+␀␞9d1612dd19a3946f3f02cbead4d94591ac42a7de␀2026-07-23T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 66ec1f2..82aa790 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 45
++Workflow revision 46
+␀␞b6fef756d970fa17105a66983ff309732b2e9458␀2026-07-24T12:00:00+00:00␀feat: launch legacy-export␀␀
+1	0	flags/legacy-export.js␀1	1	work.txt␀␀diff --git a/flags/legacy-export.js b/flags/legacy-export.js
+new file mode 100644
+index 0000000..4e5310b
+--- /dev/null
++++ b/flags/legacy-export.js
+@@ -0,0 +1 @@
++export const enabled = defineFlag("legacy-export");
+diff --git a/work.txt b/work.txt
+index 82aa790..c1e36a0 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 46
++Workflow revision 47
+␀␞964c358c8da5a9ab0486d466468d9dfbf4533007␀2026-07-26T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index c1e36a0..b75ed2a 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 47
++Workflow revision 48
+␀␞8c8b3765a5f2acc2c29874bb627407c5a138eb80␀2026-07-27T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index b75ed2a..ccf6fa4 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 48
++Workflow revision 49
+␀␞efce1ccf6b506a40253c9ac7545ccc60c120c86e␀2026-07-28T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index ccf6fa4..2cd3368 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 49
++Workflow revision 50
+␀␞80857b31e26eadfac64ce297c4a855b03c555a3c␀2026-07-29T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 2cd3368..394be8f 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 50
++Workflow revision 51
+␀␞7cd9396b28b5e36d2c1fdb2e0e484be3f0f29c71␀2026-07-31T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 394be8f..c599010 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 51
++Workflow revision 52
+␀␞cc67bc078a1617338a2bb8a364df2f054a730b12␀2026-08-01T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index c599010..e10b801 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 52
++Workflow revision 53
+␀␞cda95380fc62e7154284f5dcef62b3be016ec6e5␀2026-08-02T12:00:00+00:00␀fix: repair migration␀␀
+1	0	flags/legacy-export.js␀1	1	work.txt␀␀diff --git a/flags/legacy-export.js b/flags/legacy-export.js
+index 4e5310b..4f68de6 100644
+--- a/flags/legacy-export.js
++++ b/flags/legacy-export.js
+@@ -1,0 +2 @@ export const enabled = defineFlag("legacy-export");
++// Maintenance revision 54
+diff --git a/work.txt b/work.txt
+index e10b801..db0bcf3 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 53
++Workflow revision 54
+␀␞0df7843c96e16e4ec63d59c2753b98ece20cc1e9␀2026-08-03T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index db0bcf3..f423efc 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 54
++Workflow revision 55
+␀␞989202a6d36d6438a9b56f59318af3f0df70f8fd␀2026-08-05T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index f423efc..e1b84fe 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 55
++Workflow revision 56
+␀␞62969e8201434e4651cba4bb1062472081494131␀2026-08-06T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index e1b84fe..8f3a67d 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 56
++Workflow revision 57
+␀␞07f8aaeaf4bd67adaa7bd7879677f1ab77dd616f␀2026-08-07T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 8f3a67d..1852e02 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 57
++Workflow revision 58
+␀␞73816301fbca6e7b68ed183a67c84ec139f452a9␀2026-08-08T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 1852e02..74c0def 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 58
++Workflow revision 59
+␀␞8433d49d802755b259791364a51b37c32b1398e6␀2026-08-10T12:00:00+00:00␀feat: launch fast-reorder␀␀
+1	0	flags/fast-reorder.js␀1	1	work.txt␀␀diff --git a/flags/fast-reorder.js b/flags/fast-reorder.js
+new file mode 100644
+index 0000000..8841fd9
+--- /dev/null
++++ b/flags/fast-reorder.js
+@@ -0,0 +1 @@
++export const enabled = defineFlag("fast-reorder");
+diff --git a/work.txt b/work.txt
+index 74c0def..11439ab 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 59
++Workflow revision 60
+␀␞6c0e76bc4d8711327b718d60699c436330957df4␀2026-08-11T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 11439ab..b69d48e 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 60
++Workflow revision 61
+␀␞7b67acf172ca6b209543e30bd8246bc24cfcdbc4␀2026-08-12T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index b69d48e..347dd7b 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 61
++Workflow revision 62
+␀␞4becfc2fca7fd4133c177f377d054c6bc4229731␀2026-08-13T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 347dd7b..e46c008 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 62
++Workflow revision 63
+␀␞8fb1c175e96d8806440bd401feb1cc2d0d9d16c1␀2026-08-15T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index e46c008..f6b1dff 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 63
++Workflow revision 64
+␀␞6e02e980cbb676135234a13fd5c0ab3454465b7e␀2026-08-16T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index f6b1dff..ab39ac3 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 64
++Workflow revision 65
+␀␞6cf65ee7401b21ec89cf5fb7cd56426203e7ca51␀2026-08-17T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index ab39ac3..dbe927a 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 65
++Workflow revision 66
+␀␞ff279ce3aad7a9d2dc2145e44c59f2c4c91ba1bb␀2026-08-18T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index dbe927a..d5ca252 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 66
++Workflow revision 67
+␀␞c204c07ad6241929fe3e635ee1e933d6a2c84d02␀2026-08-20T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index d5ca252..986547f 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 67
++Workflow revision 68
+␀␞e61f37d9c5d758cf5536bcb6e2b4e03ad71f3797␀2026-08-21T12:00:00+00:00␀fix: align keyboard navigation␀␀
+1	0	flags/fast-reorder.js␀1	0	flags/guided-tour.js␀1	1	work.txt␀␀diff --git a/flags/fast-reorder.js b/flags/fast-reorder.js
+index 8841fd9..404558a 100644
+--- a/flags/fast-reorder.js
++++ b/flags/fast-reorder.js
+@@ -1,0 +2 @@ export const enabled = defineFlag("fast-reorder");
++// Maintenance revision 69
+diff --git a/flags/guided-tour.js b/flags/guided-tour.js
+index c166176..7c0b661 100644
+--- a/flags/guided-tour.js
++++ b/flags/guided-tour.js
+@@ -2,0 +3 @@ export const enabled = defineFlag("guided-tour");
++// Maintenance revision 69
+diff --git a/work.txt b/work.txt
+index 986547f..bf2d9ad 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 68
++Workflow revision 69
+␀␞2213847589011c8b704c28a4981c77d66a5bb8d0␀2026-08-22T12:00:00+00:00␀feat: launch audit-digest␀␀
+1	0	flags/audit-digest.js␀1	1	work.txt␀␀diff --git a/flags/audit-digest.js b/flags/audit-digest.js
+new file mode 100644
+index 0000000..6c19ceb
+--- /dev/null
++++ b/flags/audit-digest.js
+@@ -0,0 +1 @@
++export const enabled = defineFlag("audit-digest");
+diff --git a/work.txt b/work.txt
+index bf2d9ad..cde3758 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 69
++Workflow revision 70
+␀␞7d225af38aee66c315e11e72a22a5162125e609c␀2026-08-23T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index cde3758..7c56e0a 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 70
++Workflow revision 71
+␀␞967abd351a7d9904e172a922eb4645ad8fade0d9␀2026-08-25T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 7c56e0a..6e89110 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 71
++Workflow revision 72
+␀␞fd83d0fe89883166fd921e154e8bd1c3ec92f97e␀2026-08-26T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 6e89110..90acd03 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 72
++Workflow revision 73
+␀␞9c701dde7209e2ace927a668b4850501d365e58e␀2026-08-27T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 90acd03..1cd55be 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 73
++Workflow revision 74
+␀␞431f499bd4899eb3cdba415b0c97ce5ce08cd4d8␀2026-08-28T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 1cd55be..6975a93 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 74
++Workflow revision 75
+␀␞4b20b067541fa9a48d655438d6cc6647cb0059df␀2026-08-30T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 6975a93..19f1e90 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 75
++Workflow revision 76
+␀␞bea70fbc2ac45fe87f773b1b2fa5047fb3aa3e63␀2026-08-31T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 19f1e90..9294466 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 76
++Workflow revision 77
+␀␞386cedd567dfa40694818d9cf8d8c56da5e95a97␀2026-09-01T12:00:00+00:00␀Revert "Change guided tour step order"␀␀
+1	0	flags/guided-tour.js␀1	1	work.txt␀␀diff --git a/flags/guided-tour.js b/flags/guided-tour.js
+index 7c0b661..a7f0583 100644
+--- a/flags/guided-tour.js
++++ b/flags/guided-tour.js
+@@ -3,0 +4 @@ export const enabled = defineFlag("guided-tour");
++// Maintenance revision 78
+diff --git a/work.txt b/work.txt
+index 9294466..f710a27 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 77
++Workflow revision 78
+␀␞4348105b0443fc2144ba4e4cd081e30304936351␀2026-09-02T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index f710a27..13ac4ee 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 78
++Workflow revision 79
+␀␞447f2679a15610e1731a28f4fed0734a68809b86␀2026-09-04T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 13ac4ee..0b000e0 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 79
++Workflow revision 80
+␀␞dc21e8a7bf9ac1fcb2a8832aa410f5f050560dfa␀2026-09-05T12:00:00+00:00␀feat: launch onboarding-templates␀␀
+1	0	flags/onboarding-templates.js␀1	1	work.txt␀␀diff --git a/flags/onboarding-templates.js b/flags/onboarding-templates.js
+new file mode 100644
+index 0000000..06e88f7
+--- /dev/null
++++ b/flags/onboarding-templates.js
+@@ -0,0 +1 @@
++export const enabled = defineFlag("onboarding-templates");
+diff --git a/work.txt b/work.txt
+index 0b000e0..e8faa8e 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 80
++Workflow revision 81
+␀␞29be81f5547afef31f1e791f0f66d25a0f3a6a77␀2026-09-06T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index e8faa8e..1cf43c4 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 81
++Workflow revision 82
+␀␞740b34c93f350c4b43e83f79a3f594d44f1d292b␀2026-09-07T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 1cf43c4..637425f 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 82
++Workflow revision 83
+␀␞6e6003c4e913e8864f42499edb4be157da6d91b5␀2026-09-09T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 637425f..f27162c 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 83
++Workflow revision 84
+␀␞a7a7f787bbb374f686caf05044c65ce0506a10f9␀2026-09-10T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index f27162c..c803789 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 84
++Workflow revision 85
+␀␞975ab8c2ff9236e01d360fd151669bda4de376f8␀2026-09-11T12:00:00+00:00␀feat: launch partner-inbox␀␀
+1	0	flags/partner-inbox.js␀1	1	work.txt␀␀diff --git a/flags/partner-inbox.js b/flags/partner-inbox.js
+new file mode 100644
+index 0000000..a0586c1
+--- /dev/null
++++ b/flags/partner-inbox.js
+@@ -0,0 +1 @@
++export const enabled = defineFlag("partner-inbox");
+diff --git a/work.txt b/work.txt
+index c803789..d66ebf2 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 85
++Workflow revision 86
+␀␞1085099b1dac7b1aed19a71e3035fa91a792e02c␀2026-09-12T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index d66ebf2..1e07ab1 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 86
++Workflow revision 87
+␀␞2dec484cf258539f31c8c5459f3918479fb95c8b␀2026-09-14T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 1e07ab1..328ab0a 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 87
++Workflow revision 88
+␀␞bc9b38fa9fc4bda68cd4583afab2fe5498f4eb73␀2026-09-15T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 328ab0a..7717c8d 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 88
++Workflow revision 89
+␀␞7eed3e4fcf8345b79df0883e6a47c4ac56818bb4␀2026-09-16T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 7717c8d..5b58243 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 89
++Workflow revision 90
+␀␞6ca86ef34da56d5eac614b6728640dcba6dc508a␀2026-09-17T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 5b58243..30bfa51 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 90
++Workflow revision 91
+␀␞3a98fd811f9051e0318aefa37387a7562b897dcc␀2026-09-19T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 30bfa51..2cc5b90 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 91
++Workflow revision 92
+␀␞07a1005d732277362aa8e9d7e2b1e13f737cee92␀2026-09-20T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 2cc5b90..bcf858d 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 92
++Workflow revision 93
+␀␞79388bf6d1c667eb6cdde410227883669b8448bd␀2026-09-21T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index bcf858d..02800fc 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 93
++Workflow revision 94
+␀␞d2480211788e90cc611faa6564eeb04aab5079f1␀2026-09-22T12:00:00+00:00␀feat: launch bulk-actions␀␀
+1	0	flags/bulk-actions.js␀1	0	flags/guided-tour.js␀1	1	work.txt␀␀diff --git a/flags/bulk-actions.js b/flags/bulk-actions.js
+new file mode 100644
+index 0000000..ffb7696
+--- /dev/null
++++ b/flags/bulk-actions.js
+@@ -0,0 +1 @@
++export const enabled = defineFlag("bulk-actions");
+diff --git a/flags/guided-tour.js b/flags/guided-tour.js
+index a7f0583..48ee6f6 100644
+--- a/flags/guided-tour.js
++++ b/flags/guided-tour.js
+@@ -4,0 +5 @@ export const enabled = defineFlag("guided-tour");
++// Maintenance revision 95
+diff --git a/work.txt b/work.txt
+index 02800fc..9f5eca3 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 94
++Workflow revision 95
+␀␞b38485e7a9fe6cc845fb26eb21708be58dae9630␀2026-09-24T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 9f5eca3..da60b76 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 95
++Workflow revision 96
+␀␞ea8147ddf6bc59a18b7a85fb323851b78e034628␀2026-09-25T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index da60b76..bee1d82 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 96
++Workflow revision 97
+␀␞90d88e793e1b1f117121915a2779285058b0fe16␀2026-09-26T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index bee1d82..054a6a9 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 97
++Workflow revision 98
+␀␞fcac148ed7aefd086b48b7adbc9ce69fdd492473␀2026-09-27T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 054a6a9..e718c59 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 98
++Workflow revision 99
+␀␞ad8e64861a8bef6172b2878fffb3f23e90418d93␀2026-09-29T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index e718c59..db9d8da 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 99
++Workflow revision 100
+␀␞d20c7f815eac6321d075c5be1ca5330d1e8cd97c␀2026-09-30T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index db9d8da..c44ae82 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 100
++Workflow revision 101
+␀␞ddee525429a307c717b15bf12d94a79654138e9f␀2026-10-01T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index c44ae82..54b2ee8 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 101
++Workflow revision 102
+␀␞2038c9008794bda5f97ad7828b82ff030f7a0226␀2026-10-02T12:00:00+00:00␀fix: preserve export formatting␀␀
+1	0	flags/legacy-export.js␀1	1	work.txt␀␀diff --git a/flags/legacy-export.js b/flags/legacy-export.js
+index 4f68de6..eb5b039 100644
+--- a/flags/legacy-export.js
++++ b/flags/legacy-export.js
+@@ -2,0 +3 @@ export const enabled = defineFlag("legacy-export");
++// Maintenance revision 103
+diff --git a/work.txt b/work.txt
+index 54b2ee8..d8311a5 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 102
++Workflow revision 103
+␀␞9f6503227a4de3fe091b6433fe214c102b210ff8␀2026-10-04T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index d8311a5..fb11318 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 103
++Workflow revision 104
+␀␞aa39d5b9607db6774afcc924825f24b39bc363a8␀2026-10-05T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index fb11318..7e05961 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 104
++Workflow revision 105
+␀␞ce92d6db4567da48c355dc68a23a5ad6765a21ad␀2026-10-06T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 7e05961..8af6836 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 105
++Workflow revision 106
+␀␞ce8850b94ad196b0577248336d2bf50cd55a03f6␀2026-10-07T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 8af6836..8d79f2e 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 106
++Workflow revision 107
+␀␞364cc3fd36c3fe691daaf6612c22ae355a3774c6␀2026-10-09T12:00:00+00:00␀hotfix: recover inbox messages␀␀
+1	0	flags/partner-inbox.js␀1	1	work.txt␀␀diff --git a/flags/partner-inbox.js b/flags/partner-inbox.js
+index a0586c1..d29b55f 100644
+--- a/flags/partner-inbox.js
++++ b/flags/partner-inbox.js
+@@ -1,0 +2 @@ export const enabled = defineFlag("partner-inbox");
++// Maintenance revision 108
+diff --git a/work.txt b/work.txt
+index 8d79f2e..ef01aa7 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 107
++Workflow revision 108
+␀␞f7c959c361730b0a71eafc798c99726f3ec5786e␀2026-10-10T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index ef01aa7..14c4cc7 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 108
++Workflow revision 109
+␀␞d7a54796a881416a9be12ba7f50e422dbe4cf9b5␀2026-10-11T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 14c4cc7..624f15b 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 109
++Workflow revision 110
+␀␞7c7c4ca0908662e81c9a8d963f7d24e121d70361␀2026-10-12T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 624f15b..f759210 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 110
++Workflow revision 111
+␀␞67e7a94c97d0fe672072c3d780f8d7dfd1311cfd␀2026-10-14T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index f759210..217ae46 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 111
++Workflow revision 112
+␀␞ab2d89513db97b1341cb9f602e94a9b4003f58ee␀2026-10-15T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 217ae46..4b388bb 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 112
++Workflow revision 113
+␀␞d52549b85ad00b8dd270a3ab7f58eec710121c99␀2026-10-16T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 4b388bb..6640956 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 113
++Workflow revision 114
+␀␞8d4b2bfd5a5840215d4f52ccdf988f3e0b01e404␀2026-10-17T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 6640956..75e5d32 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 114
++Workflow revision 115
+␀␞1f3e235e0391a068489abec99a4836ea6edb62a1␀2026-10-19T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 75e5d32..35bd6c0 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 115
++Workflow revision 116
+␀␞4c6fdf806d8e9a774bdd8ce06463296b67fcf4df␀2026-10-20T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 35bd6c0..59f56c8 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 116
++Workflow revision 117
+␀␞4fe6c6944a3a83e25c53e3f59d78b2625d9bda9c␀2026-10-21T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 59f56c8..df06144 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 117
++Workflow revision 118
+␀␞54e69c70659d234aba0b3fae66b35bed70dd5e27␀2026-10-22T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index df06144..5aa344f 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 118
++Workflow revision 119
+␀␞ed3ed5e82a1b8edc3a055a30cae201f89737b5f4␀2026-10-24T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 5aa344f..579cbbf 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 119
++Workflow revision 120
+␀␞cd0c64c146935a03baa0a56a1ae365903c0fec6e␀2026-10-25T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 579cbbf..e019abf 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 120
++Workflow revision 121
+␀␞e226abf89bb68ea3631028515ba2396a4a94c27e␀2026-10-26T12:00:00+00:00␀fix: resolve shared search defect␀␀
+1	0	flags/guided-tour.js␀1	0	flags/partner-inbox.js␀1	1	work.txt␀␀diff --git a/flags/guided-tour.js b/flags/guided-tour.js
+index 48ee6f6..45a2e45 100644
+--- a/flags/guided-tour.js
++++ b/flags/guided-tour.js
+@@ -5,0 +6 @@ export const enabled = defineFlag("guided-tour");
++// Maintenance revision 122
+diff --git a/flags/partner-inbox.js b/flags/partner-inbox.js
+index d29b55f..478ed38 100644
+--- a/flags/partner-inbox.js
++++ b/flags/partner-inbox.js
+@@ -2,0 +3 @@ export const enabled = defineFlag("partner-inbox");
++// Maintenance revision 122
+diff --git a/work.txt b/work.txt
+index e019abf..25abde1 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 121
++Workflow revision 122
+␀␞87555789dbbf06df14b82d75555f03d2c59a3879␀2026-10-27T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 25abde1..4d68394 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 122
++Workflow revision 123
+␀␞6446bf800d01a06dcd79295990b2f770194c5179␀2026-10-29T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 4d68394..afc1c2f 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 123
++Workflow revision 124
+␀␞299c600af51c77ba9367e258f96e4d2108a3de62␀2026-10-30T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index afc1c2f..6169222 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 124
++Workflow revision 125
+␀␞8a02d40142989313ce04a961ebec4665733415d3␀2026-10-31T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 6169222..7d56044 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 125
++Workflow revision 126
+␀␞3038f9d6c52be15eb2a799c9c7282d8c9bf9b971␀2026-11-01T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 7d56044..f739601 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 126
++Workflow revision 127
+␀␞c00fb2340c3058c594e86d0ab8a44841bf0bea93␀2026-11-03T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index f739601..7c1b334 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 127
++Workflow revision 128
+␀␞1ac5735f3415103d8f6485bbe10f07f922b2663b␀2026-11-04T12:00:00+00:00␀fix: include archived records␀␀
+1	0	flags/legacy-export.js␀1	1	work.txt␀␀diff --git a/flags/legacy-export.js b/flags/legacy-export.js
+index eb5b039..4801a6b 100644
+--- a/flags/legacy-export.js
++++ b/flags/legacy-export.js
+@@ -3,0 +4 @@ export const enabled = defineFlag("legacy-export");
++// Maintenance revision 129
+diff --git a/work.txt b/work.txt
+index 7c1b334..f22659f 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 128
++Workflow revision 129
+␀␞d56e03a0ce7e3d618ac88eb3bc191861c4af2afa␀2026-11-05T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index f22659f..70ca8bf 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 129
++Workflow revision 130
+␀␞2f0c32cfc50a14cda81105272a2c5ccbe58d7650␀2026-11-06T12:00:00+00:00␀docs: update release notes␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 70ca8bf..2abf2b4 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 130
++Workflow revision 131
+␀␞b3b5ccae8675eb5d225194fb4823aebf7bf0ed71␀2026-11-08T12:00:00+00:00␀build: refresh local checks␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 2abf2b4..9375bf2 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 131
++Workflow revision 132
+␀␞0f186ebfc569d0441e0cc755faf5f24a96ec1eec␀2026-11-09T12:00:00+00:00␀refactor: simplify test setup␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 9375bf2..94fd7fc 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 132
++Workflow revision 133
+␀␞fe529777772531c768cc10644c73c3a8f286369e␀2026-11-10T12:00:00+00:00␀ci: adjust workflow conditions␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index 94fd7fc..e27ea8b 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 133
++Workflow revision 134
+␀␞708441bc62911859f170930d19435c95cd6e26cd␀2026-11-11T12:00:00+00:00␀chore: update sample settings␀␀
+1	1	work.txt␀␀diff --git a/work.txt b/work.txt
+index e27ea8b..a4050aa 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 134
++Workflow revision 135
+␀␞1763147ff49d325e931eeb9600b3175a3087da1f␀2026-11-12T12:00:00+00:00␀feat: launch team-presets␀␀
+1	0	flags/team-presets.js␀1	1	work.txt␀␀diff --git a/flags/team-presets.js b/flags/team-presets.js
+new file mode 100644
+index 0000000..cbfa40a
+--- /dev/null
++++ b/flags/team-presets.js
+@@ -0,0 +1 @@
++export const enabled = defineFlag("team-presets");
+diff --git a/work.txt b/work.txt
+index a4050aa..091a27f 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 135
++Workflow revision 136
+␀␞e4feff4d0e59b9be866f387bfa8ce19b641c6331␀2026-11-20T12:00:00+00:00␀fix: handle invitation edge case␀␀
+1	0	flags/partner-inbox.js␀1	1	work.txt␀␀diff --git a/flags/partner-inbox.js b/flags/partner-inbox.js
+index 478ed38..43f56d7 100644
+--- a/flags/partner-inbox.js
++++ b/flags/partner-inbox.js
+@@ -3,0 +4 @@ export const enabled = defineFlag("partner-inbox");
++// Maintenance revision 137
+diff --git a/work.txt b/work.txt
+index 091a27f..cf7789c 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 136
++Workflow revision 137
+␀␞ee406a2ac2ed901747ae1d23c7a8eda264f7d1ef␀2026-12-11T12:00:00+00:00␀fix: handle archived steps␀␀
+1	0	flags/guided-tour.js␀1	1	work.txt␀␀diff --git a/flags/guided-tour.js b/flags/guided-tour.js
+index 45a2e45..b6a76f1 100644
+--- a/flags/guided-tour.js
++++ b/flags/guided-tour.js
+@@ -6,0 +7 @@ export const enabled = defineFlag("guided-tour");
++// Maintenance revision 138
+diff --git a/work.txt b/work.txt
+index cf7789c..5e46f2c 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 137
++Workflow revision 138
+␀␞b27ac87a6d8ee0d0fb64cbb63e0d0090ca56f18e␀2026-12-15T12:00:00+00:00␀fix: persist account templates␀␀
+1	0	flags/onboarding-templates.js␀1	1	work.txt␀␀diff --git a/flags/onboarding-templates.js b/flags/onboarding-templates.js
+index 06e88f7..bdbb2df 100644
+--- a/flags/onboarding-templates.js
++++ b/flags/onboarding-templates.js
+@@ -1,0 +2 @@ export const enabled = defineFlag("onboarding-templates");
++// Maintenance revision 139
+diff --git a/work.txt b/work.txt
+index 5e46f2c..7488f0c 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 138
++Workflow revision 139
+␀␞8cc8002c923a28a5a6d5be7c2577c3b1961da54a␀2026-12-18T12:00:00+00:00␀refactor: simplify release notes␀␀
+1	0	flags/legacy-export.js␀1	1	work.txt␀␀diff --git a/flags/legacy-export.js b/flags/legacy-export.js
+index 4801a6b..ea216d4 100644
+--- a/flags/legacy-export.js
++++ b/flags/legacy-export.js
+@@ -4,0 +5 @@ export const enabled = defineFlag("legacy-export");
++// Maintenance revision 140
+diff --git a/work.txt b/work.txt
+index 7488f0c..26c36e5 100644
+--- a/work.txt
++++ b/work.txt
+@@ -1 +1 @@
+-Workflow revision 139
++Workflow revision 140

@@ -1,0 +1,13 @@
+{
+  "default_deadline_days": 90,
+  "adoption_threshold": 0.1,
+  "min_exposed_accounts": 20,
+  "grace_days": 0,
+  "flag_patterns": [
+    "(?:\\b(?:defineFlag|featureFlag|registerFlag|flag)\\s*\\(\\s*|\\bflag_key\\s*[:=]\\s*)['\"](?<key>[A-Za-z0-9_.:/-]+)['\"]",
+    "\\bFEATURE_FLAG_([A-Za-z0-9_]+)\\s*="
+  ],
+  "fix_subject_pattern": "^(?:revert\\b|(?:bug\\s*fix|fix|hotfix|regression)(?:[!:( ]|$))",
+  "ci_cost_per_minute": 0.1,
+  "failure_demand_cost_per_commit": 100
+}
