@@ -4,11 +4,11 @@ The registry is tracked by GitHub issues. Existing in-progress tools: [review-wa
 
 ## Validated specifications
 
-- [review-cliff-gauge](review-cliff-gauge.md): utilization cliff, queue visibility and sustainable review arrival rate.
-- [bounce-cause-pareto](bounce-cause-pareto.md): evidence-derived full-kit causes and gate effects.
-- [batch-spiral-probe](batch-spiral-probe.md): pooled within-author wait-to-batch hypothesis and rope ceiling.
-- [feature-sunset-clock](feature-sunset-clock.md): feature adoption deadlines and carrying costs after release.
-- [approval-drift-audit](approval-drift-audit.md): review the unreviewed delta and sample control evidence.
-- [correction-to-check](correction-to-check.md): codify repeated corrections, detect weakened checks and overlay CRT evidence.
+- [review-cliff-gauge #7](https://github.com/kesor/islo-hackathon/issues/7): utilization cliff, queue visibility and sustainable review arrival rate. [Specification](https://github.com/kesor/islo-hackathon/blob/specs/batch-20261222-154015/specs/review-cliff-gauge.md).
+- [bounce-cause-pareto #8](https://github.com/kesor/islo-hackathon/issues/8): evidence-derived full-kit causes and gate effects. [Specification](https://github.com/kesor/islo-hackathon/blob/specs/batch-20261222-154015/specs/bounce-cause-pareto.md).
+- [batch-spiral-probe #11](https://github.com/kesor/islo-hackathon/issues/11): pooled within-author wait-to-batch hypothesis and rope ceiling. [Specification](https://github.com/kesor/islo-hackathon/blob/specs/batch-20261222-154015/specs/batch-spiral-probe.md).
+- [feature-sunset-clock #9](https://github.com/kesor/islo-hackathon/issues/9): feature adoption deadlines and carrying costs after release. [Specification](https://github.com/kesor/islo-hackathon/blob/specs/batch-20261222-154015/specs/feature-sunset-clock.md).
+- [approval-drift-audit #10](https://github.com/kesor/islo-hackathon/issues/10): review the unreviewed delta and sample control evidence. [Specification](https://github.com/kesor/islo-hackathon/blob/specs/batch-20261222-154015/specs/approval-drift-audit.md).
+- [correction-to-check #12](https://github.com/kesor/islo-hackathon/issues/12): codify repeated corrections, detect weakened checks and overlay CRT evidence. [Specification](https://github.com/kesor/islo-hackathon/blob/specs/batch-20261222-154015/specs/correction-to-check.md).
 
 All tools measure shared flow and customer outcomes, derive signals from existing artifacts, and must not expose individual metrics. Specifications and implementations are isolated from protected editor and root artifacts.
