@@ -1,0 +1,185 @@
+{
+  "metadata": {
+    "issues": {
+      "#31": {
+        "title": "Finance teams need reconciliation exports",
+        "labels": [
+          "customer-request"
+        ],
+        "body": "Customer-Request: CRM-31"
+      },
+      "#32": {
+        "title": "Export duplicates invoices",
+        "labels": [
+          {
+            "name": "regression"
+          }
+        ]
+      },
+      "#33": {
+        "title": "Delayed nightly reminders miss the cutoff",
+        "labels": [
+          "incident"
+        ]
+      },
+      "#34": {
+        "title": "Billing admins need regional invoice settings",
+        "labels": [
+          "customer-request"
+        ],
+        "body": "Customer-Request: CRM-34"
+      },
+      "#35": {
+        "title": "Agencies need a monthly usage breakdown",
+        "labels": [
+          "customer-request"
+        ],
+        "body": "Customer-Request: CRM-35"
+      }
+    }
+  },
+  "streams": [
+    {
+      "id": "pr-inflation",
+      "name": "PR inflation",
+      "project": "github.com/example/ledger-demo",
+      "asOf": "2026-11-30",
+      "changes": [
+        {
+          "id": "demo-101",
+          "title": "Refresh internal build hooks (#101)",
+          "date": "2026-11-02",
+          "release": "v1.8",
+          "body": "CI-Cost-USD: 4\nReview-Cost-USD: 30\nAI-Cost-USD: 6"
+        },
+        {
+          "id": "demo-102",
+          "title": "Patch duplicated exports (#102)",
+          "date": "2026-11-03",
+          "release": "v1.8",
+          "body": "Fixes: #32\nCI-Cost-USD: 6\nReview-Cost-USD: 48\nAI-Cost-USD: 10"
+        },
+        {
+          "id": "demo-103",
+          "title": "Refactor email templates (#103)",
+          "date": "2026-11-04",
+          "release": "v1.8",
+          "body": "CI-Cost-USD: 4\nReview-Cost-USD: 30\nAI-Cost-USD: 6"
+        },
+        {
+          "id": "demo-104",
+          "title": "Release a reconciliation export (#104)",
+          "date": "2026-11-05",
+          "release": "v1.8",
+          "body": "Closes: https://github.com/example/ledger-demo/issues/31\nOutcome-Ref: export-retention\nOutcome-Status: validated\nSales-USD: 750\nTVC-USD: 90\nCI-Cost-USD: 4\nReview-Cost-USD: 30\nAI-Cost-USD: 6"
+        },
+        {
+          "id": "demo-105",
+          "title": "Revert: batch invoice scheduler (#105)",
+          "date": "2026-11-07",
+          "release": "v1.8",
+          "body": "CI-Cost-USD: 8\nReview-Cost-USD: 45\nAI-Cost-USD: 12"
+        },
+        {
+          "id": "demo-106",
+          "title": "Change snapshot serialization (#106)",
+          "date": "2026-11-12",
+          "release": "v1.9",
+          "body": "CI-Cost-USD: 4\nReview-Cost-USD: 30\nAI-Cost-USD: 6"
+        },
+        {
+          "id": "demo-107",
+          "title": "Try a weekly insights email (#107)",
+          "date": "2026-11-15",
+          "release": "v1.9",
+          "body": "Hypothesis: weekly-insights\nHypothesis-Deadline: 2026-11-21\nCI-Cost-USD: 4\nReview-Cost-USD: 30\nAI-Cost-USD: 6"
+        },
+        {
+          "id": "demo-108",
+          "title": "Restore scheduled reminders (#108)",
+          "date": "2026-11-20",
+          "release": "v1.9",
+          "body": "Closes: #33\nCI-Cost-USD: 6\nReview-Cost-USD: 56\nAI-Cost-USD: 14"
+        },
+        {
+          "id": "demo-109",
+          "title": "Adjust export compatibility for the same request (#109)",
+          "date": "2026-11-22",
+          "release": "v1.9",
+          "body": "Refs: #31\nCI-Cost-USD: 4\nReview-Cost-USD: 30\nAI-Cost-USD: 6"
+        },
+        {
+          "id": "demo-110",
+          "title": "Rename internal scheduler types (#110)",
+          "date": "2026-11-23",
+          "release": "v1.9",
+          "body": "CI-Cost-USD: 4\nReview-Cost-USD: 30\nAI-Cost-USD: 6"
+        },
+        {
+          "id": "demo-111",
+          "title": "Prototype a billing notification (#111)",
+          "date": "2026-11-25",
+          "release": null,
+          "body": "Customer-Request: CRM-91\nCI-Cost-USD: 4\nReview-Cost-USD: 30\nAI-Cost-USD: 6"
+        },
+        {
+          "id": "demo-112",
+          "title": "Update local mock data (#112)",
+          "date": "2026-11-26",
+          "release": null,
+          "body": "CI-Cost-USD: 4\nReview-Cost-USD: 30\nAI-Cost-USD: 6"
+        }
+      ]
+    },
+    {
+      "id": "customer-flow",
+      "name": "Customer outcome flow",
+      "project": "github.com/example/ledger-demo",
+      "asOf": "2026-11-30",
+      "changes": [
+        {
+          "id": "demo-201",
+          "title": "Release reconciliation exports (#201)",
+          "date": "2026-11-03",
+          "release": "v2.0",
+          "body": "Closes: #31\nOutcome-Ref: export-retention\nOutcome-Status: validated\nSales-USD: 750\nTVC-USD: 90\nCI-Cost-USD: 7\nReview-Cost-USD: 40\nAI-Cost-USD: 11"
+        },
+        {
+          "id": "demo-202",
+          "title": "Give billing admins regional settings (#202)",
+          "date": "2026-11-06",
+          "release": "v2.0",
+          "body": "Closes: #34\nOutcome-Ref: regional-invoices\nOutcome-Status: validated\nSales-USD: 2650\nTVC-USD: 350\nCI-Cost-USD: 6\nReview-Cost-USD: 37\nAI-Cost-USD: 9"
+        },
+        {
+          "id": "demo-203",
+          "title": "Restore the reminder cutoff (#203)",
+          "date": "2026-11-09",
+          "release": "v2.0",
+          "body": "Closes: #33\nCI-Cost-USD: 6\nReview-Cost-USD: 25\nAI-Cost-USD: 7"
+        },
+        {
+          "id": "demo-204",
+          "title": "Release the agency usage breakdown (#204)",
+          "date": "2026-11-14",
+          "release": "v2.1",
+          "body": "Closes: #35\nHypothesis: agency-usage\nHypothesis-Deadline: 2026-11-19\nHypothesis-Status: validated\nOutcome-Ref: agency-plan\nOutcome-Status: validated\nSales-USD: 1300\nTVC-USD: 100\nCI-Cost-USD: 8\nReview-Cost-USD: 44\nAI-Cost-USD: 11"
+        },
+        {
+          "id": "demo-205",
+          "title": "Consolidate stale staging flags (#205)",
+          "date": "2026-11-18",
+          "release": "v2.1",
+          "body": "CI-Cost-USD: 2\nReview-Cost-USD: 12\nAI-Cost-USD: 3"
+        },
+        {
+          "id": "demo-206",
+          "title": "Release a second requested billing format (#206)",
+          "date": "2026-11-20",
+          "release": "v2.1",
+          "body": "Customer-Request: CRM-36\nOutcome-Ref: billing-format\nOutcome-Status: pending\nCI-Cost-USD: 4\nReview-Cost-USD: 23\nAI-Cost-USD: 7"
+        }
+      ]
+    }
+  ]
+}
