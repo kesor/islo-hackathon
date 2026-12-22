@@ -1,0 +1,72 @@
+{
+  "queue": "Paced review queue",
+  "window": {"start": "2025-12-08T00:00:00Z", "end": "2025-12-15T00:00:00Z"},
+  "prs": [
+    {"id": 301, "additions": 19, "deletions": 5, "events": [
+      {"type": "review_requested", "at": "2025-12-05T10:00:00Z"},
+      {"type": "comment", "at": "2025-12-08T09:00:00Z", "actor": "human"},
+      {"type": "approved", "at": "2025-12-08T11:00:00Z", "actor": "human"}
+    ]},
+    {"id": 302, "additions": 8, "deletions": 2, "events": [
+      {"type": "review_requested", "at": "2025-12-08T09:00:00Z"},
+      {"type": "comment", "at": "2025-12-08T09:06:00Z", "actor": "bot"},
+      {"type": "approved", "at": "2025-12-08T10:00:00Z", "actor": "human"}
+    ]},
+    {"id": 303, "additions": 38, "deletions": 10, "events": [
+      {"type": "review_requested", "at": "2025-12-08T13:00:00Z"},
+      {"type": "comment", "at": "2025-12-08T14:00:00Z", "actor": "human"},
+      {"type": "approved", "at": "2025-12-08T15:00:00Z", "actor": "human"}
+    ]},
+    {"id": 304, "additions": 72, "deletions": 15, "events": [
+      {"type": "review_requested", "at": "2025-12-09T08:00:00Z"},
+      {"type": "review_comment", "at": "2025-12-09T09:30:00Z", "actor": "human"},
+      {"type": "approved", "at": "2025-12-09T12:00:00Z", "actor": "human"}
+    ]},
+    {"id": 305, "additions": 16, "deletions": 4, "events": [
+      {"type": "review_requested", "at": "2025-12-09T09:00:00Z"},
+      {"type": "approved", "at": "2025-12-09T12:00:00Z", "actor": "human"}
+    ]},
+    {"id": 306, "additions": 187, "deletions": 44, "events": [
+      {"type": "review_requested", "at": "2025-12-09T13:00:00Z"},
+      {"type": "comment", "at": "2025-12-09T13:15:00Z", "actor": "author"},
+      {"type": "changes_requested", "at": "2025-12-09T15:00:00Z", "actor": "human"},
+      {"type": "synchronized", "at": "2025-12-09T17:00:00Z"},
+      {"type": "approved", "at": "2025-12-09T20:00:00Z", "actor": "human"}
+    ]},
+    {"id": 307, "additions": 14, "deletions": 3, "events": [
+      {"type": "review_requested", "at": "2025-12-10T09:00:00Z"},
+      {"type": "comment", "at": "2025-12-10T11:00:00Z", "actor": "human"},
+      {"type": "approved", "at": "2025-12-10T12:00:00Z", "actor": "human"}
+    ]},
+    {"id": 308, "additions": 80, "deletions": 11, "events": [
+      {"type": "review_requested", "at": "2025-12-10T11:00:00Z"},
+      {"type": "approved", "at": "2025-12-10T11:30:00Z", "actor": "human"}
+    ]},
+    {"id": 309, "additions": 41, "deletions": 8, "events": [
+      {"type": "review_requested", "at": "2025-12-11T10:00:00Z"},
+      {"type": "reviewed", "at": "2025-12-11T11:00:00Z", "actor": "human"},
+      {"type": "approved", "at": "2025-12-11T13:00:00Z", "actor": "human"}
+    ]},
+    {"id": 310, "additions": 102, "deletions": 17, "events": [
+      {"type": "review_requested", "at": "2025-12-11T14:00:00Z"},
+      {"type": "changes_requested", "at": "2025-12-11T15:00:00Z", "actor": "human"},
+      {"type": "synchronized", "at": "2025-12-11T16:00:00Z"},
+      {"type": "approved", "at": "2025-12-11T18:00:00Z", "actor": "human"}
+    ]},
+    {"id": 311, "additions": 22, "deletions": 5, "events": [
+      {"type": "review_requested", "at": "2025-12-12T10:00:00Z"},
+      {"type": "comment", "at": "2025-12-12T10:30:00Z", "actor": "unknown"},
+      {"type": "approved", "at": "2025-12-12T11:30:00Z", "actor": "human"}
+    ]},
+    {"id": 312, "additions": 39, "deletions": 10, "events": [
+      {"type": "review_requested", "at": "2025-12-12T14:00:00Z"},
+      {"type": "review_comment", "at": "2025-12-12T15:00:00Z", "actor": "human"},
+      {"type": "approved", "at": "2025-12-12T16:00:00Z", "actor": "human"}
+    ]},
+    {"id": 313, "additions": 33, "deletions": 4, "events": [
+      {"type": "review_requested", "at": "2025-12-14T16:00:00Z"},
+      {"type": "comment", "at": "2025-12-14T16:15:00Z", "actor": "bot"},
+      {"type": "approved", "at": "2025-12-15T05:00:00Z", "actor": "human"}
+    ]}
+  ]
+}
