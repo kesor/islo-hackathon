@@ -101,6 +101,7 @@ async function* savedLog(path) {
 
 export async function scan({ repo, log, since, policy }) {
   const declarations = policy.flag_patterns.map(pattern => new RegExp(pattern, 'gi'))
+  const declarationPath = policy.flag_path_pattern && new RegExp(policy.flag_path_pattern, 'i')
   const fixSubject = new RegExp(policy.fix_subject_pattern, 'i')
   const features = new Map()
   const pathFlags = new Map()
@@ -114,7 +115,8 @@ export async function scan({ repo, log, since, policy }) {
         for (const key of pathFlags.get(file.previous) ?? []) keys.add(key)
         pathFlags.delete(file.previous)
       }
-      for (const line of file.added) {
+      const eligibleLines = !declarationPath || declarationPath.test(file.path) ? file.added : []
+      for (const line of eligibleLines) {
         for (const pattern of declarations) {
           for (const match of line.matchAll(pattern)) {
             const key = match.groups?.key ?? match[1]

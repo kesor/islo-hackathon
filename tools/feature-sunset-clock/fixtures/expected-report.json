@@ -9,6 +9,7 @@
       "(?:\\b(?:defineFlag|featureFlag|registerFlag|flag)\\s*\\(\\s*|\\bflag_key\\s*[:=]\\s*)['\"](?<key>[A-Za-z0-9_.:/-]+)['\"]",
       "\\bFEATURE_FLAG_([A-Za-z0-9_]+)\\s*="
     ],
+    "flag_path_pattern": "^(?!.*(?:^|/)(?:fixtures|docs|tests?|__tests__|examples)(?:/|$)).*(?:\\.(?:[cm]?[jt]sx?|py|rb|go|rs|java|kt|swift|cs|php|ya?ml|toml|json|env)$|(?:^|/)\\.env(?:\\.[^/]+)?$)",
     "fix_subject_pattern": "^(?:revert\\b|(?:bug\\s*fix|fix|hotfix|regression)(?:[!:( ]|$))",
     "ci_cost_per_minute": 0.1,
     "failure_demand_cost_per_commit": 100

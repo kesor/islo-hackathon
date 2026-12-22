@@ -44,7 +44,7 @@ export function nonnegative(value, label) {
 export function policyFrom(input) {
   const {
     default_deadline_days = 90, adoption_threshold = 0.10, min_exposed_accounts = 20,
-    grace_days = 0, flag_patterns, fix_subject_pattern,
+    grace_days = 0, flag_patterns, flag_path_pattern = null, fix_subject_pattern,
     ci_cost_per_minute = 0.10, failure_demand_cost_per_commit = 100,
   } = input
   for (const [field, value, max] of [
@@ -67,9 +67,13 @@ export function policyFrom(input) {
     throw new Error('fix_subject_pattern must be a nonempty regex')
   }
   for (const pattern of [...flag_patterns, fix_subject_pattern]) new RegExp(pattern, 'i')
+  if (flag_path_pattern !== null && (typeof flag_path_pattern !== 'string' || !flag_path_pattern.trim())) {
+    throw new Error('flag_path_pattern must be a nonempty regex or null')
+  }
+  if (flag_path_pattern !== null) new RegExp(flag_path_pattern, 'i')
   return {
     default_deadline_days, adoption_threshold, min_exposed_accounts, grace_days,
-    flag_patterns: [...flag_patterns], fix_subject_pattern,
+    flag_patterns: [...flag_patterns], flag_path_pattern, fix_subject_pattern,
     ci_cost_per_minute: nonnegative(ci_cost_per_minute, 'ci_cost_per_minute'),
     failure_demand_cost_per_commit: nonnegative(failure_demand_cost_per_commit, 'failure_demand_cost_per_commit'),
   }
