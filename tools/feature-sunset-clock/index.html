@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Sunset Clock</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f7f4;
+    --panel: #fff;
+    --ink: #152b26;
+    --muted: #526760;
+    --line: #d9e2dd;
+    --accent: #126350;
+    --soft: #e7f2ed;
+    --hot: #a33d24;
+    --hot-bg: #fbece4;
+    --gold: #7c5315;
+    --gold-bg: #fcf1d8;
+    --neutral: #eaf0ee;
+    --grid: #d8e3dd;
+    font: 1rem/1.5 Inter, system-ui, sans-serif;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #111a18;
+    --panel: #192522;
+    --ink: #e4f0e9;
+    --muted: #a5b8af;
+    --line: #34473f;
+    --accent: #8cdbc2;
+    --soft: #213f36;
+    --hot: #ffad94;
+    --hot-bg: #422b25;
+    --gold: #f4cc89;
+    --gold-bg: #382f22;
+    --neutral: #293834;
+    --grid: #30463d;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; color: var(--ink); background: var(--bg); }
+  h1, h2, h3, p, dl { margin: 0; }
+  h1 { font-size: clamp(2rem, 5vw, 3.35rem); line-height: 1.02; letter-spacing: -.06em; font-weight: 740; }
+  h2 { font-size: 1.19rem; line-height: 1.25; letter-spacing: -.025em; }
+  h3 { font-size: 1.02rem; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, select { cursor: pointer; }
+  button, select, input, textarea { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; }
+  button { padding: .52rem .82rem; font-weight: 650; white-space: nowrap; }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .wrap { width: min(1230px, calc(100% - 72px)); margin-inline: auto; }
+  .top { background: var(--panel); border-bottom: 1px solid var(--line); }
+  .mast { display: flex; align-items: center; justify-content: space-between; gap: .8rem; min-height: 60px; }
+  .source { display: flex; align-items: center; gap: .6rem; min-width: 0; color: var(--muted); font-size: .84rem; }
+  #source { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .source i { background: var(--accent); inline-size: 8px; block-size: 8px; border-radius: 50%; flex: none; }
+  .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+  .primary { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+  .primary:hover { filter: brightness(.93); }
+  main { padding-block: 30px 48px; }
+  .heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-block: 7px 20px; }
+  .heading p { margin-top: .6rem; color: var(--muted); }
+  .policy { color: var(--muted); font-size: .84rem; text-align: right; }
+  .surface { border: 1px solid var(--line); border-radius: 13px; background: var(--panel); min-width: 0; }
+  .stats { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 14px; }
+  .stat { padding: 15px 18px; min-width: 0; }
+  .stat h2, .quiet { font-size: .82rem; color: var(--muted); font-weight: 580; }
+  .stat strong { display: block; font-size: clamp(1.45rem, 3vw, 2.1rem); line-height: 1.3; letter-spacing: -.055em; }
+  .stat small { display: block; color: var(--muted); }
+  .stat .urgent { color: var(--hot); }
+  .insights { margin-block: 15px; display: grid; grid-template-columns: 1.08fr 1fr; gap: 14px; }
+  .panel { padding: 17px 18px; }
+  .panel-head { display: flex; justify-content: space-between; align-items: start; gap: .75rem; }
+  .panel-head p { margin-top: .28rem; }
+  .rank { margin: .8rem 0 0; padding: 0; list-style: none; }
+  .rank li + li { border-top: 1px solid var(--line); }
+  .rank button { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: .6rem; width: 100%; padding: .62rem 0; border: 0; text-align: left; white-space: normal; }
+  .rank button:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+  .rank .ordinal { color: var(--muted); font-size: .8rem; padding-top: .1rem; }
+  .rank strong, .name { overflow-wrap: anywhere; }
+  .rank small { display: block; color: var(--muted); font-weight: 450; line-height: 1.35; margin-top: .06rem; }
+  .rank .cost { color: var(--hot); font-variant-numeric: tabular-nums; }
+  .chart { display: grid; grid-template-columns: 3.8rem minmax(0, 1fr); grid-template-rows: 1fr auto auto; padding: 11px 9px 0 0; }
+  .plot { position: relative; height: 193px; border-left: 1px solid var(--muted); border-bottom: 1px solid var(--muted); background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--grid) calc(25% - 1px) 25%); }
+  .quadrant { position: absolute; left: 0; bottom: 50%; height: 50%; background: color-mix(in srgb, var(--hot-bg) 80%, transparent); border-right: 1px dashed var(--hot); border-bottom: 1px dashed var(--hot); pointer-events: none; }
+  .axis-y { position: relative; height: 100%; }
+  .axis-y span, .axis-x span { position: absolute; color: var(--muted); font-size: .71rem; white-space: nowrap; }
+  .axis-y span { right: .5rem; transform: translateY(-50%); }
+  .axis-x { position: relative; grid-column: 2; height: 1.13rem; }
+  .axis-x span { transform: translateX(-50%); }
+  .axis-x span:first-child { transform: none; }
+  .axis-x span:last-child { transform: translateX(-100%); }
+  .axis-title { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: .4rem; font-size: .74rem; color: var(--muted); }
+  .axis-title i { display: inline-block; width: .65rem; height: .65rem; margin-right: .3rem; background: var(--hot-bg); border: 1px dashed var(--hot); }
+  .dot { position: absolute; border: 2px solid var(--panel); background: var(--accent); border-radius: 50%; width: 16px; height: 16px; transform: translate(-50%, 50%); padding: 0; }
+  .dot[data-candidate="true"] { background: var(--hot); }
+  .dot:hover, .dot:focus-visible, .dot[aria-pressed="true"] { z-index: 2; outline: 2px solid currentColor; outline-offset: 1px; }
+  .dot[aria-pressed="true"] { width: 20px; height: 20px; }
+  .inventory { overflow: hidden; }
+  .inventory-head { padding: 15px 18px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+  .filters { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .filters > * { padding: .47rem .68rem; }
+  .filters input { width: min(30vw, 16rem); }
+  .detail { border-block: 1px solid var(--line); background: var(--soft); padding: 13px 18px; }
+  .detail-top { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+  .detail-top button { padding: .22rem .62rem; }
+  .detail h3 { overflow-wrap: anywhere; }
+  .detail p { margin-top: .25rem; }
+  .detail dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: .55rem 1rem; margin-top: .65rem; }
+  .detail dt { color: var(--muted); font-size: .78rem; }
+  .detail dd { margin: 0; font-size: .91rem; font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; min-width: 735px; border-collapse: collapse; text-align: left; font-size: .87rem; }
+  th { background: var(--bg); color: var(--muted); font-size: .75rem; font-weight: 650; }
+  th, td { padding: .42rem .63rem; border-top: 1px solid var(--line); }
+  th:first-child, td:first-child { padding-left: 18px; width: 22%; }
+  th:last-child, td:last-child { padding-right: 18px; }
+  th:nth-child(2) { width: 37%; }
+  tr[data-selected="true"] td { background: var(--soft); }
+  .name { border: 0; padding: .28rem .15rem; white-space: normal; text-align: left; background: transparent; }
+  .name:hover { text-decoration: underline; }
+  .timeline { height: 32px; position: relative; margin-inline: 4px; }
+  .interval { position: absolute; left: 0; top: 16px; height: 4px; border-radius: 3px; min-width: 2px; background: var(--line); }
+  .deadline { position: absolute; top: 12px; width: 2px; height: 12px; background: var(--muted); }
+  .today { position: absolute; top: 2px; height: 28px; border-left: 1px dashed var(--muted); }
+  canvas { position: absolute; width: 100%; height: 100%; top: 0; left: 0; }
+  .dates { font-size: .68rem; color: var(--muted); font-variant-numeric: tabular-nums; padding-inline: 4px; }
+  .tag { display: inline-block; border-radius: 5px; padding: .15rem .43rem; background: var(--neutral); font-size: .74rem; font-weight: 650; white-space: nowrap; }
+  .tag[data-verdict="sunset-candidate"] { background: var(--hot-bg); color: var(--hot); }
+  .tag[data-verdict="keep"] { background: var(--soft); color: var(--accent); }
+  .tag[data-verdict="extend"] { background: var(--gold-bg); color: var(--gold); }
+  .numbers { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .status { min-height: 1.3rem; font-size: .81rem; color: var(--muted); padding-top: .2rem; }
+  .status[data-error="true"] { color: var(--hot); }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; padding: .8rem 0 0; color: var(--muted); font-size: .78rem; }
+  kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 .24rem; font-family: inherit; background: var(--panel); }
+  #empty { padding: .85rem 18px; }
+  body[data-drop="true"]::after { content: "Drop report.json to open"; position: fixed; inset: 8px; z-index: 5; display: grid; place-items: center; border: 4px dashed var(--accent); background: var(--soft); color: var(--ink); font-size: 1.4rem; font-weight: 720; pointer-events: none; }
+  dialog { max-width: min(580px, calc(100% - 2rem)); border: 1px solid var(--line); border-radius: 13px; background: var(--panel); color: var(--ink); }
+  dialog::backdrop { background: #0008; }
+  dialog textarea { display: block; width: 100%; min-height: 10rem; margin: .65rem 0; padding: .5rem; }
+  @media (max-width: 870px) {
+    .wrap { width: calc(100% - 32px); }
+    .insights { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 580px) {
+    .mast, .heading, .inventory-head { align-items: flex-start; flex-direction: column; }
+    .mast { padding-block: .55rem; }
+    main { padding-top: 15px; }
+    .policy { text-align: left; }
+    .stats { grid-template-columns: 1fr 1fr; gap: 7px; }
+    .stat:first-child { grid-column: span 2; }
+    .stat, .panel { padding: 12px; }
+    .filters input { width: 9rem; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap mast">
+    <div class="source"><i aria-hidden="true"></i><span id="source">Demo report</span></div>
+    <div class="toolbar">
+      <button id="load-demo" type="button">Demo</button>
+      <button id="theme" type="button" aria-label="Switch to dark mode">Dark mode</button>
+      <button class="primary" id="open" type="button">Open report</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="heading">
+    <div>
+      <h1>Feature Sunset Clock</h1>
+      <p>Customer adoption and carrying cost for shipped feature flags.</p>
+    </div>
+    <p class="policy" id="policy"></p>
+  </div>
+  <div class="stats" aria-label="Report totals">
+    <section class="stat surface">
+      <h2 id="quarter">Quarterly adoption</h2>
+      <strong id="volume">—</strong>
+      <small>Shipped / adopted by deadline</small>
+    </section>
+    <section class="stat surface">
+      <h2>Expired unadopted</h2>
+      <strong class="urgent" id="expired">—</strong>
+      <small id="cost-total"></small>
+    </section>
+    <section class="stat surface">
+      <h2>ARR touched</h2>
+      <strong id="arr">—</strong>
+      <small>Distinct accounts that used a feature</small>
+    </section>
+  </div>
+  <div class="insights">
+    <section class="surface panel" aria-labelledby="scatter-title">
+      <div class="panel-head">
+        <div><h2 id="scatter-title">Carrying cost vs. adoption</h2><p class="quiet">Select a point for feature details.</p></div>
+      </div>
+      <div class="chart">
+        <div id="axis-y" class="axis-y" aria-hidden="true"></div>
+        <div id="plot" class="plot" aria-label="Feature carrying cost and adoption"></div>
+        <div id="axis-x" class="axis-x" aria-hidden="true"></div>
+        <div class="axis-title"><span>Adoption rate</span><span><i aria-hidden="true"></i>Sunset first</span></div>
+      </div>
+    </section>
+    <section class="surface panel" aria-labelledby="rank-title">
+      <div class="panel-head">
+        <div><h2 id="rank-title">Sunset candidates</h2><p class="quiet">Ranked by estimated carrying cost</p></div>
+        <button id="copy" type="button">Copy Markdown</button>
+      </div>
+      <ol class="rank" id="rank"></ol>
+      <p class="quiet" id="rank-empty" hidden>No features meet the sunset criteria.</p>
+    </section>
+  </div>
+  <section class="surface inventory" aria-labelledby="inventory-title">
+    <div class="inventory-head">
+      <div><h2 id="inventory-title">Feature timelines</h2><p class="quiet">Dashed marker shows the report date.</p></div>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Search features" aria-label="Search features">
+        <select id="filter" aria-label="Filter by verdict">
+          <option value="">All verdicts</option>
+          <option value="sunset-candidate">Sunset candidates</option>
+          <option value="keep">Keep</option>
+          <option value="clock-running">Clock running</option>
+          <option value="extend">Extended</option>
+          <option value="insufficient-exposure">Insufficient exposure</option>
+        </select>
+      </div>
+    </div>
+    <section id="detail" class="detail" aria-labelledby="detail-title" hidden>
+      <div class="detail-top">
+        <div><h3 id="detail-title" tabindex="-1"></h3><p id="detail-reason"></p></div>
+        <button id="close-detail" type="button">Close details</button>
+      </div>
+      <p id="hypothesis" hidden></p>
+      <dl id="facts"></dl>
+    </section>
+    <div tabindex="0" aria-label="Feature timelines table" class="scroll">
+      <table>
+        <thead>
+          <tr><th scope="col">Feature</th><th scope="col">Launch → deadline</th><th scope="col">Adoption</th><th scope="col">Verdict</th><th scope="col">Cost</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="quiet" id="empty" hidden>No features match your filters.</p>
+  </section>
+  <p id="status" class="status" role="status"></p>
+  <div class="foot" aria-label="Keyboard shortcuts">
+    <span><kbd>j</kbd> <kbd>k</kbd> Select feature</span>
+    <span><kbd>Enter</kbd> Open details</span>
+    <span><kbd>/</kbd> Search</span>
+    <span><kbd>s</kbd> Toggle sunset filter</span>
+  </div>
+</main>
+<dialog id="clipboard">
+  <form method="dialog">
+    <h2>Copy sunset candidates</h2>
+    <textarea id="markdown" aria-label="Sunset candidates Markdown" readonly></textarea>
+    <button type="submit">Close</button>
+  </form>
+</dialog>
+<script id="demo-report" type="application/json">{"as_of":"2026-12-22","policy":{"default_deadline_days":90,"adoption_threshold":0.1,"min_exposed_accounts":20,"grace_days":7,"flag_patterns":["(?:\\b(?:defineFlag|featureFlag|registerFlag|flag)\\s*\\(\\s*|\\bflag_key\\s*[:=]\\s*)['\"](?\u003ckey>[A-Za-z0-9_.:/-]+)['\"]","\\bFEATURE_FLAG_([A-Za-z0-9_]+)\\s*="],"fix_subject_pattern":"^(?:revert\\b|(?:bug\\s*fix|fix|hotfix|regression)(?:[!:( ]|$))","ci_cost_per_minute":0.1,"failure_demand_cost_per_commit":100},"team_summary":{"features_live":9,"clocks_running":1,"adopted_before_deadline":2,"expired_unadopted":3,"extended":1,"adoption_throughput_per_quarter":[{"quarter":"2026-Q3","shipped":8,"adopted_before_deadline":1},{"quarter":"2026-Q4","shipped":1,"adopted_before_deadline":1}],"carrying_cost_total":1979.52,"arr_touched":216100},"features":[{"key":"guided-tour","launch_commit":"70b792f2df97686333d08992f242c6c94d7802ce","launch_date":"2026-07-13","deadline":"2026-10-05","deadline_source":"pr","hypothesis":"Trial accounts will complete the guided tour.","metric":"Accounts completing the first guided tour","exposed_accounts":100,"adopted_accounts":3,"adoption_rate":0.03,"adopted_on":null,"adopted_before_deadline":false,"arr_touched":6000,"requesting_accounts":4,"requesters_who_used":2,"failure_demand_commits":5,"failure_demand_lines":5,"spend_share":199.39,"ci_minutes_share":579.5,"ci_cost_share":57.95,"ai_review_cost_share":141.44,"carrying_cost":699.39,"days_overdue":78,"verdict":"sunset-candidate","reasons":["The deadline passed with enough exposure and adoption below the target."],"adoption_history":[{"date":"2026-07-13","exposed_accounts":5,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-14","exposed_accounts":10,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-15","exposed_accounts":15,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-16","exposed_accounts":20,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-17","exposed_accounts":25,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-18","exposed_accounts":30,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-19","exposed_accounts":35,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-20","exposed_accounts":40,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-21","exposed_accounts":45,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-22","exposed_accounts":50,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-23","exposed_accounts":55,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-24","exposed_accounts":60,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-25","exposed_accounts":65,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-26","exposed_accounts":70,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-27","exposed_accounts":75,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-28","exposed_accounts":80,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-29","exposed_accounts":85,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-30","exposed_accounts":90,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-31","exposed_accounts":95,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-01","exposed_accounts":100,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-25","exposed_accounts":100,"adopted_accounts":1,"adoption_rate":0.01},{"date":"2026-09-26","exposed_accounts":100,"adopted_accounts":2,"adoption_rate":0.02},{"date":"2026-09-27","exposed_accounts":100,"adopted_accounts":3,"adoption_rate":0.03}]},{"key":"legacy-export","launch_commit":"b6fef756d970fa17105a66983ff309732b2e9458","launch_date":"2026-07-24","deadline":"2026-10-22","deadline_source":"policy","hypothesis":null,"metric":"Distinct adopted accounts / distinct exposed accounts","exposed_accounts":60,"adopted_accounts":4,"adoption_rate":0.06666666666666667,"adopted_on":null,"adopted_before_deadline":false,"arr_touched":4700,"requesting_accounts":4,"requesters_who_used":2,"failure_demand_commits":3,"failure_demand_lines":3,"spend_share":173.3,"ci_minutes_share":414,"ci_cost_share":41.4,"ai_review_cost_share":131.9,"carrying_cost":473.3,"days_overdue":61,"verdict":"sunset-candidate","reasons":["The deadline passed with enough exposure and adoption below the target."],"adoption_history":[{"date":"2026-07-24","exposed_accounts":3,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-25","exposed_accounts":6,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-26","exposed_accounts":9,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-27","exposed_accounts":12,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-28","exposed_accounts":15,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-29","exposed_accounts":18,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-30","exposed_accounts":21,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-31","exposed_accounts":24,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-01","exposed_accounts":27,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-02","exposed_accounts":30,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-03","exposed_accounts":33,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-04","exposed_accounts":36,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-05","exposed_accounts":39,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-06","exposed_accounts":42,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-07","exposed_accounts":45,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-08","exposed_accounts":48,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-09","exposed_accounts":51,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-10","exposed_accounts":54,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-11","exposed_accounts":57,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-12","exposed_accounts":60,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-29","exposed_accounts":60,"adopted_accounts":2,"adoption_rate":0.03333333333333333},{"date":"2026-09-30","exposed_accounts":60,"adopted_accounts":3,"adoption_rate":0.05},{"date":"2026-10-01","exposed_accounts":60,"adopted_accounts":4,"adoption_rate":0.06666666666666667}]},{"key":"partner-inbox","launch_commit":"975ab8c2ff9236e01d360fd151669bda4de376f8","launch_date":"2026-09-11","deadline":"2026-11-30","deadline_source":"pr","hypothesis":"Partner accounts will reply from the shared inbox.","metric":"Accounts sending a reply from the inbox","exposed_accounts":70,"adopted_accounts":2,"adoption_rate":0.02857142857142857,"adopted_on":null,"adopted_before_deadline":false,"arr_touched":8950,"requesting_accounts":2,"requesters_who_used":1,"failure_demand_commits":3,"failure_demand_lines":3,"spend_share":109.53,"ci_minutes_share":223,"ci_cost_share":22.3,"ai_review_cost_share":87.23,"carrying_cost":409.53,"days_overdue":22,"verdict":"sunset-candidate","reasons":["The deadline passed with enough exposure and adoption below the target."],"adoption_history":[{"date":"2026-09-11","exposed_accounts":4,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-12","exposed_accounts":8,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-13","exposed_accounts":12,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-14","exposed_accounts":16,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-15","exposed_accounts":20,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-16","exposed_accounts":24,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-17","exposed_accounts":28,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-18","exposed_accounts":32,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-19","exposed_accounts":36,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-20","exposed_accounts":40,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-21","exposed_accounts":43,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-22","exposed_accounts":46,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-23","exposed_accounts":49,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-24","exposed_accounts":52,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-25","exposed_accounts":55,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-26","exposed_accounts":58,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-27","exposed_accounts":61,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-28","exposed_accounts":64,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-29","exposed_accounts":67,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-30","exposed_accounts":70,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-23","exposed_accounts":70,"adopted_accounts":1,"adoption_rate":0.014285714285714285},{"date":"2026-11-24","exposed_accounts":70,"adopted_accounts":2,"adoption_rate":0.02857142857142857}]},{"key":"onboarding-templates","launch_commit":"dc21e8a7bf9ac1fcb2a8832aa410f5f050560dfa","launch_date":"2026-09-05","deadline":"2026-12-04","deadline_source":"policy","hypothesis":null,"metric":"Distinct adopted accounts / distinct exposed accounts","exposed_accounts":100,"adopted_accounts":19,"adoption_rate":0.19,"adopted_on":"2026-12-09","adopted_before_deadline":false,"arr_touched":47150,"requesting_accounts":2,"requesters_who_used":1,"failure_demand_commits":1,"failure_demand_lines":1,"spend_share":59.76,"ci_minutes_share":172,"ci_cost_share":17.2,"ai_review_cost_share":42.56,"carrying_cost":159.76,"days_overdue":18,"verdict":"keep","reasons":["Adoption met the target after the deadline."],"adoption_history":[{"date":"2026-09-05","exposed_accounts":5,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-06","exposed_accounts":10,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-07","exposed_accounts":15,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-08","exposed_accounts":20,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-09","exposed_accounts":25,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-10","exposed_accounts":30,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-11","exposed_accounts":35,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-12","exposed_accounts":40,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-13","exposed_accounts":45,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-14","exposed_accounts":50,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-15","exposed_accounts":55,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-16","exposed_accounts":60,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-17","exposed_accounts":65,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-18","exposed_accounts":70,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-19","exposed_accounts":75,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-20","exposed_accounts":80,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-21","exposed_accounts":85,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-22","exposed_accounts":90,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-23","exposed_accounts":95,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-24","exposed_accounts":100,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-12-08","exposed_accounts":100,"adopted_accounts":7,"adoption_rate":0.07},{"date":"2026-12-09","exposed_accounts":100,"adopted_accounts":13,"adoption_rate":0.13},{"date":"2026-12-10","exposed_accounts":100,"adopted_accounts":19,"adoption_rate":0.19}]},{"key":"saved-views","launch_commit":"1d5de2d5e4232b94555341f7ff36a38595aa08a2","launch_date":"2026-07-03","deadline":"2026-09-20","deadline_source":"pr","hypothesis":"Repeat visitors will save views they use weekly.","metric":"Weekly account adoption of saved views","exposed_accounts":85,"adopted_accounts":26,"adoption_rate":0.3058823529411765,"adopted_on":"2026-08-03","adopted_before_deadline":true,"arr_touched":65650,"requesting_accounts":4,"requesters_who_used":2,"failure_demand_commits":1,"failure_demand_lines":1,"spend_share":20.6,"ci_minutes_share":36,"ci_cost_share":3.6,"ai_review_cost_share":17,"carrying_cost":120.6,"days_overdue":93,"verdict":"keep","reasons":["Adoption met the exposure floor and threshold by the deadline."],"adoption_history":[{"date":"2026-07-03","exposed_accounts":5,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-04","exposed_accounts":10,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-05","exposed_accounts":15,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-06","exposed_accounts":20,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-07","exposed_accounts":25,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-08","exposed_accounts":29,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-09","exposed_accounts":33,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-10","exposed_accounts":37,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-11","exposed_accounts":41,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-12","exposed_accounts":45,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-13","exposed_accounts":49,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-14","exposed_accounts":53,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-15","exposed_accounts":57,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-16","exposed_accounts":61,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-17","exposed_accounts":65,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-18","exposed_accounts":69,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-19","exposed_accounts":73,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-20","exposed_accounts":77,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-21","exposed_accounts":81,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-07-22","exposed_accounts":85,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-03","exposed_accounts":85,"adopted_accounts":9,"adoption_rate":0.10588235294117647},{"date":"2026-08-04","exposed_accounts":85,"adopted_accounts":18,"adoption_rate":0.21176470588235294},{"date":"2026-08-05","exposed_accounts":85,"adopted_accounts":26,"adoption_rate":0.3058823529411765}]},{"key":"fast-reorder","launch_commit":"8433d49d802755b259791364a51b37c32b1398e6","launch_date":"2026-08-10","deadline":"2026-11-08","deadline_source":"policy","hypothesis":null,"metric":"Distinct adopted accounts / distinct exposed accounts","exposed_accounts":100,"adopted_accounts":22,"adoption_rate":0.22,"adopted_on":"2026-10-15","adopted_before_deadline":true,"arr_touched":68750,"requesting_accounts":2,"requesters_who_used":1,"failure_demand_commits":1,"failure_demand_lines":1,"spend_share":16.95,"ci_minutes_share":52.5,"ci_cost_share":5.25,"ai_review_cost_share":11.7,"carrying_cost":116.94,"days_overdue":44,"verdict":"keep","reasons":["Adoption met the exposure floor and threshold by the deadline."],"adoption_history":[{"date":"2026-08-10","exposed_accounts":5,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-11","exposed_accounts":10,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-12","exposed_accounts":15,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-13","exposed_accounts":20,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-14","exposed_accounts":25,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-15","exposed_accounts":30,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-16","exposed_accounts":35,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-17","exposed_accounts":40,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-18","exposed_accounts":45,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-19","exposed_accounts":50,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-20","exposed_accounts":55,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-21","exposed_accounts":60,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-22","exposed_accounts":65,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-23","exposed_accounts":70,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-24","exposed_accounts":75,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-25","exposed_accounts":80,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-26","exposed_accounts":85,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-27","exposed_accounts":90,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-28","exposed_accounts":95,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-29","exposed_accounts":100,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-10-14","exposed_accounts":100,"adopted_accounts":8,"adoption_rate":0.08},{"date":"2026-10-15","exposed_accounts":100,"adopted_accounts":15,"adoption_rate":0.15},{"date":"2026-10-16","exposed_accounts":100,"adopted_accounts":22,"adoption_rate":0.22}]},{"key":"audit-digest","launch_commit":"2213847589011c8b704c28a4981c77d66a5bb8d0","launch_date":"2026-08-22","deadline":"2026-11-20","deadline_source":"policy","hypothesis":null,"metric":"Distinct adopted accounts / distinct exposed accounts","exposed_accounts":12,"adopted_accounts":2,"adoption_rate":0.16666666666666666,"adopted_on":null,"adopted_before_deadline":false,"arr_touched":3850,"requesting_accounts":2,"requesters_who_used":1,"failure_demand_commits":0,"failure_demand_lines":0,"spend_share":0,"ci_minutes_share":0,"ci_cost_share":0,"ai_review_cost_share":0,"carrying_cost":0,"days_overdue":32,"verdict":"insufficient-exposure","reasons":["Only 12 distinct accounts were exposed. The minimum is 20."],"adoption_history":[{"date":"2026-08-22","exposed_accounts":1,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-23","exposed_accounts":2,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-24","exposed_accounts":3,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-25","exposed_accounts":4,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-26","exposed_accounts":5,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-27","exposed_accounts":6,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-28","exposed_accounts":7,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-29","exposed_accounts":8,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-30","exposed_accounts":9,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-08-31","exposed_accounts":10,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-01","exposed_accounts":11,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-02","exposed_accounts":12,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-10-08","exposed_accounts":12,"adopted_accounts":1,"adoption_rate":0.08333333333333333},{"date":"2026-10-09","exposed_accounts":12,"adopted_accounts":2,"adoption_rate":0.16666666666666666}]},{"key":"team-presets","launch_commit":"1763147ff49d325e931eeb9600b3175a3087da1f","launch_date":"2026-11-12","deadline":"2027-02-10","deadline_source":"policy","hypothesis":null,"metric":"Distinct adopted accounts / distinct exposed accounts","exposed_accounts":30,"adopted_accounts":1,"adoption_rate":0.03333333333333333,"adopted_on":null,"adopted_before_deadline":false,"arr_touched":3950,"requesting_accounts":2,"requesters_who_used":1,"failure_demand_commits":0,"failure_demand_lines":0,"spend_share":0,"ci_minutes_share":0,"ci_cost_share":0,"ai_review_cost_share":0,"carrying_cost":0,"days_overdue":0,"verdict":"clock-running","reasons":["The observation window is open."],"adoption_history":[{"date":"2026-11-12","exposed_accounts":1,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-13","exposed_accounts":2,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-14","exposed_accounts":3,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-15","exposed_accounts":4,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-16","exposed_accounts":5,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-17","exposed_accounts":6,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-18","exposed_accounts":7,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-19","exposed_accounts":8,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-20","exposed_accounts":9,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-21","exposed_accounts":10,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-22","exposed_accounts":11,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-23","exposed_accounts":12,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-24","exposed_accounts":13,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-25","exposed_accounts":14,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-26","exposed_accounts":15,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-27","exposed_accounts":16,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-28","exposed_accounts":17,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-29","exposed_accounts":18,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-11-30","exposed_accounts":19,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-12-01","exposed_accounts":20,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-12-02","exposed_accounts":21,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-12-03","exposed_accounts":22,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-12-04","exposed_accounts":23,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-12-05","exposed_accounts":24,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-12-06","exposed_accounts":25,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-12-07","exposed_accounts":26,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-12-08","exposed_accounts":27,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-12-09","exposed_accounts":28,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-12-10","exposed_accounts":29,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-12-11","exposed_accounts":30,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-12-18","exposed_accounts":30,"adopted_accounts":1,"adoption_rate":0.03333333333333333},{"date":"2026-12-22","exposed_accounts":30,"adopted_accounts":1,"adoption_rate":0.03333333333333333}]},{"key":"bulk-actions","launch_commit":"d2480211788e90cc611faa6564eeb04aab5079f1","launch_date":"2026-09-22","deadline":"2026-12-21","deadline_source":"policy","hypothesis":null,"metric":"Distinct adopted accounts / distinct exposed accounts","exposed_accounts":70,"adopted_accounts":4,"adoption_rate":0.05714285714285714,"adopted_on":null,"adopted_before_deadline":false,"arr_touched":7100,"requesting_accounts":2,"requesters_who_used":1,"failure_demand_commits":0,"failure_demand_lines":0,"spend_share":0,"ci_minutes_share":0,"ci_cost_share":0,"ai_review_cost_share":0,"carrying_cost":0,"days_overdue":1,"verdict":"extend","reasons":["The policy grace period is open."],"adoption_history":[{"date":"2026-09-22","exposed_accounts":4,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-23","exposed_accounts":8,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-24","exposed_accounts":12,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-25","exposed_accounts":16,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-26","exposed_accounts":20,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-27","exposed_accounts":24,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-28","exposed_accounts":28,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-29","exposed_accounts":32,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-09-30","exposed_accounts":36,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-10-01","exposed_accounts":40,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-10-02","exposed_accounts":43,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-10-03","exposed_accounts":46,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-10-04","exposed_accounts":49,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-10-05","exposed_accounts":52,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-10-06","exposed_accounts":55,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-10-07","exposed_accounts":58,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-10-08","exposed_accounts":61,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-10-09","exposed_accounts":64,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-10-10","exposed_accounts":67,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-10-11","exposed_accounts":70,"adopted_accounts":0,"adoption_rate":0},{"date":"2026-12-09","exposed_accounts":70,"adopted_accounts":2,"adoption_rate":0.02857142857142857},{"date":"2026-12-10","exposed_accounts":70,"adopted_accounts":3,"adoption_rate":0.04285714285714286},{"date":"2026-12-11","exposed_accounts":70,"adopted_accounts":4,"adoption_rate":0.05714285714285714}]}]}</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const labels = {
+  'keep': 'Keep', 'clock-running': 'Clock running', 'extend': 'Extended',
+  'sunset-candidate': 'Sunset candidate', 'insufficient-exposure': 'Insufficient exposure'
+};
+const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const cost = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 });
+const count = new Intl.NumberFormat('en-US');
+const percent = value => new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 }).format(value);
+const formatMoney = value => value == null ? '—' : money.format(value);
+const formatDate = value => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(value));
+const shortDate = value => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(value));
+const prefersDark = matchMedia('(prefers-color-scheme: dark)');
+let report;
+let candidates = [];
+let visible = [];
+let cursor = null;
+let selected = null;
+let previousFocus = null;
+let timeStart = 0;
+let timeEnd = 1;
+let rateMax = 1;
+let drawing = 0;
+let dragDepth = 0;
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function message(text, error = false) {
+  $('status').textContent = text;
+  $('status').dataset.error = error;
+}
+
+function storedTheme() {
+  try { return localStorage.getItem('feature-sunset-clock-theme'); }
+  catch { return null; }
+}
+
+function theme(mode) {
+  document.documentElement.dataset.theme = mode;
+  const next = mode === 'dark' ? 'Light mode' : 'Dark mode';
+  $('theme').textContent = next;
+  $('theme').setAttribute('aria-label', 'Switch to ' + next.toLowerCase());
+  scheduleDrawing();
+}
+
+function verdict(value) {
+  const tag = el('span', labels[value], 'tag');
+  tag.dataset.verdict = value;
+  return tag;
+}
+
+function xDate(date) {
+  return Math.max(0, Math.min(100, (Date.parse(date) - timeStart) * 100 / (timeEnd - timeStart)));
+}
+
+function currentQuarter(date) {
+  return date.slice(0, 4) + '-Q' + Math.ceil(Number(date.slice(5, 7)) / 3);
+}
+
+function checkedReport(value) {
+  const date = input => typeof input === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input) &&
+    Number.isFinite(Date.parse(input)) && new Date(input).toISOString().slice(0, 10) === input;
+  const validRate = input => typeof input === 'number' && input >= 0 && input <= 1;
+  const amount = input => Number.isFinite(input) && input >= 0;
+  const optionalAmount = input => input == null || amount(input);
+  const total = input => Number.isSafeInteger(input) && input >= 0;
+  const summary = value?.team_summary;
+  if (!date(value?.as_of) || !validRate(value.policy?.adoption_threshold) || value.policy.adoption_threshold === 0 ||
+      !total(value.policy.min_exposed_accounts) || !total(summary?.expired_unadopted) ||
+      !amount(summary.carrying_cost_total) || !optionalAmount(summary.arr_touched) ||
+      !Array.isArray(summary.adoption_throughput_per_quarter) || !Array.isArray(value.features)) {
+    throw new Error('Choose a report.json generated by Feature Sunset Clock.');
+  }
+  const keys = new Set();
+  for (const feature of value.features) {
+    if (typeof feature?.key !== 'string' || !feature.key || keys.has(feature.key) ||
+        !Object.hasOwn(labels, feature.verdict) || !date(feature.launch_date) ||
+        !date(feature.deadline) || feature.deadline < feature.launch_date ||
+        !validRate(feature.adoption_rate) || !amount(feature.carrying_cost) || !optionalAmount(feature.arr_touched) ||
+        !total(feature.adopted_accounts) || !total(feature.exposed_accounts) ||
+        !total(feature.requesting_accounts) || !total(feature.requesters_who_used) ||
+        !total(feature.failure_demand_commits) || !total(feature.failure_demand_lines) ||
+        !amount(feature.spend_share) || !Array.isArray(feature.reasons) || feature.reasons.some(reason => typeof reason !== 'string') ||
+        (feature.adoption_history !== undefined && (!Array.isArray(feature.adoption_history) ||
+          feature.adoption_history.some(point => !date(point?.date) || !validRate(point.adoption_rate))))) {
+      throw new Error('This report contains an invalid feature record.');
+    }
+    keys.add(feature.key);
+  }
+  for (const period of summary.adoption_throughput_per_quarter) {
+    if (!/^\d{4}-Q[1-4]$/.test(period?.quarter) || !total(period.shipped) || !total(period.adopted_before_deadline)) {
+      throw new Error('This report contains an invalid quarter.');
+    }
+  }
+  return value;
+}
+
+function showReport(data, source) {
+  report = checkedReport(data);
+  cursor = null;
+  selected = null;
+  previousFocus = null;
+  $('source').textContent = source;
+  $('source').title = source;
+  $('search').value = '';
+  $('filter').value = '';
+  $('policy').textContent = 'As of ' + formatDate(report.as_of) + ' · ' + percent(report.policy.adoption_threshold) +
+    ' target · ' + report.policy.min_exposed_accounts + ' exposed minimum';
+  const dates = report.features.flatMap(feature => [Date.parse(feature.launch_date), Date.parse(feature.deadline)]);
+  const today = Date.parse(report.as_of);
+  timeStart = dates.reduce((first, date) => Math.min(first, date), today);
+  timeEnd = dates.reduce((last, date) => Math.max(last, date), today);
+  if (timeStart === timeEnd) timeEnd += 86400000;
+  rateMax = report.features.reduce((max, feature) => Math.max(max, feature.adoption_rate), report.policy.adoption_threshold);
+  rateMax = Math.min(1, Math.max(.25, Math.ceil(rateMax * 5) / 5));
+  const summary = report.team_summary;
+  const quarter = currentQuarter(report.as_of);
+  const period = summary.adoption_throughput_per_quarter.find(item => item.quarter === quarter);
+  $('quarter').textContent = quarter + ' · Quarterly adoption';
+  $('volume').textContent = count.format(period?.shipped ?? 0) + ' / ' + count.format(period?.adopted_before_deadline ?? 0);
+  $('expired').textContent = count.format(summary.expired_unadopted);
+  $('cost-total').textContent = formatMoney(summary.carrying_cost_total) + ' total estimated carrying cost';
+  $('arr').textContent = formatMoney(summary.arr_touched);
+  candidates = report.features.filter(feature => feature.verdict === 'sunset-candidate').sort((a, b) =>
+    b.carrying_cost - a.carrying_cost || (a.arr_touched ?? 0) - (b.arr_touched ?? 0) || a.key.localeCompare(b.key));
+  drawRanking();
+  drawScatter();
+  filterRows();
+  drawDetail();
+}
+
+function drawRanking() {
+  $('copy').disabled = candidates.length === 0;
+  $('rank-empty').hidden = candidates.length > 0;
+  $('rank').replaceChildren(...candidates.map((feature, index) => {
+    const item = el('li');
+    const button = el('button');
+    button.type = 'button';
+    const caption = el('span');
+    caption.append(el('strong', feature.key), el('small', feature.reasons[0] || labels[feature.verdict]));
+    button.append(el('span', String(index + 1).padStart(2, '0'), 'ordinal'), caption,
+      el('span', cost.format(feature.carrying_cost), 'cost'));
+    button.addEventListener('click', () => openDetail(feature.key, button));
+    item.append(button);
+    return item;
+  }));
+}
+
+function drawScatter() {
+  const plot = $('plot');
+  const maxCost = report.features.reduce((max, feature) => Math.max(max, feature.carrying_cost), 0);
+  const power = 10 ** Math.floor(Math.log10(Math.max(1, maxCost)));
+  const costMax = Math.ceil(Math.max(1, maxCost * 1.04) / (power / 2)) * (power / 2);
+  const limit = report.policy.adoption_threshold * 100 / rateMax;
+  const quadrant = el('div', undefined, 'quadrant');
+  quadrant.style.width = Math.min(100, limit) + '%';
+  plot.replaceChildren(quadrant);
+  $('axis-y').replaceChildren(...[1, .5, 0].map(part => {
+    const tick = el('span', formatMoney(costMax * part));
+    tick.style.top = (1 - part) * 100 + '%';
+    return tick;
+  }));
+  const ticks = [0, rateMax];
+  if (limit > 12 && limit < 88) ticks.splice(1, 0, report.policy.adoption_threshold);
+  $('axis-x').replaceChildren(...ticks.map(value => {
+    const tick = el('span', percent(value));
+    tick.style.left = value * 100 / rateMax + '%';
+    return tick;
+  }));
+  for (const feature of report.features) {
+    const point = el('button', undefined, 'dot');
+    point.type = 'button';
+    point.dataset.key = feature.key;
+    point.dataset.candidate = feature.verdict === 'sunset-candidate';
+    point.setAttribute('aria-pressed', feature.key === selected);
+    point.style.left = Math.max(1, Math.min(99, feature.adoption_rate * 100 / rateMax)) + '%';
+    point.style.bottom = Math.max(2, Math.min(98, feature.carrying_cost * 100 / costMax)) + '%';
+    const caption = feature.key + ' · ' + percent(feature.adoption_rate) + ' · ' + cost.format(feature.carrying_cost) +
+      ' · ' + labels[feature.verdict];
+    point.title = caption;
+    point.setAttribute('aria-label', caption);
+    point.addEventListener('click', () => openDetail(feature.key, point));
+    plot.append(point);
+  }
+}
+
+function timeline(feature) {
+  const content = el('div');
+  const track = el('div', undefined, 'timeline');
+  track.title = 'Launched ' + formatDate(feature.launch_date) + ' · Deadline ' + formatDate(feature.deadline) +
+    ' · Today ' + formatDate(report.as_of);
+  const start = xDate(feature.launch_date);
+  const end = xDate(feature.deadline);
+  const band = el('span', undefined, 'interval');
+  band.style.left = start + '%';
+  band.style.width = (end - start) + '%';
+  const deadline = el('span', undefined, 'deadline');
+  deadline.style.left = end + '%';
+  const today = el('span', undefined, 'today');
+  today.style.left = xDate(report.as_of) + '%';
+  const spark = el('canvas');
+  spark.setAttribute('aria-hidden', 'true');
+  track.append(band, deadline, today, spark);
+  const dates = el('div', shortDate(feature.launch_date) + ' → ' + shortDate(feature.deadline), 'dates');
+  content.append(track, dates);
+  return content;
+}
+
+function filterRows() {
+  const query = $('search').value.trim().toLowerCase();
+  const filter = $('filter').value;
+  visible = report.features.filter(feature => feature.key.toLowerCase().includes(query) && (!filter || filter === feature.verdict));
+  if (!visible.some(feature => feature.key === cursor)) cursor = null;
+  $('empty').hidden = visible.length > 0;
+  $('rows').replaceChildren(...visible.map(feature => {
+    const row = el('tr');
+    row.dataset.key = feature.key;
+    row.dataset.selected = feature.key === cursor;
+    const name = el('button', feature.key, 'name');
+    name.type = 'button';
+    name.setAttribute('aria-expanded', feature.key === selected);
+    name.setAttribute('aria-controls', 'detail');
+    name.addEventListener('click', () => openDetail(feature.key, name));
+    const title = el('td');
+    title.append(name);
+    const clock = el('td');
+    clock.append(timeline(feature));
+    const adoption = el('td', percent(feature.adoption_rate), 'numbers');
+    adoption.append(el('div', feature.adopted_accounts + ' / ' + feature.exposed_accounts, 'quiet'));
+    const outcome = el('td');
+    outcome.append(verdict(feature.verdict));
+    row.append(title, clock, adoption, outcome, el('td', cost.format(feature.carrying_cost), 'numbers'));
+    return row;
+  }));
+  scheduleDrawing();
+}
+
+function highlight() {
+  for (const row of $('rows').rows) {
+    row.dataset.selected = row.dataset.key === cursor;
+    row.querySelector('button').setAttribute('aria-expanded', row.dataset.key === selected);
+  }
+  for (const dot of $('plot').querySelectorAll('.dot')) dot.setAttribute('aria-pressed', dot.dataset.key === selected);
+}
+
+function scheduleDrawing() {
+  cancelAnimationFrame(drawing);
+  drawing = requestAnimationFrame(() => {
+    const styles = getComputedStyle(document.documentElement);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    const allRows = [...$('rows').rows];
+    for (const [index, feature] of visible.entries()) {
+      const spark = allRows[index].querySelector('canvas');
+      const { width, height } = spark.getBoundingClientRect();
+      if (!width || !height) continue;
+      spark.width = Math.ceil(width * pixelRatio);
+      spark.height = Math.ceil(height * pixelRatio);
+      const context = spark.getContext('2d');
+      const history = feature.adoption_history ?? [];
+      if (!context || !history.length) continue;
+      context.scale(pixelRatio, pixelRatio);
+      context.strokeStyle = styles.getPropertyValue(feature.verdict === 'sunset-candidate' ? '--hot' : '--accent').trim();
+      context.lineWidth = 1.5;
+      const x = date => 1 + (width - 2) * xDate(date) / 100;
+      const y = rate => height - 5 - Math.min(1, rate / rateMax) * (height - 9);
+      context.beginPath();
+      context.moveTo(x(feature.launch_date), y(0));
+      let last = 0;
+      for (const point of history) {
+        context.lineTo(x(point.date), y(last));
+        context.lineTo(x(point.date), y(point.adoption_rate));
+        last = point.adoption_rate;
+      }
+      context.lineTo(x(report.as_of), y(last));
+      context.stroke();
+    }
+  });
+}
+
+function drawDetail() {
+  const feature = report.features.find(item => item.key === selected);
+  $('detail').hidden = !feature;
+  if (!feature) return;
+  $('detail-title').textContent = feature.key;
+  $('detail-reason').textContent = feature.reasons.join(' ');
+  $('hypothesis').hidden = !feature.hypothesis;
+  $('hypothesis').textContent = feature.hypothesis || '';
+  const facts = [
+    ['Metric', feature.metric || 'Account adoption rate'],
+    ['Launch', formatDate(feature.launch_date)],
+    ['Deadline', formatDate(feature.deadline) + (feature.deadline_source === 'pr' ? ' · PR override' : '')],
+    ['Target reached', feature.adopted_on ? formatDate(feature.adopted_on) : '—'],
+    ['Requesters who used', feature.requesters_who_used + ' / ' + feature.requesting_accounts],
+    ['ARR touched', formatMoney(feature.arr_touched)],
+    ['Failure demand', feature.failure_demand_commits + ' commits · ' + feature.failure_demand_lines + ' changed lines'],
+    ['Allocated CI / AI spend', cost.format(feature.spend_share)]
+  ];
+  $('facts').replaceChildren(...facts.map(([label, value]) => {
+    const fact = el('div');
+    fact.append(el('dt', label), el('dd', value));
+    return fact;
+  }));
+}
+
+function openDetail(key, trigger) {
+  cursor = selected = key;
+  previousFocus = trigger;
+  drawDetail();
+  highlight();
+  $('detail-title').focus({ preventScroll: true });
+  $('detail').scrollIntoView({ block: 'nearest' });
+}
+
+function closeDetail() {
+  selected = null;
+  drawDetail();
+  highlight();
+  if (previousFocus?.isConnected) previousFocus.focus();
+  else $('search').focus();
+}
+
+function demo() {
+  showReport(JSON.parse($('demo-report').textContent), 'Demo report');
+  message('');
+}
+
+async function openFile(file) {
+  if (!file) return;
+  try {
+    showReport(JSON.parse(await file.text()), file.name);
+    message('Report opened.');
+  } catch (error) {
+    message('Could not open report. ' + error.message, true);
+  }
+}
+
+async function copyRanking() {
+  const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replace(/[\\|`*_\[\]]/g, '\\$&').replace(/[\r\n]+/g, ' ');
+  const text = [
+    '# Sunset candidates · ' + report.as_of, '',
+    ...candidates.map(feature => '- **' + escape(feature.key) + '** · ' + cost.format(feature.carrying_cost) +
+      ' estimated carrying cost · ' + percent(feature.adoption_rate) + ' adoption. ' + escape(feature.reasons.join(' ')))
+  ].join('\n');
+  try {
+    await navigator.clipboard.writeText(text);
+    message('Sunset candidates copied.');
+  } catch {
+    $('markdown').value = text;
+    $('clipboard').showModal();
+    $('markdown').select();
+  }
+}
+
+$('load-demo').addEventListener('click', demo);
+$('open').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', () => {
+  openFile($('file').files[0]);
+  $('file').value = '';
+});
+$('theme').addEventListener('click', () => {
+  const mode = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('feature-sunset-clock-theme', mode); } catch {}
+  theme(mode);
+});
+prefersDark.addEventListener('change', () => { if (!storedTheme()) theme(prefersDark.matches ? 'dark' : 'light'); });
+$('search').addEventListener('input', filterRows);
+$('filter').addEventListener('change', filterRows);
+$('copy').addEventListener('click', copyRanking);
+$('close-detail').addEventListener('click', closeDetail);
+new ResizeObserver(scheduleDrawing).observe($('rows'));
+
+window.addEventListener('dragenter', event => {
+  if (!event.dataTransfer.types.includes('Files')) return;
+  event.preventDefault();
+  dragDepth += 1;
+  document.body.dataset.drop = true;
+});
+window.addEventListener('dragover', event => {
+  if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+});
+window.addEventListener('dragleave', () => {
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (dragDepth === 0) delete document.body.dataset.drop;
+});
+window.addEventListener('drop', event => {
+  if (!event.dataTransfer.types.includes('Files')) return;
+  event.preventDefault();
+  dragDepth = 0;
+  delete document.body.dataset.drop;
+  openFile(event.dataTransfer.files[0]);
+});
+window.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+      $('clipboard').open || event.target.matches('input, select, textarea, [contenteditable]')) return;
+  if (event.key === '/') {
+    event.preventDefault();
+    $('search').focus();
+  } else if (event.key === 's') {
+    $('filter').value = $('filter').value === 'sunset-candidate' ? '' : 'sunset-candidate';
+    filterRows();
+  } else if ((event.key === 'j' || event.key === 'k') && visible.length) {
+    event.preventDefault();
+    const index = visible.findIndex(feature => feature.key === cursor);
+    const next = index < 0 ? (event.key === 'j' ? 0 : visible.length - 1) :
+      Math.max(0, Math.min(visible.length - 1, index + (event.key === 'j' ? 1 : -1)));
+    cursor = visible[next].key;
+    highlight();
+    $('rows').rows[next].querySelector('button').focus();
+  } else if (event.key === 'Enter' && cursor && !event.target.closest('button')) {
+    event.preventDefault();
+    openDetail(cursor, $('rows').querySelector('[data-selected="true"] button'));
+  } else if (event.key === 'Escape' && selected) {
+    closeDetail();
+  }
+});
+
+theme(storedTheme() || (prefersDark.matches ? 'dark' : 'light'));
+demo();
+</script>
+</body>
+</html>
