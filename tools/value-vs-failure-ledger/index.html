@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customer Value &amp; Failure Demand Ledger</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Instrument Sans", system-ui, sans-serif;
+      color: #182b29;
+      background: #eef1ec;
+      --ink: #182b29;
+      --muted: #506360;
+      --line: #d9e2da;
+      --green: #13725d;
+      --orange: #a4492d;
+      --gray: #6a7976;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, select, input { font: inherit; }
+    button, select, .file-label { cursor: pointer; }
+    button:focus-visible, select:focus-visible, input:focus-visible + .file-label, [tabindex]:focus-visible {
+      outline: 3px solid #9d5d1d;
+      outline-offset: 3px;
+    }
+    [hidden] { display: none !important; }
+    .wrap { width: min(100% - 3rem, 76rem); margin-inline: auto; }
+    header { background: #123731; padding: 2.2rem 0; color: #fff; }
+    .header-inner { display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.85rem, 4.2vw, 3rem); letter-spacing: -.045em; line-height: 1.04; }
+    header p { color: #c4ddd3; margin-top: .65rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+    .file-input { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    .file-label, .reset {
+      color: #fff;
+      border: 1px solid #81a399;
+      border-radius: .5rem;
+      background: transparent;
+      padding: .55rem .8rem;
+      font-weight: 650;
+    }
+    .file-label:hover, .reset:hover { background: #235247; }
+    main { padding-block: 1.5rem 3rem; }
+    main > section { margin-top: 1.65rem; }
+    .section-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .75rem; }
+    h2 { font-size: 1.35rem; letter-spacing: -.025em; }
+    h3 { font-size: 1rem; }
+    .muted, small { color: var(--muted); }
+    .notice {
+      background: #fff7e8;
+      color: #6d401a;
+      border: 1px solid #e8d7ac;
+      border-radius: .6rem;
+      padding: .8rem 1rem;
+      margin-bottom: .8rem;
+    }
+    .comparison, .metrics { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+    .comparison button, .metric, .panel { background: #fff; border: 1px solid var(--line); border-radius: .75rem; }
+    .comparison button {
+      color: var(--ink);
+      text-align: left;
+      padding: 1rem;
+      display: grid;
+      gap: .75rem;
+      width: 100%;
+    }
+    .comparison button:hover { border-color: var(--green); }
+    .comparison button[aria-pressed="true"] { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+    .card-title, .card-numbers { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .3rem .7rem; }
+    .card-title { font-weight: 750; }
+    .card-title small { font-weight: 500; }
+    .card-numbers { font-size: .87rem; }
+    .card-numbers strong { font-variant-numeric: tabular-nums; }
+    .bar { display: flex; overflow: hidden; height: .62rem; border-radius: 1rem; background: #e7ede7; }
+    .value { background: var(--green); }
+    .failure { background: var(--orange); }
+    .inventory { background: var(--gray); }
+    .legend { display: flex; flex-wrap: wrap; gap: .45rem 1.1rem; color: var(--muted); font-size: .85rem; }
+    .legend i { display: inline-block; width: .65rem; height: .65rem; border-radius: .2rem; margin-right: .3rem; }
+    .metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+    .metric { padding: .9rem 1rem; }
+    .metric h3 { font-size: .88rem; color: var(--muted); font-weight: 600; }
+    .metric strong { display: block; font-size: clamp(1.28rem, 2.5vw, 1.85rem); line-height: 1.2; letter-spacing: -.04em; margin: .15rem 0; }
+    .metric small { font-size: .78rem; display: block; }
+    .panel { overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; text-align: left; font-size: .88rem; }
+    th, td { padding: .7rem .9rem; vertical-align: top; }
+    th { background: #f5f7f3; color: #425853; font-size: .78rem; white-space: nowrap; }
+    tbody tr + tr, tbody { border-top: 1px solid var(--line); }
+    td small { display: block; margin-top: .2rem; }
+    .amount { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .demand { font-weight: 700; white-space: nowrap; }
+    .demand-0 { color: var(--green); }
+    .demand-1 { color: var(--orange); }
+    .demand-2 { color: #4c605b; }
+    .filters { display: flex; flex-wrap: wrap; gap: .65rem; align-items: end; }
+    .filters label { font-size: .82rem; color: var(--muted); display: grid; gap: .2rem; }
+    select { color: var(--ink); background: #fff; border: 1px solid #9aaba4; border-radius: .4rem; padding: .4rem .55rem; max-width: min(15rem, 65vw); }
+    #expired h3 { margin-bottom: .25rem; }
+    #expired ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+    #partials { margin: .5rem 0 0; }
+    .notes { color: var(--muted); margin: .75rem 0 0; font-size: .82rem; line-height: 1.45; }
+    @media (max-width: 36rem) {
+      .wrap { width: calc(100% - 2rem); }
+      header { padding-block: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-inner">
+      <div>
+        <h1>Customer Value &amp; Failure Demand</h1>
+        <p>Release ledger for customer requests, outcomes, and cost</p>
+      </div>
+      <div class="actions">
+        <input id="files" class="file-input" type="file" accept=".json,application/json" multiple>
+        <label class="file-label" for="files">Open ledger JSON</label>
+        <button id="reset" class="reset" type="button" hidden>Restore demo</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="import-error" class="notice" role="alert" hidden></p>
+    <section aria-labelledby="compare-title">
+      <div class="section-heading">
+        <h2 id="compare-title">Scenario comparison</h2>
+        <div class="legend">
+          <span><i class="value"></i>Value Demand</span>
+          <span><i class="failure"></i>Failure Demand</span>
+          <span><i class="inventory"></i>Unlinked Inventory</span>
+        </div>
+      </div>
+      <div class="comparison" id="comparison"></div>
+    </section>
+    <section aria-labelledby="stream-title">
+      <div class="section-heading" aria-live="polite">
+        <h2 id="stream-title"></h2>
+        <small id="as-of"></small>
+      </div>
+      <div id="expired" class="notice" hidden>
+        <h3>Expired feature hypotheses</h3>
+        <ul id="expired-list"></ul>
+      </div>
+      <div class="metrics" id="metrics"></div>
+      <p class="notes">Monetary Throughput uses recorded sales minus truly variable costs on validated outcomes. Recorded CI, review, and AI costs are shown separately. Release tags serve as shipment evidence.</p>
+      <p class="notes" id="partials" hidden>This checkout has shallow history. Earlier landings and tags may be missing.</p>
+    </section>
+    <section aria-labelledby="release-title">
+      <div class="section-heading"><h2 id="release-title">Releases</h2></div>
+      <div class="panel table-scroll" tabindex="0" role="region" aria-labelledby="release-title">
+        <table>
+          <thead><tr>
+            <th scope="col">Release</th><th scope="col">Value</th><th scope="col">Failure</th><th scope="col">Unlinked</th>
+            <th scope="col">Requests</th><th scope="col">Validated</th>
+            <th scope="col" class="amount">Throughput</th><th scope="col" class="amount">Recorded cost</th>
+          </tr></thead>
+          <tbody id="release-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section aria-labelledby="landings-title">
+      <div class="section-heading">
+        <h2 id="landings-title">Landings <small id="landing-count" aria-live="polite"></small></h2>
+        <div class="filters">
+          <label>Release <select id="release-filter"></select></label>
+          <label>Demand <select id="demand-filter"></select></label>
+        </div>
+      </div>
+      <div class="panel table-scroll" tabindex="0" role="region" aria-labelledby="landings-title">
+        <table>
+          <thead><tr>
+            <th scope="col">Change</th><th scope="col">Release</th><th scope="col">Demand</th><th scope="col">Linked evidence</th>
+          </tr></thead>
+          <tbody id="landing-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="application/json" id="demo-report">{"schemaVersion":1,"streams":[{"id":"pr-inflation","name":"PR inflation","asOf":"2026-11-30","partialHistory":false,"changes":12,"counts":{"Value Demand":4,"Failure Demand":3,"Unlinked Inventory":5},"valueToFailureRatio":1.3333333333333333,"releasedRequests":1,"shippedHypotheses":1,"validatedOutcomes":1,"measuredOutcomes":1,"monetaryThroughputUsd":660,"costUsd":{"ci":56,"review":419,"ai":90,"total":565},"costCoverage":{"ci":12,"review":12,"ai":12,"complete":12},"hypotheses":[{"ref":"weekly-insights","deadline":"2026-11-21","status":"open","expired":true}],"expiredHypotheses":[{"ref":"weekly-insights","deadline":"2026-11-21","status":"open","expired":true}],"releases":[{"name":"v1.8","changes":5,"counts":{"Value Demand":1,"Failure Demand":2,"Unlinked Inventory":2},"valueToFailureRatio":0.5,"releasedRequests":1,"shippedHypotheses":0,"validatedOutcomes":1,"measuredOutcomes":1,"monetaryThroughputUsd":660,"costUsd":{"ci":26,"review":183,"ai":40,"total":249},"costCoverage":{"ci":5,"review":5,"ai":5,"complete":5}},{"name":"v1.9","changes":5,"counts":{"Value Demand":2,"Failure Demand":1,"Unlinked Inventory":2},"valueToFailureRatio":2,"releasedRequests":0,"shippedHypotheses":1,"validatedOutcomes":0,"measuredOutcomes":0,"monetaryThroughputUsd":null,"costUsd":{"ci":22,"review":176,"ai":38,"total":236},"costCoverage":{"ci":5,"review":5,"ai":5,"complete":5}},{"name":null,"changes":2,"counts":{"Value Demand":1,"Failure Demand":0,"Unlinked Inventory":1},"valueToFailureRatio":null,"releasedRequests":0,"shippedHypotheses":0,"validatedOutcomes":0,"measuredOutcomes":0,"monetaryThroughputUsd":null,"costUsd":{"ci":8,"review":60,"ai":12,"total":80},"costCoverage":{"ci":2,"review":2,"ai":2,"complete":2}}],"entries":[{"id":"demo-101","title":"Refresh internal build hooks (#101)","date":"2026-11-02","pr":"#101","commits":["demo-101"],"release":"v1.8","demand":"Unlinked Inventory","failureReasons":[],"issueRefs":[],"customerRefs":[],"hypotheses":[],"outcomes":[],"costs":{"ci":4,"review":30,"ai":6}},{"id":"demo-102","title":"Patch duplicated exports (#102)","date":"2026-11-03","pr":"#102","commits":["demo-102"],"release":"v1.8","demand":"Failure Demand","failureReasons":["#32 defect or incident label"],"issueRefs":["#32"],"customerRefs":[],"hypotheses":[],"outcomes":[],"costs":{"ci":6,"review":48,"ai":10}},{"id":"demo-103","title":"Refactor email templates (#103)","date":"2026-11-04","pr":"#103","commits":["demo-103"],"release":"v1.8","demand":"Unlinked Inventory","failureReasons":[],"issueRefs":[],"customerRefs":[],"hypotheses":[],"outcomes":[],"costs":{"ci":4,"review":30,"ai":6}},{"id":"demo-104","title":"Release a reconciliation export (#104)","date":"2026-11-05","pr":"#104","commits":["demo-104"],"release":"v1.8","demand":"Value Demand","failureReasons":[],"issueRefs":["#31"],"customerRefs":["CRM-31"],"hypotheses":[],"outcomes":["export-retention"],"costs":{"ci":4,"review":30,"ai":6}},{"id":"demo-105","title":"Revert: batch invoice scheduler (#105)","date":"2026-11-07","pr":"#105","commits":["demo-105"],"release":"v1.8","demand":"Failure Demand","failureReasons":["Reverted change"],"issueRefs":[],"customerRefs":[],"hypotheses":[],"outcomes":[],"costs":{"ci":8,"review":45,"ai":12}},{"id":"demo-106","title":"Change snapshot serialization (#106)","date":"2026-11-12","pr":"#106","commits":["demo-106"],"release":"v1.9","demand":"Unlinked Inventory","failureReasons":[],"issueRefs":[],"customerRefs":[],"hypotheses":[],"outcomes":[],"costs":{"ci":4,"review":30,"ai":6}},{"id":"demo-107","title":"Try a weekly insights email (#107)","date":"2026-11-15","pr":"#107","commits":["demo-107"],"release":"v1.9","demand":"Value Demand","failureReasons":[],"issueRefs":[],"customerRefs":[],"hypotheses":["weekly-insights"],"outcomes":[],"costs":{"ci":4,"review":30,"ai":6}},{"id":"demo-108","title":"Restore scheduled reminders (#108)","date":"2026-11-20","pr":"#108","commits":["demo-108"],"release":"v1.9","demand":"Failure Demand","failureReasons":["#33 defect or incident label"],"issueRefs":["#33"],"customerRefs":[],"hypotheses":[],"outcomes":[],"costs":{"ci":6,"review":56,"ai":14}},{"id":"demo-109","title":"Adjust export compatibility for the same request (#109)","date":"2026-11-22","pr":"#109","commits":["demo-109"],"release":"v1.9","demand":"Value Demand","failureReasons":[],"issueRefs":["#31"],"customerRefs":["CRM-31"],"hypotheses":[],"outcomes":[],"costs":{"ci":4,"review":30,"ai":6}},{"id":"demo-110","title":"Rename internal scheduler types (#110)","date":"2026-11-23","pr":"#110","commits":["demo-110"],"release":"v1.9","demand":"Unlinked Inventory","failureReasons":[],"issueRefs":[],"customerRefs":[],"hypotheses":[],"outcomes":[],"costs":{"ci":4,"review":30,"ai":6}},{"id":"demo-111","title":"Prototype a billing notification (#111)","date":"2026-11-25","pr":"#111","commits":["demo-111"],"release":null,"demand":"Value Demand","failureReasons":[],"issueRefs":[],"customerRefs":["CRM-91"],"hypotheses":[],"outcomes":[],"costs":{"ci":4,"review":30,"ai":6}},{"id":"demo-112","title":"Update local mock data (#112)","date":"2026-11-26","pr":"#112","commits":["demo-112"],"release":null,"demand":"Unlinked Inventory","failureReasons":[],"issueRefs":[],"customerRefs":[],"hypotheses":[],"outcomes":[],"costs":{"ci":4,"review":30,"ai":6}}]},{"id":"customer-flow","name":"Customer outcome flow","asOf":"2026-11-30","partialHistory":false,"changes":6,"counts":{"Value Demand":4,"Failure Demand":1,"Unlinked Inventory":1},"valueToFailureRatio":4,"releasedRequests":4,"shippedHypotheses":1,"validatedOutcomes":3,"measuredOutcomes":3,"monetaryThroughputUsd":4160,"costUsd":{"ci":33,"review":181,"ai":48,"total":262},"costCoverage":{"ci":6,"review":6,"ai":6,"complete":6},"hypotheses":[{"ref":"agency-usage","deadline":"2026-11-19","status":"validated","expired":false}],"expiredHypotheses":[],"releases":[{"name":"v2.0","changes":3,"counts":{"Value Demand":2,"Failure Demand":1,"Unlinked Inventory":0},"valueToFailureRatio":2,"releasedRequests":2,"shippedHypotheses":0,"validatedOutcomes":2,"measuredOutcomes":2,"monetaryThroughputUsd":2960,"costUsd":{"ci":19,"review":102,"ai":27,"total":148},"costCoverage":{"ci":3,"review":3,"ai":3,"complete":3}},{"name":"v2.1","changes":3,"counts":{"Value Demand":2,"Failure Demand":0,"Unlinked Inventory":1},"valueToFailureRatio":null,"releasedRequests":2,"shippedHypotheses":1,"validatedOutcomes":1,"measuredOutcomes":1,"monetaryThroughputUsd":1200,"costUsd":{"ci":14,"review":79,"ai":21,"total":114},"costCoverage":{"ci":3,"review":3,"ai":3,"complete":3}}],"entries":[{"id":"demo-201","title":"Release reconciliation exports (#201)","date":"2026-11-03","pr":"#201","commits":["demo-201"],"release":"v2.0","demand":"Value Demand","failureReasons":[],"issueRefs":["#31"],"customerRefs":["CRM-31"],"hypotheses":[],"outcomes":["export-retention"],"costs":{"ci":7,"review":40,"ai":11}},{"id":"demo-202","title":"Give billing admins regional settings (#202)","date":"2026-11-06","pr":"#202","commits":["demo-202"],"release":"v2.0","demand":"Value Demand","failureReasons":[],"issueRefs":["#34"],"customerRefs":["CRM-34"],"hypotheses":[],"outcomes":["regional-invoices"],"costs":{"ci":6,"review":37,"ai":9}},{"id":"demo-203","title":"Restore the reminder cutoff (#203)","date":"2026-11-09","pr":"#203","commits":["demo-203"],"release":"v2.0","demand":"Failure Demand","failureReasons":["#33 defect or incident label"],"issueRefs":["#33"],"customerRefs":[],"hypotheses":[],"outcomes":[],"costs":{"ci":6,"review":25,"ai":7}},{"id":"demo-204","title":"Release the agency usage breakdown (#204)","date":"2026-11-14","pr":"#204","commits":["demo-204"],"release":"v2.1","demand":"Value Demand","failureReasons":[],"issueRefs":["#35"],"customerRefs":["CRM-35"],"hypotheses":["agency-usage"],"outcomes":["agency-plan"],"costs":{"ci":8,"review":44,"ai":11}},{"id":"demo-205","title":"Consolidate stale staging flags (#205)","date":"2026-11-18","pr":"#205","commits":["demo-205"],"release":"v2.1","demand":"Unlinked Inventory","failureReasons":[],"issueRefs":[],"customerRefs":[],"hypotheses":[],"outcomes":[],"costs":{"ci":2,"review":12,"ai":3}},{"id":"demo-206","title":"Release a second requested billing format (#206)","date":"2026-11-20","pr":"#206","commits":["demo-206"],"release":"v2.1","demand":"Value Demand","failureReasons":[],"issueRefs":[],"customerRefs":["CRM-36"],"hypotheses":[],"outcomes":["billing-format"],"costs":{"ci":4,"review":23,"ai":7}}]}]}</script>
+  <script>
+    'use strict';
+    const demandTypes = ['Value Demand', 'Failure Demand', 'Unlinked Inventory'];
+    const demandStyles = ['value', 'failure', 'inventory'];
+    const byId = id => document.getElementById(id);
+    const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+    const formatMoney = amount => amount === null ? 'Unobserved' : money.format(amount);
+    const quantity = (count, singular, plural = singular + 's') =>
+      `${count} ${count === 1 ? singular : plural}`;
+    const releaseName = name => name ?? 'Unreleased';
+    const compare = byId('comparison');
+    const releaseFilter = byId('release-filter');
+    const demandFilter = byId('demand-filter');
+    const demo = JSON.parse(byId('demo-report').textContent);
+    let streams = demo.streams;
+    let selected = 0;
+    let importVersion = 0;
+
+    function node(tag, text, className) {
+      const element = document.createElement(tag);
+      if (text !== undefined) element.textContent = text;
+      if (className) element.className = className;
+      return element;
+    }
+
+    function renderComparison() {
+      compare.replaceChildren(...streams.map((stream, index) => {
+        const button = node('button');
+        button.type = 'button';
+        button.setAttribute('aria-pressed', String(index === selected));
+        const title = node('span', undefined, 'card-title');
+        title.append(node('span', stream.name), node('small', stream.asOf));
+        const distribution = node('span', undefined, 'bar');
+        distribution.setAttribute('aria-hidden', 'true');
+        const breakdown = node('span', undefined, 'card-numbers');
+        for (const [i, type] of demandTypes.entries()) {
+          const count = stream.counts[type];
+          const part = node('span', undefined, demandStyles[i]);
+          part.style.flexGrow = count;
+          distribution.append(part);
+          breakdown.append(node('strong', `${count} ${['value', 'failure', 'unlinked'][i]}`));
+        }
+        const outcomes = node('span', undefined, 'card-numbers muted');
+        outcomes.append(node('span', quantity(stream.releasedRequests, 'released request')),
+          node('span', quantity(stream.validatedOutcomes, 'validated outcome')));
+        const economics = node('span', undefined, 'card-numbers muted');
+        economics.append(node('span', `Throughput ${formatMoney(stream.monetaryThroughputUsd)}`),
+          node('span', `Cost ${formatMoney(stream.costUsd.total)}`));
+        button.append(title, distribution, breakdown, outcomes, economics);
+        button.addEventListener('click', () => {
+          compare.children[selected].setAttribute('aria-pressed', 'false');
+          selected = index;
+          button.setAttribute('aria-pressed', 'true');
+          renderStream();
+        });
+        return button;
+      }));
+    }
+
+    function metric(title, value, note) {
+      const card = node('article', undefined, 'metric');
+      card.append(node('h3', title), node('strong', value), node('small', note));
+      return card;
+    }
+
+    function renderStream() {
+      const stream = streams[selected];
+      byId('stream-title').textContent = stream.name;
+      byId('as-of').textContent = `As of ${stream.asOf} · ${quantity(stream.changes, 'landing')}`;
+      byId('partials').hidden = !stream.partialHistory;
+      byId('expired').hidden = stream.expiredHypotheses.length === 0;
+      byId('expired-list').replaceChildren(...stream.expiredHypotheses.map(item =>
+        node('li', `${item.ref} · due ${item.deadline}`)));
+      const ratio = stream.valueToFailureRatio === null
+        ? 'Undefined' : `${stream.valueToFailureRatio.toFixed(2)} : 1`;
+      const costs = stream.costUsd;
+      byId('metrics').replaceChildren(
+        metric('Released customer requests', stream.releasedRequests,
+          quantity(stream.shippedHypotheses, 'shipped hypothesis', 'shipped hypotheses')),
+        metric('Validated outcomes', stream.validatedOutcomes, `${stream.measuredOutcomes} with sales and variable cost`),
+        metric('Monetary Throughput', formatMoney(stream.monetaryThroughputUsd), 'Sales minus truly variable costs'),
+        metric('Recorded cost', formatMoney(costs.total),
+          `CI ${formatMoney(costs.ci)} · Review ${formatMoney(costs.review)} · AI ${formatMoney(costs.ai)}. Full coverage ${stream.costCoverage.complete}/${stream.changes}.`),
+        metric('Value-to-Failure ratio', ratio, `${stream.counts[demandTypes[0]]} value / ${stream.counts[demandTypes[1]]} failure`)
+      );
+
+      const releaseRows = stream.releases.map(release => {
+        const row = node('tr');
+        const name = node('th', releaseName(release.name));
+        name.scope = 'row';
+        row.append(name, ...demandTypes.map(type => node('td', release.counts[type])),
+          node('td', release.releasedRequests), node('td', release.validatedOutcomes),
+          node('td', formatMoney(release.monetaryThroughputUsd), 'amount'),
+          node('td', formatMoney(release.costUsd.total), 'amount'));
+        return row;
+      });
+      byId('release-rows').replaceChildren(...(releaseRows.length ? releaseRows : [emptyRow(8, 'No releases in this report.')]));
+      releaseFilter.replaceChildren(option('All releases', ''),
+        ...stream.releases.map((release, index) => option(releaseName(release.name), index)));
+      demandFilter.replaceChildren(option('All demand', ''), ...demandTypes.map(type => option(type, type)));
+      renderLandings();
+    }
+
+    function option(text, value) {
+      const result = node('option', text);
+      result.value = value;
+      return result;
+    }
+
+    function emptyRow(columns, message) {
+      const row = node('tr');
+      const cell = node('td', message, 'muted');
+      cell.colSpan = columns;
+      row.append(cell);
+      return row;
+    }
+
+    function renderLandings() {
+      const stream = streams[selected];
+      const release = stream.releases[releaseFilter.value];
+      const demand = demandFilter.value;
+      const entries = stream.entries.filter(entry =>
+        (!release || entry.release === release.name) && (!demand || entry.demand === demand));
+      byId('landing-count').textContent = `(${entries.length} of ${stream.entries.length})`;
+      const rows = entries.map(entry => {
+        const row = node('tr');
+        const title = node('td', entry.title);
+        title.append(node('small', `${entry.pr ?? entry.id.slice(0, 12)} · ${entry.date}`));
+        const evidence = node('td');
+        for (const [label, refs] of [['Issues', entry.issueRefs], ['Requests', entry.customerRefs],
+          ['Hypotheses', entry.hypotheses], ['Outcomes', entry.outcomes], ['Failure', entry.failureReasons ?? []]]) {
+          if (refs.length) evidence.append(node('small', `${label} · ${refs.join(', ')}`));
+        }
+        if (!evidence.childElementCount) evidence.textContent = '—';
+        row.append(title, node('td', releaseName(entry.release)),
+          node('td', entry.demand, `demand demand-${demandTypes.indexOf(entry.demand)}`), evidence);
+        return row;
+      });
+      byId('landing-rows').replaceChildren(...(rows.length ? rows : [emptyRow(4, 'No landings match these filters.')]));
+    }
+
+    const count = value => Number.isSafeInteger(value) && value >= 0;
+    const amount = value => value === null || Number.isFinite(value);
+    const strings = value => Array.isArray(value) && value.every(item => typeof item === 'string');
+
+    function validTotals(item) {
+      return item && demandTypes.every(type => count(item.counts?.[type])) &&
+        ['releasedRequests', 'validatedOutcomes'].every(key => count(item[key])) &&
+        amount(item.monetaryThroughputUsd) && amount(item.costUsd?.total);
+    }
+
+    function validStream(stream) {
+      return validTotals(stream) && typeof stream.name === 'string' && typeof stream.asOf === 'string' &&
+        ['changes', 'measuredOutcomes', 'shippedHypotheses'].every(key => count(stream[key])) &&
+        count(stream.costCoverage?.complete) && ['ci', 'review', 'ai'].every(key => amount(stream.costUsd?.[key])) &&
+        amount(stream.valueToFailureRatio) && Array.isArray(stream.expiredHypotheses) &&
+        stream.expiredHypotheses.every(item => typeof item?.ref === 'string' && typeof item.deadline === 'string') &&
+        Array.isArray(stream.releases) && stream.releases.every(item =>
+          validTotals(item) && (item.name === null || typeof item.name === 'string')) &&
+        Array.isArray(stream.entries) && stream.entries.every(entry =>
+          entry && ['id', 'title', 'date'].every(key => typeof entry[key] === 'string') &&
+          (entry.release === null || typeof entry.release === 'string') && demandTypes.includes(entry.demand) &&
+          (entry.failureReasons === undefined || strings(entry.failureReasons)) &&
+          ['issueRefs', 'customerRefs', 'hypotheses', 'outcomes'].every(key => strings(entry[key])));
+    }
+
+    function show(newStreams) {
+      streams = newStreams;
+      selected = 0;
+      renderComparison();
+      renderStream();
+    }
+
+    byId('files').addEventListener('change', async event => {
+      const files = Array.from(event.target.files);
+      event.target.value = '';
+      if (!files.length) return;
+      const version = ++importVersion;
+      const error = byId('import-error');
+      error.hidden = true;
+      try {
+        const imported = [];
+        for (const file of files) {
+          const report = JSON.parse(await file.text());
+          if (report?.schemaVersion !== 1 || !Array.isArray(report.streams) ||
+              report.streams.length === 0 || !report.streams.every(validStream)) {
+            throw new Error(`${file.name} must be a version 1 ledger JSON from cli.mjs.`);
+          }
+          imported.push(...report.streams);
+        }
+        if (version !== importVersion) return;
+        show(imported);
+        byId('reset').hidden = false;
+      } catch (problem) {
+        if (version !== importVersion) return;
+        error.textContent = `Could not open ledger JSON. ${problem.message}`;
+        error.hidden = false;
+      }
+    });
+    byId('reset').addEventListener('click', () => {
+      importVersion++;
+      byId('import-error').hidden = true;
+      byId('reset').hidden = true;
+      show(demo.streams);
+      byId('files').focus();
+    });
+    releaseFilter.addEventListener('change', renderLandings);
+    demandFilter.addEventListener('change', renderLandings);
+    show(demo.streams);
+  </script>
+</body>
+</html>
