@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DBR WIP Freezer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #152b29;
+      background: #edf2ed;
+      --muted: #4c625d;
+      --line: #cbd8cf;
+      --green: #12694f;
+      --amber: #754906;
+      --radius: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, select, input { font: inherit; }
+    :focus-visible { outline: 3px solid #197857; outline-offset: 4px; }
+
+    header { background: #112e28; color: #f4faf5; }
+    .masthead, main { max-width: 1192px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 48px); }
+    .masthead { padding-block: clamp(28px, 5vw, 52px); }
+    h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.35rem); line-height: 1.05; letter-spacing: -.055em; }
+    .masthead p { color: #c0ded0; margin: 12px 0 0; max-width: 58ch; }
+    main { padding-block: 22px 48px; }
+
+    .controls, .overview, .queues { display: grid; gap: 16px; margin-block-end: 16px; }
+    .controls { grid-template-columns: 1.2fr 1fr .7fr; }
+    .overview, .queues { grid-template-columns: 1fr 1fr; align-items: start; }
+    .card { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    .controls > div { padding: 15px 18px; }
+    .card-body { padding: clamp(16px, 3vw, 24px); }
+    .meta { margin: 6px 0 0; color: var(--muted); font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; }
+    .controls label, .pace-input label { font-size: .875rem; font-weight: 700; }
+    .label-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .controls output { color: var(--green); font-weight: 750; }
+    input[type="range"] { width: 100%; margin: 12px 0 5px; accent-color: var(--green); min-height: 26px; cursor: pointer; }
+    select, input[type="number"] {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 42px;
+      padding: 6px 10px;
+      margin-top: 6px;
+      color: inherit;
+      border: 1px solid #92a89d;
+      border-radius: 8px;
+      background: #f9fbf9;
+    }
+    .file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .file-label { display: inline-flex; align-items: center; min-height: 36px; color: var(--green); text-decoration: underline; cursor: pointer; }
+    .file-input:focus-visible + .file-label { outline: 3px solid #197857; outline-offset: 2px; border-radius: 4px; }
+    .error { color: #922e24; font-weight: 650; }
+    .error:empty { display: none; }
+
+    h2, h3 { margin: 0; line-height: 1.25; }
+    h2 { font-size: 1.2rem; letter-spacing: -.02em; }
+    h3 { font-size: 1rem; }
+    .rope { border-top: 4px solid var(--green); }
+    .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; }
+    .card-head .meta { margin: 0; }
+    .signal { margin: 15px 0 6px; color: var(--green); font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 800; letter-spacing: -.055em; line-height: 1; }
+    .signal[data-state="hold"] { color: var(--amber); }
+    .meter { display: flex; height: 13px; margin: 15px 0 9px; overflow: hidden; border-radius: 999px; background: #e5ece6; }
+    .meter span { width: 0; }
+    .meter-station, .station::before { background: #176d52; }
+    .meter-inbound, .inbound::before { background: #81baa5; }
+    .meter-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; color: var(--muted); font-size: .875rem; }
+    .meter-key span::before { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 3px; content: ""; }
+    .free::before { background: #e5ece6; border: 1px solid #92a89d; }
+
+    .lead { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0 0; }
+    .lead > div { min-width: 0; padding: 10px 12px; border-radius: 10px; background: #edf5ed; }
+    .lead dt { color: var(--muted); font-size: .875rem; }
+    .lead dd { margin: 2px 0 0; font-size: clamp(1.2rem, 3vw, 1.7rem); font-weight: 750; overflow-wrap: anywhere; }
+    .pace-input { margin-top: 14px; }
+    .pace-input input { max-width: 190px; }
+    .flow-counts { margin-top: 13px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+    .queue { margin: 12px 0 0; padding: 0; list-style: none; }
+    .item { display: grid; gap: 4px; padding: 11px 0; border-top: 1px solid #e1e9e2; }
+    .item-title { font-weight: 650; overflow-wrap: anywhere; }
+    .item-info { color: var(--muted); overflow-wrap: anywhere; font-size: .85rem; }
+    .item-id { margin-right: 7px; color: var(--green); font-size: .85rem; white-space: nowrap; }
+    .queue-group + .queue-group { margin-top: 18px; }
+    .queue-group:last-child .item:last-child { padding-bottom: 0; }
+    .freeze-card { background: #fbfcfa; }
+
+    @media (max-width: 700px) {
+      .controls { grid-template-columns: 1fr 1fr; }
+      .controls > :first-child { grid-column: 1 / -1; }
+      .overview, .queues { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 365px) {
+      .controls { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="masthead">
+      <h1>DBR WIP Freezer</h1>
+      <p>Freeze low-priority work and let the review or validation buffer pace new starts.</p>
+    </div>
+  </header>
+
+  <main>
+    <noscript><p class="error">Enable JavaScript to calculate freeze and release recommendations.</p></noscript>
+    <section class="controls" aria-label="Scenario controls">
+      <div class="card">
+        <label for="snapshot">Snapshot</label>
+        <select id="snapshot">
+          <option value="before">Before freeze</option>
+          <option value="after">After freeze</option>
+        </select>
+        <p id="as-of" class="meta"></p>
+        <input type="file" id="file" class="file-input" accept=".json,application/json">
+        <label for="file" class="file-label">Open snapshot JSON</label>
+      </div>
+      <div class="card">
+        <div class="label-row">
+          <label for="ratio">Freeze target</label>
+          <output id="ratio-value" for="ratio">25%</output>
+        </div>
+        <input type="range" id="ratio" min="0" max="100" step="1" value="25" aria-describedby="freeze-summary">
+        <p id="freeze-summary" class="meta"></p>
+      </div>
+      <div class="card">
+        <label for="buffer-size">Buffer target</label>
+        <input type="number" id="buffer-size" min="0" max="9007199254740991" step="1" aria-describedby="buffer-help buffer-error">
+        <p id="buffer-help" class="meta">Items at the constraint plus inbound work.</p>
+        <p id="buffer-error" class="meta error" role="status"></p>
+      </div>
+    </section>
+    <p id="file-error" class="error" role="status"></p>
+
+    <div class="overview">
+      <section class="card card-body rope" aria-labelledby="rope-heading">
+        <div class="card-head">
+          <h2 id="rope-heading">Rope after proposed freeze</h2>
+          <p id="constraint" class="meta"></p>
+        </div>
+        <p id="signal" class="signal" role="status"></p>
+        <p id="release-detail" class="meta"></p>
+        <div class="meter" aria-hidden="true">
+          <span id="meter-station" class="meter-station"></span>
+          <span id="meter-inbound" class="meter-inbound"></span>
+        </div>
+        <p class="meter-key">
+          <span id="station" class="station"></span>
+          <span id="inbound" class="inbound"></span>
+          <span id="free" class="free"></span>
+        </p>
+        <p id="rope-current" class="meta"></p>
+        <p id="drum" class="meta"></p>
+      </section>
+
+      <section class="card card-body" aria-labelledby="lead-heading">
+        <div class="card-head">
+          <h2 id="lead-heading">Lead-time calculator</h2>
+          <p class="meta">Little’s Law</p>
+        </div>
+        <dl class="lead" aria-live="polite">
+          <div><dt id="lead-now-label">Current</dt><dd id="lead-now"></dd></div>
+          <div><dt id="lead-after-label">After proposed freeze</dt><dd id="lead-after"></dd></div>
+        </dl>
+        <div class="pace-input">
+          <label for="rate">Delivery rate override (items/day)</label>
+          <input type="number" id="rate" min="0" step="any" aria-describedby="rate-help">
+          <p id="rate-help" class="meta"></p>
+        </div>
+        <p id="flow-counts" class="meta flow-counts"></p>
+      </section>
+    </div>
+
+    <div class="queues">
+      <section class="card card-body" aria-labelledby="active-heading">
+        <div class="card-head">
+          <h2 id="active-heading">Active priority queue</h2>
+          <p id="active-count" class="meta"></p>
+        </div>
+        <p class="meta">After the proposed freeze, ordered by readiness and age.</p>
+        <ol id="active-items" class="queue"></ol>
+        <p id="active-empty" class="meta" hidden>No active items.</p>
+      </section>
+      <section class="card card-body freeze-card" aria-labelledby="freeze-heading">
+        <div class="queue-group">
+          <div class="card-head">
+            <h2 id="freeze-heading">Freeze candidates</h2>
+            <p id="freeze-count" class="meta"></p>
+          </div>
+          <p class="meta">Lowest priority first. Work in review or validation stays active.</p>
+          <ol id="freeze-items" class="queue"></ol>
+          <p id="freeze-empty" class="meta" hidden>No additional items to freeze.</p>
+        </div>
+        <div id="frozen-group" class="queue-group" hidden>
+          <h3>Already frozen</h3>
+          <ul id="frozen-items" class="queue"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script id="dbr-data">
+// BEGIN GENERATED MODEL AND FIXTURES
+const DEFAULT_FREEZE_RATIO = 0.25;
+
+const DAY_MS = 86_400_000;
+const KINDS = ['branch', 'pr', 'epic'];
+const STAGES = ['backlog', 'upstream', 'review', 'validation', 'frozen', 'closed'];
+const DEMAND = ['value', 'failure', 'unclassified'];
+const VERIFICATION = ['ready', 'passed', 'pending', 'failed'];
+const READINESS = ['No evidence', 'Verification only', 'Customer linked', 'Full kit'];
+
+function object(value, path) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error(`${path} must be an object`);
+  }
+  return value;
+}
+
+function nonempty(value, path) {
+  if (typeof value !== 'string' || !value.trim()) {
+    throw new Error(`${path} must be a nonempty string`);
+  }
+  return value;
+}
+
+function choice(value, allowed, path) {
+  if (!allowed.includes(value)) {
+    throw new Error(`${path} must be one of ${allowed.join(', ')}`);
+  }
+  return value;
+}
+
+function count(value, path, minimum = 0) {
+  if (!Number.isSafeInteger(value) || value < minimum) {
+    throw new Error(`${path} must be a whole number of at least ${minimum}`);
+  }
+  return value;
+}
+
+function timestamp(value, path) {
+  const iso = typeof value === 'string'
+    && /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,3}))?Z$/.exec(value);
+  const time = Date.parse(value);
+  if (!iso || !Number.isFinite(time)
+    || new Date(time).toISOString() !== `${iso[1]}.${(iso[2] ?? '').padEnd(3, '0')}Z`) {
+    throw new Error(`${path} must be a valid UTC timestamp such as 2026-12-01T09:00:00Z`);
+  }
+  return time;
+}
+
+function rankItem(item, index, asOf, ids) {
+  const path = `items[${index}]`;
+  object(item, path);
+  const id = nonempty(item.id, `${path}.id`);
+  if (ids.has(id)) throw new Error(`Duplicate item id ${JSON.stringify(id)}`);
+  ids.add(id);
+
+  const title = nonempty(item.title, `${path}.title`);
+  const kind = choice(item.kind, KINDS, `${path}.kind`);
+  const stage = choice(item.stage, STAGES, `${path}.stage`);
+  const opened = timestamp(item.openedAt, `${path}.openedAt`);
+  if (opened > asOf) throw new Error(`${path}.openedAt is after asOf`);
+
+  const customer = item.customer == null ? null : {
+    ref: nonempty(object(item.customer, `${path}.customer`).ref, `${path}.customer.ref`),
+    demand: choice(item.customer.demand, DEMAND, `${path}.customer.demand`),
+  };
+  const verification = item.verification == null ? null : {
+    ref: nonempty(object(item.verification, `${path}.verification`).ref, `${path}.verification.ref`),
+    status: choice(item.verification.status, VERIFICATION, `${path}.verification.status`),
+  };
+  const verified = verification?.status === 'ready' || verification?.status === 'passed';
+  const readiness = (customer ? 2 : 0) + (verified ? 1 : 0);
+  return {
+    id, title, kind, stage, openedAt: item.openedAt,
+    ageDays: (asOf - opened) / DAY_MS,
+    readiness,
+    readinessLabel: READINESS[readiness],
+    demand: customer?.demand ?? 'unclassified',
+    customer,
+    verification,
+  };
+}
+
+function comparePriority(a, b) {
+  if (a.readiness !== b.readiness) return b.readiness - a.readiness;
+  if (a.ageDays !== b.ageDays) return b.ageDays - a.ageDays;
+  return a.id < b.id ? -1 : Number(a.id > b.id);
+}
+
+function planRelease(target, atConstraint, inbound, readyBacklog) {
+  const committed = atConstraint + inbound;
+  const freeSlots = Math.max(0, target - committed);
+  const candidates = readyBacklog.slice(0, freeSlots);
+  return {
+    atConstraint, inbound, committed, freeSlots,
+    count: candidates.length,
+    signal: candidates.length ? `RELEASE ${candidates.length}` : 'HOLD',
+    reason: candidates.length ? null : freeSlots ? 'No full-kit backlog' : 'Buffer commitments meet the target',
+    candidates,
+  };
+}
+
+function estimateLeadTime(wip, rate) {
+  return rate > 0 ? wip / rate : null;
+}
+
+function analyze(snapshot, { freezeRatio = DEFAULT_FREEZE_RATIO, bufferSize } = {}) {
+  object(snapshot, 'Snapshot');
+  const name = nonempty(snapshot.name, 'name');
+  const asOf = timestamp(snapshot.asOf, 'asOf');
+  if (!Number.isFinite(freezeRatio) || freezeRatio < 0 || freezeRatio > 1) {
+    throw new Error('freezeRatio must be between 0 and 1');
+  }
+
+  const constraint = object(snapshot.constraint, 'constraint');
+  const stage = choice(constraint.stage, ['review', 'validation'], 'constraint.stage');
+  const configuredTarget = count(constraint.bufferSize, 'constraint.bufferSize');
+  const target = bufferSize === undefined ? configuredTarget : count(bufferSize, 'bufferSize');
+
+  const flow = object(snapshot.flow, 'flow');
+  const windowDays = count(flow.windowDays, 'flow.windowDays', 1);
+  const constraintCompleted = count(flow.constraintCompleted, 'flow.constraintCompleted');
+  const delivered = object(flow.delivered, 'flow.delivered');
+  const demand = Object.fromEntries(DEMAND.map(key => [key, count(delivered[key], `flow.delivered.${key}`)]));
+  const completed = count(demand.value + demand.failure + demand.unclassified, 'Total deliveries');
+  const deliveryRate = completed / windowDays;
+
+  if (!Array.isArray(snapshot.items)) throw new Error('items must be an array');
+  const ids = new Set();
+  const ranked = snapshot.items.map((item, index) => rankItem(item, index, asOf, ids)).sort(comparePriority);
+  const upstreamStages = stage === 'review' ? ['upstream'] : ['upstream', 'review'];
+  // Work already in review stays active even when validation is the constraint.
+  const upstream = ranked.filter(item => item.stage === 'upstream');
+  const alreadyFrozen = ranked.filter(item => item.stage === 'frozen');
+  const active = ranked.filter(item => ['upstream', 'review', 'validation'].includes(item.stage));
+  const started = active.length + alreadyFrozen.length;
+  const freezeTarget = Math.round(started * freezeRatio);
+  const remainingFreezeTarget = Math.max(0, freezeTarget - alreadyFrozen.length);
+  const freezeCandidates = upstream.slice().reverse().slice(0, remainingFreezeTarget);
+  const frozenIds = new Set(freezeCandidates.map(item => item.id));
+  const activeQueue = active.filter(item => !frozenIds.has(item.id));
+  const afterWip = activeQueue.length;
+
+  const backlog = ranked.filter(item => item.stage === 'backlog');
+  const readyBacklog = backlog.filter(item => item.readiness === 3);
+  const atConstraint = active.filter(item => item.stage === stage).length;
+  const inbound = active.filter(item => upstreamStages.includes(item.stage)).length;
+
+  return {
+    name, asOf: snapshot.asOf,
+    freeze: {
+      ratio: freezeRatio, target: freezeTarget, started,
+      unfilled: remainingFreezeTarget - freezeCandidates.length,
+      candidates: freezeCandidates, alreadyFrozen,
+    },
+    activeQueue, backlog,
+    constraint: {
+      stage, bufferSize: target, completed: constraintCompleted,
+      rate: constraintCompleted / windowDays,
+      current: planRelease(target, atConstraint, inbound, readyBacklog),
+      afterFreeze: planRelease(target, atConstraint, inbound - freezeCandidates.length, readyBacklog),
+    },
+    flow: {
+      windowDays, completed, delivered: demand, rate: deliveryRate,
+      currentWip: active.length, projectedWip: afterWip,
+      currentLeadDays: estimateLeadTime(active.length, deliveryRate),
+      projectedLeadDays: estimateLeadTime(afterWip, deliveryRate),
+    },
+  };
+}
+
+const demoSnapshots = {
+  "before": {
+    "name": "Before freeze",
+    "asOf": "2026-12-01T09:00:00Z",
+    "constraint": {
+      "stage": "review",
+      "bufferSize": 5
+    },
+    "flow": {
+      "windowDays": 14,
+      "constraintCompleted": 8,
+      "delivered": {
+        "value": 4,
+        "failure": 3,
+        "unclassified": 1
+      }
+    },
+    "items": [
+      {
+        "id": "PR-61",
+        "kind": "pr",
+        "stage": "review",
+        "openedAt": "2026-11-13T09:00:00Z",
+        "title": "Restore suspended account access",
+        "customer": {
+          "ref": "SUP-182",
+          "demand": "failure"
+        },
+        "verification": {
+          "ref": "ci/runs/611",
+          "status": "passed"
+        }
+      },
+      {
+        "id": "PR-64",
+        "kind": "pr",
+        "stage": "review",
+        "openedAt": "2026-11-16T09:00:00Z",
+        "title": "Export transaction history",
+        "customer": {
+          "ref": "CRM-211",
+          "demand": "value"
+        },
+        "verification": {
+          "ref": "ci/runs/642",
+          "status": "passed"
+        }
+      },
+      {
+        "id": "PR-68",
+        "kind": "pr",
+        "stage": "review",
+        "openedAt": "2026-11-20T09:00:00Z",
+        "title": "Add regional tax fields to receipts",
+        "customer": {
+          "ref": "CRM-227",
+          "demand": "value"
+        },
+        "verification": {
+          "ref": "ci/runs/685",
+          "status": "passed"
+        }
+      },
+      {
+        "id": "EP-12",
+        "kind": "epic",
+        "stage": "upstream",
+        "openedAt": "2026-11-15T09:00:00Z",
+        "title": "Enable delegated billing access",
+        "customer": {
+          "ref": "CRM-218",
+          "demand": "value"
+        },
+        "verification": {
+          "ref": "acceptance/billing-delegate",
+          "status": "ready"
+        }
+      },
+      {
+        "id": "BR-19",
+        "kind": "branch",
+        "stage": "upstream",
+        "openedAt": "2026-11-21T09:00:00Z",
+        "title": "Recover invoices after a timeout",
+        "customer": {
+          "ref": "SUP-214",
+          "demand": "failure"
+        },
+        "verification": {
+          "ref": "ci/runs/690",
+          "status": "pending"
+        }
+      },
+      {
+        "id": "BR-22",
+        "kind": "branch",
+        "stage": "upstream",
+        "openedAt": "2026-11-26T09:00:00Z",
+        "title": "Rework the internal navigation shell",
+        "verification": {
+          "ref": "ci/runs/721",
+          "status": "passed"
+        }
+      },
+      {
+        "id": "EP-17",
+        "kind": "epic",
+        "stage": "upstream",
+        "openedAt": "2026-11-28T09:00:00Z",
+        "title": "Prototype a second settings framework"
+      },
+      {
+        "id": "PR-57",
+        "kind": "pr",
+        "stage": "validation",
+        "openedAt": "2026-11-10T09:00:00Z",
+        "title": "Validate bulk import with pilot accounts",
+        "customer": {
+          "ref": "CRM-206",
+          "demand": "value"
+        },
+        "verification": {
+          "ref": "ci/runs/574",
+          "status": "passed"
+        }
+      },
+      {
+        "id": "EP-21",
+        "kind": "epic",
+        "stage": "backlog",
+        "openedAt": "2026-11-19T09:00:00Z",
+        "title": "Schedule statement delivery",
+        "customer": {
+          "ref": "CRM-231",
+          "demand": "value"
+        },
+        "verification": {
+          "ref": "acceptance/statement-schedule",
+          "status": "ready"
+        }
+      },
+      {
+        "id": "BR-26",
+        "kind": "branch",
+        "stage": "backlog",
+        "openedAt": "2026-11-23T09:00:00Z",
+        "title": "Restore search for archived orders",
+        "customer": {
+          "ref": "SUP-241",
+          "demand": "failure"
+        },
+        "verification": {
+          "ref": "acceptance/archive-search",
+          "status": "ready"
+        }
+      },
+      {
+        "id": "EP-24",
+        "kind": "epic",
+        "stage": "backlog",
+        "openedAt": "2026-11-18T09:00:00Z",
+        "title": "Manage delivery preferences in bulk",
+        "customer": {
+          "ref": "CRM-239",
+          "demand": "value"
+        }
+      }
+    ]
+  },
+  "after": {
+    "name": "After freeze",
+    "asOf": "2026-12-15T09:00:00Z",
+    "constraint": {
+      "stage": "review",
+      "bufferSize": 5
+    },
+    "flow": {
+      "windowDays": 14,
+      "constraintCompleted": 10,
+      "delivered": {
+        "value": 7,
+        "failure": 3,
+        "unclassified": 0
+      }
+    },
+    "items": [
+      {
+        "id": "PR-61",
+        "kind": "pr",
+        "stage": "closed",
+        "openedAt": "2026-11-13T09:00:00Z",
+        "title": "Restore suspended account access",
+        "customer": {
+          "ref": "SUP-182",
+          "demand": "failure"
+        },
+        "verification": {
+          "ref": "ci/runs/611",
+          "status": "passed"
+        }
+      },
+      {
+        "id": "PR-64",
+        "kind": "pr",
+        "stage": "validation",
+        "openedAt": "2026-11-16T09:00:00Z",
+        "title": "Export transaction history",
+        "customer": {
+          "ref": "CRM-211",
+          "demand": "value"
+        },
+        "verification": {
+          "ref": "ci/runs/642",
+          "status": "passed"
+        }
+      },
+      {
+        "id": "PR-68",
+        "kind": "pr",
+        "stage": "review",
+        "openedAt": "2026-11-20T09:00:00Z",
+        "title": "Add regional tax fields to receipts",
+        "customer": {
+          "ref": "CRM-227",
+          "demand": "value"
+        },
+        "verification": {
+          "ref": "ci/runs/685",
+          "status": "passed"
+        }
+      },
+      {
+        "id": "EP-12",
+        "kind": "epic",
+        "stage": "upstream",
+        "openedAt": "2026-11-15T09:00:00Z",
+        "title": "Enable delegated billing access",
+        "customer": {
+          "ref": "CRM-218",
+          "demand": "value"
+        },
+        "verification": {
+          "ref": "acceptance/billing-delegate",
+          "status": "ready"
+        }
+      },
+      {
+        "id": "BR-19",
+        "kind": "branch",
+        "stage": "upstream",
+        "openedAt": "2026-11-21T09:00:00Z",
+        "title": "Recover invoices after a timeout",
+        "customer": {
+          "ref": "SUP-214",
+          "demand": "failure"
+        },
+        "verification": {
+          "ref": "ci/runs/690",
+          "status": "pending"
+        }
+      },
+      {
+        "id": "BR-22",
+        "kind": "branch",
+        "stage": "frozen",
+        "openedAt": "2026-11-26T09:00:00Z",
+        "title": "Rework the internal navigation shell",
+        "verification": {
+          "ref": "ci/runs/721",
+          "status": "passed"
+        }
+      },
+      {
+        "id": "EP-17",
+        "kind": "epic",
+        "stage": "frozen",
+        "openedAt": "2026-11-28T09:00:00Z",
+        "title": "Prototype a second settings framework"
+      },
+      {
+        "id": "PR-57",
+        "kind": "pr",
+        "stage": "validation",
+        "openedAt": "2026-11-10T09:00:00Z",
+        "title": "Validate bulk import with pilot accounts",
+        "customer": {
+          "ref": "CRM-206",
+          "demand": "value"
+        },
+        "verification": {
+          "ref": "ci/runs/574",
+          "status": "passed"
+        }
+      },
+      {
+        "id": "EP-21",
+        "kind": "epic",
+        "stage": "backlog",
+        "openedAt": "2026-11-19T09:00:00Z",
+        "title": "Schedule statement delivery",
+        "customer": {
+          "ref": "CRM-231",
+          "demand": "value"
+        },
+        "verification": {
+          "ref": "acceptance/statement-schedule",
+          "status": "ready"
+        }
+      },
+      {
+        "id": "BR-26",
+        "kind": "branch",
+        "stage": "backlog",
+        "openedAt": "2026-11-23T09:00:00Z",
+        "title": "Restore search for archived orders",
+        "customer": {
+          "ref": "SUP-241",
+          "demand": "failure"
+        },
+        "verification": {
+          "ref": "acceptance/archive-search",
+          "status": "ready"
+        }
+      },
+      {
+        "id": "EP-24",
+        "kind": "epic",
+        "stage": "backlog",
+        "openedAt": "2026-11-18T09:00:00Z",
+        "title": "Manage delivery preferences in bulk",
+        "customer": {
+          "ref": "CRM-239",
+          "demand": "value"
+        }
+      }
+    ]
+  }
+};
+// END GENERATED MODEL AND FIXTURES
+  </script>
+  <script id="dbr-ui">
+    (() => {
+      const byId = id => document.getElementById(id);
+      const snapshotSelect = byId('snapshot');
+      const fileInput = byId('file');
+      const ratioInput = byId('ratio');
+      const bufferInput = byId('buffer-size');
+      const rateInput = byId('rate');
+      const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+      let snapshot = demoSnapshots.before;
+      let report;
+      let fileRequest = 0;
+
+      function setText(id, value) {
+        const element = byId(id);
+        if (element.textContent !== value) element.textContent = value;
+      }
+
+      function formatDays(value) {
+        return Number.isFinite(value) ? `${number.format(value)} days` : 'Unavailable';
+      }
+
+      function makeItem(item) {
+        const row = document.createElement('li');
+        const title = document.createElement('div');
+        const id = document.createElement('b');
+        const info = document.createElement('div');
+        row.className = 'item';
+        title.className = 'item-title';
+        id.className = 'item-id';
+        info.className = 'item-info';
+        id.textContent = item.id;
+        const kind = item.kind === 'pr' ? 'PR' : item.kind;
+        const demand = item.demand === 'unclassified' ? 'Unclassified' : `${item.demand} demand`;
+        info.textContent = [kind, item.stage, item.readinessLabel, demand, `${number.format(item.ageDays)}d old`].join(' · ');
+        title.append(id, item.title);
+        row.append(title, info);
+        return row;
+      }
+
+      function renderLead() {
+        const { flow } = report;
+        const useObserved = rateInput.value === '' && rateInput.validity.valid;
+        const rate = useObserved ? flow.rate : rateInput.valueAsNumber;
+        const validRate = rateInput.validity.valid && Number.isFinite(rate);
+        const observed = `Observed ${number.format(flow.rate)} items/day over ${flow.windowDays} days.`;
+        const rateHelp = !validRate ? 'Enter a delivery rate of zero or greater.'
+          : rate === 0 ? 'Lead time requires a positive delivery rate.' : '';
+        rateInput.placeholder = String(Number(flow.rate.toPrecision(6)));
+        setText('rate-help', [observed, rateHelp].filter(Boolean).join(' '));
+        setText('lead-now-label', `Current · ${flow.currentWip} WIP`);
+        setText('lead-after-label', `After freeze · ${flow.projectedWip} WIP`);
+        setText('lead-now', formatDays(estimateLeadTime(flow.currentWip, rate)));
+        setText('lead-after', formatDays(estimateLeadTime(flow.projectedWip, rate)));
+        setText('flow-counts', `Delivered in ${flow.windowDays} days · ${flow.delivered.value} value · ${flow.delivered.failure} failure · ${flow.delivered.unclassified} unclassified`);
+      }
+
+      function render() {
+        const ratio = ratioInput.valueAsNumber;
+        setText('ratio-value', `${ratio}%`);
+        const bufferValid = bufferInput.validity.valid;
+        setText('buffer-error', bufferValid ? '' : 'Enter a whole number of zero or greater.');
+        const bufferSize = bufferValid && bufferInput.value !== '' ? bufferInput.valueAsNumber : undefined;
+        report = analyze(snapshot, { freezeRatio: ratio / 100, bufferSize });
+        const { freeze, activeQueue, constraint, asOf } = report;
+        const { current, afterFreeze } = constraint;
+        const shortfall = freeze.unfilled ? ` · ${freeze.unfilled} short of target` : '';
+        setText('as-of', `As of ${asOf.replace('T', ' ').replace('Z', ' UTC')}`);
+        setText('freeze-summary', `${freeze.target} of ${freeze.started} started · ${freeze.candidates.length} proposed · ${freeze.alreadyFrozen.length} already frozen${shortfall}`);
+        setText('constraint', constraint.stage === 'review' ? 'Review constraint' : 'Validation constraint');
+        byId('signal').dataset.state = afterFreeze.count ? 'release' : 'hold';
+        setText('signal', afterFreeze.signal);
+        const candidateNames = afterFreeze.candidates.map(item => `${item.id} ${item.title}`).join(' · ');
+        setText('release-detail', afterFreeze.reason ?? candidateNames);
+        setText('station', `${afterFreeze.atConstraint} at constraint`);
+        setText('inbound', `${afterFreeze.inbound} inbound`);
+        setText('free', `${afterFreeze.freeSlots} free`);
+        setText('rope-current', `Rope now · ${current.signal} · ${current.committed} of ${constraint.bufferSize} committed`);
+        setText('drum', `Drum · ${number.format(constraint.rate)} constraint departures/day`);
+        const barSize = Math.max(constraint.bufferSize, afterFreeze.committed, 1);
+        byId('meter-station').style.width = `${100 * afterFreeze.atConstraint / barSize}%`;
+        byId('meter-inbound').style.width = `${100 * afterFreeze.inbound / barSize}%`;
+
+        renderLead();
+        setText('active-count', `${activeQueue.length} items`);
+        setText('freeze-count', `${freeze.candidates.length} proposed`);
+        byId('active-items').replaceChildren(...activeQueue.map(makeItem));
+        byId('freeze-items').replaceChildren(...freeze.candidates.map(makeItem));
+        byId('frozen-items').replaceChildren(...freeze.alreadyFrozen.map(makeItem));
+        byId('active-empty').hidden = activeQueue.length > 0;
+        byId('freeze-empty').hidden = freeze.candidates.length > 0;
+        byId('frozen-group').hidden = freeze.alreadyFrozen.length === 0;
+      }
+
+      function useSnapshot(next) {
+        snapshot = next;
+        setText('file-error', '');
+        bufferInput.value = String(snapshot.constraint.bufferSize);
+        bufferInput.placeholder = bufferInput.value;
+        rateInput.value = '';
+        render();
+      }
+
+      snapshotSelect.addEventListener('change', () => {
+        fileRequest += 1;
+        useSnapshot(demoSnapshots[snapshotSelect.value]);
+      });
+
+      fileInput.addEventListener('change', async () => {
+        const file = fileInput.files[0];
+        fileInput.value = '';
+        if (!file) return;
+        const request = ++fileRequest;
+        try {
+          const next = JSON.parse(await file.text());
+          if (request !== fileRequest) return;
+          analyze(next);
+          demoSnapshots.opened = next;
+          let option = snapshotSelect.querySelector('option[value="opened"]');
+          if (!option) {
+            option = document.createElement('option');
+            option.value = 'opened';
+            snapshotSelect.append(option);
+          }
+          option.textContent = next.name;
+          snapshotSelect.value = 'opened';
+          useSnapshot(next);
+        } catch (error) {
+          if (request === fileRequest) setText('file-error', `Could not open ${file.name}. ${error.message}`);
+        }
+      });
+
+      ratioInput.addEventListener('input', render);
+      bufferInput.addEventListener('input', render);
+      rateInput.addEventListener('input', renderLead);
+      useSnapshot(snapshot);
+    })();
+  </script>
+</body>
+</html>
