@@ -1,0 +1,26 @@
+{
+  "patterns": [
+    {
+      "id": "console-log",
+      "title": "Console logging left in shipped code",
+      "regex": "\\bconsole\\.(log|debug|trace)\\(",
+      "in_comment": false,
+      "globs": [
+        "js",
+        "mjs",
+        "cjs",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "guard_rule_names": [
+        "no-console"
+      ],
+      "guard_test_regex": "console\\.(log|debug|trace)\\(",
+      "alternative": "Use the shared structured logger so every line carries a correlation id.",
+      "remediation": "Replace console logging with the shared logger call.",
+      "alternative_example": "logger.info({ correlationId, attempt }, 'retry scheduled');",
+      "eslint_selector": "CallExpression[callee.object.name='console']"
+    }
+  ]
+}

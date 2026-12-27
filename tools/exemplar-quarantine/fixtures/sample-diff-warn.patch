@@ -1,0 +1,13 @@
+diff --git a/src/legacy/sync.js b/src/legacy/sync.js
+index 1111111..3333333 100644
+--- a/src/legacy/sync.js
++++ b/src/legacy/sync.js
+@@ -3,5 +3,8 @@
+   // TODO: remove after migration
+   const out = Object.assign({}, a, b);
++  // TODO(#77): revisit the merge once the queue lands
++  const pending = 1;
+   try {
+     return validate(out);
++  } catch (e) {}
+   }
