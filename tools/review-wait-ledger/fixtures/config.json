@@ -1,0 +1,15 @@
+{
+  "note": "Stale thresholds are per turn (hours of phase age inside the current turn, never raw PR age). wip_cap and gate are the DBR rope: stop starting, start finishing. percentiles drive the ledger tables.",
+  "thresholds_hours": {
+    "t1_queue_wait": 8,
+    "t2_review_turn": 12,
+    "t2_author_turn": 24,
+    "merge_gate": 4
+  },
+  "wip_cap": 6,
+  "gate": {
+    "max_stale": 8,
+    "max_open_wip": 12
+  },
+  "percentiles": [50, 75, 90]
+}

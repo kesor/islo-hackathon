@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Wait Ledger — T1/T2 turn clock and public stale-queue broadcast</title>
+<meta name="description" content="Splits every pull request lifetime into T1 queue wait, review turn, author turn and merge gate, then publishes one aggregated stale-queue digest to a public channel. Queues only — never a person.">
+<style>
+/* ------------------------------------------------------------------ tokens */
+:root {
+  --bg: #f4f6f9;
+  --panel: #ffffff;
+  --panel-2: #f8fafc;
+  --ink: #14171c;
+  --ink-2: #414a57;
+  --muted: #6b7480;
+  --line: #dde2ea;
+  --line-2: #eef1f6;
+  --accent: #1f5fbf;
+  --accent-ink: #ffffff;
+  --c-t1: #c9741a;
+  --c-rev: #2f6fd0;
+  --c-auth: #7a4fd0;
+  --c-gate: #12876a;
+  --c-draft: #98a2b0;
+  --stale: #c0322b;
+  --stale-bg: #fdecea;
+  --ok: #1a7f5a;
+  --ok-bg: #e7f6ef;
+  --warn: #a86a00;
+  --warn-bg: #fff5e0;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .05);
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1b222c;
+    --ink: #e8eef5;
+    --ink-2: #c3ccd9;
+    --muted: #8f9aa9;
+    --line: #2b333f;
+    --line-2: #222a34;
+    --accent: #6aa6ff;
+    --accent-ink: #0b1017;
+    --c-t1: #f0a44a;
+    --c-rev: #6ea8ff;
+    --c-auth: #b58cff;
+    --c-gate: #3fcf9f;
+    --c-draft: #6b7686;
+    --stale: #ff7b72;
+    --stale-bg: #2c1618;
+    --ok: #4ad295;
+    --ok-bg: #10251d;
+    --warn: #e3b341;
+    --warn-bg: #2a2113;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 24px rgba(0, 0, 0, .35);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+h1, h2, h3, h4 { margin: 0 0 .4em; line-height: 1.25; }
+h1 { font-size: 1.3rem; letter-spacing: -.01em; }
+h2 { font-size: 1.05rem; }
+h3 { font-size: .95rem; }
+p { margin: 0 0 .7em; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--mono); font-size: .86em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.vh {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+/* ------------------------------------------------------------------- shell */
+.wrap { max-width: 1240px; margin: 0 auto; padding: 18px 14px 64px; }
+header.top {
+  display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end;
+  padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px;
+}
+header.top .title-block { flex: 1 1 320px; min-width: 0; }
+header.top .eyebrow {
+  font-size: .72rem; text-transform: uppercase; letter-spacing: .09em;
+  color: var(--muted); margin-bottom: 4px;
+}
+header.top .sub { color: var(--muted); font-size: .86rem; }
+header.top .as-of { font-family: var(--mono); font-size: .8rem; color: var(--ink-2); }
+.pill {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: .72rem; font-weight: 600; letter-spacing: .02em;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--ink-2);
+}
+.pill.privacy { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); }
+/* -------------------------------------------------------------------- tabs */
+.tabbar {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  appearance: none; border: 1px solid transparent; border-bottom: none;
+  background: transparent; color: var(--ink-2); cursor: pointer;
+  font: inherit; font-size: .88rem; font-weight: 600;
+  padding: 9px 13px; border-radius: 10px 10px 0 0; position: relative; top: 1px;
+}
+.tab:hover { background: var(--panel-2); color: var(--ink); }
+.tab[aria-selected="true"] {
+  background: var(--panel); color: var(--ink);
+  border-color: var(--line); border-bottom: 1px solid var(--panel);
+}
+.tab .k {
+  font-family: var(--mono); font-size: .72rem; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 5px; padding: 0 4px; margin-right: 6px;
+}
+.panel[hidden] { display: none; }
+.panel { animation: none; }
+/* ------------------------------------------------------------------- cards */
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px; box-shadow: var(--shadow);
+}
+.grid { display: grid; gap: 12px; }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.kpi .label { font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.kpi .value { font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi .hint { font-size: .78rem; color: var(--muted); }
+.kpi.alert .value { color: var(--stale); }
+.kpi.good .value { color: var(--ok); }
+.section { margin-top: 14px; }
+.section-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.section-head .note { color: var(--muted); font-size: .8rem; }
+/* ---------------------------------------------------------------- stackbar */
+.stack-wrap { display: grid; gap: 14px; }
+.stack-row .stack-title { font-size: .8rem; color: var(--muted); margin-bottom: 5px; display: flex; justify-content: space-between; gap: 10px; }
+.stack {
+  display: flex; height: 30px; border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--line); background: var(--panel-2); min-width: 0;
+}
+.seg { display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; color: #fff; overflow: hidden; white-space: nowrap; }
+.seg.t1 { background: var(--c-t1); }
+.seg.rev { background: var(--c-rev); }
+.seg.auth { background: var(--c-auth); }
+.seg.gate { background: var(--c-gate); }
+.seg.draft { background: var(--c-draft); }
+@media (prefers-color-scheme: dark) { .seg { color: #0b1017; } }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .78rem; color: var(--ink-2); }
+.legend .sw { width: 11px; height: 11px; border-radius: 3px; display: inline-block; margin-right: 6px; vertical-align: -1px; }
+/* ------------------------------------------------------------------ tables */
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; font-size: .84rem; }
+th, td { text-align: right; padding: 7px 9px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+thead th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 1px solid var(--line); }
+tbody tr:hover { background: var(--panel-2); }
+td.num, th.num { font-variant-numeric: tabular-nums; }
+tr.unowned td:first-child { color: var(--warn); font-weight: 600; }
+/* ------------------------------------------------------------------- lanes */
+.lanes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.lane { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); }
+.lane h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.lane .counts { font-size: .76rem; color: var(--muted); font-weight: 500; }
+.lane .thr { font-size: .74rem; color: var(--muted); margin-bottom: 8px; }
+.lane.t1 { border-top: 3px solid var(--c-t1); }
+.lane.rev { border-top: 3px solid var(--c-rev); }
+.lane.auth { border-top: 3px solid var(--c-auth); }
+.lane.gate { border-top: 3px solid var(--c-gate); }
+.icard {
+  border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 10px;
+  padding: 9px 10px; margin-bottom: 8px; background: var(--panel-2);
+}
+.icard.stale { border-left-color: var(--stale); background: var(--stale-bg); }
+.icard.unowned { border-style: dashed; border-left-style: solid; }
+.icard .row1 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
+.icard .ref { font-family: var(--mono); font-weight: 700; font-size: .84rem; }
+.icard .title { font-size: .82rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.icard .meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 6px; font-size: .74rem; color: var(--muted); }
+.badge { border-radius: 999px; padding: 1px 7px; font-size: .68rem; font-weight: 700; border: 1px solid transparent; }
+.badge.q { background: var(--panel); border-color: var(--line); color: var(--ink-2); font-weight: 600; }
+.badge.stale { background: var(--stale); color: #fff; }
+.badge.ci-failure { background: var(--stale-bg); color: var(--stale); border-color: var(--stale); }
+.badge.ci-success { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+.badge.ci-pending { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+.badge.unowned { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+@media (prefers-color-scheme: dark) { .badge.stale { color: #0b1017; } }
+/* ------------------------------------------------------------------ digest */
+pre.digest {
+  font-family: var(--mono); font-size: .78rem; line-height: 1.55; white-space: pre-wrap;
+  overflow-wrap: anywhere; background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 10px; padding: 12px; margin: 0; color: var(--ink-2);
+}
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+button.action {
+  appearance: none; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer;
+  background: var(--accent); color: var(--accent-ink); border: 1px solid transparent;
+  padding: 8px 13px; border-radius: 9px;
+}
+button.action.secondary { background: var(--panel-2); color: var(--ink); border-color: var(--line); }
+button.action:hover { filter: brightness(1.06); }
+/* ----------------------------------------------------------------- sliders */
+.lever { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.slider { display: block; }
+.slider .lab { display: flex; justify-content: space-between; gap: 8px; font-size: .82rem; color: var(--ink-2); margin-bottom: 2px; }
+.slider .val { font-family: var(--mono); font-weight: 700; color: var(--ink); }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.readouts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.readout { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.readout .label { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.readout .value { font-size: 1.28rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.readout .hint { font-size: .76rem; color: var(--muted); }
+.formula { font-family: var(--mono); font-size: .8rem; background: var(--panel-2); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; color: var(--ink-2); }
+/* ---------------------------------------------------------------- crt view */
+.crt { display: grid; gap: 8px; }
+.crt-node {
+  border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; background: var(--panel-2);
+  font-size: .84rem;
+}
+.crt-node.measure { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.crt-node .nid { font-family: var(--mono); font-weight: 700; color: var(--accent); margin-right: 8px; }
+.crt-arrow { text-align: center; color: var(--muted); font-family: var(--mono); font-size: .8rem; line-height: 1; }
+ul.tight { margin: .2em 0 .8em; padding-left: 1.15em; }
+ul.tight li { margin-bottom: .3em; }
+.kv { display: grid; grid-template-columns: minmax(110px, max-content) 1fr; gap: 4px 14px; font-size: .84rem; }
+.kv dt { font-family: var(--mono); color: var(--ink-2); }
+.kv dd { margin: 0; color: var(--muted); }
+/* -------------------------------------------------------------- load panel */
+details.load { margin-top: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 10px 14px; }
+details.load summary { cursor: pointer; font-weight: 600; font-size: .88rem; }
+details.load textarea {
+  width: 100%; min-height: 110px; margin-top: 10px; font-family: var(--mono); font-size: .78rem;
+  background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 9px; padding: 9px;
+}
+details.load input[type=file] { margin-top: 8px; font-size: .82rem; color: var(--ink-2); max-width: 100%; }
+.status { font-size: .82rem; margin-top: 8px; }
+.status.ok { color: var(--ok); }
+.status.err { color: var(--stale); }
+/* ---------------------------------------------------------------- overlays */
+.overlay {
+  position: fixed; inset: 0; background: rgba(9, 12, 17, .55); display: flex;
+  align-items: center; justify-content: center; padding: 18px; z-index: 40;
+}
+.overlay[hidden] { display: none; }
+.overlay .box {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px; max-width: 520px; width: 100%; box-shadow: var(--shadow);
+  max-height: 86vh; overflow: auto;
+}
+.overlay table { font-size: .84rem; }
+.overlay td { text-align: left; white-space: normal; }
+footer.foot { margin-top: 26px; color: var(--muted); font-size: .78rem; border-top: 1px solid var(--line); padding-top: 12px; }
+@media (max-width: 520px) {
+  .wrap { padding: 12px 10px 48px; }
+  h1 { font-size: 1.12rem; }
+  .kpi .value { font-size: 1.3rem; }
+  .tab { padding: 8px 10px; font-size: .82rem; }
+  .lanes { grid-template-columns: 1fr; }
+  table { font-size: .78rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body
+  data-embedded-prs="38"
+  data-embedded-merged="27"
+  data-embedded-open-non-draft="9"
+  data-embedded-open-draft="1"
+  data-embedded-closed-unmerged="1"
+  data-embedded-stale-total="6"
+  data-embedded-median-t1-h="20"
+  data-embedded-median-t2-h="12"
+  data-embedded-median-lifetime-h="40"
+  data-embedded-t1-share="0.566"
+  data-embedded-predicted-wip="7.1">
+<div class="wrap">
+  <header class="top">
+    <div class="title-block">
+      <div class="eyebrow">Theory of Constraints micro-tool · zero dependencies · zero network</div>
+      <h1>Review Wait Ledger — T1/T2 turn clock &amp; public stale-queue broadcast</h1>
+      <div class="sub">
+        Every PR lifetime is split into exactly one of four non-overlapping turns: queue wait, review turn,
+        author turn, merge gate. The board ranks open PRs by <em>phase age inside their current turn</em> — never by
+        raw age, never by person.
+      </div>
+    </div>
+    <div>
+      <div class="as-of">as of <span id="as-of">—</span></div>
+      <div style="margin-top:6px">
+        <span class="pill privacy">queues only · no individual names</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabbar" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" data-tab="1">
+      <span class="k">1</span>Wait Ledger
+    </button>
+    <button class="tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1" data-tab="2">
+      <span class="k">2</span>Public Queue Board
+    </button>
+    <button class="tab" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1" data-tab="3">
+      <span class="k">3</span>Little's Law Lever
+    </button>
+    <button class="tab" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" tabindex="-1" data-tab="4">
+      <span class="k">4</span>CRT &amp; Method
+    </button>
+  </div>
+
+  <p id="headline" class="card" style="margin:0 0 12px"></p>
+
+  <!-- ------------------------------------------------------- 1: wait ledger -->
+  <section class="panel" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+    <div class="grid kpis" id="kpis"></div>
+
+    <div class="section card">
+      <div class="section-head">
+        <h2>Where the open lifetime actually goes</h2>
+        <span class="note">per-bucket <strong>median</strong> PR vs per-bucket <strong>p90</strong> PR · merged PRs only</span>
+      </div>
+      <div class="stack-wrap" id="stack"></div>
+      <div class="legend" style="margin-top:12px">
+        <span><span class="sw" style="background:var(--c-t1)"></span>T1 queue wait (request → first non-author human action)</span>
+        <span><span class="sw" style="background:var(--c-rev)"></span>T2 review turn (review pool holds the PR)</span>
+        <span><span class="sw" style="background:var(--c-auth)"></span>T2 author turn (changes requested → author push)</span>
+        <span><span class="sw" style="background:var(--c-gate)"></span>Merge gate (approved → merged)</span>
+      </div>
+    </div>
+
+    <div class="section card">
+      <div class="section-head">
+        <h2>Per-queue ledger</h2>
+        <span class="note">queue is the unit of accountability — <code>unowned-queue</code> is the R2 unowned wait</span>
+      </div>
+      <div class="table-scroll">
+        <table id="queue-table">
+          <thead>
+            <tr>
+              <th scope="col">queue</th>
+              <th scope="col" class="num">merged</th>
+              <th scope="col" class="num">T1 median</th>
+              <th scope="col" class="num">T1 p90</th>
+              <th scope="col" class="num">T2 median</th>
+              <th scope="col" class="num">lifetime p90</th>
+              <th scope="col" class="num">rework median</th>
+              <th scope="col" class="num">open</th>
+              <th scope="col" class="num">stale</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section card">
+      <div class="section-head">
+        <h2>Failure demand inside review</h2>
+        <span class="note">changes_requested rounds are counted inside T2 so rework is separated from queue starvation</span>
+      </div>
+      <div id="failure-demand"></div>
+    </div>
+  </section>
+
+  <!-- -------------------------------------------------- 2: public board -->
+  <section class="panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+    <div class="btnrow">
+      <button class="action" id="copy-digest" type="button">Copy public digest</button>
+      <span class="note" id="board-summary" style="color:var(--muted);font-size:.82rem"></span>
+    </div>
+    <div class="lanes" id="lanes"></div>
+
+    <div class="section card">
+      <div class="section-head">
+        <h2>One aggregated broadcast</h2>
+        <span class="note">paste this into the public team channel — no direct messages, no names</span>
+      </div>
+      <pre class="digest" id="digest"></pre>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------- 3: little's law -->
+  <section class="panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" hidden>
+    <div class="section card">
+      <div class="section-head">
+        <h2>What-if lever — the Little's Law consequence of cutting T1</h2>
+        <span class="note">WIP = arrival rate × sojourn time · ΔWIP = λ · ΔT1</span>
+      </div>
+      <div class="lever">
+        <label class="slider" for="sl-t1">
+          <span class="lab"><span>Cut median T1 by</span><span class="val" id="sl-t1-val">50%</span></span>
+          <input type="range" id="sl-t1" min="0" max="90" step="5" value="50">
+        </label>
+        <label class="slider" for="sl-arr">
+          <span class="lab"><span>Arrival rate multiplier</span><span class="val" id="sl-arr-val">1.0×</span></span>
+          <input type="range" id="sl-arr" min="0.5" max="2" step="0.1" value="1">
+        </label>
+        <label class="slider" for="sl-thr">
+          <span class="lab"><span>T1 stale threshold</span><span class="val" id="sl-thr-val">8h</span></span>
+          <input type="range" id="sl-thr" min="2" max="48" step="1" value="8">
+        </label>
+      </div>
+    </div>
+
+    <div class="section grid readouts" id="lever-readouts"></div>
+
+    <div class="section card">
+      <div class="section-head">
+        <h2>Counterfactual turn stack (median PR)</h2>
+        <span class="note" id="lever-stack-note"></span>
+      </div>
+      <div class="stack-wrap" id="lever-stack"></div>
+    </div>
+
+    <div class="section card">
+      <h2>The arithmetic, spelled out</h2>
+      <p class="formula" id="lever-formula"></p>
+      <p class="note" style="color:var(--muted);font-size:.82rem;margin-top:8px">
+        Cutting T1 does not add capacity: it removes the <em>waiting</em> the constraint never asked for. The review
+        pool's own service time (T2 review turn) is unchanged — this is the difference between exploiting the
+        constraint and hiring more of it.
+      </p>
+    </div>
+  </section>
+
+  <!-- -------------------------------------------------------- 4: crt & method -->
+  <section class="panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4" hidden>
+    <div class="section card">
+      <h2>Causal chain — where this tool measures</h2>
+      <div class="crt">
+        <div class="crt-node"><span class="nid">R2 · C11</span>Unowned queue: each station sees its local task, nobody owns end-to-end wait</div>
+        <div class="crt-node"><span class="nid">C26 · C15</span>Hidden DM review routing: review requests reach one busy person, so queue state is invisible</div>
+        <div class="crt-arrow">▼</div>
+        <div class="crt-node measure"><span class="nid">U1a · T1</span><strong>measured here</strong> — review request → first non-author human action (queue starvation &amp; routing)</div>
+        <div class="crt-node measure"><span class="nid">U1b · T2</span><strong>measured here</strong> — first human action → approval (iteration rounds &amp; rebuild cost)</div>
+        <div class="crt-arrow">▼</div>
+        <div class="crt-node measure"><span class="nid">R2</span><strong>exposed here</strong> — the public stale board makes the queue, not the person, the visible unit</div>
+        <div class="crt-arrow">▼</div>
+        <div class="crt-node"><span class="nid">U1</span>Nobody owns end-to-end queue wait, so delay is misattributed to individuals (U14)</div>
+        <div class="crt-arrow">▼</div>
+        <div class="crt-node"><span class="nid">U13</span>Failure demand: PRs enter review without the full kit and bounce for rework rounds</div>
+        <div class="crt-node"><span class="nid">U2 · U5</span>Batch-size spiral: authors batch more changes while waiting for a first look</div>
+        <div class="crt-arrow">▼</div>
+        <div class="crt-node"><span class="nid">U15 · E40 · E51</span>PR volume without customer-value throughput — 28× output, flat changelog and revenue</div>
+        <div class="crt-node measure"><span class="nid">R20 · R21</span><strong>the rope</strong> — <code>wip_cap</code> and <code>--gate</code>: stop starting, start finishing</div>
+      </div>
+    </div>
+
+    <div class="section card">
+      <h2>The turn clock — rules enforced by the code</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">event</th><th scope="col">effect on the turn</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>ready_for_review</code></td><td>draft → T1 queue wait</td></tr>
+            <tr><td><code>convert_to_draft</code></td><td>any → draft (drafts are never stale, never queue demand)</td></tr>
+            <tr><td><code>review_requested</code></td><td>routing metadata only — <strong>never</strong> ends T1; a re-request during the author turn returns to the review turn</td></tr>
+            <tr><td><code>check_run</code></td><td>updates the CI badge only — never moves the turn clock</td></tr>
+            <tr><td>bot actors (<code>[bot]</code>)</td><td>ignored for first human touch and for every turn flip</td></tr>
+            <tr><td>author commit</td><td>inside T1: no change · in the author turn: → review turn</td></tr>
+            <tr><td>non-author human comment</td><td>ends T1 → review turn; during the author turn it does <em>not</em> flip the turn</td></tr>
+            <tr><td>review <code>changes_requested</code></td><td>→ author turn, <code>rework_rounds</code> +1</td></tr>
+            <tr><td>review <code>approved</code></td><td>→ merge gate</td></tr>
+            <tr><td>review <code>commented</code></td><td>ends T1 if it is the first human touch; otherwise keeps the turn</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:10px;color:var(--muted);font-size:.82rem">
+        Invariant: the five bucket hours sum to the PR's open lifetime (created → merged / closed / as-of).
+        Staleness always uses <strong>phase age</strong> (time since the last turn transition), never raw PR age —
+        a ten-day-old PR two hours into its current turn is not stale.
+      </p>
+    </div>
+
+    <div class="section card">
+      <h2>Empirical grounding</h2>
+      <ul class="tight">
+        <li><strong>Sadowski et al. (Google, 2018) &amp; Rigby/Bird</strong> — review latency decomposes into time-to-first-human-action and time-from-first-action-to-approval. Splitting T1 from T2 is what tells you whether to fix routing or readiness.</li>
+        <li><strong>Maddila et al. (Microsoft "Nudge", 2022)</strong> — 147 repos, 12,356 overdue PRs; overdue-blocker nudges cut average PR lifetime 60.62%, from 197h to 77h. Prioritisation and queue visibility dominate raw awareness.</li>
+        <li><strong>Failure demand in review (repository guide §7)</strong> — 76 tracker items needed 218 starts; 52 of 55 multi-start items bounced on review change requests because PRs lacked intent and verification evidence (E15 → U13).</li>
+        <li><strong>Throughput vs PR volume</strong> — internal PR output rose 28× while customer-facing changelog entries peaked and revenue growth stayed flat: output without bottleneck subordination is inventory, not throughput (U15 / E40 / E51).</li>
+      </ul>
+    </div>
+
+    <div class="section card">
+      <h2>Privacy design — why no per-person view can exist</h2>
+      <ul class="tight">
+        <li>Author and reviewer logins are consumed at parse time to derive two booleans — <code>actor_type</code> (human/bot) and <code>self</code> (did the actor act as the PR author) — and then dropped. No login string survives parsing.</li>
+        <li>Every grouping key in the output is a queue id, PR number, repo name or turn name. There is no ranking, sorting or scoring function keyed by a person in any signature.</li>
+        <li>Board items sort by phase age then PR number. The digest footer states it in the message itself: <em>No individual reviewers are named. Queues only.</em></li>
+        <li>Reason: measuring people is what produced U14 (queue delay misattributed to individuals) in the first place; the constraint is the queue.</li>
+      </ul>
+    </div>
+  </section>
+
+  <details class="load">
+    <summary>Load your own snapshot (paste JSON or choose a file)</summary>
+    <p style="margin-top:8px;color:var(--muted);font-size:.82rem">
+      Paste a snapshot in the same shape as <code>fixtures/repo-snapshot.json</code>
+      (<code>{ "prs": [ … ] }</code>, a bare array, or a single PR object). Optional
+      <code>queues</code> and <code>config</code> keys override the embedded queue map and thresholds.
+      Parsing happens in this page — nothing is uploaded anywhere.
+    </p>
+    <textarea id="load-text" spellcheck="false" aria-label="Snapshot JSON"></textarea>
+    <div class="btnrow" style="margin-top:8px">
+      <button class="action" id="load-apply" type="button">Analyze pasted JSON</button>
+      <input type="file" id="load-file" accept="application/json,.json" aria-label="Choose a snapshot JSON file">
+      <button class="action secondary" id="load-reset" type="button">Restore embedded demo</button>
+    </div>
+    <div class="status" id="load-status"></div>
+  </details>
+
+  <footer class="foot">
+    <p>
+      Keyboard: <code>1</code>–<code>4</code> switch tabs · <code>d</code> copies the public digest ·
+      <code>?</code> opens shortcuts · <code>Esc</code> closes them · Tab reaches every control.
+    </p>
+    <p>
+      Review Wait Ledger · schema <code>review-wait-ledger/v1</code> · pure functions inlined from
+      <code>core.mjs</code> so this page computes exactly what the CLI prints. No network requests, ever.
+    </p>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+  <div class="box">
+    <h2 id="overlay-title">Keyboard shortcuts</h2>
+    <table>
+      <tbody>
+        <tr><td><code>1</code></td><td>Wait Ledger</td></tr>
+        <tr><td><code>2</code></td><td>Public Queue Board</td></tr>
+        <tr><td><code>3</code></td><td>Little's Law Lever</td></tr>
+        <tr><td><code>4</code></td><td>CRT &amp; Method</td></tr>
+        <tr><td><code>d</code></td><td>Copy the public digest</td></tr>
+        <tr><td><code>?</code></td><td>Open this list</td></tr>
+        <tr><td><code>Esc</code></td><td>Close this list</td></tr>
+        <tr><td><code>Tab</code></td><td>Move to the next control</td></tr>
+        <tr><td><code>← →</code></td><td>Adjust a focused slider</td></tr>
+      </tbody>
+    </table>
+    <div class="btnrow" style="margin-top:12px;margin-bottom:0">
+      <button class="action" id="overlay-close" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<p class="vh" id="live" aria-live="polite" role="status"></p>
+
+<!-- Logic inlined verbatim from core.mjs by embed.mjs: one source of truth, no drift. -->
+<script id="mirror-core">
+/* INLINE_CORE_START */
+/* Review Wait Ledger — core pure functions.
+ *
+ * Zero dependencies. Node >= 18 ESM. No I/O, no network, no clock reads:
+ * every function is deterministic given (input, as_of, config).
+ *
+ * PRIVACY CONTRACT
+ *   Identities (author / reviewer / commenter logins) are consumed at parse
+ *   time only, to derive the boolean "self" flag (did the actor act as the PR
+ *   own author?) and the human/bot classifier. After normalizeSnapshot() no
+ *   login string exists anywhere in memory, and no output produced by this
+ *   module contains an identity key or value. The flag is named `self` (never
+ *   `author`) precisely so that the word cannot leak into a grouping key.
+ */
+
+const SCHEMA = 'review-wait-ledger/v1';
+
+const TURN_ORDER = ['t1_queue_wait', 't2_review_turn', 't2_author_turn', 'merge_gate'];
+
+const LANE_LABELS = {
+  t1_queue_wait: 'T1 queue wait',
+  t2_review_turn: 'T2 review turn',
+  t2_author_turn: 'T2 author turn',
+  merge_gate: 'Merge gate',
+};
+
+const LANE_PHRASES = {
+  t1_queue_wait: 'in queue',
+  t2_review_turn: 'in review turn',
+  t2_author_turn: 'in author turn',
+  merge_gate: 'in merge gate',
+};
+
+const BUCKET_KEYS = ['draft', ...TURN_ORDER, 'open_to_close'];
+
+const FALLBACK_QUEUE = 'unowned-queue';
+
+const DEFAULT_CONFIG = Object.freeze({
+  thresholds_hours: { t1_queue_wait: 8, t2_review_turn: 12, t2_author_turn: 24, merge_gate: 4 },
+  wip_cap: 6,
+  gate: { max_stale: 8, max_open_wip: 12 },
+  percentiles: [50, 75, 90],
+});
+
+const DEFAULT_QUEUE_MAP = Object.freeze({ queues: [], fallback: FALLBACK_QUEUE });
+
+const MS_PER_HOUR = 3600000;
+const MS_PER_DAY = 86400000;
+
+class InputError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'InputError';
+    this.exitCode = 2;
+  }
+}
+
+/* ------------------------------------------------------------------ numbers */
+
+function round1(x) {
+  return Math.round((Number(x) + Number.EPSILON) * 10) / 10;
+}
+
+function round2(x) {
+  return Math.round((Number(x) + Number.EPSILON) * 100) / 100;
+}
+
+function round3(x) {
+  return Math.round((Number(x) + Number.EPSILON) * 1000) / 1000;
+}
+
+/** Nearest-rank percentile. idx = max(0, ceil(p/100*n) - 1). null for empty. */
+function percentile(values, p) {
+  if (!Array.isArray(values) || values.length === 0) return null;
+  const sorted = values
+    .filter((v) => typeof v === 'number' && Number.isFinite(v))
+    .slice()
+    .sort((a, b) => a - b);
+  if (sorted.length === 0) return null;
+  const idx = Math.max(0, Math.ceil((p / 100) * sorted.length) - 1);
+  return sorted[Math.min(idx, sorted.length - 1)];
+}
+
+function mean(values) {
+  const xs = (values || []).filter((v) => typeof v === 'number' && Number.isFinite(v));
+  if (xs.length === 0) return null;
+  return xs.reduce((a, b) => a + b, 0) / xs.length;
+}
+
+function toMs(value, what = 'timestamp') {
+  if (typeof value === 'number' && Number.isFinite(value)) return Math.floor(value);
+  if (typeof value === 'string' && value.trim() !== '') {
+    const ms = Date.parse(value);
+    if (Number.isFinite(ms)) return ms;
+  }
+  throw new InputError(`${what}: not a valid ISO-8601 timestamp (${JSON.stringify(value)})`);
+}
+
+function toIso(ms) {
+  return new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
+}
+
+/* ------------------------------------------------------------------- config */
+
+function mergeConfig(config) {
+  const c = config && typeof config === 'object' ? config : {};
+  return {
+    thresholds_hours: { ...DEFAULT_CONFIG.thresholds_hours, ...(c.thresholds_hours || {}) },
+    wip_cap: c.wip_cap ?? DEFAULT_CONFIG.wip_cap,
+    gate: { ...DEFAULT_CONFIG.gate, ...(c.gate || {}) },
+    percentiles:
+      Array.isArray(c.percentiles) && c.percentiles.length > 0
+        ? c.percentiles.slice()
+        : DEFAULT_CONFIG.percentiles.slice(),
+  };
+}
+
+/* -------------------------------------------------------------- queue routing */
+
+function globToRegExp(glob) {
+  let s = String(glob).replace(/[.+^${}()|[\]\\]/g, '\\$&');
+  s = s.replace(/\*\*/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*');
+  return new RegExp('^' + s + '$');
+}
+
+function resolveQueue(labels, files, queueMap = DEFAULT_QUEUE_MAP) {
+  const queues = Array.isArray(queueMap && queueMap.queues) ? queueMap.queues : [];
+  const fallback = (queueMap && queueMap.fallback) || FALLBACK_QUEUE;
+  const ls = Array.isArray(labels) ? labels : [];
+  const fs = Array.isArray(files) ? files : [];
+  for (const q of queues) {
+    const qLabels = Array.isArray(q.labels) ? q.labels : [];
+    if (qLabels.some((l) => ls.includes(l))) return q.id || fallback;
+  }
+  for (const q of queues) {
+    const qPaths = Array.isArray(q.paths) ? q.paths : [];
+    if (qPaths.length === 0) continue;
+    const regs = qPaths.map(globToRegExp);
+    if (fs.some((f) => regs.some((r) => r.test(f)))) return q.id || fallback;
+  }
+  return fallback;
+}
+
+/* ---------------------------------------------------------------- normalize */
+
+function looksLikeBot(login) {
+  if (typeof login !== 'string' || login === '') return null;
+  if (/\[bot\]$/i.test(login)) return true;
+  if (/^(bot|ci|ci-bot|github-actions)$/i.test(login)) return true;
+  if (/[-_](bot|automation|actions)$/i.test(login)) return true;
+  return false;
+}
+
+function normalizeActorType(raw, login) {
+  const t = typeof raw.actor_type === 'string' ? raw.actor_type.toLowerCase() : null;
+  if (t === 'bot' || t === 'automation') return 'bot';
+  if (t === 'human' || t === 'author' || t === 'reviewer' || t === 'user') return 'human';
+  const bot = looksLikeBot(login);
+  if (bot === true) return 'bot';
+  return 'human';
+}
+
+function normalizeEvent(raw, ctx) {
+  if (!raw || typeof raw !== 'object') {
+    throw new InputError(`PR #${ctx.number}: event must be an object`);
+  }
+  const at = toMs(raw.at, `PR #${ctx.number} event timestamp`);
+  const login = typeof raw.actor === 'string' ? raw.actor : typeof raw.by === 'string' ? raw.by : null;
+  const actor_type = normalizeActorType(raw, login);
+
+  let self = raw.self === true || raw.by_author === true;
+  // role shorthand used by de-identified snapshots (e.g. index.html embedded data)
+  if (typeof raw.actor_type === 'string' && raw.actor_type.toLowerCase() === 'author') self = true;
+  if (!self && actor_type === 'human' && login && ctx.selfLogin && login === ctx.selfLogin) self = true;
+
+  const out = { type: String(raw.type || '').trim().toLowerCase(), at, actor_type, self: actor_type === 'human' && self };
+  if (typeof raw.review_state === 'string') out.review_state = raw.review_state.toLowerCase();
+  if (typeof raw.conclusion === 'string') out.conclusion = raw.conclusion.toLowerCase();
+  if (out.type === '') throw new InputError(`PR #${ctx.number}: event is missing a type`);
+  return out;
+}
+
+function normalizePr(raw, index, queueMap) {
+  if (!raw || typeof raw !== 'object') {
+    throw new InputError(`PR at index ${index} is not an object`);
+  }
+  const number = Number.isFinite(Number(raw.number)) ? Number(raw.number) : null;
+  if (number === null) throw new InputError(`PR at index ${index} has no numeric "number"`);
+  const createdMs = toMs(raw.created_at, `PR #${number} created_at`);
+  const state = String(raw.state || '').trim().toLowerCase();
+  if (!['open', 'merged', 'closed'].includes(state)) {
+    throw new InputError(
+      `PR #${number} has unknown state ${JSON.stringify(raw.state)} (expected open|merged|closed)`,
+    );
+  }
+  const readyRaw = raw.ready_for_review_at ?? null;
+  const readyMs = readyRaw === null || readyRaw === undefined ? null : toMs(readyRaw, `PR #${number} ready_for_review_at`);
+  const mergedMs = raw.merged_at ? toMs(raw.merged_at, `PR #${number} merged_at`) : null;
+  const closedMs = raw.closed_at ? toMs(raw.closed_at, `PR #${number} closed_at`) : null;
+
+  const ctx = {
+    number,
+    selfLogin: typeof raw.author === 'string' ? raw.author : null,
+  };
+  const events = (Array.isArray(raw.events) ? raw.events : []).map((e) => normalizeEvent(e, ctx));
+  // stable sort by timestamp, preserving declaration order for equal timestamps
+  events.forEach((e, i) => {
+    e._i = i;
+  });
+  events.sort((a, b) => a.at - b.at || a._i - b._i);
+  events.forEach((e) => {
+    delete e._i;
+  });
+
+  const labels = (Array.isArray(raw.labels) ? raw.labels : []).filter((l) => typeof l === 'string');
+  const files = (Array.isArray(raw.files) ? raw.files : []).filter((f) => typeof f === 'string');
+  const queue = typeof raw.queue === 'string' && raw.queue !== '' ? raw.queue : resolveQueue(labels, files, queueMap);
+
+  return {
+    number,
+    title: typeof raw.title === 'string' ? raw.title : '',
+    state,
+    is_draft: raw.is_draft === true,
+    created_at: toIso(createdMs),
+    ready_for_review_at: readyMs === null ? null : toIso(readyMs),
+    merged_at: mergedMs === null ? null : toIso(mergedMs),
+    closed_at: closedMs === null ? null : toIso(closedMs),
+    labels,
+    files,
+    queue,
+    events,
+  };
+}
+
+/**
+ * normalizeSnapshot(raw, queueMap) -> { prs, warnings }
+ * raw may be {prs:[...]}, a bare array of PRs, or a single PR object.
+ * Identities are dropped here, before any metric is computed.
+ */
+function normalizeSnapshot(raw, queueMap = DEFAULT_QUEUE_MAP) {
+  const warnings = [];
+  let list;
+  if (Array.isArray(raw)) list = raw;
+  else if (raw && typeof raw === 'object' && Array.isArray(raw.prs)) list = raw.prs;
+  else if (raw && typeof raw === 'object' && raw.number !== undefined) list = [raw];
+  else throw new InputError('snapshot must be an array of PRs or an object with a "prs" array');
+
+  const seen = new Set();
+  const prs = list.map((pr, i) => {
+    const n = normalizePr(pr, i, queueMap);
+    if (seen.has(n.number)) throw new InputError(`PR #${n.number} appears more than once in the snapshot`);
+    seen.add(n.number);
+    if (n.state === 'closed' && !n.closed_at) {
+      warnings.push(`PR #${n.number} is closed without closed_at; using the evaluation instant as its end`);
+    }
+    return n;
+  });
+  prs.sort((a, b) => a.number - b.number);
+  return { prs, warnings };
+}
+
+/* ------------------------------------------------------------- turn machine */
+
+const TERMINAL_OK = (ms) => Number.isFinite(ms);
+
+/**
+ * classifyTurns(pr, asOf, config) -> analysis
+ *
+ * Splits the PR's open lifetime into exactly one of five non-overlapping
+ * buckets — draft | t1_queue_wait | t2_review_turn | t2_author_turn |
+ * merge_gate — so that the bucket hours always sum to the lifetime.
+ */
+function classifyTurns(pr, asOf, config = DEFAULT_CONFIG) {
+  const cfg = mergeConfig(config);
+  const asOfMs = toMs(asOf, 'as_of');
+  const number = pr.number;
+  const warnings = [];
+
+  const createdMs = toMs(pr.created_at, `PR #${number} created_at`);
+
+  let endMs;
+  if (pr.state === 'merged') {
+    if (!pr.merged_at) throw new InputError(`PR #${number} is merged but has no merged_at timestamp`);
+    endMs = toMs(pr.merged_at, `PR #${number} merged_at`);
+  } else if (pr.state === 'closed') {
+    endMs = pr.closed_at ? toMs(pr.closed_at, `PR #${number} closed_at`) : asOfMs;
+  } else {
+    endMs = asOfMs;
+  }
+  if (endMs < createdMs) throw new InputError(`PR #${number} ends before it was created`);
+
+  const readyMs = pr.ready_for_review_at ? toMs(pr.ready_for_review_at, `PR #${number} ready_for_review_at`) : null;
+
+  // Only events inside the PR's own life can move the clock.
+  const events = (pr.events || [])
+    .map((e) => ({ ...e, at: typeof e.at === 'number' ? e.at : toMs(e.at, `PR #${number} event timestamp`) }))
+    .filter((e) => e.at >= createdMs && e.at <= endMs);
+
+  const realEventCount = events.length;
+  const hasReadyEvent = events.some((e) => e.type === 'ready_for_review');
+  const startedAsDraft =
+    (readyMs !== null && readyMs > createdMs) || hasReadyEvent || (pr.is_draft === true && readyMs === null);
+
+  let turn = startedAsDraft ? 'draft' : 't1_queue_wait';
+
+  // A ready_for_review_at marker is authoritative even when the timeline omits the event.
+  if (readyMs !== null && readyMs >= createdMs && readyMs <= endMs) {
+    if (!events.some((e) => e.type === 'ready_for_review' && e.at === readyMs)) {
+      events.push({ type: 'ready_for_review', at: readyMs, actor_type: 'human', self: true, _synth: true });
+      events.sort((a, b) => a.at - b.at || (a._synth ? 1 : 0) - (b._synth ? 1 : 0));
+    }
+  }
+
+  const bucketsMs = { draft: 0, t1_queue_wait: 0, t2_review_turn: 0, t2_author_turn: 0, merge_gate: 0 };
+  let segStartMs = createdMs;
+  let turnStartMs = createdMs;
+  let reworkRounds = 0;
+  let firstHumanTouch = false;
+  let ciState = 'none';
+
+  const close = (atMs) => {
+    bucketsMs[turn] += Math.max(0, atMs - segStartMs);
+    segStartMs = atMs;
+  };
+  const transition = (atMs, next) => {
+    if (next === turn) return;
+    close(atMs);
+    turn = next;
+    turnStartMs = atMs;
+  };
+
+  for (const ev of events) {
+    const at = ev.at;
+    const human = ev.actor_type !== 'bot';
+    switch (ev.type) {
+      case 'ready_for_review':
+        if (turn === 'draft') transition(at, 't1_queue_wait');
+        break;
+      case 'convert_to_draft':
+        transition(at, 'draft');
+        break;
+      case 'review_requested':
+        // routing metadata only: never ends T1
+        if (human && turn === 't2_author_turn' && ev.self) transition(at, 't2_review_turn');
+        break;
+      case 'check_run':
+        if (ev.conclusion) ciState = ev.conclusion;
+        break;
+      case 'review': {
+        if (!human) break;
+        if (turn === 'draft') break;
+        if (!firstHumanTouch) firstHumanTouch = true;
+        const rs = ev.review_state || 'commented';
+        if (rs === 'changes_requested') {
+          reworkRounds += 1;
+          transition(at, 't2_author_turn');
+        } else if (rs === 'approved') {
+          transition(at, 'merge_gate');
+        } else if (turn === 't1_queue_wait') {
+          transition(at, 't2_review_turn');
+        }
+        break;
+      }
+      case 'comment': {
+        if (!human || ev.self) break;
+        if (turn === 'draft') break;
+        if (!firstHumanTouch) firstHumanTouch = true;
+        if (turn === 't1_queue_wait') transition(at, 't2_review_turn');
+        break;
+      }
+      case 'commit':
+        if (turn === 't2_author_turn' && human && ev.self) transition(at, 't2_review_turn');
+        break;
+      default:
+        break;
+    }
+  }
+
+  if (realEventCount === 0 && turn === 't1_queue_wait' && pr.state === 'open') {
+    warnings.push(
+      `PR #${number} has no events after ready_for_review; treated as still in T1 queue wait since ${toIso(readyMs ?? createdMs)}`,
+    );
+  }
+
+  close(endMs);
+
+  const h = (ms) => round1(ms / MS_PER_HOUR);
+  const buckets_h = {
+    draft: h(bucketsMs.draft),
+    t1_queue_wait: h(bucketsMs.t1_queue_wait),
+    t2_review_turn: h(bucketsMs.t2_review_turn),
+    t2_author_turn: h(bucketsMs.t2_author_turn),
+    merge_gate: h(bucketsMs.merge_gate),
+    open_to_close: h(endMs - createdMs),
+  };
+
+  // The turn state machine is authoritative: an open PR is draft-shaped only while its
+  // current turn is 'draft' (is_draft / convert_to_draft put it there; a ready_for_review
+  // event takes it out again). A stale raw is_draft flag can never pin a ready PR in draft.
+  const is_draft_now = turn === 'draft';
+  const phase_age_h = h(endMs - turnStartMs);
+  const ready_age_h = h(endMs - (readyMs !== null && readyMs <= endMs ? readyMs : createdMs));
+  const threshold = turn === 'draft' ? null : cfg.thresholds_hours[turn] ?? null;
+  const stale = pr.state === 'open' && !is_draft_now && threshold !== null && phase_age_h > threshold;
+
+  return {
+    number,
+    title: pr.title || '',
+    queue: pr.queue || FALLBACK_QUEUE,
+    state: pr.state,
+    is_draft_raw: pr.is_draft === true,
+    is_draft_now,
+    created_at: toIso(createdMs),
+    ready_at: readyMs === null ? toIso(createdMs) : toIso(readyMs),
+    ended_at: toIso(endMs),
+    buckets_h,
+    turn,
+    phase_age_h,
+    ready_age_h,
+    rework_rounds: reworkRounds,
+    ci_state: ciState,
+    first_human_touch: firstHumanTouch,
+    stale,
+    stale_threshold_h: threshold,
+    warnings,
+  };
+}
+
+function toAnalyses(prs, asOf, config) {
+  const list = Array.isArray(prs) ? prs : [];
+  return list.map((p) => (p && p.buckets_h ? p : classifyTurns(p, asOf, config)));
+}
+
+/* ------------------------------------------------------------------- ledger */
+
+function bucketStats(values, percentiles) {
+  const xs = values.filter((v) => typeof v === 'number' && Number.isFinite(v));
+  const pct = {};
+  for (const p of percentiles) pct[String(p)] = percentile(xs, p);
+  return {
+    n: xs.length,
+    total_h: round1(xs.reduce((a, b) => a + b, 0)),
+    median_h: percentile(xs, 50),
+    p75_h: percentile(xs, 75),
+    p90_h: percentile(xs, 90),
+    pct,
+  };
+}
+
+function computeLittleLaw(prsOrAnalyses, asOf) {
+  const asOfMs = toMs(asOf, 'as_of');
+  const analyses = toAnalyses(prsOrAnalyses, asOf, DEFAULT_CONFIG);
+  const merged = analyses.filter((a) => a.state === 'merged');
+  const openNonDraft = analyses.filter((a) => a.state === 'open' && !a.is_draft_now);
+
+  const createdMs = analyses.map((a) => toMs(a.created_at, 'created_at'));
+  const earliest = createdMs.length ? Math.min(...createdMs) : asOfMs;
+  const window_days = round2(Math.max(0, (asOfMs - earliest) / MS_PER_DAY));
+  const arrival_rate_per_day = window_days > 0 ? round2(analyses.length / window_days) : 0;
+
+  const mean_sojourn_h = merged.length ? round1(mean(merged.map((a) => a.buckets_h.open_to_close))) : null;
+  const predicted_wip =
+    mean_sojourn_h === null ? null : round2((arrival_rate_per_day * mean_sojourn_h) / 24);
+  const observed_wip = openNonDraft.length;
+
+  let drift = 0;
+  let verdict = 'consistent';
+  if (predicted_wip !== null) {
+    const denom = Math.max(observed_wip, 1);
+    drift = round2((observed_wip - predicted_wip) / denom);
+    if (Math.abs(observed_wip - predicted_wip) / denom > 0.25) {
+      verdict = observed_wip > predicted_wip ? 'wip_drift_high' : 'wip_drift_low';
+    }
+  }
+
+  const t1Values = merged.map((a) => a.buckets_h.t1_queue_wait);
+  const t1_median_h = percentile(t1Values, 50) ?? 0;
+  const wip_removed_if_t1_halved = round2((arrival_rate_per_day * (t1_median_h / 2)) / 24);
+
+  return {
+    window_days,
+    arrival_rate_per_day,
+    mean_sojourn_h,
+    predicted_wip,
+    observed_wip,
+    drift,
+    verdict,
+    wip_removed_if_t1_halved,
+    t1_median_h,
+    arrivals: analyses.length,
+    merged_in_window: merged.length,
+  };
+}
+
+function computeLedger(prs, asOf, config = DEFAULT_CONFIG) {
+  const cfg = mergeConfig(config);
+  const pcts = cfg.percentiles;
+  const analyses = toAnalyses(prs, asOf, cfg);
+  const merged = analyses.filter((a) => a.state === 'merged');
+  const open = analyses.filter((a) => a.state === 'open');
+  const openDraft = open.filter((a) => a.is_draft_now);
+  const openNonDraft = open.filter((a) => !a.is_draft_now);
+
+  const by_bucket = {};
+  for (const key of BUCKET_KEYS) {
+    by_bucket[key] = bucketStats(merged.map((a) => a.buckets_h[key]), pcts);
+  }
+
+  const totals = {
+    t1: round1(merged.reduce((s, a) => s + a.buckets_h.t1_queue_wait, 0)),
+    t2_review: round1(merged.reduce((s, a) => s + a.buckets_h.t2_review_turn, 0)),
+    t2_author: round1(merged.reduce((s, a) => s + a.buckets_h.t2_author_turn, 0)),
+    merge_gate: round1(merged.reduce((s, a) => s + a.buckets_h.merge_gate, 0)),
+  };
+  const totalTurns = totals.t1 + totals.t2_review + totals.t2_author + totals.merge_gate;
+  const share = (v) => (totalTurns > 0 ? round3(v / totalTurns) : 0);
+  const wait_share = {
+    t1: share(totals.t1),
+    t2_review: share(totals.t2_review),
+    t2_author: share(totals.t2_author),
+    merge_gate: share(totals.merge_gate),
+  };
+
+  const rounds = merged.map((a) => a.rework_rounds);
+  const multiRound = rounds.filter((r) => r >= 1).length;
+
+  const queueIds = Array.from(new Set(analyses.map((a) => a.queue))).sort();
+  const by_queue = queueIds.map((q) => {
+    const qMerged = merged.filter((a) => a.queue === q);
+    const qOpen = openNonDraft.filter((a) => a.queue === q);
+    const t1 = qMerged.map((a) => a.buckets_h.t1_queue_wait);
+    const t2 = qMerged.map((a) => a.buckets_h.t2_review_turn + a.buckets_h.t2_author_turn);
+    return {
+      queue: q,
+      is_fallback: q === FALLBACK_QUEUE,
+      merged_prs: qMerged.length,
+      t1_median_h: percentile(t1, 50),
+      t1_p90_h: percentile(t1, 90),
+      t2_median_h: percentile(t2, 50),
+      lifetime_p90_h: percentile(
+        qMerged.map((a) => a.buckets_h.open_to_close),
+        90,
+      ),
+      rework_rounds_median: percentile(
+        qMerged.map((a) => a.rework_rounds),
+        50,
+      ),
+      open_now: qOpen.length,
+      stale_now: qOpen.filter((a) => a.stale).length,
+      multi_round_share: qMerged.length
+        ? round2(qMerged.filter((a) => a.rework_rounds >= 1).length / qMerged.length)
+        : 0,
+    };
+  });
+
+  const wip_by_turn = {};
+  for (const t of TURN_ORDER) wip_by_turn[t] = 0;
+  for (const a of openNonDraft) {
+    wip_by_turn[a.turn] = (wip_by_turn[a.turn] || 0) + 1;
+  }
+
+  const wip_by_queue = {};
+  for (const q of queueIds) wip_by_queue[q] = 0;
+  for (const a of openNonDraft) wip_by_queue[a.queue] = (wip_by_queue[a.queue] || 0) + 1;
+
+  const openT1Ages = openNonDraft
+    .filter((a) => a.turn === 't1_queue_wait')
+    .map((a) => a.phase_age_h)
+    .sort((a, b) => a - b);
+
+  const completed = {
+    n: merged.length,
+    median_h: percentile(
+      merged.map((a) => a.buckets_h.open_to_close),
+      50,
+    ),
+    p75_h: percentile(
+      merged.map((a) => a.buckets_h.open_to_close),
+      75,
+    ),
+    p90_h: percentile(
+      merged.map((a) => a.buckets_h.open_to_close),
+      90,
+    ),
+    t1_median_h: percentile(
+      merged.map((a) => a.buckets_h.t1_queue_wait),
+      50,
+    ),
+    t1_p90_h: percentile(
+      merged.map((a) => a.buckets_h.t1_queue_wait),
+      90,
+    ),
+    t2_median_h: percentile(
+      merged.map((a) => a.buckets_h.t2_review_turn + a.buckets_h.t2_author_turn),
+      50,
+    ),
+    t2_p90_h: percentile(
+      merged.map((a) => a.buckets_h.t2_review_turn + a.buckets_h.t2_author_turn),
+      90,
+    ),
+  };
+
+  return {
+    completed,
+    by_bucket,
+    wait_share,
+    multi_round_share: merged.length ? round2(multiRound / merged.length) : 0,
+    rework_rounds: {
+      median: percentile(rounds, 50),
+      p90: percentile(rounds, 90),
+      total: rounds.reduce((a, b) => a + b, 0),
+    },
+    by_queue,
+    open_snapshot: {
+      open_non_draft: openNonDraft.length,
+      open_draft: openDraft.length,
+      closed_unmerged: analyses.filter((a) => a.state === 'closed').length,
+      wip_by_turn,
+      wip_by_queue,
+    },
+    open_t1_ages_h: openT1Ages,
+    wip_cap: cfg.wip_cap,
+    little_law: computeLittleLaw(analyses, asOf),
+  };
+}
+
+/* -------------------------------------------------------------------- board */
+
+function truncTitle(title, max = 56) {
+  const s = String(title ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (s.length <= max) return s;
+  return s.slice(0, max - 3).trimEnd() + '...';
+}
+
+function buildBoard(prs, asOf, config = DEFAULT_CONFIG) {
+  const cfg = mergeConfig(config);
+  const asOfMs = toMs(asOf, 'as_of');
+  const analyses = toAnalyses(prs, asOf, cfg);
+  const openNonDraft = analyses.filter((a) => a.state === 'open' && !a.is_draft_now);
+
+  const lanes = TURN_ORDER.map((turn) => {
+    const threshold = cfg.thresholds_hours[turn] ?? null;
+    const items = openNonDraft
+      .filter((a) => a.turn === turn)
+      .sort((a, b) => b.phase_age_h - a.phase_age_h || a.number - b.number)
+      .map((a) => ({
+        ref: `#${a.number}`,
+        number: a.number,
+        title_truncated_56: truncTitle(a.title, 56),
+        queue: a.queue,
+        is_unowned: a.queue === FALLBACK_QUEUE,
+        turn,
+        phase_age_h: a.phase_age_h,
+        ready_age_h: a.ready_age_h,
+        rework_rounds: a.rework_rounds,
+        ci_state: a.ci_state,
+        threshold_h: threshold,
+        stale: a.stale,
+        priority: a.stale ? 'stale' : 'active',
+      }));
+    return {
+      turn,
+      label: LANE_LABELS[turn],
+      threshold_h: threshold,
+      count: items.length,
+      stale_count: items.filter((i) => i.stale).length,
+      oldest_phase_age_h: items.length ? Math.max(...items.map((i) => i.phase_age_h)) : 0,
+      items,
+      stale_items: items.filter((i) => i.stale),
+    };
+  });
+
+  const board = {
+    as_of: toIso(asOfMs),
+    stale_total: lanes.reduce((s, l) => s + l.stale_count, 0),
+    lanes,
+    digest_text: '',
+  };
+  board.digest_text = buildDigest(board);
+  return board;
+}
+
+function fmtH(x) {
+  const r = Math.round(Number(x) * 10) / 10;
+  return Number.isInteger(r) ? String(r) : r.toFixed(1);
+}
+
+function buildDigest(board) {
+  const lines = [];
+  lines.push(`Review Wait Ledger — public stale-queue digest (as of ${board.as_of})`);
+  let n = 0;
+  for (const lane of board.lanes) {
+    for (const item of lane.stale_items) {
+      n += 1;
+      lines.push(
+        `[${lane.label} >${fmtH(lane.threshold_h)}h] ${item.ref} ${item.queue} — ${fmtH(item.phase_age_h)}h ${
+          LANE_PHRASES[lane.turn]
+        } ("${item.title_truncated_56}")`,
+      );
+    }
+  }
+  if (n === 0) {
+    lines.push('No stale PRs in any lane at this instant.');
+  } else {
+    lines.push(
+      `${n} stale PR${n === 1 ? '' : 's'} across ${board.lanes.filter((l) => l.stale_count > 0).length} lane${
+        board.lanes.filter((l) => l.stale_count > 0).length === 1 ? '' : 's'
+      }. One aggregated broadcast to the public team channel — no direct messages.`,
+    );
+  }
+  lines.push('No individual reviewers are named. Queues only.');
+  return lines.join('\n');
+}
+
+/* ------------------------------------------------------------- what-if lever */
+
+function simulateT1Cut(ledger, opts = {}) {
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const reduceT1Fraction = clamp(Number(opts.reduceT1Fraction ?? 0.5), 0, 0.95);
+  const arrivalMultiplier = clamp(Number(opts.arrivalMultiplier ?? 1), 0.1, 5);
+  const t1ThresholdH = Number(opts.t1ThresholdH ?? 8);
+
+  const ll = ledger.little_law || {};
+  const medianT1 = Number(ll.t1_median_h ?? 0);
+  const meanSojourn = Number(ll.mean_sojourn_h ?? 0);
+  const lambda = Number(ll.arrival_rate_per_day ?? 0) * arrivalMultiplier;
+
+  const newSojourn = Math.max(0, meanSojourn - medianT1 * reduceT1Fraction);
+  const predictedWip = round2((lambda * newSojourn) / 24);
+  const wipAvoided = round2((lambda * medianT1 * reduceT1Fraction) / 24);
+
+  const ages = (ledger.open_t1_ages_h || []).map((a) => a * (1 - reduceT1Fraction));
+  const staleCount = ages.filter((a) => a > t1ThresholdH).length;
+  const under = ages.filter((a) => a <= t1ThresholdH).length;
+  const pctUnderThreshold = ages.length === 0 ? 100 : round1((under / ages.length) * 100);
+
+  return {
+    reduceT1Fraction,
+    arrivalMultiplier,
+    t1ThresholdH,
+    predictedWip,
+    wipAvoided,
+    staleCount,
+    openT1Count: ages.length,
+    pctUnderThreshold,
+    counterfactualSojournH: round1(newSojourn),
+  };
+}
+
+/* ------------------------------------------------------------------ report */
+
+function buildReport({ prs, warnings = [], asOf, config = DEFAULT_CONFIG, inputs = {} }) {
+  const cfg = mergeConfig(config);
+  const asOfMs = toMs(asOf, 'as_of');
+  const ledger = computeLedger(prs, asOfMs, cfg);
+  const board = buildBoard(prs, asOfMs, cfg);
+  const allWarnings = [...warnings];
+  for (const pr of prs) {
+    const a = classifyTurns(pr, asOfMs, cfg);
+    for (const w of a.warnings) allWarnings.push(w);
+  }
+  const uniq = Array.from(new Set(allWarnings));
+  return {
+    schema: SCHEMA,
+    generated_at: toIso(asOfMs),
+    as_of: toIso(asOfMs),
+    inputs: {
+      snapshot: inputs.snapshot ?? null,
+      queues: inputs.queues ?? null,
+      config: inputs.config ?? null,
+      pr_count: prs.length,
+      queue_count: ledger.by_queue.length,
+      event_count: prs.reduce((s, p) => s + (p.events ? p.events.length : 0), 0),
+      as_of_source: inputs.as_of_source ?? 'explicit',
+    },
+    ledger,
+    board,
+    privacy: {
+      identities_emitted: false,
+      note: 'Author and reviewer logins are consumed at parse time to derive boolean actor roles and dropped before any metric is computed. Every grouping key is a queue id, PR number, repo name, or turn name.',
+    },
+    warnings: uniq,
+  };
+}
+
+/* ----------------------------------------------------------------- renders */
+
+function pad(s, n) {
+  const str = String(s);
+  return str.length >= n ? str : str + ' '.repeat(n - str.length);
+}
+function padL(s, n) {
+  const str = String(s);
+  return str.length >= n ? str : ' '.repeat(n - str.length) + str;
+}
+function fmtNum(v, digits = 1) {
+  if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
+  const n = Number(v);
+  return Number.isInteger(n) ? String(n) : n.toFixed(digits);
+}
+function fmtPct(x) {
+  return `${(Number(x) * 100).toFixed(1)}%`;
+}
+
+function headlineSentence(result) {
+  const l = result.ledger;
+  const t1 = l.wait_share.t1;
+  const medT1 = l.completed.t1_median_h;
+  const stale = result.board.stale_total;
+  if (l.completed.n === 0) {
+    return `No merged PRs yet — ${l.open_snapshot.open_non_draft} PRs are open and ${stale} of them are past their turn threshold.`;
+  }
+  return `${fmtPct(t1)} of a merged PR's open life is spent waiting for someone to look at it for the first time (median T1 ${fmtNum(
+    medT1,
+  )}h of ${fmtNum(l.completed.median_h)}h total); ${stale} open PR${stale === 1 ? '' : 's'} ${
+    stale === 1 ? 'sits' : 'sit'
+  } past their turn threshold right now.`;
+}
+
+function sectionFlags(opts) {
+  const section = (opts && opts.section) || 'all';
+  return { wantLedger: section !== 'board', wantBoard: section !== 'ledger', section };
+}
+
+function renderHuman(result, opts = {}) {
+  const { wantLedger, wantBoard } = sectionFlags(opts);
+  const l = result.ledger;
+  const b = result.board;
+  const ll = l.little_law;
+  const out = [];
+  out.push('Review Wait Ledger — T1/T2 Turn Clock & Public Stale-Queue Broadcast');
+  out.push(`as of ${result.as_of} · schema ${result.schema}`);
+  out.push(
+    `${result.inputs.pr_count} PRs · ${l.completed.n} merged · ${l.open_snapshot.open_non_draft} open · ${l.open_snapshot.open_draft} draft · ${l.open_snapshot.closed_unmerged} closed-unmerged`,
+  );
+  out.push('');
+  out.push(`READ THIS FIRST: ${headlineSentence(result)}`);
+  out.push('');
+
+  if (wantLedger) {
+    out.push('WAIT LEDGER (merged PRs, hours)');
+    out.push('  bucket               n    total   median      p75      p90   share of open life');
+    const shareOf = {
+      draft: null,
+      t1_queue_wait: l.wait_share.t1,
+      t2_review_turn: l.wait_share.t2_review,
+      t2_author_turn: l.wait_share.t2_author,
+      merge_gate: l.wait_share.merge_gate,
+      open_to_close: null,
+    };
+    for (const key of BUCKET_KEYS) {
+      const s = l.by_bucket[key];
+      out.push(
+        `  ${pad(key, 19)}${padL(s.n, 3)}${padL(fmtNum(s.total_h), 9)}${padL(fmtNum(s.median_h), 9)}${padL(
+          fmtNum(s.p75_h),
+          9,
+        )}${padL(fmtNum(s.p90_h), 9)}   ${shareOf[key] === null ? '' : fmtPct(shareOf[key])}`,
+      );
+    }
+    out.push('');
+    out.push(
+      `  failure demand: rework rounds median ${fmtNum(l.rework_rounds.median)} · p90 ${fmtNum(
+        l.rework_rounds.p90,
+      )} · total ${l.rework_rounds.total} · multi-round share of merged ${fmtPct(l.multi_round_share)}`,
+    );
+    out.push('');
+    out.push('PER-QUEUE LEDGER (queue is the unit of accountability)');
+    out.push('  queue                merged   T1 med   T1 p90   T2 med  life p90  rework med  open  stale');
+    for (const q of l.by_queue) {
+      out.push(
+        `  ${pad(q.queue, 20)}${padL(q.merged_prs, 7)}${padL(fmtNum(q.t1_median_h), 9)}${padL(
+          fmtNum(q.t1_p90_h),
+          9,
+        )}${padL(fmtNum(q.t2_median_h), 9)}${padL(fmtNum(q.lifetime_p90_h), 10)}${padL(
+          fmtNum(q.rework_rounds_median),
+          12,
+        )}${padL(q.open_now, 6)}${padL(q.stale_now, 7)}`,
+      );
+    }
+    out.push('');
+    out.push("LITTLE'S LAW  (WIP = arrival rate × sojourn time)");
+    out.push(
+      `  arrivals ${fmtNum(ll.arrival_rate_per_day, 2)}/day over ${fmtNum(ll.window_days, 2)} days · mean sojourn ${fmtNum(
+        ll.mean_sojourn_h,
+      )}h · predicted WIP ${fmtNum(ll.predicted_wip, 2)} vs observed ${ll.observed_wip} → ${ll.verdict} (drift ${fmtNum(
+        ll.drift,
+        2,
+      )})`,
+    );
+    out.push(
+      `  cutting median T1 (${fmtNum(ll.t1_median_h)}h) in half removes ${fmtNum(
+        ll.wip_removed_if_t1_halved,
+        2,
+      )} PRs of inventory at the same arrival rate · WIP cap ${l.wip_cap} · open non-draft ${l.open_snapshot.open_non_draft}`,
+    );
+    out.push('');
+  }
+
+  if (wantBoard) {
+    out.push(`PUBLIC QUEUE BOARD — ${b.stale_total} stale of ${l.open_snapshot.open_non_draft} open non-draft PRs`);
+    for (const lane of b.lanes) {
+      out.push(
+        `  ${lane.label} (threshold ${fmtH(lane.threshold_h)}h) — ${lane.count} open, ${lane.stale_count} stale, oldest ${fmtH(
+          lane.oldest_phase_age_h,
+        )}h`,
+      );
+      for (const item of lane.items) {
+        out.push(
+          `    ${item.stale ? 'STALE' : 'ok   '} ${pad(item.ref, 7)}${pad(item.queue, 18)}${padL(
+            fmtH(item.phase_age_h) + 'h',
+            8,
+          )}  ci:${pad(item.ci_state, 8)}${item.is_unowned ? ' [unowned queue]' : ''} ${item.title_truncated_56}`,
+        );
+      }
+      if (lane.count === 0) out.push('    (empty)');
+    }
+    out.push('');
+    out.push('PUBLIC DIGEST (paste into the team channel)');
+    for (const line of b.digest_text.split('\n')) out.push('  ' + line);
+    out.push('');
+  }
+
+  if (result.warnings.length) {
+    out.push('WARNINGS');
+    for (const w of result.warnings) out.push('  - ' + w);
+    out.push('');
+  }
+  out.push(
+    'CRT: R2/C11 unowned queue · C26/C15 hidden DM routing → U1a T1 starvation + U1b iteration rounds → U1 nobody owns end-to-end wait → U13 failure demand · U2/U5 batch spiral → U15/E40/E51 PR volume without customer-value throughput',
+  );
+  out.push('No individual reviewers or authors are named anywhere in this output. Queues only.');
+  return out.join('\n');
+}
+
+function renderMarkdown(result, opts = {}) {
+  const { wantLedger, wantBoard } = sectionFlags(opts);
+  const l = result.ledger;
+  const b = result.board;
+  const ll = l.little_law;
+  const out = [];
+  out.push(`## Review Wait Ledger — as of ${result.as_of}`);
+  out.push('');
+  out.push(`_${headlineSentence(result)}_`);
+  out.push('');
+
+  if (wantBoard) {
+    out.push('### Public stale-queue digest (paste-ready)');
+    out.push('');
+    out.push('```');
+    out.push(b.digest_text);
+    out.push('```');
+    out.push('');
+  }
+
+  if (wantLedger) {
+    out.push('### Turn clock (merged PRs, hours)');
+    out.push('');
+    out.push('| bucket | n | total | median | p75 | p90 | share of open life |');
+    out.push('| --- | ---: | ---: | ---: | ---: | ---: | ---: |');
+    const shareOf = {
+      draft: '—',
+      t1_queue_wait: fmtPct(l.wait_share.t1),
+      t2_review_turn: fmtPct(l.wait_share.t2_review),
+      t2_author_turn: fmtPct(l.wait_share.t2_author),
+      merge_gate: fmtPct(l.wait_share.merge_gate),
+      open_to_close: '—',
+    };
+    for (const key of BUCKET_KEYS) {
+      const s = l.by_bucket[key];
+      out.push(
+        `| ${key} | ${s.n} | ${fmtNum(s.total_h)} | ${fmtNum(s.median_h)} | ${fmtNum(s.p75_h)} | ${fmtNum(s.p90_h)} | ${shareOf[key]} |`,
+      );
+    }
+    out.push('');
+    out.push('### Per-queue ledger');
+    out.push('');
+    out.push('| queue | merged | T1 median | T1 p90 | T2 median | lifetime p90 | rework median | open | stale |');
+    out.push('| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |');
+    for (const q of l.by_queue) {
+      out.push(
+        `| ${q.queue}${q.is_fallback ? ' _(unowned)_' : ''} | ${q.merged_prs} | ${fmtNum(q.t1_median_h)} | ${fmtNum(
+          q.t1_p90_h,
+        )} | ${fmtNum(q.t2_median_h)} | ${fmtNum(q.lifetime_p90_h)} | ${fmtNum(
+          q.rework_rounds_median,
+        )} | ${q.open_now} | ${q.stale_now} |`,
+      );
+    }
+    out.push('');
+    out.push("### Little's Law");
+    out.push('');
+    out.push(`- arrival rate: **${fmtNum(ll.arrival_rate_per_day, 2)} PR/day** over ${fmtNum(ll.window_days, 2)} days`);
+    out.push(
+      `- mean sojourn (merged): **${fmtNum(ll.mean_sojourn_h)}h** → predicted WIP **${fmtNum(ll.predicted_wip, 2)}**`,
+    );
+    out.push(
+      `- observed open non-draft WIP: **${ll.observed_wip}** → verdict **${ll.verdict}** (drift ${fmtNum(ll.drift, 2)})`,
+    );
+    out.push(
+      `- halving median T1 (${fmtNum(ll.t1_median_h)}h) avoids **${fmtNum(
+        ll.wip_removed_if_t1_halved,
+        2,
+      )} PRs** of inventory (ΔWIP = λ·ΔT1)`,
+    );
+    out.push(`- WIP cap (rope): ${l.wip_cap}; open non-draft WIP now: ${l.open_snapshot.open_non_draft}`);
+    out.push('');
+  }
+
+  if (wantBoard) {
+    out.push('### Queue board');
+    out.push('');
+    for (const lane of b.lanes) {
+      out.push(
+        `**${lane.label}** — threshold ${fmtH(lane.threshold_h)}h · ${lane.count} open · ${lane.stale_count} stale`,
+      );
+      out.push('');
+      if (lane.items.length === 0) {
+        out.push('_empty_');
+      } else {
+        out.push('| PR | queue | phase age | threshold | rework | CI | flag | title |');
+        out.push('| --- | --- | ---: | ---: | ---: | --- | --- | --- |');
+        for (const item of lane.items) {
+          out.push(
+            `| ${item.ref} | ${item.queue}${item.is_unowned ? ' (unowned)' : ''} | ${fmtH(item.phase_age_h)}h | ${fmtH(
+              item.threshold_h,
+            )}h | ${item.rework_rounds} | ${item.ci_state} | ${item.stale ? '**STALE**' : 'ok'} | ${item.title_truncated_56.replace(
+              /\|/g,
+              '/',
+            )} |`,
+          );
+        }
+      }
+      out.push('');
+    }
+  }
+
+  out.push('---');
+  out.push('');
+  out.push(
+    'CRT nodes: `R2`/`C11` unowned queue · `C26`/`C15` hidden DM routing → `U1a` T1 queue starvation + `U1b` T2 iteration rounds → `U1` nobody owns end-to-end wait → `U13` failure demand · `U2`/`U5` batch-size spiral → `U15`/`E40`/`E51` PR volume without customer-value throughput.',
+  );
+  out.push('');
+  out.push('No individual reviewers or authors are named in this ledger. Queue is the unit of accountability.');
+  return out.join('\n');
+}
+
+const renderPlain = renderHuman;
+/* INLINE_CORE_END */
+</script>
+
+<!-- De-identified embedded snapshot (no logins): mirrors fixtures/repo-snapshot.json. -->
+<script id="embedded-data" type="application/json">
+{"as_of":"2026-03-13T17:00:00Z","snapshot":{"repo":"kesor/islo-hackathon","prs":[{"number":4700,"title":"payments: Add idempotency key to refund webhook","state":"merged","is_draft":false,"created_at":"2026-03-02T09:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-02T18:00:00Z","closed_at":null,"labels":["area/payments"],"files":["src/payments/refund.ts","src/payments/ledger.ts"],"queue":"payments-team","events":[{"type":"review","at":1772470800000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772474400000,"actor_type":"human","self":true}]},{"number":4701,"title":"payments: Retry backoff for settlement batch exporter","state":"merged","is_draft":false,"created_at":"2026-03-02T14:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-03T16:00:00Z","closed_at":null,"labels":["area/payments"],"files":["src/payments/refund.ts","src/payments/ledger.ts"],"queue":"payments-team","events":[{"type":"review_requested","at":1772468640000,"actor_type":"human","self":true},{"type":"review","at":1772503200000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772524800000,"actor_type":"human","self":true},{"type":"review","at":1772546400000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772553600000,"actor_type":"human","self":true}]},{"number":4702,"title":"payments: Split ledger reconciliation job out of cron","state":"merged","is_draft":false,"created_at":"2026-03-02T19:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-05T00:00:00Z","closed_at":null,"labels":["area/payments"],"files":["src/payments/refund.ts","src/payments/ledger.ts"],"queue":"payments-team","events":[{"type":"review_requested","at":1772499600000,"actor_type":"human","self":true},{"type":"comment","at":1772532000000,"actor_type":"human","self":true},{"type":"comment","at":1772542800000,"actor_type":"bot","self":false},{"type":"check_run","at":1772553600000,"actor_type":"bot","self":false,"conclusion":"success"},{"type":"review","at":1772586000000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772629200000,"actor_type":"human","self":true},{"type":"review","at":1772658000000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772668800000,"actor_type":"human","self":true}]},{"number":4703,"title":"payments: Emit balance metric per settlement batch","state":"merged","is_draft":false,"created_at":"2026-03-03T00:00:00Z","ready_for_review_at":"2026-03-06T00:00:00Z","merged_at":"2026-03-08T17:30:00Z","closed_at":null,"labels":["area/payments"],"files":["src/payments/refund.ts","src/payments/ledger.ts"],"queue":"payments-team","events":[{"type":"ready_for_review","at":1772755200000,"actor_type":"human","self":true},{"type":"review_requested","at":1772787960000,"actor_type":"human","self":true},{"type":"comment","at":1772837280000,"actor_type":"human","self":true},{"type":"comment","at":1772853480000,"actor_type":"bot","self":false},{"type":"check_run","at":1772870040000,"actor_type":"bot","self":false,"conclusion":"success"},{"type":"review","at":1772919000000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772947800000,"actor_type":"human","self":true},{"type":"review","at":1772983800000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772991000000,"actor_type":"human","self":true}]},{"number":4704,"title":"payments: Guard against duplicate capture events","state":"merged","is_draft":false,"created_at":"2026-03-03T05:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-03T11:30:00Z","closed_at":null,"labels":["area/payments"],"files":["src/payments/refund.ts","src/payments/ledger.ts"],"queue":"payments-team","events":[{"type":"review","at":1772535600000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772537400000,"actor_type":"human","self":true}]},{"number":4705,"title":"payments: Backfill payout status for March refunds","state":"merged","is_draft":false,"created_at":"2026-03-03T10:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-04T16:30:00Z","closed_at":null,"labels":["area/payments"],"files":["src/payments/refund.ts","src/payments/ledger.ts"],"queue":"payments-team","events":[{"type":"review_requested","at":1772546400000,"actor_type":"human","self":true},{"type":"comment","at":1772575200000,"actor_type":"bot","self":false},{"type":"check_run","at":1772582400000,"actor_type":"bot","self":false,"conclusion":"success"},{"type":"review","at":1772604000000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772618400000,"actor_type":"human","self":true},{"type":"review","at":1772636400000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772641800000,"actor_type":"human","self":true}]},{"number":4706,"title":"payments: Cache exchange rate lookups for 60s","state":"merged","is_draft":false,"created_at":"2026-03-03T15:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-07T15:00:00Z","closed_at":null,"labels":["area/payments"],"files":["src/payments/refund.ts","src/payments/ledger.ts"],"queue":"payments-team","events":[{"type":"review_requested","at":1772588880000,"actor_type":"human","self":true},{"type":"comment","at":1772647200000,"actor_type":"human","self":true},{"type":"comment","at":1772666640000,"actor_type":"bot","self":false},{"type":"check_run","at":1772686080000,"actor_type":"bot","self":false,"conclusion":"success"},{"type":"review","at":1772744400000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"comment","at":1772778960000,"actor_type":"human","self":false},{"type":"commit","at":1772802000000,"actor_type":"human","self":true},{"type":"review","at":1772845200000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772866800000,"actor_type":"human","self":true},{"type":"review","at":1772881200000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772895600000,"actor_type":"human","self":true}]},{"number":4707,"title":"payments: Reject zero-amount refund requests","state":"merged","is_draft":false,"created_at":"2026-03-03T20:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-04T00:00:00Z","closed_at":null,"labels":["area/payments"],"files":["src/payments/refund.ts","src/payments/ledger.ts"],"queue":"payments-team","events":[{"type":"review","at":1772580600000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772582400000,"actor_type":"human","self":true}]},{"number":4708,"title":"growth: Add funnel drop-off dashboard query","state":"merged","is_draft":false,"created_at":"2026-03-04T01:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-05T07:00:00Z","closed_at":null,"labels":["area/growth"],"files":["src/growth/funnel.ts","src/growth/experiment.ts"],"queue":"growth-team","events":[{"type":"review_requested","at":1772597520000,"actor_type":"human","self":true},{"type":"review","at":1772643600000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772665200000,"actor_type":"human","self":true},{"type":"review","at":1772686800000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772694000000,"actor_type":"human","self":true}]},{"number":4709,"title":"growth: Persist experiment assignment server-side","state":"merged","is_draft":false,"created_at":"2026-03-04T06:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-06T21:00:00Z","closed_at":null,"labels":["area/growth"],"files":["src/growth/funnel.ts","src/growth/experiment.ts"],"queue":"growth-team","events":[{"type":"review_requested","at":1772621280000,"actor_type":"human","self":true},{"type":"comment","at":1772655840000,"actor_type":"bot","self":false},{"type":"check_run","at":1772664480000,"actor_type":"bot","self":false,"conclusion":"success"},{"type":"review","at":1772690400000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"comment","at":1772729280000,"actor_type":"human","self":false},{"type":"commit","at":1772755200000,"actor_type":"human","self":true},{"type":"review","at":1772784000000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772805600000,"actor_type":"human","self":true},{"type":"review","at":1772820000000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772830800000,"actor_type":"human","self":true}]},{"number":4710,"title":"growth: Add weekly cohort rollup to growth etl","state":"merged","is_draft":false,"created_at":"2026-03-04T11:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-06T23:30:00Z","closed_at":null,"labels":["area/growth"],"files":["src/growth/funnel.ts","src/growth/experiment.ts"],"queue":"growth-team","events":[{"type":"review_requested","at":1772647920000,"actor_type":"human","self":true},{"type":"comment","at":1772686800000,"actor_type":"human","self":true},{"type":"comment","at":1772699760000,"actor_type":"bot","self":false},{"type":"check_run","at":1772712720000,"actor_type":"bot","self":false,"conclusion":"success"},{"type":"review","at":1772751600000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772794800000,"actor_type":"human","self":true},{"type":"review","at":1772830800000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772839800000,"actor_type":"human","self":true}]},{"number":4711,"title":"growth: Fix sticky assignment on re-login","state":"merged","is_draft":false,"created_at":"2026-03-04T16:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-04T21:00:00Z","closed_at":null,"labels":["area/growth"],"files":["src/growth/funnel.ts","src/growth/experiment.ts"],"queue":"growth-team","events":[{"type":"review","at":1772654400000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772658000000,"actor_type":"human","self":true}]},{"number":4712,"title":"growth: Track pricing page variant exposure","state":"merged","is_draft":false,"created_at":"2026-03-04T21:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-09T11:00:00Z","closed_at":null,"labels":["area/growth"],"files":["src/growth/funnel.ts","src/growth/experiment.ts"],"queue":"growth-team","events":[{"type":"review_requested","at":1772692560000,"actor_type":"human","self":true},{"type":"comment","at":1772744400000,"actor_type":"human","self":true},{"type":"comment","at":1772761680000,"actor_type":"bot","self":false},{"type":"check_run","at":1772778960000,"actor_type":"bot","self":false,"conclusion":"success"},{"type":"review","at":1772830800000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"comment","at":1772874000000,"actor_type":"human","self":false},{"type":"commit","at":1772902800000,"actor_type":"human","self":true},{"type":"review","at":1772953200000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772974800000,"actor_type":"human","self":true},{"type":"review","at":1772989200000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1773018000000,"actor_type":"human","self":true},{"type":"review","at":1773036000000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1773054000000,"actor_type":"human","self":true}]},{"number":4713,"title":"growth: Add referral link attribution column","state":"merged","is_draft":false,"created_at":"2026-03-05T02:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-05T21:00:00Z","closed_at":null,"labels":["area/growth"],"files":["src/growth/funnel.ts","src/growth/experiment.ts"],"queue":"growth-team","events":[{"type":"review_requested","at":1772683200000,"actor_type":"human","self":true},{"type":"review","at":1772712000000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772726400000,"actor_type":"human","self":true},{"type":"review","at":1772740800000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772744400000,"actor_type":"human","self":true}]},{"number":4714,"title":"growth: Backfill utm source on legacy signups","state":"merged","is_draft":false,"created_at":"2026-03-05T07:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-09T10:00:00Z","closed_at":null,"labels":["area/growth"],"files":["src/growth/funnel.ts","src/growth/experiment.ts"],"queue":"growth-team","events":[{"type":"review_requested","at":1772745840000,"actor_type":"human","self":true},{"type":"comment","at":1772823600000,"actor_type":"human","self":true},{"type":"comment","at":1772849520000,"actor_type":"bot","self":false},{"type":"check_run","at":1772875440000,"actor_type":"bot","self":false,"conclusion":"success"},{"type":"review","at":1772953200000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772996400000,"actor_type":"human","self":true},{"type":"review","at":1773039600000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1773050400000,"actor_type":"human","self":true}]},{"number":4715,"title":"growth: Add gateway signing key rotation","state":"merged","is_draft":false,"created_at":"2026-03-05T12:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-06T02:30:00Z","closed_at":null,"labels":["area/growth"],"files":["src/growth/funnel.ts","src/growth/experiment.ts"],"queue":"growth-team","events":[{"type":"review","at":1772742600000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772749800000,"actor_type":"human","self":true},{"type":"review","at":1772760600000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772764200000,"actor_type":"human","self":true}]},{"number":4716,"title":"platform: Rate limit token refresh per device","state":"merged","is_draft":false,"created_at":"2026-03-05T17:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-07T13:00:00Z","closed_at":null,"labels":["area/platform"],"files":["src/platform/gateway.ts","src/platform/auth.ts"],"queue":"platform-team","events":[{"type":"review_requested","at":1772750160000,"actor_type":"human","self":true},{"type":"comment","at":1772790480000,"actor_type":"bot","self":false},{"type":"check_run","at":1772800560000,"actor_type":"bot","self":false,"conclusion":"success"},{"type":"review","at":1772830800000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772859600000,"actor_type":"human","self":true},{"type":"review","at":1772881200000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772888400000,"actor_type":"human","self":true}]},{"number":4717,"title":"platform: Fix session eviction under cache pressure","state":"merged","is_draft":false,"created_at":"2026-03-05T22:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-08T13:00:00Z","closed_at":null,"labels":["area/platform"],"files":["src/platform/gateway.ts","src/platform/auth.ts"],"queue":"platform-team","events":[{"type":"review_requested","at":1772776800000,"actor_type":"human","self":true},{"type":"comment","at":1772820000000,"actor_type":"human","self":true},{"type":"comment","at":1772834400000,"actor_type":"bot","self":false},{"type":"check_run","at":1772848800000,"actor_type":"bot","self":false,"conclusion":"success"},{"type":"review","at":1772892000000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772928000000,"actor_type":"human","self":true},{"type":"review","at":1772964000000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772974800000,"actor_type":"human","self":true}]},{"number":4718,"title":"platform: Add audit log for role grants","state":"merged","is_draft":false,"created_at":"2026-03-06T03:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-07T05:30:00Z","closed_at":null,"labels":["area/platform"],"files":["src/platform/gateway.ts","src/platform/auth.ts"],"queue":"platform-team","events":[{"type":"review_requested","at":1772776080000,"actor_type":"human","self":true},{"type":"review","at":1772816400000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772838000000,"actor_type":"human","self":true},{"type":"review","at":1772856000000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772861400000,"actor_type":"human","self":true}]},{"number":4719,"title":"platform: Move webhook fanout onto a queue","state":"merged","is_draft":false,"created_at":"2026-03-06T08:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-11T15:00:00Z","closed_at":null,"labels":["area/platform"],"files":["src/platform/gateway.ts","src/platform/auth.ts"],"queue":"platform-team","events":[{"type":"review_requested","at":1772827200000,"actor_type":"human","self":true},{"type":"comment","at":1772892000000,"actor_type":"human","self":true},{"type":"comment","at":1772913600000,"actor_type":"bot","self":false},{"type":"check_run","at":1772935200000,"actor_type":"bot","self":false,"conclusion":"success"},{"type":"review","at":1773000000000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"comment","at":1773051840000,"actor_type":"human","self":false},{"type":"commit","at":1773086400000,"actor_type":"human","self":true},{"type":"review","at":1773144000000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1773165600000,"actor_type":"human","self":true},{"type":"review","at":1773180000000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1773208800000,"actor_type":"human","self":true},{"type":"review","at":1773226800000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1773241200000,"actor_type":"human","self":true}]},{"number":4720,"title":"platform: Add health probe to the edge service","state":"merged","is_draft":false,"created_at":"2026-03-06T13:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-06T18:30:00Z","closed_at":null,"labels":["area/platform"],"files":["src/platform/gateway.ts","src/platform/auth.ts"],"queue":"platform-team","events":[{"type":"review","at":1772820000000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772821800000,"actor_type":"human","self":true}]},{"number":4721,"title":"platform: Add release note generator for changelog section","state":"merged","is_draft":false,"created_at":"2026-03-06T18:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-08T10:00:00Z","closed_at":null,"labels":["area/platform"],"files":["src/platform/gateway.ts","src/platform/auth.ts"],"queue":"platform-team","events":[{"type":"review_requested","at":1772835840000,"actor_type":"human","self":true},{"type":"comment","at":1772867520000,"actor_type":"bot","self":false},{"type":"check_run","at":1772875440000,"actor_type":"bot","self":false,"conclusion":"success"},{"type":"review","at":1772899200000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772931600000,"actor_type":"human","self":true},{"type":"review","at":1772956800000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772964000000,"actor_type":"human","self":true}]},{"number":4722,"title":"platform: Cache team membership lookups for 30s","state":"merged","is_draft":false,"created_at":"2026-03-06T23:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-10T17:30:00Z","closed_at":null,"labels":["area/platform"],"files":["src/platform/gateway.ts","src/platform/auth.ts"],"queue":"platform-team","events":[{"type":"review_requested","at":1772875440000,"actor_type":"human","self":true},{"type":"comment","at":1772931600000,"actor_type":"human","self":true},{"type":"comment","at":1772950320000,"actor_type":"bot","self":false},{"type":"check_run","at":1772969040000,"actor_type":"bot","self":false,"conclusion":"success"},{"type":"review","at":1773025200000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"comment","at":1773055440000,"actor_type":"human","self":false},{"type":"commit","at":1773075600000,"actor_type":"human","self":true},{"type":"review","at":1773115200000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1773136800000,"actor_type":"human","self":true},{"type":"review","at":1773151200000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1773163800000,"actor_type":"human","self":true}]},{"number":4723,"title":"platform: Add structured error codes to gateway","state":"merged","is_draft":false,"created_at":"2026-03-07T04:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-07T20:30:00Z","closed_at":null,"labels":["area/platform"],"files":["src/platform/gateway.ts","src/platform/auth.ts"],"queue":"platform-team","events":[{"type":"review","at":1772888400000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772899200000,"actor_type":"human","self":true},{"type":"review","at":1772911800000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772915400000,"actor_type":"human","self":true}]},{"number":4724,"title":"payments: Drop unused feature flag table columns","state":"merged","is_draft":false,"created_at":"2026-03-07T09:00:00Z","ready_for_review_at":"2026-03-10T09:00:00Z","merged_at":"2026-03-11T17:00:00Z","closed_at":null,"labels":["area/payments"],"files":["src/payments/refund.ts","src/payments/ledger.ts"],"queue":"payments-team","events":[{"type":"ready_for_review","at":1773133200000,"actor_type":"human","self":true},{"type":"review_requested","at":1773146160000,"actor_type":"human","self":true},{"type":"review","at":1773198000000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1773219600000,"actor_type":"human","self":true},{"type":"review","at":1773241200000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1773248400000,"actor_type":"human","self":true}]},{"number":4725,"title":"growth: Add metrics for queue lag per consumer","state":"merged","is_draft":false,"created_at":"2026-03-07T14:00:00Z","ready_for_review_at":"2026-03-08T14:00:00Z","merged_at":"2026-03-10T13:30:00Z","closed_at":null,"labels":["area/growth"],"files":["src/growth/funnel.ts","src/growth/experiment.ts"],"queue":"growth-team","events":[{"type":"ready_for_review","at":1772978400000,"actor_type":"human","self":true},{"type":"review_requested","at":1772997120000,"actor_type":"human","self":true},{"type":"comment","at":1773034560000,"actor_type":"bot","self":false},{"type":"check_run","at":1773043920000,"actor_type":"bot","self":false,"conclusion":"success"},{"type":"review","at":1773072000000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1773108000000,"actor_type":"human","self":true},{"type":"review","at":1773140400000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1773149400000,"actor_type":"human","self":true}]},{"number":4726,"title":"platform: Add schema check to the migration runner","state":"merged","is_draft":false,"created_at":"2026-03-07T19:00:00Z","ready_for_review_at":null,"merged_at":"2026-03-08T16:30:00Z","closed_at":null,"labels":["area/platform"],"files":["src/platform/gateway.ts","src/platform/auth.ts"],"queue":"platform-team","events":[{"type":"review_requested","at":1772917920000,"actor_type":"human","self":true},{"type":"review","at":1772949600000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772967600000,"actor_type":"human","self":true},{"type":"review","at":1772982000000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"merge","at":1772987400000,"actor_type":"human","self":true}]},{"number":4740,"title":"Extract ledger reconciliation job from the nightly cron","state":"open","is_draft":false,"created_at":"2026-03-03T15:00:00Z","ready_for_review_at":"2026-03-03T15:00:00Z","merged_at":null,"closed_at":null,"labels":["area/payments"],"files":["src/payments/ledger.ts"],"queue":"payments-team","events":[{"type":"review","at":1772611200000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1772704800000,"actor_type":"human","self":true},{"type":"review","at":1773054000000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"commit","at":1773414000000,"actor_type":"human","self":true}]},{"number":4799,"title":"Revert: experimental funnel cache (abandoned)","state":"closed","is_draft":false,"created_at":"2026-03-05T10:00:00Z","ready_for_review_at":null,"merged_at":null,"closed_at":"2026-03-07T16:00:00Z","labels":["area/growth"],"files":["src/growth/funnel.ts"],"queue":"growth-team","events":[{"type":"review","at":1772762400000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"comment","at":1772895600000,"actor_type":"human","self":true}]},{"number":4821,"title":"Add idempotency key to refund webhook","state":"open","is_draft":false,"created_at":"2026-03-12T09:30:00Z","ready_for_review_at":"2026-03-12T09:30:00Z","merged_at":null,"closed_at":null,"labels":["area/payments"],"files":["src/payments/refund.ts"],"queue":"payments-team","events":[{"type":"review_requested","at":1773313200000,"actor_type":"human","self":true}]},{"number":4822,"title":"payments: add idempotency key to refund webhook (part 2)","state":"open","is_draft":false,"created_at":"2026-03-12T11:00:00Z","ready_for_review_at":"2026-03-12T11:00:00Z","merged_at":null,"closed_at":null,"labels":["area/payments"],"files":["src/payments/refund.ts"],"queue":"payments-team","events":[{"type":"comment","at":1773316800000,"actor_type":"bot","self":false},{"type":"check_run","at":1773320400000,"actor_type":"bot","self":false,"conclusion":"success"},{"type":"commit","at":1773324000000,"actor_type":"human","self":true},{"type":"review_requested","at":1773327600000,"actor_type":"human","self":true}]},{"number":4823,"title":"Spike: move invoice numbering onto a sequence table","state":"open","is_draft":false,"created_at":"2026-03-11T17:00:00Z","ready_for_review_at":"2026-03-12T01:00:00Z","merged_at":null,"closed_at":null,"labels":["needs-triage"],"files":["scripts/oneoff/invoice-renumber.sql"],"queue":"unowned-queue","events":[{"type":"ready_for_review","at":1773277200000,"actor_type":"human","self":true},{"type":"review_requested","at":1773288000000,"actor_type":"human","self":true},{"type":"comment","at":1773345600000,"actor_type":"bot","self":false}]},{"number":4824,"title":"platform: rotate gateway signing keys on schedule","state":"open","is_draft":false,"created_at":"2026-03-11T09:00:00Z","ready_for_review_at":"2026-03-11T09:00:00Z","merged_at":null,"closed_at":null,"labels":["area/platform"],"files":["src/platform/gateway.ts"],"queue":"platform-team","events":[{"type":"review","at":1773363600000,"actor_type":"human","self":false,"review_state":"commented"},{"type":"comment","at":1773365400000,"actor_type":"human","self":false}]},{"number":4825,"title":"growth: add funnel drop-off dashboard query","state":"open","is_draft":false,"created_at":"2026-03-10T08:00:00Z","ready_for_review_at":"2026-03-10T08:00:00Z","merged_at":null,"closed_at":null,"labels":["area/growth"],"files":["src/growth/funnel.ts"],"queue":"growth-team","events":[{"type":"review","at":1773313200000,"actor_type":"human","self":false,"review_state":"changes_requested"},{"type":"comment","at":1773316800000,"actor_type":"human","self":false}]},{"number":4826,"title":"platform: harden auth token cache eviction","state":"open","is_draft":false,"created_at":"2026-03-11T12:00:00Z","ready_for_review_at":"2026-03-11T12:00:00Z","merged_at":null,"closed_at":null,"labels":["area/platform"],"files":["src/platform/auth.ts"],"queue":"platform-team","events":[{"type":"review","at":1773338400000,"actor_type":"human","self":false,"review_state":"commented"},{"type":"review","at":1773399600000,"actor_type":"human","self":false,"review_state":"approved"},{"type":"check_run","at":1773403200000,"actor_type":"bot","self":false,"conclusion":"failure"}]},{"number":4827,"title":"payments: emit ledger balance metric per settlement batch","state":"open","is_draft":false,"created_at":"2026-03-13T12:00:00Z","ready_for_review_at":"2026-03-13T12:00:00Z","merged_at":null,"closed_at":null,"labels":["area/payments"],"files":["src/payments/ledger.ts"],"queue":"payments-team","events":[{"type":"check_run","at":1773408600000,"actor_type":"bot","self":false,"conclusion":"success"}]},{"number":4828,"title":"Add release note generator for the changelog section","state":"open","is_draft":false,"created_at":"2026-03-12T08:00:00Z","ready_for_review_at":"2026-03-12T08:00:00Z","merged_at":null,"closed_at":null,"labels":["tooling"],"files":["scripts/release/notes.mjs"],"queue":"unowned-queue","events":[{"type":"review","at":1773406800000,"actor_type":"human","self":false,"review_state":"commented"},{"type":"comment","at":1773421200000,"actor_type":"bot","self":false}]},{"number":4829,"title":"WIP: experiment assignment cache (draft)","state":"open","is_draft":true,"created_at":"2026-03-11T15:00:00Z","ready_for_review_at":null,"merged_at":null,"closed_at":null,"labels":["area/growth"],"files":["src/growth/experiment.ts"],"queue":"growth-team","events":[{"type":"convert_to_draft","at":1773241200000,"actor_type":"human","self":true}]}]},"queues":{"note":"PR -> team queue map. Queues are teams, never people: the ledger resolves every PR to exactly one queue so that the queue (R2) is the unit of accountability. Resolution order: first queue in file order whose exact label matches, else first queue whose path glob matches (* = one segment, ** = any depth), else the fallback queue, which surfaces unowned waits.","queues":[{"id":"payments-team","labels":["area/payments"],"paths":["src/payments/**"]},{"id":"growth-team","labels":["area/growth"],"paths":["src/growth/**"]},{"id":"platform-team","labels":["area/platform"],"paths":["src/platform/**"]}],"fallback":"unowned-queue"},"config":{"thresholds_hours":{"t1_queue_wait":8,"t2_review_turn":12,"t2_author_turn":24,"merge_gate":4},"wip_cap":6,"gate":{"max_stale":8,"max_open_wip":12},"percentiles":[50,75,90]},"expected":{"prs":38,"merged":27,"open_non_draft":9,"open_draft":1,"closed_unmerged":1,"stale_total":6,"median_t1_h":20,"median_t2_h":12,"median_lifetime_h":40,"t1_share":0.566,"predicted_wip":7.1}}
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var EMB = JSON.parse(document.getElementById('embedded-data').textContent);
+  var DEMO_AS_OF = EMB.as_of;
+  var BASE = {
+    snapshot: EMB.snapshot,
+    queues: EMB.queues,
+    config: EMB.config,
+    asOf: EMB.as_of,
+    label: 'embedded demo snapshot'
+  };
+  var state = { snapshot: BASE.snapshot, queues: BASE.queues, config: BASE.config, asOf: BASE.asOf, label: BASE.label };
+  var report = null;
+
+  var live = document.getElementById('live');
+  function announce(msg) {
+    live.textContent = '';
+    window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+
+  /* ------------------------------------------------------------ formatting */
+  function fmt(v, digits) {
+    if (v === null || v === undefined || !isFinite(Number(v))) return '—';
+    var n = Number(v);
+    if (Number.isInteger(n)) return String(n);
+    return n.toFixed(digits === undefined ? 1 : digits);
+  }
+  function fmtH(v) { return fmt(v) + 'h'; }
+  function fmtPct(x) { return (Number(x) * 100).toFixed(1) + '%'; }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+
+  /* ----------------------------------------------------------- compute all */
+  function normalizeInput(raw, queueMap) {
+    if (Array.isArray(raw)) return { prs: raw, warnings: [] };
+    if (raw && typeof raw === 'object' && Array.isArray(raw.prs)) return { prs: raw.prs, warnings: [] };
+    if (raw && typeof raw === 'object' && raw.number !== undefined) return { prs: [raw], warnings: [] };
+    throw new Error('snapshot must be an array of PRs or an object with a "prs" array');
+  }
+
+  function compute() {
+    var queueMap = state.queues || { queues: [], fallback: 'unowned-queue' };
+    var config = mergeConfig(state.config || {});
+    var norm = normalizeSnapshot(state.snapshot, queueMap);
+    report = buildReport({
+      prs: norm.prs,
+      warnings: norm.warnings,
+      asOf: state.asOf,
+      config: config,
+      inputs: {}
+    });
+    return report;
+  }
+
+  /* -------------------------------------------------------------- tab 1 UI */
+  function renderKpis() {
+    var l = report.ledger;
+    var host = document.getElementById('kpis');
+    host.textContent = '';
+    var stale = report.board.stale_total;
+    var open = l.open_snapshot.open_non_draft;
+    var cap = l.wip_cap;
+    var t1Share = l.wait_share.t1;
+    var overCap = open > cap;
+    var cards = [
+      { label: 'median T1 queue wait', value: fmtH(l.completed.t1_median_h), hint: 'p90 ' + fmtH(l.completed.t1_p90_h) + ' · merged PRs', cls: t1Share > 0.4 ? 'alert' : '' },
+      { label: 'median T2 (review + author)', value: fmtH(l.completed.t2_median_h), hint: 'p90 ' + fmtH(l.completed.t2_p90_h) + ' · after first human touch', cls: '' },
+      { label: 'T1 share of open life', value: fmtPct(t1Share), hint: 'review ' + fmtPct(l.wait_share.t2_review) + ' · author ' + fmtPct(l.wait_share.t2_author) + ' · gate ' + fmtPct(l.wait_share.merge_gate), cls: t1Share > 0.4 ? 'alert' : '' },
+      { label: 'stale right now', value: String(stale), hint: 'of ' + open + ' open non-draft PRs', cls: stale > 0 ? 'alert' : 'good' },
+      { label: 'open WIP vs wip_cap', value: open + ' / ' + cap, hint: overCap ? 'over the rope — stop starting' : 'inside the rope', cls: overCap ? 'alert' : 'good' }
+    ];
+    cards.forEach(function (c) {
+      var d = el('div', 'card kpi ' + (c.cls || ''));
+      d.appendChild(el('div', 'label', c.label));
+      d.appendChild(el('div', 'value', c.value));
+      d.appendChild(el('div', 'hint', c.hint));
+      host.appendChild(d);
+    });
+    document.getElementById('headline').textContent = 'READ THIS FIRST — ' + headlineSentence(report);
+  }
+
+  var TURN_SEG = [
+    { key: 't1_queue_wait', cls: 't1', label: 'T1 queue wait' },
+    { key: 't2_review_turn', cls: 'rev', label: 'T2 review turn' },
+    { key: 't2_author_turn', cls: 'auth', label: 'T2 author turn' },
+    { key: 'merge_gate', cls: 'gate', label: 'Merge gate' }
+  ];
+
+  function renderStack(host, values, titleLeft, titleRight) {
+    host.textContent = '';
+    var total = 0;
+    TURN_SEG.forEach(function (s) { total += Number(values[s.key]) || 0; });
+    var row = el('div', 'stack-row');
+    var head = el('div', 'stack-title');
+    head.appendChild(el('span', null, titleLeft));
+    head.appendChild(el('span', null, titleRight));
+    row.appendChild(head);
+    var bar = el('div', 'stack');
+    bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', titleLeft + ': ' + TURN_SEG.map(function (s) {
+      return s.label + ' ' + fmtH(values[s.key]);
+    }).join(', '));
+    TURN_SEG.forEach(function (s) {
+      var v = Number(values[s.key]) || 0;
+      if (total <= 0) return;
+      var pct = (v / total) * 100;
+      var seg = el('div', 'seg ' + s.cls, pct >= 9 ? fmt(v) + 'h' : '');
+      seg.style.width = pct + '%';
+      seg.title = s.label + ': ' + fmtH(v) + ' (' + pct.toFixed(1) + '%)';
+      bar.appendChild(seg);
+    });
+    row.appendChild(bar);
+    host.appendChild(row);
+  }
+
+  function renderStacks() {
+    var host = document.getElementById('stack');
+    host.textContent = '';
+    var b = report.ledger.by_bucket;
+    var med = {
+      t1_queue_wait: b.t1_queue_wait.median_h || 0,
+      t2_review_turn: b.t2_review_turn.median_h || 0,
+      t2_author_turn: b.t2_author_turn.median_h || 0,
+      merge_gate: b.merge_gate.median_h || 0
+    };
+    var p90 = {
+      t1_queue_wait: b.t1_queue_wait.p90_h || 0,
+      t2_review_turn: b.t2_review_turn.p90_h || 0,
+      t2_author_turn: b.t2_author_turn.p90_h || 0,
+      merge_gate: b.merge_gate.p90_h || 0
+    };
+    var medTotal = med.t1_queue_wait + med.t2_review_turn + med.t2_author_turn + med.merge_gate;
+    var p90Total = p90.t1_queue_wait + p90.t2_review_turn + p90.t2_author_turn + p90.merge_gate;
+    renderStack(host, med, 'median PR', fmtH(medTotal) + ' across the four turns');
+    renderStack(host, p90, 'p90 PR', fmtH(p90Total) + ' across the four turns');
+  }
+
+  function renderQueueTable() {
+    var body = document.querySelector('#queue-table tbody');
+    body.textContent = '';
+    report.ledger.by_queue.forEach(function (q) {
+      var tr = el('tr', q.is_fallback ? 'unowned' : '');
+      tr.appendChild(el('td', null, q.queue + (q.is_fallback ? ' (unowned)' : '')));
+      function num(v) { var td = el('td', 'num', v); tr.appendChild(td); }
+      num(q.merged_prs);
+      num(fmtH(q.t1_median_h));
+      num(fmtH(q.t1_p90_h));
+      num(fmtH(q.t2_median_h));
+      num(fmtH(q.lifetime_p90_h));
+      num(fmt(q.rework_rounds_median));
+      num(q.open_now);
+      num(q.stale_now);
+      body.appendChild(tr);
+    });
+  }
+
+  function renderFailureDemand() {
+    var host = document.getElementById('failure-demand');
+    host.textContent = '';
+    var l = report.ledger;
+    var dl = el('dl', 'kv');
+    function kv(k, v) {
+      dl.appendChild(el('dt', null, k));
+      dl.appendChild(el('dd', null, v));
+    }
+    kv('multi-round share', fmtPct(l.multi_round_share) + ' of merged PRs had at least one changes_requested round');
+    kv('rework rounds', 'median ' + fmt(l.rework_rounds.median) + ' · p90 ' + fmt(l.rework_rounds.p90) + ' · total ' + l.rework_rounds.total);
+    kv('T1 vs T2 read', l.wait_share.t1 > l.wait_share.t2_review + l.wait_share.t2_author
+      ? 'queue starvation dominates — fix routing and staleness first, not capacity'
+      : 'iteration dominates — fix pre-review readiness (full kit) before adding reviewers');
+    kv('little\u2019s law', 'predicted WIP ' + fmt(l.little_law.predicted_wip, 2) + ' vs observed ' + l.little_law.observed_wip + ' → ' + l.little_law.verdict);
+    host.appendChild(dl);
+  }
+
+  /* -------------------------------------------------------------- tab 2 UI */
+  var LANE_CLASS = { t1_queue_wait: 't1', t2_review_turn: 'rev', t2_author_turn: 'auth', merge_gate: 'gate' };
+
+  function renderLanes() {
+    var host = document.getElementById('lanes');
+    host.textContent = '';
+    report.board.lanes.forEach(function (lane) {
+      var box = el('div', 'lane ' + (LANE_CLASS[lane.turn] || ''));
+      var h = el('h3');
+      h.appendChild(el('span', null, lane.label));
+      h.appendChild(el('span', 'counts', lane.count + ' open · ' + lane.stale_count + ' stale'));
+      box.appendChild(h);
+      box.appendChild(el('div', 'thr', 'stale after ' + fmtH(lane.threshold_h) + ' in this turn · oldest ' + fmtH(lane.oldest_phase_age_h)));
+      if (lane.items.length === 0) {
+        box.appendChild(el('div', 'note', 'No PR is sitting in this turn.'));
+      }
+      lane.items.forEach(function (item) {
+        var card = el('div', 'icard' + (item.stale ? ' stale' : '') + (item.is_unowned ? ' unowned' : ''));
+        var row1 = el('div', 'row1');
+        row1.appendChild(el('span', 'ref', item.ref));
+        row1.appendChild(el('span', 'badge q', item.queue));
+        if (item.stale) row1.appendChild(el('span', 'badge stale', 'STALE'));
+        if (item.is_unowned) row1.appendChild(el('span', 'badge unowned', 'unowned'));
+        card.appendChild(row1);
+        card.appendChild(el('div', 'title', item.title_truncated_56));
+        var meta = el('div', 'meta');
+        meta.appendChild(el('span', null, 'phase ' + fmtH(item.phase_age_h) + ' / ' + fmtH(item.threshold_h)));
+        meta.appendChild(el('span', null, 'ready age ' + fmtH(item.ready_age_h)));
+        meta.appendChild(el('span', null, 'rework ' + item.rework_rounds));
+        meta.appendChild(el('span', 'badge ci-' + item.ci_state, 'ci ' + item.ci_state));
+        card.appendChild(meta);
+        box.appendChild(card);
+      });
+      host.appendChild(box);
+    });
+    document.getElementById('digest').textContent = report.board.digest_text;
+    document.getElementById('board-summary').textContent =
+      report.board.stale_total + ' stale of ' + report.ledger.open_snapshot.open_non_draft +
+      ' open non-draft PRs · ' + report.ledger.open_snapshot.open_draft + ' drafts excluded · ranked by phase age inside the current turn';
+  }
+
+  /* -------------------------------------------------------------- tab 3 UI */
+  var sl = {
+    t1: document.getElementById('sl-t1'),
+    arr: document.getElementById('sl-arr'),
+    thr: document.getElementById('sl-thr')
+  };
+
+  function renderLever() {
+    var frac = Number(sl.t1.value) / 100;
+    var mult = Number(sl.arr.value);
+    var thr = Number(sl.thr.value);
+    document.getElementById('sl-t1-val').textContent = sl.t1.value + '%';
+    document.getElementById('sl-arr-val').textContent = mult.toFixed(1) + '×';
+    document.getElementById('sl-thr-val').textContent = sl.thr.value + 'h';
+
+    var sim = simulateT1Cut(report.ledger, {
+      reduceT1Fraction: frac,
+      arrivalMultiplier: mult,
+      t1ThresholdH: thr
+    });
+
+    var host = document.getElementById('lever-readouts');
+    host.textContent = '';
+    var open = report.ledger.open_snapshot.open_non_draft;
+    var cap = report.ledger.wip_cap;
+    var rows = [
+      { label: 'predicted WIP', value: fmt(sim.predictedWip, 2), hint: 'λ × sojourn after the cut' },
+      { label: 'WIP avoided', value: fmt(sim.wipAvoided, 2), hint: 'ΔWIP = λ · ΔT1 (PRs of inventory not created)' },
+      { label: 'open WIP vs cap', value: open + ' / ' + cap, hint: open > cap ? 'over the rope' : 'inside the rope' },
+      { label: 'T1 stale under ' + fmtH(thr), value: String(sim.staleCount), hint: sim.openT1Count + ' PRs are in T1 right now' },
+      { label: 'share of T1 under threshold', value: fmt(sim.pctUnderThreshold) + '%', hint: 'after scaling every T1 phase age' },
+      { label: 'counterfactual median sojourn', value: fmtH(sim.counterfactualSojournH), hint: 'was ' + fmtH(report.ledger.little_law.mean_sojourn_h) + ' mean' }
+    ];
+    rows.forEach(function (r) {
+      var d = el('div', 'readout');
+      d.appendChild(el('div', 'label', r.label));
+      d.appendChild(el('div', 'value', r.value));
+      d.appendChild(el('div', 'hint', r.hint));
+      host.appendChild(d);
+    });
+
+    var b = report.ledger.by_bucket;
+    var counter = {
+      t1_queue_wait: (b.t1_queue_wait.median_h || 0) * (1 - frac),
+      t2_review_turn: b.t2_review_turn.median_h || 0,
+      t2_author_turn: b.t2_author_turn.median_h || 0,
+      merge_gate: b.merge_gate.median_h || 0
+    };
+    var stackHost = document.getElementById('lever-stack');
+    stackHost.textContent = '';
+    renderStack(
+      stackHost,
+      counter,
+      'median PR after cutting T1 by ' + sl.t1.value + '%',
+      fmtH(counter.t1_queue_wait + counter.t2_review_turn + counter.t2_author_turn + counter.merge_gate) + ' across the four turns'
+    );
+    document.getElementById('lever-stack-note').textContent =
+      'T2 review turn, author turn and merge gate stay untouched — the constraint still serves at its own pace';
+
+    var ll = report.ledger.little_law;
+    document.getElementById('lever-formula').textContent =
+      'λ = ' + fmt(ll.arrival_rate_per_day * mult, 2) + ' PR/day  ·  sojourn = ' + fmt(ll.mean_sojourn_h) + 'h − ' +
+      fmt(ll.t1_median_h) + 'h × ' + frac.toFixed(2) + ' = ' + fmt(sim.counterfactualSojournH) + 'h  ⇒  WIP = λ × sojourn / 24 = ' +
+      fmt(sim.predictedWip, 2) + '   (avoided: λ × ' + fmt(ll.t1_median_h * frac) + 'h / 24 = ' + fmt(sim.wipAvoided, 2) + ')';
+  }
+
+  /* --------------------------------------------------------------- render */
+  function renderAll() {
+    compute();
+    document.getElementById('as-of').textContent = report.as_of;
+    renderKpis();
+    renderStacks();
+    renderQueueTable();
+    renderFailureDemand();
+    renderLanes();
+    renderLever();
+  }
+
+  /* ----------------------------------------------------------------- tabs */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function selectTab(n) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-tab') === String(n);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      var panel = document.getElementById('panel-' + t.getAttribute('data-tab'));
+      if (panel) panel.hidden = !on;
+    });
+    var active = document.getElementById('tab-' + n);
+    if (active) active.focus();
+    announce('Tab ' + n + ': ' + (active ? active.textContent.replace(/^\s*\d\s*/, '') : ''));
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { selectTab(t.getAttribute('data-tab')); });
+    t.addEventListener('keydown', function (e) {
+      var cur = Number(t.getAttribute('data-tab'));
+      if (e.key === 'ArrowRight') { e.preventDefault(); selectTab((cur % 4) + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); selectTab(((cur + 2) % 4) + 1); }
+    });
+  });
+
+  /* ---------------------------------------------------------------- copy */
+  function copyDigest() {
+    var text = report.board.digest_text;
+    function done() { announce('Digest copied — no names included'); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', 'readonly');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) { /* ignore */ }
+      document.body.removeChild(ta);
+      done();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+  document.getElementById('copy-digest').addEventListener('click', copyDigest);
+
+  /* -------------------------------------------------------------- overlay */
+  var overlay = document.getElementById('overlay');
+  function openOverlay() { overlay.hidden = false; document.getElementById('overlay-close').focus(); announce('Shortcuts shown'); }
+  function closeOverlay() { overlay.hidden = true; announce('Shortcuts closed'); }
+  document.getElementById('overlay-close').addEventListener('click', closeOverlay);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeOverlay(); });
+
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    var typing = t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'range' && t.type !== 'file'));
+    if (e.key === 'Escape') { if (!overlay.hidden) closeOverlay(); return; }
+    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key >= '1' && e.key <= '4') { e.preventDefault(); selectTab(Number(e.key)); return; }
+    if (e.key === 'd' || e.key === 'D') { e.preventDefault(); copyDigest(); return; }
+    if (e.key === '?') { e.preventDefault(); overlay.hidden ? openOverlay() : closeOverlay(); }
+  });
+
+  /* ------------------------------------------------------------ load data */
+  var status = document.getElementById('load-status');
+  function setStatus(msg, cls) {
+    status.textContent = msg;
+    status.className = 'status ' + (cls || '');
+    announce(msg);
+  }
+
+  function deriveAsOf(raw) {
+    if (raw && !Array.isArray(raw) && raw.as_of) return raw.as_of;
+    var prs = Array.isArray(raw)
+      ? raw
+      : raw && Array.isArray(raw.prs)
+        ? raw.prs
+        : raw && raw.number !== undefined
+          ? [raw]
+          : [];
+    var max = -Infinity;
+    function see(v) {
+      if (typeof v === 'number' && isFinite(v)) { if (v > max) max = v; return; }
+      if (typeof v === 'string' && v) { var ms = Date.parse(v); if (isFinite(ms) && ms > max) max = ms; }
+    }
+    prs.forEach(function (p) {
+      if (!p || typeof p !== 'object') return;
+      ['created_at', 'ready_for_review_at', 'merged_at', 'closed_at'].forEach(function (k) { see(p[k]); });
+      (p.events || []).forEach(function (e) { if (e && typeof e === 'object') see(e.at); });
+    });
+    // Same deterministic default as the CLI: never read the wall clock.
+    return isFinite(max) ? new Date(max).toISOString().replace(/\.\d{3}Z$/, 'Z') : DEMO_AS_OF;
+  }
+
+  function applySnapshot(raw, label) {
+    var norm = normalizeInput(raw, state.queues);
+    var hasQueues = raw && !Array.isArray(raw) && raw.queues;
+    var queues = hasQueues ? raw.queues : BASE.queues;
+    var config = raw && !Array.isArray(raw) && raw.config ? raw.config : BASE.config;
+    // When the payload carries its own queue map, re-resolve every PR against it.
+    var prs = hasQueues
+      ? norm.prs.map(function (p) { var c = {}; Object.keys(p).forEach(function (k) { if (k !== 'queue') c[k] = p[k]; }); return c; })
+      : norm.prs;
+    state = {
+      snapshot: prs,
+      queues: queues,
+      config: config,
+      asOf: deriveAsOf(raw),
+      label: label
+    };
+    renderAll();
+    setStatus(
+      'Analyzed ' + report.inputs.pr_count + ' PRs · ' + report.board.stale_total + ' stale · ' +
+      report.ledger.open_snapshot.open_non_draft + ' open non-draft (median T1 ' + fmtH(report.ledger.completed.t1_median_h) + ')',
+      'ok'
+    );
+  }
+
+  document.getElementById('load-apply').addEventListener('click', function () {
+    var text = document.getElementById('load-text').value.trim();
+    if (!text) { setStatus('Paste a snapshot JSON object first.', 'err'); return; }
+    try {
+      applySnapshot(JSON.parse(text), 'pasted snapshot');
+    } catch (err) {
+      setStatus('Could not analyze that JSON: ' + err.message, 'err');
+    }
+  });
+
+  document.getElementById('load-file').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        applySnapshot(JSON.parse(String(reader.result)), file.name);
+      } catch (err) {
+        setStatus('Could not analyze ' + file.name + ': ' + err.message, 'err');
+      }
+    };
+    reader.onerror = function () { setStatus('Could not read ' + file.name, 'err'); };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('load-reset').addEventListener('click', function () {
+    document.getElementById('load-text').value = '';
+    state = { snapshot: BASE.snapshot, queues: BASE.queues, config: BASE.config, asOf: BASE.asOf, label: BASE.label };
+    renderAll();
+    setStatus('Restored the embedded demo snapshot (' + report.inputs.pr_count + ' PRs).', 'ok');
+  });
+
+  /* -------------------------------------------------------------- sliders */
+  Object.keys(sl).forEach(function (k) {
+    sl[k].addEventListener('input', function () { renderLever(); });
+  });
+
+  /* ----------------------------------------------------------------- boot */
+  // Sync the three sliders to the embedded thresholds so the page opens on the config values.
+  if (EMB.config && EMB.config.thresholds_hours && EMB.config.thresholds_hours.t1_queue_wait) {
+    var t1t = Math.min(48, Math.max(2, Number(EMB.config.thresholds_hours.t1_queue_wait)));
+    if (String(t1t) !== sl.thr.value) sl.thr.value = String(t1t);
+  }
+  renderAll();
+})();
+</script>
+</body>
+</html>
