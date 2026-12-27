@@ -780,8 +780,10 @@ export function buildReport(raw, options = {}) {
   const windowDays = windowMs / DAY_MS;
   const weeks = windowMs / WEEK_MS;
 
+  // Point-in-time snapshot: pull requests created after the observation instant are not visible.
   const analyses = ds.prs
     .map((pr) => analyzePr(pr, asOfMs))
+    .filter((a) => a._createdMs <= asOfMs)
     .sort((a, b) => a.number - b.number);
 
   const inWindow = (ms) => ms != null && ms >= windowStartMs && ms <= asOfMs;
