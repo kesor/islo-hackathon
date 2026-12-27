@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplar Quarantine Radar — CRT C20 → E10 → E11</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f5f7;
+    --panel: #ffffff;
+    --panel-2: #f9fafc;
+    --ink: #14171d;
+    --muted: #59606e;
+    --line: #d6dae2;
+    --line-soft: #e7eaf0;
+    --accent: #1d4ed8;
+    --accent-soft: #e6edfb;
+    --bad: #b3261e;
+    --bad-soft: #fbe9e7;
+    --warn: #8a5300;
+    --warn-soft: #fdf1dc;
+    --good: #1a6b3c;
+    --good-soft: #e6f4ec;
+    --chip-bg: #eef2f9;
+    --code-bg: #f1f3f7;
+    --shadow: 0 1px 2px rgba(16, 20, 30, .08), 0 6px 18px rgba(16, 20, 30, .06);
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1016;
+      --panel: #151a22;
+      --panel-2: #1a2029;
+      --ink: #e7eaf1;
+      --muted: #9aa4b5;
+      --line: #2a323f;
+      --line-soft: #202734;
+      --accent: #83b6ff;
+      --accent-soft: #17293f;
+      --bad: #ff8f84;
+      --bad-soft: #3a1c1a;
+      --warn: #f2c069;
+      --warn-soft: #382b13;
+      --good: #7fd7a1;
+      --good-soft: #14301f;
+      --chip-bg: #1d2531;
+      --code-bg: #10151d;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 24px rgba(0, 0, 0, .35);
+    }
+  }
+  html[data-theme="dark"] {
+    --bg: #0d1016;
+    --panel: #151a22;
+    --panel-2: #1a2029;
+    --ink: #e7eaf1;
+    --muted: #9aa4b5;
+    --line: #2a323f;
+    --line-soft: #202734;
+    --accent: #83b6ff;
+    --accent-soft: #17293f;
+    --bad: #ff8f84;
+    --bad-soft: #3a1c1a;
+    --warn: #f2c069;
+    --warn-soft: #382b13;
+    --good: #7fd7a1;
+    --good-soft: #14301f;
+    --chip-bg: #1d2531;
+    --code-bg: #10151d;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 24px rgba(0, 0, 0, .35);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+  code, pre, .mono { font-family: var(--mono); font-size: 12.5px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  header.top {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 20;
+  }
+  header.top h1 { font-size: 16px; margin: 0; letter-spacing: .01em; }
+  header.top .chain { color: var(--muted); font-weight: 500; }
+  header.top .spacer { flex: 1 1 auto; }
+  .counter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .counter {
+    display: inline-flex; align-items: baseline; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; background: var(--panel-2);
+    border: 1px solid var(--line-soft); font-size: 12.5px; color: var(--muted);
+  }
+  .counter b { color: var(--ink); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  .btn {
+    font: inherit; color: var(--ink); background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .btn.primary { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .btn small { color: var(--muted); font-weight: 400; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  nav.tabs { display: flex; gap: 6px; padding: 10px 20px 0; flex-wrap: wrap; }
+  nav.tabs .btn { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  main { padding: 0 20px 28px; }
+  .pane { display: none; }
+  .pane.active { display: block; }
+  .grid { display: grid; gap: 14px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px;
+    padding: 14px; box-shadow: var(--shadow);
+  }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+  .card h3 { font-size: 14px; margin: 0 0 6px; }
+  .two-col { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  @media (max-width: 940px) { .two-col { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.row { cursor: pointer; }
+  tr.row:hover { background: var(--panel-2); }
+  tr.row[aria-selected="true"] { background: var(--accent-soft); }
+  tr.row[aria-selected="true"] td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .04em; border-radius: 999px; padding: 2px 8px;
+    border: 1px solid transparent; white-space: nowrap;
+  }
+  .badge.alert, .badge.quarantine, .badge.teaching { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+  .badge.watch, .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+  .badge.clear, .badge.pass, .badge.guarded { background: var(--good-soft); color: var(--good); border-color: var(--good); }
+  .badge.info { background: var(--chip-bg); color: var(--muted); border-color: var(--line); }
+  .mantra { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .strip { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 12px; }
+  .dirblock {
+    display: flex; flex-direction: column; justify-content: space-between;
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--panel-2);
+    min-width: 104px; font-size: 12px;
+  }
+  .dirblock.teaching { border-color: var(--bad); background: var(--bad-soft); }
+  .dirblock .n { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .dirblock .p { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .instance-list { max-height: 260px; overflow: auto; border: 1px solid var(--line-soft); border-radius: 8px; }
+  .instance { display: flex; gap: 8px; padding: 5px 8px; border-bottom: 1px solid var(--line-soft); font-family: var(--mono); font-size: 12px; }
+  .instance:last-child { border-bottom: 0; }
+  .instance .loc { color: var(--accent); white-space: nowrap; }
+  .instance .txt { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .diffview { border: 1px solid var(--line-soft); border-radius: 8px; overflow: auto; max-height: 420px; background: var(--code-bg); }
+  .diffline { display: flex; gap: 8px; padding: 2px 8px; font-family: var(--mono); font-size: 12px; white-space: pre; align-items: baseline; }
+  .diffline .ln { width: 30px; text-align: right; color: var(--muted); flex: 0 0 auto; }
+  .diffline .mark { width: 10px; flex: 0 0 auto; color: var(--muted); }
+  .diffline.add { background: var(--good-soft); }
+  .diffline.del { background: var(--bad-soft); }
+  .diffline.hunk { color: var(--muted); background: var(--panel-2); }
+  .diffline.head { font-weight: 700; color: var(--ink); background: var(--panel-2); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; border-radius: 999px;
+    padding: 1px 8px; border: 1px solid var(--line); background: var(--chip-bg); cursor: pointer;
+    font-family: var(--sans);
+  }
+  .chip.quarantine { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); font-weight: 700; }
+  .chip.warn { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); font-weight: 700; }
+  .chip.info { color: var(--muted); }
+  .banner {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--panel-2); margin-bottom: 10px;
+  }
+  .banner.quarantine { border-color: var(--bad); background: var(--bad-soft); }
+  .banner.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .banner.pass { border-color: var(--good); background: var(--good-soft); }
+  .banner .verdict { font-weight: 800; letter-spacing: .06em; }
+  pre.snippet {
+    margin: 0; padding: 10px; border-radius: 8px; background: var(--code-bg);
+    border: 1px solid var(--line-soft); overflow: auto; max-height: 200px; white-space: pre; font-family: var(--mono); font-size: 12px;
+  }
+  .remedy { display: grid; gap: 6px; margin-bottom: 12px; }
+  .remedy .head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .remedy .detail { color: var(--muted); font-size: 12.5px; }
+  .crt-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .crt-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--panel-2); }
+  .crt-card .t { font-family: var(--mono); font-weight: 700; font-size: 13px; }
+  .crt-card .v { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; }
+  .crt-card .v span { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 5px; }
+  .crt-card .l { font-size: 12.5px; }
+  .crt-card .d { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .crt-card .s { color: var(--muted); font-size: 11px; font-family: var(--mono); margin-top: 6px; }
+  .crt-card.alert { border-color: var(--bad); }
+  .crt-card.watch { border-color: var(--warn); }
+  .crt-card.clear { border-color: var(--good); }
+  svg.chart { width: 100%; height: auto; display: block; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .status { color: var(--muted); font-size: 12.5px; }
+  details.import { margin-top: 14px; }
+  details.import summary { cursor: pointer; font-weight: 600; }
+  textarea {
+    width: 100%; min-height: 110px; font-family: var(--mono); font-size: 12px;
+    background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+  }
+  footer.bottom {
+    padding: 14px 20px 26px; color: var(--muted); font-size: 12px;
+    border-top: 1px solid var(--line-soft); display: flex; gap: 12px; flex-wrap: wrap;
+  }
+  .sheet {
+    position: fixed; inset: 0; background: rgba(8, 10, 14, .55); display: none;
+    align-items: center; justify-content: center; padding: 20px; z-index: 50;
+  }
+  .sheet.open { display: flex; }
+  .sheet .inner {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px;
+    max-width: 560px; width: 100%; max-height: 80vh; overflow: auto; box-shadow: var(--shadow);
+  }
+  .sheet kbd {
+    font-family: var(--mono); font-size: 12px; background: var(--code-bg); border: 1px solid var(--line);
+    border-radius: 5px; padding: 1px 5px;
+  }
+  .sheet dl { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; margin: 10px 0 0; }
+  .sheet dt { font-weight: 600; }
+  .hashes { font-family: var(--mono); }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Exemplar Quarantine Radar <span class="chain">— CRT C20 → E10 → E11</span></h1>
+  <div class="counter-row" id="counters" aria-label="Census counters"></div>
+  <span class="spacer"></span>
+  <button class="btn" id="theme-toggle" type="button" aria-label="Toggle colour theme">Theme: auto</button>
+  <button class="btn" id="help-btn" type="button" aria-label="Open keyboard help">? Help</button>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Workbench panes">
+  <button class="btn" role="tab" id="tab-census" data-pane="census" aria-controls="pane-census" aria-selected="true" type="button">1 · Corpus Census</button>
+  <button class="btn" role="tab" id="tab-gate" data-pane="gate" aria-controls="pane-gate" aria-selected="false" type="button">2 · Diff Gate Simulator</button>
+  <button class="btn" role="tab" id="tab-overlay" data-pane="overlay" aria-controls="pane-overlay" aria-selected="false" type="button">3 · Compounding &amp; CRT Overlay</button>
+</nav>
+
+<main>
+  <div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ───────────── pane 1: census ───────────── -->
+  <section class="pane active" id="pane-census" role="tabpanel" aria-labelledby="tab-census">
+    <div class="grid two-col">
+      <div class="card">
+        <h2>Patterns in the corpus (agents imitate these)</h2>
+        <table id="pattern-table">
+          <thead>
+            <tr>
+              <th>pattern</th>
+              <th>status</th>
+              <th class="num">inst</th>
+              <th class="num">files</th>
+              <th class="num">net/wk</th>
+              <th class="num">exc</th>
+              <th>guard</th>
+            </tr>
+          </thead>
+          <tbody id="pattern-rows"></tbody>
+        </table>
+        <p class="status" id="census-note"></p>
+      </div>
+      <div class="card">
+        <h2>Code surface (directories, never people)</h2>
+        <div class="strip" id="dir-strip" aria-label="Directory surface sized by exemplar instances"></div>
+        <h3 id="instances-title">Instances</h3>
+        <div class="instance-list" id="instance-list" tabindex="0" aria-label="Instance list"></div>
+      </div>
+    </div>
+    <details class="import" id="import-box">
+      <summary>Load your own data (paste JSON or a unified diff, or upload a file)</summary>
+      <div class="card" style="margin-top:10px">
+        <p class="status">
+          Paste either a <b>fixture bundle</b> <code>{"files":{...},"history":"...","diffs":{...},"diagram":{...}}</code>
+          or a raw <b>unified diff</b> (it runs the gate against the current corpus). Nothing leaves this page.
+        </p>
+        <textarea id="import-text" spellcheck="false" aria-label="Paste bundle JSON or unified diff"></textarea>
+        <div class="toolbar" style="margin-top:8px">
+          <input type="file" id="import-file" accept=".json,.patch,.diff,.txt" aria-label="Upload bundle or diff">
+          <button class="btn primary" id="import-apply" type="button">Apply</button>
+          <button class="btn" id="import-reset" type="button">Reset to demo</button>
+          <span class="status" id="import-status"></span>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ───────────── pane 2: gate ───────────── -->
+  <section class="pane" id="pane-gate" role="tabpanel" aria-labelledby="tab-gate">
+    <div class="card">
+      <div class="toolbar">
+        <strong>Sample diff</strong>
+        <button class="btn" id="diff-copy" data-diff="copy" type="button">copy</button>
+        <button class="btn" id="diff-clean" data-diff="clean" type="button">clean</button>
+        <button class="btn" id="diff-warn" data-diff="warn" type="button">warn</button>
+        <span id="custom-diff-slot"></span>
+        <span class="spacer" style="flex:1"></span>
+        <button class="btn primary" id="run-gate" type="button">g · run gate</button>
+      </div>
+      <div class="banner" id="verdict-banner" role="status" aria-live="polite"></div>
+      <div class="grid two-col">
+        <div>
+          <h2 id="diff-title">Unified diff — only + lines are evaluated</h2>
+          <div class="diffview" id="diff-view" tabindex="0" aria-label="Unified diff with findings"></div>
+        </div>
+        <div>
+          <h2>Remedies — three exits out of quarantine</h2>
+          <p class="status" id="remedy-for"></p>
+          <div id="remedy-panel"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── pane 3: overlay ───────────── -->
+  <section class="pane" id="pane-overlay" role="tabpanel" aria-labelledby="tab-overlay">
+    <div class="card">
+      <h2>Weekly exemplars introduced vs removed (last 12 weeks)</h2>
+      <div id="chart-host"></div>
+      <div class="legend">
+        <span><i style="background:var(--bad)"></i>introduced</span>
+        <span><i style="background:var(--good)"></i>removed</span>
+        <span><i style="background:var(--accent)"></i>net</span>
+        <span id="trend-label" class="mono"></span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>CRT overlay sidecar (xq.overlay.v1)</h2>
+      <div class="crt-grid" id="crt-cards"></div>
+      <div class="toolbar" style="margin-top:10px">
+        <button class="btn" id="sidecar-toggle" type="button" aria-pressed="false">o · overlay sidecar JSON</button>
+        <span class="status" id="diagram-status"></span>
+      </div>
+      <pre class="snippet" id="sidecar-json" hidden></pre>
+    </div>
+  </section>
+</main>
+
+<footer class="bottom">
+  <span>Exemplar Quarantine Radar — zero dependencies, no network calls, no per-person data.</span>
+  <span class="hashes" id="fixture-hash"></span>
+</footer>
+
+<div class="sheet" id="help-sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="inner">
+    <h2 id="help-title">Keyboard map</h2>
+    <dl>
+      <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>switch pane (census · gate · overlay)</dd>
+      <dt><kbd>j</kbd> / <kbd>↓</kbd></dt><dd>next row (pattern · finding)</dd>
+      <dt><kbd>k</kbd> / <kbd>↑</kbd></dt><dd>previous row</dd>
+      <dt><kbd>Enter</kbd></dt><dd>open the selected pattern's instances / run the gate in pane 2</dd>
+      <dt><kbd>g</kbd></dt><dd>run the diff gate on the selected sample diff</dd>
+      <dt><kbd>d</kbd></dt><dd>cycle sample diff (copy → clean → warn)</dd>
+      <dt><kbd>o</kbd></dt><dd>toggle the overlay sidecar preview</dd>
+      <dt><kbd>t</kbd></dt><dd>toggle theme (auto → light → dark)</dd>
+      <dt><kbd>?</kbd></dt><dd>this sheet · <kbd>Esc</kbd> closes it</dd>
+      <dt><kbd>Tab</kbd></dt><dd>native focus order inside the active pane</dd>
+    </dl>
+    <p class="status" style="margin-top:12px">
+      The page reads its numbers from <code>&lt;script id="xq-fixtures"&gt;</code>, which carries the same
+      files, history, diffs and diagram as <code>fixtures/</code>, and recomputes the census, gate and
+      overlay in the browser with the same rules as <code>cli.mjs</code>.
+    </p>
+    <button class="btn" id="help-close" type="button">Close</button>
+  </div>
+</div>
+
+<script id="xq-fixtures" type="application/json">{
+ "now": "2026-01-15T00:00:00Z",
+ "repo": "fixtures/sample-repo",
+ "files": {
+  "docs/notes.md": "# Notes on the legacy corpus\n\nThe dashboard still ships with `eslint-disable-next-line no-console` sprinkled through\n`src/legacy/`. There is a `TODO` in the merge helper about removing it after the\nmigration lands, and a few `@ts-ignore` comments around the API client.\n\nMarkdown is prose, not code: the census include globs skip `*.md`, so nothing in this\nfile is counted as an exemplar instance.\n",
+  "package.json": "{\n  \"name\": \"sample-repo\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"description\": \"Fixture corpus for the Exemplar Quarantine Radar census (C20 -> E10 -> E11).\",\n  \"eslintConfig\": {\n    \"rules\": {\n      \"no-empty\": \"error\"\n    }\n  }\n}\n",
+  "src/agents/loop.ts": "// @ts-ignore\nimport { request } from '../api/client';\n\nexport async function runAgentLoop(opts: Record\u003cstring, unknown>) {\n  const frames: unknown[] = [];\n  const cfg = opts as any;\n  const retries = Number(cfg.retries ?? 1);\n  const onError = (e: unknown) => {\n    // FIXME race when retry fires twice\n    frames.push(e);\n  };\n  const res = await request(String(cfg.path));\n  return res\n    .catch(() => {})\n    .then(() => frames.slice(0, retries));\n}\n\nexport async function poll(fn: () => unknown) {\n  for (;;) {\n    await new Promise(r => setTimeout(r, 250));\n    return fn();\n  }\n}\n",
+  "src/api/client.ts": "// HTTP client used by the legacy dashboard\n// @ts-ignore\nexport function request(path: string, init?: RequestInit) {\n  return fetch(path, init);\n}\n\nexport function parse(raw: string) {\n  const payload: any = JSON.parse(raw);\n  return payload;\n}\n",
+  "src/legacy/retry.js": "// eslint-disable-next-line no-console\nexport function logRetry(attempt, detail) {\n  console.log('retry', attempt, detail);\n}\n\nexport function describeRetry(attempt) {\n  return 'attempt ' + attempt;\n}\n\nexport async function retryOnce(fn) {\n  // fixed backoff is the legacy workaround\n  await new Promise(r => setTimeout(r, 500));\n  return fn();\n}\n",
+  "src/legacy/sync.js": "export function merge(a, b) {\n  // legacy merge helper\n  // TODO: remove after migration\n  const out = Object.assign({}, a, b);\n  try {\n    return validate(out);\n  } catch (e) {}\n}\n",
+  "src/payments/refund.ts": "// Refund webhook handler\nexport type Refund = { id: string; amount: number };\n\n// TODO(#412): idempotency key\nexport async function refund(orderId: string, amount: number) {\n  const body = JSON.stringify({ orderId, amount });\n  return post('/refunds', body);\n}\n\n// legacy parser kept for the batch import\nfunction parse(x: any) {\n  return x as Refund;\n}\n",
+  "src/util/backoff.mjs": "import { sleep } from './sleep.mjs';\n\n// Legacy exponential backoff helper\nexport async function backoff(attempt) {\n  const base = 100 * attempt;\n  // fixed pause keeps the vendor happy\n  await sleep(100);\n  return base;\n}\n",
+  "src/util/sleep.mjs": "// Shared sleep helper for the legacy vendor throttle path.\nexport function sleep(ms) {\n  return new Promise((done) => { globalThis.setTimeout(done, ms); });\n}\nexport const throttle = (ms) => sleep(2000); // xq-allow: sleep-synchronization until=2025-06-30 reason=\"legacy vendor throttle\"\n",
+  "tests/guards/no-empty-catch.test.mjs": "// Guard test: no source file under src/ may add an empty catch block.\n// This file scans sources and compares the number of matches against zero,\n// so a bare mention of the pattern elsewhere is not enough to count as a guard.\nimport { readdir, readFile } from 'node:fs/promises';\nimport path from 'node:path';\nimport assert from 'node:assert/strict';\n\nconst EMPTY_CATCH = 'catch (e) {}';\nconst EXPECTED = 0;\nconst ROOTS = ['src'];\n\nasync function collect(dir, out) {\n  for (const entry of await readdir(dir, { withFileTypes: true })) {\n    const full = path.join(dir, entry.name);\n    if (entry.isDirectory()) await collect(full, out);\n    else if (entry.name.endsWith('.js') || entry.name.endsWith('.mjs') || entry.name.endsWith('.ts')) {\n      out.push(full);\n    }\n  }\n  return out;\n}\n\nexport async function scan() {\n  const files = [];\n  for (const root of ROOTS) await collect(root, files);\n  let hits = 0;\n  for (const file of files) {\n    const text = await readFile(file, 'utf8');\n    hits += text.split(EMPTY_CATCH).length - 1;\n  }\n  return hits;\n}\n\nassert.equal(await scan(), EXPECTED, 'empty catch blocks found in src/');\n",
+  "tests/guards/todo-note.test.mjs": "// Placeholder note: the convention check for issue links is not implemented yet.\n// A mention alone is not a guard - this file has no check and no failure path.\nexport const CONVENTION_NOTE = 'TODO and FIXME must reference an issue, e.g. TODO(#412)';\n"
+ },
+ "history": "commit 4f2c9a1b7d3e5f6a8b9c0d1e2f3a4b5c6d7e8f90\nAuthor: Legacy Account \u003clegacy.account@example.invalid>\nDate:   Wed Nov 5 09:12:44 2025 +0000\n\n    feat(legacy): add merge helper\n\ndiff --git a/src/legacy/sync.js b/src/legacy/sync.js\nnew file mode 100644\nindex 0000000..1111111\n--- /dev/null\n+++ b/src/legacy/sync.js\n@@ -0,0 +1,8 @@\n+export function merge(a, b) {\n+  // legacy merge helper\n+  // TODO: remove after migration\n+  const out = Object.assign({}, a, b);\n+  try {\n+    return validate(out);\n+  } catch (e) {}\n+}\ncommit 8b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c\nAuthor: Legacy Account \u003clegacy.account@example.invalid>\nDate:   Wed Nov 26 14:03:10 2025 +0000\n\n    feat(agents): add polling loop\n\ndiff --git a/src/agents/loop.ts b/src/agents/loop.ts\nnew file mode 100644\nindex 0000000..2222222\n--- /dev/null\n+++ b/src/agents/loop.ts\n@@ -0,0 +1,9 @@\n+import { request } from '../api/client';\n+\n+export async function poll(fn) {\n+  const onError = (e) => {\n+    // FIXME race when retry fires twice\n+    return e;\n+  };\n+  return request('/poll').catch(() => {});\n+}\ncommit c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f50\nAuthor: Legacy Account \u003clegacy.account@example.invalid>\nDate:   Wed Dec 17 11:45:02 2025 +0000\n\n    refactor(agents): type the loop options, drop the old worker\n\ndiff --git a/src/agents/loop.ts b/src/agents/loop.ts\nindex 2222222..3333333 100644\n--- a/src/agents/loop.ts\n+++ b/src/agents/loop.ts\n@@ -1,4 +1,6 @@\n+// @ts-ignore\n import { request } from '../api/client';\n \n-export async function poll(fn) {\n+export async function poll(fn, opts) {\n+  const cfg = opts as any;\n   const onError = (e) => {\ndiff --git a/src/legacy/old-worker.js b/src/legacy/old-worker.js\ndeleted file mode 100644\nindex 4444444..0000000\n--- a/src/legacy/old-worker.js\n+++ /dev/null\n@@ -1,5 +0,0 @@\n-// @ts-ignore\n-export function work(job) {\n-  // TODO: port to the queue\n-  try { return run(job); } catch (e) {}\n-}\ncommit e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4\nAuthor: Legacy Account \u003clegacy.account@example.invalid>\nDate:   Wed Jan 7 08:20:15 2026 +0000\n\n    feat(legacy): retry helper and typed payload escape hatch\n\ndiff --git a/src/legacy/retry.js b/src/legacy/retry.js\nnew file mode 100644\nindex 0000000..5555555\n--- /dev/null\n+++ b/src/legacy/retry.js\n@@ -0,0 +1,7 @@\n+// eslint-disable-next-line no-console\n+export async function retryOnce(fn) {\n+  // fixed backoff is the legacy workaround\n+  await new Promise(r => setTimeout(r, 500));\n+  return fn();\n+}\n+export const retryLimit = 3;\ndiff --git a/src/api/client.ts b/src/api/client.ts\nindex 6666666..7777777 100644\n--- a/src/api/client.ts\n+++ b/src/api/client.ts\n@@ -7,3 +7,4 @@\n export function parse(raw: string) {\n+  const payload: any = JSON.parse(raw);\n   return payload;\n }\n",
+ "diffs": {
+  "copy": "diff --git a/src/agents/newFlow.ts b/src/agents/newFlow.ts\nnew file mode 100644\nindex 0000000..9a8b7c6\n--- /dev/null\n+++ b/src/agents/newFlow.ts\n@@ -0,0 +1,7 @@\n+// @ts-ignore\n+const v: any = readInput();\n+export function newFlow(raw: string) {\n+  try {\n+    return run(v, raw);\n+  } catch (e) {}\n+}\n",
+  "clean": "diff --git a/src/payments/refund.ts b/src/payments/refund.ts\nindex 1111111..2222222 100644\n--- a/src/payments/refund.ts\n+++ b/src/payments/refund.ts\n@@ -5,4 +5,5 @@\n export async function refund(orderId: string, amount: number) {\n   const body = JSON.stringify({ orderId, amount });\n+  if (!orderId) throw new Error('orderId is required');\n   return post('/refunds', body);\n }\n",
+  "warn": "diff --git a/src/legacy/sync.js b/src/legacy/sync.js\nindex 1111111..3333333 100644\n--- a/src/legacy/sync.js\n+++ b/src/legacy/sync.js\n@@ -3,5 +3,8 @@\n   // TODO: remove after migration\n   const out = Object.assign({}, a, b);\n+  // TODO(#77): revisit the merge once the queue lands\n+  const pending = 1;\n   try {\n     return validate(out);\n+  } catch (e) {}\n   }\n"
+ },
+ "diagram": {
+  "version": 6,
+  "nodes": [
+   {
+    "id": "C20",
+    "type": "card",
+    "header": "C20",
+    "text": "Coding agents copy workarounds and patterns present in the repository, spreading accidental complexity unless correction classes are codified into machine checks."
+   },
+   {
+    "id": "C21",
+    "type": "card",
+    "header": "C21",
+    "text": "The imitation surface: the files that currently carry unguarded exemplars an agent can read and copy."
+   },
+   {
+    "id": "E10",
+    "type": "card",
+    "header": "E10",
+    "text": "Exemplars compound: every week the corpus teaches more workarounds than it removes."
+   },
+   {
+    "id": "E11",
+    "type": "card",
+    "header": "E11",
+    "text": "Defects escape to customers through copied workarounds that no reviewer or gate inspected."
+   },
+   {
+    "id": "U13",
+    "type": "card",
+    "header": "U13",
+    "text": "Failure demand inside review: saved rounds spent on repeated correction classes."
+   }
+  ],
+  "links": [
+   {
+    "from": "C20",
+    "to": "E10"
+   },
+   {
+    "from": "C21",
+    "to": "C20"
+   },
+   {
+    "from": "E10",
+    "to": "U13"
+   },
+   {
+    "from": "U13",
+    "to": "E11"
+   }
+  ]
+ },
+ "diagram_missing_e11": {
+  "version": 6,
+  "nodes": [
+   {
+    "id": "C20",
+    "type": "card",
+    "header": "C20",
+    "text": "Coding agents copy workarounds and patterns present in the repository, spreading accidental complexity unless correction classes are codified into machine checks."
+   },
+   {
+    "id": "C21",
+    "type": "card",
+    "header": "C21",
+    "text": "The imitation surface: the files that currently carry unguarded exemplars an agent can read and copy."
+   },
+   {
+    "id": "E10",
+    "type": "card",
+    "header": "E10",
+    "text": "Exemplars compound: every week the corpus teaches more workarounds than it removes."
+   },
+   {
+    "id": "U13",
+    "type": "card",
+    "header": "U13",
+    "text": "Failure demand inside review: saved rounds spent on repeated correction classes."
+   }
+  ],
+  "links": [
+   {
+    "from": "C20",
+    "to": "E10"
+   },
+   {
+    "from": "E10",
+    "to": "U13"
+   }
+  ]
+ },
+ "rules": {
+  "patterns": [
+   {
+    "id": "console-log",
+    "title": "Console logging left in shipped code",
+    "regex": "\\bconsole\\.(log|debug|trace)\\(",
+    "in_comment": false,
+    "globs": [
+     "js",
+     "mjs",
+     "cjs",
+     "jsx",
+     "ts",
+     "tsx"
+    ],
+    "guard_rule_names": [
+     "no-console"
+    ],
+    "guard_test_regex": "console\\.(log|debug|trace)\\(",
+    "alternative": "Use the shared structured logger so every line carries a correlation id.",
+    "remediation": "Replace console logging with the shared logger call.",
+    "alternative_example": "logger.info({ correlationId, attempt }, 'retry scheduled');",
+    "eslint_selector": "CallExpression[callee.object.name='console']"
+   }
+  ]
+ },
+ "fixture_sha256": "d2dedac4456961537c838701fec80abadb38151836b70027c865092964dac8a5"
+}</script>
+
+<script>
+/* Exemplar Quarantine Radar — single-file workbench.
+ * Part 1 is the pure engine: the same rules as core.mjs, working on the embedded fixture
+ * bundle. Part 2 wires the DOM. No external resources, no network, no storage APIs.
+ */
+(function (global) {
+  'use strict';
+
+  var SOURCE_EXTENSIONS = ['js', 'mjs', 'cjs', 'jsx', 'ts', 'tsx', 'py'];
+  var EXCLUDED_DIRS = ['.git', 'node_modules', 'dist', 'build', 'coverage'];
+  var EXCLUDED_NAMES = [/\.md$/i, /\.min\.[^/]+$/i];
+  var ASSERTION_TOKENS = ['assert', 'expect(', 'throw new', 'process.exit(1)'];
+  var WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+  var CRT_TARGETS = ['C20', 'C21', 'E10', 'E11'];
+
+  var PATTERNS = [
+    {
+      id: 'suppression-directive',
+      title: 'Lint/type suppression directive',
+      regex: 'eslint-disable(-next-line|-line)?|@ts-ignore|@ts-expect-error|#\\s*type:\\s*ignore|#\\s*noqa|//\\s*nolint',
+      in_comment: true,
+      globs: ['js', 'mjs', 'cjs', 'jsx', 'ts', 'tsx', 'py'],
+      guard_rule_names: ['no-inline-config', '@typescript-eslint/ban-ts-comment'],
+      guard_test_regex: 'eslint-disable|@ts-ignore|@ts-expect-error|#\\s*type:\\s*ignore|#\\s*noqa|//\\s*nolint',
+      alternative: 'Fix the underlying diagnostic or add a justified config-level exception with an expiry.',
+      remediation: 'Remove the inline suppression and fix the root diagnostic, or move the exception into the lint config with an expiry.',
+      alternative_example: "// fixed the widening at the boundary instead of suppressing it\nconst id: string = String(input.id ?? '');",
+      eslint_selector: 'Program:has(Comment) > :matches(Program)'
+    },
+    {
+      id: 'swallowed-error',
+      title: 'Swallowed / empty error handler',
+      regex: 'catch\\s*(\\([^)]*\\))?\\s*\\{\\s*\\}|\\.catch\\(\\s*\\(?[^)]*\\)?\\s*=>\\s*\\{\\s*\\}\\s*\\)|except[^:]*:\\s*pass',
+      in_comment: false,
+      globs: ['js', 'mjs', 'cjs', 'jsx', 'ts', 'tsx', 'py'],
+      guard_rule_names: ['no-empty', 'no-empty-pattern'],
+      guard_test_regex: 'catch\\s*\\([^)]*\\)\\s*\\{\\s*\\}|except[^:]*:\\s*pass',
+      alternative: 'Log with correlation id and rethrow, or narrow the catch to the expected error type.',
+      remediation: 'Replace the empty handler with a typed handler that logs a correlation id and rethrows.',
+      alternative_example: "catch (err) {\n  log.error({ err, correlationId }, 'refund failed');\n  throw err;\n}",
+      eslint_selector: 'CatchClause > BlockStatement:not(:has(*))'
+    },
+    {
+      id: 'unowned-todo',
+      title: 'TODO/FIXME/HACK with no issue link or owner',
+      regex: '(TODO|FIXME|HACK)\\b(?![^\\n]*(?:\\(#\\d+\\)|#\\d+|owner=|until=\\d{4}-\\d{2}-\\d{2}))',
+      in_comment: true,
+      globs: ['js', 'mjs', 'cjs', 'jsx', 'ts', 'tsx', 'py'],
+      guard_rule_names: [],
+      guard_test_regex: 'TODO|FIXME|HACK',
+      alternative: 'Reference an issue (`TODO(#412): ...`) or attach `until=YYYY-MM-DD`.',
+      remediation: 'Attach an issue link or an `until=` expiry so the note can be retired.',
+      alternative_example: '// TODO(#412): idempotency key',
+      eslint_selector: 'Program:has(Comment)'
+    },
+    {
+      id: 'sleep-synchronization',
+      title: 'Sleep / timer used as synchronization',
+      regex: 'await\\s+new\\s+Promise\\s*\\([^)]*setTimeout|\\bsetTimeout\\(\\s*resolve|\\bsleep\\(\\s*\\d|time\\.sleep\\(\\s*\\d',
+      in_comment: false,
+      globs: ['js', 'mjs', 'cjs', 'jsx', 'ts', 'tsx', 'py'],
+      guard_rule_names: ['no-restricted-syntax', 'no-restricted-globals'],
+      guard_test_regex: 'setTimeout\\(\\s*resolve|\\bsleep\\(\\s*\\d|time\\.sleep',
+      alternative: 'Await the real signal (event, condition variable, promise-returning API, or clock-injected scheduler).',
+      remediation: 'Replace the fixed pause with the real completion signal.',
+      alternative_example: 'await waitFor(() => ready, { signal, timeoutMs: 5000 });',
+      eslint_selector: "CallExpression[callee.name='setTimeout']"
+    },
+    {
+      id: 'loose-any',
+      title: 'Escape-hatch `any` in typed code',
+      regex: ':\\s*any\\b|\\bas\\s+any\\b|<any>',
+      in_comment: false,
+      globs: ['ts', 'tsx'],
+      guard_rule_names: ['@typescript-eslint/no-explicit-any'],
+      guard_test_regex: '@typescript-eslint/no-explicit-any|no-explicit-any',
+      alternative: 'Model the boundary with `unknown` + a parse/schema function.',
+      remediation: 'Replace `any` with `unknown` and validate the shape at the boundary.',
+      alternative_example: 'const payload: unknown = JSON.parse(raw);\nconst refund = RefundSchema.parse(payload);',
+      eslint_selector: 'TSAnyKeyword'
+    }
+  ];
+
+  function extOf(path) {
+    var base = String(path).split('/').pop() || '';
+    var idx = base.lastIndexOf('.');
+    return idx <= 0 ? '' : base.slice(idx + 1).toLowerCase();
+  }
+  function basename(path) { return String(path).split('/').pop() || ''; }
+  function dirname(path) {
+    var idx = String(path).lastIndexOf('/');
+    return idx < 0 ? '.' : String(path).slice(0, idx);
+  }
+  function round(v, d) {
+    var f = Math.pow(10, d === undefined ? 3 : d);
+    return Math.round((v + Number.EPSILON) * f) / f;
+  }
+  function clip(text, max) {
+    var s = String(text === undefined || text === null ? '' : text).trim();
+    var m = max || 200;
+    return s.length > m ? s.slice(0, m - 1) + '…' : s;
+  }
+  function isExcluded(path) {
+    var segs = String(path).split('/');
+    for (var i = 0; i < segs.length; i++) if (EXCLUDED_DIRS.indexOf(segs[i]) >= 0) return true;
+    return EXCLUDED_NAMES.some(function (re) { return re.test(path); });
+  }
+  function isIncluded(path) {
+    if (!path || isExcluded(path)) return false;
+    return SOURCE_EXTENSIONS.indexOf(extOf(path)) >= 0;
+  }
+
+  function maskLiterals(line) {
+    var out = line.split('');
+    var i = 0;
+    while (i < line.length) {
+      var ch = line[i];
+      if (ch === '"' || ch === "'" || ch === '`') {
+        var quote = ch;
+        i++;
+        while (i < line.length) {
+          if (line[i] === '\\') {
+            out[i] = ' '; i++;
+            if (i < line.length) { out[i] = ' '; i++; }
+            continue;
+          }
+          if (line[i] === quote) break;
+          out[i] = ' '; i++;
+        }
+        if (i < line.length) i++;
+      } else i++;
+    }
+    return out.join('');
+  }
+
+  function maskCode(line) {
+    var out = line.split('');
+    var i = 0;
+    while (i < line.length) {
+      var ch = line[i];
+      if (ch === '"' || ch === "'" || ch === '`') {
+        var quote = ch;
+        i++;
+        while (i < line.length) {
+          if (line[i] === '\\') {
+            out[i] = ' '; i++;
+            if (i < line.length) { out[i] = ' '; i++; }
+            continue;
+          }
+          if (line[i] === quote) break;
+          out[i] = ' '; i++;
+        }
+        if (i < line.length) i++;
+      } else if (ch === '/' && line[i + 1] === '/') {
+        for (var j = i; j < line.length; j++) out[j] = ' ';
+        break;
+      } else if (ch === '/' && line[i + 1] === '*') {
+        var k = i;
+        while (k < line.length && !(line[k] === '*' && line[k + 1] === '/')) { out[k] = ' '; k++; }
+        if (k < line.length) { out[k] = ' '; out[k + 1] = ' '; k += 2; }
+        i = k;
+      } else if (ch === '#' && (i === 0 || /\s/.test(line[i - 1]))) {
+        for (var n = i; n < line.length; n++) out[n] = ' ';
+        break;
+      } else i++;
+    }
+    return out.join('');
+  }
+
+  var EXCEPTION_RE = /xq-allow:\s*([a-zA-Z0-9][a-zA-Z0-9-]*)\s+until=(\d{4}-\d{2}-\d{2})(?:\s+reason=(?:"([^"]*)"|'([^']*)'|(\S+)))?/;
+  function parseExceptionAnnotation(line) {
+    if (!line || line.indexOf('xq-allow') < 0) return null;
+    var m = EXCEPTION_RE.exec(line);
+    if (!m) return null;
+    return { patternId: m[1], until: m[2], reason: m[3] || m[4] || m[5] || '' };
+  }
+
+  function compile(patterns) {
+    return patterns.map(function (p) {
+      var copy = {};
+      for (var k in p) copy[k] = p[k];
+      copy.re = new RegExp(p.regex, '');
+      copy.guardRe = p.guard_test_regex ? new RegExp(p.guard_test_regex, 'm') : null;
+      copy.assertionTokens = p.assertion_tokens && p.assertion_tokens.length ? p.assertion_tokens : ASSERTION_TOKENS;
+      return copy;
+    });
+  }
+
+  function patternApplies(p, ext) {
+    return !(p.globs && p.globs.length) || p.globs.indexOf(ext) >= 0;
+  }
+
+  function matchLine(path, raw, prevRaw, patterns) {
+    var ext = extOf(path);
+    var rawLine = String(raw === undefined || raw === null ? '' : raw);
+    if (!rawLine.trim()) return [];
+    var annotation = parseExceptionAnnotation(rawLine) || parseExceptionAnnotation(prevRaw || '');
+    var literalMasked = null;
+    var codeMasked = null;
+    var hits = [];
+    for (var i = 0; i < patterns.length; i++) {
+      var p = patterns[i];
+      if (!patternApplies(p, ext)) continue;
+      var hay;
+      if (p.in_comment) {
+        if (literalMasked === null) literalMasked = maskLiterals(rawLine);
+        hay = literalMasked;
+      } else {
+        if (codeMasked === null) codeMasked = maskCode(rawLine);
+        hay = codeMasked;
+      }
+      if (!p.re.test(hay)) continue;
+      if (annotation && annotation.patternId === p.id) continue;
+      hits.push(p.id);
+    }
+    return hits;
+  }
+
+  function scanFile(path, content, patterns) {
+    var lines = String(content === undefined || content === null ? '' : content).split(/\r?\n/);
+    var instances = [];
+    var exceptions = [];
+    for (var i = 0; i < lines.length; i++) {
+      var raw = lines[i];
+      if (!raw.trim()) continue;
+      var prev = i > 0 ? lines[i - 1] : '';
+      var annotation = parseExceptionAnnotation(raw) || parseExceptionAnnotation(prev);
+      var ext = extOf(path);
+      var literalMasked = null;
+      var codeMasked = null;
+      for (var j = 0; j < patterns.length; j++) {
+        var p = patterns[j];
+        if (!patternApplies(p, ext)) continue;
+        var hay;
+        if (p.in_comment) {
+          if (literalMasked === null) literalMasked = maskLiterals(raw);
+          hay = literalMasked;
+        } else {
+          if (codeMasked === null) codeMasked = maskCode(raw);
+          hay = codeMasked;
+        }
+        if (!p.re.test(hay)) continue;
+        if (annotation && annotation.patternId === p.id) {
+          exceptions.push({ pattern: p.id, path: path, line: i + 1, until: annotation.until, reason: annotation.reason, text: clip(raw) });
+          continue;
+        }
+        instances.push({ pattern: p.id, path: path, line: i + 1, text: clip(raw) });
+      }
+    }
+    return { instances: instances, exceptions: exceptions };
+  }
+
+  function jsonRules(cfg) {
+    var names = [];
+    function collect(rules) {
+      if (!rules || typeof rules !== 'object') return;
+      Object.keys(rules).forEach(function (name) {
+        var v = rules[name];
+        if (v === 0 || v === 'off' || v === false || v === null) return;
+        names.push(name);
+      });
+    }
+    if (cfg && typeof cfg === 'object') {
+      collect(cfg.rules);
+      if (Array.isArray(cfg.overrides)) cfg.overrides.forEach(function (ov) { collect(ov && ov.rules); });
+    }
+    return names;
+  }
+
+  function detectGuards(files, patterns) {
+    var byId = {};
+    patterns.forEach(function (p) { byId[p.id] = { refs: [], details: [], rejected: [] }; });
+    var ruleHits = {};
+    function addRule(rule, ref) {
+      if (!ruleHits[rule]) ruleHits[rule] = [];
+      if (ruleHits[rule].indexOf(ref) < 0) ruleHits[rule].push(ref);
+    }
+    Object.keys(files).sort().forEach(function (path) {
+      var content = files[path];
+      if (typeof content !== 'string') return;
+      var base = basename(path);
+      if (base === 'package.json') {
+        try {
+          var pkg = JSON.parse(content);
+          jsonRules(pkg && pkg.eslintConfig).forEach(function (name) { addRule(name, path); });
+        } catch (e) { /* malformed */ }
+      } else if (/^(?:.*\/)?\.eslintrc(?:\.json)?$/.test(path)) {
+        try {
+          var cfg = JSON.parse(content);
+          jsonRules(cfg).forEach(function (name) { addRule(name, path); });
+        } catch (e) { /* malformed */ }
+      } else if (/(?:^|\/)eslint\.config\.[cm]?js$/.test(path)) {
+        content.split(/\r?\n/).forEach(function (line) {
+          var m = /^\s*['"]?([@a-zA-Z0-9/_-]+)['"]?\s*:\s*['"]?(error|warn|2|1)['"]?/.exec(line);
+          if (m) addRule(m[1], path);
+        });
+      }
+    });
+    patterns.forEach(function (p) {
+      (p.guard_rule_names || []).forEach(function (name) {
+        (ruleHits[name] || []).forEach(function (ref) {
+          if (byId[p.id].refs.indexOf(ref) < 0) byId[p.id].refs.push(ref);
+          byId[p.id].details.push({ kind: 'config', path: ref, rule: name });
+        });
+      });
+    });
+    Object.keys(files).sort().forEach(function (path) {
+      var content = files[path];
+      if (typeof content !== 'string') return;
+      if (SOURCE_EXTENSIONS.indexOf(extOf(path)) < 0) return;
+      if (!(/(?:^|\/)guards\//.test(path) || /guard.*\.test\./i.test(basename(path)))) return;
+      patterns.forEach(function (p) {
+        if (!p.guardRe) return;
+        if (!p.guardRe.test(content)) return;
+        var token = p.assertionTokens.filter(function (t) { return content.indexOf(t) >= 0; })[0];
+        if (token) {
+          if (byId[p.id].refs.indexOf(path) < 0) byId[p.id].refs.push(path);
+          byId[p.id].details.push({ kind: 'guard-test', path: path, assertion: token });
+        } else {
+          byId[p.id].rejected.push({ kind: 'guard-test', path: path, reason: 'no assertion token' });
+        }
+      });
+    });
+    Object.keys(files).sort().forEach(function (path) {
+      var content = files[path];
+      if (typeof content !== 'string') return;
+      if (!(/(?:^|\/)\.github\/workflows\/[^/]+\.ya?ml$/.test(path) || /(?:^|\/)ci\.yml$/.test(path))) return;
+      content.split(/\r?\n/).forEach(function (line) {
+        var trimmed = line.trim();
+        if (!/^(?:-\s*)?run:/.test(trimmed)) return;
+        if (!/\b(?:grep|rg)\b/.test(trimmed)) return;
+        patterns.forEach(function (p) {
+          if (!p.guardRe) return;
+          if (!p.guardRe.test(trimmed)) return;
+          if (byId[p.id].refs.indexOf(path) < 0) byId[p.id].refs.push(path);
+          byId[p.id].details.push({ kind: 'ci-step', path: path });
+        });
+      });
+    });
+    Object.keys(byId).forEach(function (id) {
+      var entry = byId[id];
+      var seen = {};
+      entry.refs = entry.refs.filter(function (r, i, arr) { return arr.indexOf(r) === i; }).sort();
+      entry.details = entry.details.filter(function (d) {
+        var key = d.kind + '|' + d.path + '|' + (d.rule || d.assertion || '');
+        if (seen[key]) return false;
+        seen[key] = true;
+        return true;
+      });
+      entry.guarded = entry.refs.length > 0;
+    });
+    return byId;
+  }
+
+  function stripDiffPrefix(p) {
+    var s = p;
+    if (s.charAt(0) === '"' && s.charAt(s.length - 1) === '"') s = s.slice(1, -1);
+    if (s.indexOf('a/') === 0 || s.indexOf('b/') === 0) s = s.slice(2);
+    return s;
+  }
+
+  function parsePatchStream(text) {
+    var commits = [];
+    var cur = null;
+    var file = null;
+    var inHunk = false;
+    var prevLine = null;
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      if (line.indexOf('commit ') === 0) {
+        cur = { sha: line.slice(7).trim().split(/\s+/)[0].slice(0, 40), dateMs: null, added: [], removed: [] };
+        commits.push(cur);
+        file = null; inHunk = false; prevLine = null;
+        return;
+      }
+      if (!cur) return;
+      if (/^(?:Author|Commit|AuthorDate|CommitDate|Tagger):/.test(line)) return;
+      if (/^Date:/.test(line)) {
+        var parsed = Date.parse(line.slice(5).trim());
+        if (isFinite(parsed)) cur.dateMs = parsed;
+        return;
+      }
+      if (line.indexOf('diff --git ') === 0) { file = null; inHunk = false; prevLine = null; return; }
+      if (line.indexOf('--- ') === 0) {
+        var p = line.slice(4).trim();
+        if (p !== '/dev/null') file = stripDiffPrefix(p);
+        return;
+      }
+      if (line.indexOf('+++ ') === 0) {
+        var q = line.slice(4).trim();
+        if (q !== '/dev/null') file = stripDiffPrefix(q);
+        return;
+      }
+      if (line.indexOf('@@') === 0) { inHunk = true; prevLine = null; return; }
+      if (!inHunk || !file) return;
+      if (line.charAt(0) === '+') {
+        var body = line.slice(1);
+        cur.added.push({ path: file, text: body, prev: prevLine });
+        prevLine = body;
+      } else if (line.charAt(0) === '-') {
+        var bodyR = line.slice(1);
+        cur.removed.push({ path: file, text: bodyR, prev: prevLine });
+        prevLine = bodyR;
+      } else if (line.charAt(0) === ' ' || line === '') {
+        prevLine = line.slice(1);
+      }
+    });
+    return commits;
+  }
+
+  function weekIndexOf(dateMs, nowMs, windowWeeks) {
+    var age = nowMs - dateMs;
+    if (age < 0) return windowWeeks - 1;
+    var idx = windowWeeks - 1 - Math.floor(age / WEEK_MS);
+    return idx < 0 ? -1 : idx;
+  }
+
+  function analyzeHistory(historyText, patterns, windowWeeks, nowMs) {
+    var parsed = parsePatchStream(historyText);
+    var perPattern = {};
+    patterns.forEach(function (p) { perPattern[p.id] = { introduced: 0, removed: 0 }; });
+    var weekly = [];
+    for (var i = 0; i < windowWeeks; i++) {
+      weekly.push({
+        week_index: i,
+        week_start: new Date(nowMs - (windowWeeks - i) * WEEK_MS).toISOString().slice(0, 10),
+        introduced: 0,
+        removed: 0,
+        net: 0
+      });
+    }
+    var introduced = 0, removed = 0, commitsRecent = 0;
+    parsed.forEach(function (commit) {
+      if (commit.dateMs === null) return;
+      var idx = weekIndexOf(commit.dateMs, nowMs, windowWeeks);
+      if (idx < 0) return;
+      commitsRecent++;
+      commit.added.forEach(function (item) {
+        if (!isIncluded(item.path)) return;
+        matchLine(item.path, item.text, item.prev, patterns).forEach(function (id) {
+          perPattern[id].introduced++; introduced++; weekly[idx].introduced++;
+        });
+      });
+      commit.removed.forEach(function (item) {
+        if (!isIncluded(item.path)) return;
+        matchLine(item.path, item.text, item.prev, patterns).forEach(function (id) {
+          perPattern[id].removed++; removed++; weekly[idx].removed++;
+        });
+      });
+    });
+    weekly.forEach(function (w) { w.net = w.introduced - w.removed; });
+    var net = introduced - removed;
+    var netPerWeek = round(net / windowWeeks, 3);
+    var trend = netPerWeek > 0.25 ? 'compounding' : netPerWeek < -0.25 ? 'shrinking' : 'flat';
+    return {
+      window_weeks: windowWeeks,
+      commits_recent: commitsRecent,
+      introduced: introduced,
+      removed: removed,
+      net: net,
+      net_per_week: netPerWeek,
+      trend: trend,
+      weekly: weekly,
+      per_pattern: perPattern
+    };
+  }
+
+  function parseUnifiedDiff(text) {
+    var files = [];
+    var cur = null, hunk = null, newLine = 0, prevText = null;
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      if (line.indexOf('diff --git ') === 0) {
+        cur = { path: null, oldPath: null, hunks: [] };
+        files.push(cur); hunk = null; prevText = null;
+        return;
+      }
+      if (line.indexOf('--- ') === 0) {
+        if (!cur) { cur = { path: null, oldPath: null, hunks: [] }; files.push(cur); }
+        var p = line.slice(4).trim();
+        if (p !== '/dev/null') cur.oldPath = stripDiffPrefix(p);
+        return;
+      }
+      if (line.indexOf('+++ ') === 0) {
+        if (!cur) { cur = { path: null, oldPath: null, hunks: [] }; files.push(cur); }
+        var q = line.slice(4).trim();
+        if (q !== '/dev/null') cur.path = stripDiffPrefix(q);
+        return;
+      }
+      if (line.indexOf('@@') === 0) {
+        var m = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(line);
+        if (!cur) { cur = { path: null, oldPath: null, hunks: [] }; files.push(cur); }
+        newLine = m ? Number(m[3]) : 1;
+        hunk = { old_start: m ? Number(m[1]) : 0, new_start: newLine, lines: [] };
+        cur.hunks.push(hunk);
+        prevText = null;
+        return;
+      }
+      if (!hunk) return;
+      if (line === '') { hunk = null; prevText = null; return; }
+      var marker = line.charAt(0);
+      var body = line.slice(1);
+      if (marker === '+') {
+        hunk.lines.push({ type: '+', text: body, new_line: newLine, prev: prevText });
+        newLine++; prevText = body;
+      } else if (marker === '-') {
+        hunk.lines.push({ type: '-', text: body, new_line: null, prev: prevText });
+        prevText = body;
+      } else if (marker === ' ') {
+        hunk.lines.push({ type: ' ', text: body, new_line: newLine, prev: prevText });
+        newLine++; prevText = body;
+      } else if (marker === '\\') {
+        /* no newline marker */
+      } else {
+        hunk = null; prevText = null;
+      }
+    });
+    return {
+      files: files
+        .map(function (f) { return { path: f.path || f.oldPath || '', hunks: f.hunks }; })
+        .filter(function (f) { return f.path && f.hunks.length > 0; })
+    };
+  }
+
+  function resolveNow(now) {
+    var ms = now ? Date.parse(now) : Date.now();
+    if (!isFinite(ms)) ms = Date.now();
+    return {
+      nowMs: ms,
+      evaluatedOn: new Date(ms).toISOString().slice(0, 10),
+      generatedAt: new Date(ms).toISOString()
+    };
+  }
+
+  function buildCensus(bundle, overrideNow) {
+    var nowIso = overrideNow || bundle.now;
+    var time = resolveNow(nowIso);
+    var patterns = compile(PATTERNS);
+    var files = bundle.files || {};
+    var guards = detectGuards(files, patterns);
+    var teachInstances = 2, teachFiles = 2, windowWeeks = 12;
+    var sourceFiles = Object.keys(files).filter(function (p) {
+      return typeof files[p] === 'string' && isIncluded(p);
+    }).sort();
+    var instances = [], exceptions = [];
+    sourceFiles.forEach(function (path) {
+      var scanned = scanFile(path, files[path], patterns);
+      instances = instances.concat(scanned.instances);
+      exceptions = exceptions.concat(scanned.exceptions);
+    });
+    instances.sort(function (a, b) {
+      return a.path.localeCompare(b.path) || a.line - b.line || a.pattern.localeCompare(b.pattern);
+    });
+    exceptions.sort(function (a, b) {
+      return a.path.localeCompare(b.path) || a.line - b.line || a.pattern.localeCompare(b.pattern);
+    });
+    exceptions.forEach(function (ex) { ex.expired = ex.until < time.evaluatedOn; });
+    var history = analyzeHistory(bundle.history || '', patterns, windowWeeks, time.nowMs);
+    var stats = {};
+    patterns.forEach(function (p) { stats[p.id] = { instances: 0, files: [], exceptions: 0, expired: 0 }; });
+    instances.forEach(function (inst) {
+      var s = stats[inst.pattern];
+      if (!s) return;
+      s.instances++;
+      if (s.files.indexOf(inst.path) < 0) s.files.push(inst.path);
+    });
+    exceptions.forEach(function (ex) {
+      var s = stats[ex.pattern];
+      if (!s) return;
+      s.exceptions++;
+      if (ex.expired) s.expired++;
+    });
+    var patternDocs = patterns.map(function (p) {
+      var s = stats[p.id];
+      var guard = guards[p.id] || { refs: [], details: [], rejected: [], guarded: false };
+      var guarded = guard.refs.length > 0;
+      var hist = history.per_pattern[p.id] || { introduced: 0, removed: 0 };
+      var teaching = !guarded && s.instances >= teachInstances && s.files.length >= teachFiles;
+      return {
+        id: p.id,
+        title: p.title,
+        instances: s.instances,
+        files: s.files.length,
+        exceptions: s.exceptions,
+        expired_exceptions: s.expired,
+        guarded: guarded,
+        guard_refs: guard.refs.slice(),
+        guard_ref_details: guard.details.slice(),
+        rejected_guards: guard.rejected.slice(),
+        teaching: teaching,
+        introduced_recent: hist.introduced,
+        removed_recent: hist.removed,
+        net_new_per_week: round((hist.introduced - hist.removed) / windowWeeks, 3),
+        alternative: p.alternative || '',
+        remediation: p.remediation || '',
+        eslint_selector: p.eslint_selector || null,
+        globs: p.globs || [],
+        in_comment: !!p.in_comment,
+        files_list: s.files.slice().sort()
+      };
+    });
+    patternDocs.sort(function (a, b) { return b.instances - a.instances || a.id.localeCompare(b.id); });
+
+    var dirIndex = {};
+    instances.forEach(function (inst) {
+      var dir = dirname(inst.path);
+      if (!dirIndex[dir]) dirIndex[dir] = { path: dir, instances: 0, patterns: {}, expired_exceptions: 0 };
+      dirIndex[dir].instances++;
+      dirIndex[dir].patterns[inst.pattern] = (dirIndex[dir].patterns[inst.pattern] || 0) + 1;
+    });
+    exceptions.forEach(function (ex) {
+      if (!ex.expired) return;
+      var dir = dirname(ex.path);
+      if (!dirIndex[dir]) dirIndex[dir] = { path: dir, instances: 0, patterns: {}, expired_exceptions: 0 };
+      dirIndex[dir].expired_exceptions++;
+    });
+    var teachingIds = patternDocs.filter(function (p) { return p.teaching; }).map(function (p) { return p.id; });
+    var directories = Object.keys(dirIndex).map(function (key) {
+      var d = dirIndex[key];
+      var pats = Object.keys(d.patterns).sort(function (a, b) { return d.patterns[b] - d.patterns[a] || a.localeCompare(b); });
+      return {
+        path: d.path,
+        instances: d.instances,
+        patterns: pats,
+        teaching_patterns: pats.filter(function (id) { return teachingIds.indexOf(id) >= 0; }).sort(),
+        expired_exceptions: d.expired_exceptions
+      };
+    }).sort(function (a, b) { return b.instances - a.instances || a.path.localeCompare(b.path); });
+
+    var unguardedFiles = {};
+    instances.forEach(function (inst) {
+      var p = patternDocs.filter(function (x) { return x.id === inst.pattern; })[0];
+      if (p && !p.guarded) unguardedFiles[inst.path] = true;
+    });
+    var teachingPatterns = patternDocs.filter(function (p) { return p.teaching; });
+
+    return {
+      schema: 'xq.census.v1',
+      generated_at: time.generatedAt,
+      evaluated_on: time.evaluatedOn,
+      repo: bundle.repo || 'fixtures/sample-repo',
+      patterns: patternDocs,
+      directories: directories,
+      compounding: {
+        window_weeks: history.window_weeks,
+        commits_recent: history.commits_recent,
+        introduced: history.introduced,
+        removed: history.removed,
+        net: history.net,
+        net_per_week: history.net_per_week,
+        trend: history.trend,
+        weekly: history.weekly
+      },
+      totals: {
+        files_scanned: sourceFiles.length,
+        instances: instances.length,
+        exceptions: exceptions.length,
+        expired_exceptions: exceptions.filter(function (e) { return e.expired; }).length,
+        teaching_patterns: teachingPatterns.length,
+        teaching_instances: teachingPatterns.reduce(function (n, p) { return n + p.instances; }, 0),
+        unguarded_files: Object.keys(unguardedFiles).length,
+        guarded_patterns: patternDocs.filter(function (p) { return p.guarded; }).length
+      },
+      teaching_ids: teachingPatterns.map(function (p) { return p.id; }),
+      instances: instances,
+      exceptions: exceptions
+    };
+  }
+
+  function severityRank(s) { return s === 'quarantine' ? 2 : s === 'warn' ? 1 : 0; }
+
+  function codifyRecord(pattern, finding, exemplarFiles, evaluatedOn) {
+    return {
+      schema: 'xq.codify-check.v1',
+      handoff_to: '#12 correction-to-check',
+      created_on: evaluatedOn,
+      pattern: pattern.id,
+      title: pattern.title,
+      regex: pattern.regex,
+      in_comment: !!pattern.in_comment,
+      globs: pattern.globs || [],
+      eslint_selector: pattern.eslint_selector || null,
+      guard_rule_names: pattern.guard_rule_names || [],
+      guard_test_regex: pattern.guard_test_regex || null,
+      sample: { path: finding.path, line: finding.line, text: finding.text },
+      existing_exemplars: exemplarFiles,
+      exit_criteria:
+        'a guard (lint config rule, guard test with an assertion, or CI grep step) blocks this pattern and census reports teaching=false'
+    };
+  }
+
+  function buildGate(bundle, diffText, diffName, overrideNow, failOn) {
+    var nowIso = overrideNow || bundle.now;
+    var time = resolveNow(nowIso);
+    var effectiveFailOn = failOn || 'quarantine';
+    var corpus = buildCensus(bundle, nowIso);
+    var compiled = compile(PATTERNS);
+    var byId = {};
+    corpus.patterns.forEach(function (p) { byId[p.id] = p; });
+    var parsed = parseUnifiedDiff(diffText || '');
+    var findings = [];
+    parsed.files.forEach(function (file) {
+      if (!isIncluded(file.path)) return;
+      file.hunks.forEach(function (hunk) {
+        hunk.lines.forEach(function (ln) {
+          if (ln.type !== '+') return;
+          matchLine(file.path, ln.text, ln.prev, compiled).forEach(function (id) {
+            var p = byId[id];
+            if (!p) return;
+            var severity = p.teaching ? 'quarantine' : p.guarded ? 'info' : 'warn';
+            findings.push({
+              pattern: id,
+              path: file.path,
+              line: ln.new_line,
+              text: clip(ln.text),
+              severity: severity,
+              guard_refs: p.guard_refs
+            });
+          });
+        });
+      });
+    });
+    findings.sort(function (a, b) {
+      return a.path.localeCompare(b.path) || (a.line || 0) - (b.line || 0) ||
+        severityRank(b.severity) - severityRank(a.severity) || a.pattern.localeCompare(b.pattern);
+    });
+    var counts = { quarantine: 0, warn: 0, info: 0, total: findings.length };
+    findings.forEach(function (f) { counts[f.severity]++; });
+    var verdict = counts.quarantine > 0 ? 'quarantine' : findings.length > 0 ? 'warn' : 'pass';
+    var exitCode = 0;
+    if (effectiveFailOn === 'quarantine' && counts.quarantine > 0) exitCode = 1;
+    if (effectiveFailOn === 'warn' && findings.length > 0) exitCode = 1;
+    if (effectiveFailOn === 'never') exitCode = 0;
+
+    var findingPatterns = [];
+    findings.forEach(function (f) { if (findingPatterns.indexOf(f.pattern) < 0) findingPatterns.push(f.pattern); });
+    findingPatterns.sort(function (a, b) {
+      var ra = severityRank(findings.filter(function (f) { return f.pattern === a; })[0].severity);
+      var rb = severityRank(findings.filter(function (f) { return f.pattern === b; })[0].severity);
+      return rb - ra || a.localeCompare(b);
+    });
+
+    var copiedFrom = findingPatterns.map(function (id) {
+      var list = ((byId[id] && byId[id].files_list) || []).slice().sort();
+      return { pattern: id, count: list.length, files: list.slice(0, 12), sample_path: list.length ? list[0] : null };
+    });
+
+    var until = new Date(Date.parse(time.evaluatedOn + 'T00:00:00Z') + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    var remedies = [];
+    findingPatterns.forEach(function (id) {
+      var def = compiled.filter(function (p) { return p.id === id; })[0];
+      var doc = byId[id];
+      var first = findings.filter(function (f) { return f.pattern === id; })[0];
+      if (!def || !doc) return;
+      if (doc.teaching) {
+        remedies.push({
+          pattern: id,
+          kind: 'codify-check',
+          detail: 'Hand off a codify-check record to #12 so the class becomes machine-caught and stops being taught.',
+          snippet: JSON.stringify(codifyRecord(def, first, doc.files_list, time.evaluatedOn), null, 2)
+        });
+      }
+      remedies.push({
+        pattern: id,
+        kind: 'use-alternative',
+        detail: doc.alternative,
+        snippet: def.alternative_example || doc.alternative
+      });
+      remedies.push({
+        pattern: id,
+        kind: 'scoped-exception',
+        detail: 'Time-box the copy; the expiry forces a fresh decision on ' + until + '.',
+        snippet: 'xq-allow: ' + id + ' until=' + until + ' reason="<why this one copy is safe>"'
+      });
+    });
+
+    return {
+      schema: 'xq.gate.v1',
+      generated_at: time.generatedAt,
+      evaluated_on: time.evaluatedOn,
+      repo: bundle.repo || 'fixtures/sample-repo',
+      diff: diffName || '<diff>',
+      fail_on: effectiveFailOn,
+      verdict: verdict,
+      counts: counts,
+      exit_code: exitCode,
+      new_instances: findings,
+      copied_from: copiedFrom,
+      remedies: remedies,
+      _parsed: parsed
+    };
+  }
+
+  function extractDiagramNodeIds(diagram) {
+    var ids = {};
+    function add(v) {
+      if (typeof v === 'string' && v.trim()) ids[v.trim()] = true;
+      else if (typeof v === 'number') ids[String(v)] = true;
+    }
+    function fromNode(n) {
+      if (!n) return;
+      if (typeof n === 'string' || typeof n === 'number') return add(n);
+      if (typeof n !== 'object') return;
+      ['id', 'header', 'key', 'label', 'entity'].forEach(function (k) { add(n[k]); });
+      if (n.source && typeof n.source === 'object') add(n.source.id);
+    }
+    if (diagram && typeof diagram === 'object') {
+      if (Array.isArray(diagram.nodes)) diagram.nodes.forEach(fromNode);
+      else if (diagram.nodes && typeof diagram.nodes === 'object') {
+        Object.keys(diagram.nodes).forEach(function (k) { add(k); fromNode(diagram.nodes[k]); });
+      }
+      ['entities', 'boxes', 'items'].forEach(function (alias) {
+        if (Array.isArray(diagram[alias])) diagram[alias].forEach(fromNode);
+      });
+    }
+    return Object.keys(ids);
+  }
+
+  function buildOverlay(censusDoc, gateDoc, diagram, overrideNow) {
+    var time = resolveNow(overrideNow || censusDoc.generated_at);
+    var capturedAt = time.generatedAt;
+    var teaching = censusDoc.patterns.filter(function (p) { return p.teaching; });
+    var compounding = censusDoc.compounding;
+    var overlays = [
+      {
+        target: 'C20',
+        badge: teaching.length > 0 ? 'alert' : 'clear',
+        label: 'Workarounds the corpus currently teaches',
+        value: teaching.length,
+        unit: 'unguarded teaching patterns',
+        detail: teaching.length ? teaching.map(function (p) { return p.id; }).join(', ') : 'no pattern crosses the teaching threshold',
+        source: 'census',
+        captured_at: capturedAt
+      },
+      {
+        target: 'C21',
+        badge: censusDoc.totals.unguarded_files > 0 ? 'alert' : 'clear',
+        label: 'Imitation surface an agent can read and copy',
+        value: censusDoc.totals.unguarded_files,
+        unit: 'files carrying teaching exemplars',
+        detail: censusDoc.totals.files_scanned + ' files scanned · ' + censusDoc.totals.instances + ' exemplar instances',
+        source: 'census',
+        captured_at: capturedAt
+      },
+      {
+        target: 'E10',
+        badge: compounding.trend === 'compounding' ? 'alert' : compounding.trend === 'flat' ? 'watch' : 'clear',
+        label: 'Net exemplar compounding per week',
+        value: compounding.net_per_week,
+        unit: 'net exemplars/week',
+        detail: compounding.introduced + ' added / ' + compounding.removed + ' removed over ' + compounding.window_weeks + ' weeks · trend ' + compounding.trend,
+        source: 'census.compounding',
+        captured_at: capturedAt
+      }
+    ];
+    if (gateDoc) {
+      var quarantined = gateDoc.counts.quarantine;
+      overlays.push({
+        target: 'E11',
+        badge: quarantined > 0 ? 'alert' : gateDoc.verdict === 'warn' ? 'watch' : 'clear',
+        label: 'Copies caught before review',
+        value: quarantined,
+        unit: 'quarantined copies',
+        detail: quarantined + ' quarantined · ' + gateDoc.counts.warn + ' advisory · ' + gateDoc.counts.info + ' informational in ' + gateDoc.diff + ' · verdict ' + gateDoc.verdict,
+        source: 'gate',
+        captured_at: capturedAt
+      });
+    }
+    var found = CRT_TARGETS.slice();
+    var missing = [];
+    var kept = overlays;
+    var validated = false;
+    if (diagram) {
+      validated = true;
+      var ids = extractDiagramNodeIds(diagram);
+      found = CRT_TARGETS.filter(function (t) { return ids.indexOf(t) >= 0; });
+      missing = CRT_TARGETS.filter(function (t) { return ids.indexOf(t) < 0; });
+      kept = overlays.filter(function (o) { return ids.indexOf(o.target) >= 0; });
+    }
+    return {
+      schema: 'xq.overlay.v1',
+      generated_at: time.generatedAt,
+      evaluated_on: time.evaluatedOn,
+      overlays: kept,
+      crt_nodes_found: validated ? found : [],
+      crt_nodes_missing: missing,
+      diagram_validated: validated
+    };
+  }
+
+  function renderCensusText(doc) {
+    var out = [];
+    out.push('Exemplar Quarantine Radar — corpus census (CRT C20 → E10 → E11)');
+    out.push('repo ' + doc.repo + ' · evaluated_on ' + doc.evaluated_on);
+    out.push(doc.totals.files_scanned + ' files scanned · ' + doc.totals.instances + ' exemplar instances · ' +
+      doc.totals.teaching_patterns + ' teaching · ' + doc.totals.expired_exceptions + ' expired exception(s)');
+    return out.join('\n');
+  }
+
+  global.XQ = {
+    PATTERNS: PATTERNS,
+    maskLiterals: maskLiterals,
+    maskCode: maskCode,
+    parseExceptionAnnotation: parseExceptionAnnotation,
+    matchLine: function (path, raw, prev) { return matchLine(path, raw, prev, compile(PATTERNS)); },
+    scanFile: function (path, content) { return scanFile(path, content, compile(PATTERNS)); },
+    detectGuards: function (files) { return detectGuards(files, compile(PATTERNS)); },
+    parsePatchStream: parsePatchStream,
+    parseUnifiedDiff: parseUnifiedDiff,
+    extractDiagramNodeIds: extractDiagramNodeIds,
+    buildCensus: buildCensus,
+    buildGate: buildGate,
+    buildOverlay: buildOverlay,
+    renderCensusText: renderCensusText,
+    isIncluded: isIncluded
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ────────────────────────────── DOM wiring ────────────────────────────── */
+(function () {
+  'use strict';
+  if (typeof document === 'undefined' || typeof window === 'undefined' || !window.XQ) return;
+
+  var XQ = window.XQ;
+  var DEMO_BUNDLE = null;
+  try {
+    DEMO_BUNDLE = JSON.parse(document.getElementById('xq-fixtures').textContent);
+  } catch (err) {
+    document.getElementById('live').textContent = 'embedded fixtures could not be parsed';
+    return;
+  }
+
+  var DIFF_ORDER = ['copy', 'clean', 'warn'];
+  var state = {
+    bundle: DEMO_BUNDLE,
+    pane: 'census',
+    diff: 'copy',
+    selectedPattern: null,
+    selectedFinding: 0,
+    showSidecar: false,
+    theme: 'auto',
+    census: null,
+    gates: {},
+    customDiff: null
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'class') node.className = attrs[k];
+      else if (k === 'text') node.textContent = attrs[k];
+      else if (k === 'html') node.innerHTML = attrs[k];
+      else if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) node.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) {
+      if (c === null || c === undefined) return;
+      node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return node;
+  }
+  function announce(message) {
+    var live = $('live');
+    live.textContent = '';
+    window.setTimeout(function () { live.textContent = message; }, 20);
+  }
+  function fmtSigned(n) {
+    var v = Number(n);
+    if (!isFinite(v)) return '0';
+    return (v > 0 ? '+' : v < 0 ? '-' : '') + (v === 0 ? '0' : String(Math.abs(v)));
+  }
+  function badgeClassFor(kind) { return kind; }
+  function statusIcon(kind) {
+    if (kind === 'alert' || kind === 'quarantine' || kind === 'teaching') return '⛔';
+    if (kind === 'watch' || kind === 'warn') return '⚠';
+    if (kind === 'clear' || kind === 'pass' || kind === 'guarded') return '✔';
+    return 'ℹ';
+  }
+  function statusWord(kind) {
+    if (kind === 'quarantine') return 'quarantine';
+    if (kind === 'warn') return 'warn';
+    if (kind === 'info') return 'info';
+    if (kind === 'pass') return 'pass';
+    if (kind === 'alert') return 'alert';
+    if (kind === 'watch') return 'watch';
+    if (kind === 'clear') return 'clear';
+    return kind;
+  }
+  function badge(kind, extra) {
+    return el('span', { class: 'badge ' + badgeClassFor(kind) }, [statusIcon(kind) + ' ' + statusWord(kind) + (extra ? ' · ' + extra : '')]);
+  }
+
+  /* ---------- recompute ---------- */
+  function recompute() {
+    var bundle = state.bundle;
+    state.census = XQ.buildCensus(bundle, bundle.now);
+    state.gates = {};
+    var diffs = bundle.diffs || {};
+    DIFF_ORDER.forEach(function (name) {
+      if (typeof diffs[name] !== 'string') return;
+      state.gates[name] = XQ.buildGate(bundle, diffs[name], 'fixtures/sample-diff-' + name + '.patch', bundle.now, 'quarantine');
+    });
+    if (state.customDiff) {
+      state.gates.custom = XQ.buildGate(bundle, state.customDiff.text, state.customDiff.name, bundle.now, 'quarantine');
+    }
+    if (!state.gates[state.diff]) state.diff = Object.keys(state.gates)[0] || 'copy';
+    state.gate = state.gates[state.diff];
+    state.overlay = XQ.buildOverlay(state.census, state.gates.copy || state.gate, bundle.diagram, bundle.now);
+    if (!state.selectedPattern || !state.census.patterns.some(function (p) { return p.id === state.selectedPattern; })) {
+      var first = state.census.patterns.filter(function (p) { return p.teaching; })[0] || state.census.patterns[0];
+      state.selectedPattern = first ? first.id : null;
+    }
+    state.selectedFinding = 0;
+  }
+
+  function activeDiffNames() {
+    var names = DIFF_ORDER.filter(function (n) { return typeof (state.bundle.diffs || {})[n] === 'string'; });
+    if (state.customDiff) names = names.concat(['custom']);
+    return names;
+  }
+
+  /* ---------- header + counters ---------- */
+  function renderCounters() {
+    var t = state.census.totals;
+    var c = state.census.compounding;
+    var host = $('counters');
+    host.textContent = '';
+    [
+      ['instances', t.instances],
+      ['teaching patterns', t.teaching_patterns],
+      ['expired exceptions', t.expired_exceptions],
+      ['files scanned', t.files_scanned],
+      ['net/wk', fmtSigned(c.net_per_week) + ' ' + c.trend]
+    ].forEach(function (pair) {
+      host.appendChild(el('span', { class: 'counter' }, [pair[0] + ' ', el('b', { text: String(pair[1]) })]));
+    });
+  }
+
+  /* ---------- pane 1 ---------- */
+  function renderPatterns() {
+    var body = $('pattern-rows');
+    body.textContent = '';
+    state.census.patterns.forEach(function (p) {
+      var kind = p.teaching ? 'teaching' : p.guarded ? 'guarded' : 'info';
+      var row = el('tr', {
+        class: 'row',
+        tabindex: '0',
+        'data-pattern': p.id,
+        'aria-selected': p.id === state.selectedPattern ? 'true' : 'false',
+        onclick: function () { selectPattern(p.id); },
+        onkeydown: function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectPattern(p.id); } }
+      }, [
+        el('td', {}, [el('strong', { text: p.id }), el('div', { class: 'status', text: p.title })]),
+        el('td', {}, [badge(kind, p.teaching ? 'teaching' : p.guarded ? 'guarded' : 'below threshold')]),
+        el('td', { class: 'num', text: String(p.instances) }),
+        el('td', { class: 'num', text: String(p.files) }),
+        el('td', { class: 'num', text: fmtSigned(p.net_new_per_week) }),
+        el('td', { class: 'num', text: String(p.exceptions) + (p.expired_exceptions ? ' (' + p.expired_exceptions + ' expired)' : '') }),
+        el('td', {}, [
+          p.guarded
+            ? el('div', { class: 'mono', text: p.guard_refs.join(', ') })
+            : el('div', { class: 'status', text: 'no guard — an agent can copy this' })
+        ])
+      ]);
+      body.appendChild(row);
+    });
+    $('census-note').textContent =
+      'Teaching threshold: ' + state.census.totals.teaching_patterns + ' pattern(s) unguarded with enough instances and files to be imitated. ' +
+      'Directories and files are the unit of measure — never a person.';
+  }
+
+  function renderCensusDetail() {
+    var p = state.census.patterns.filter(function (x) { return x.id === state.selectedPattern; })[0];
+    var strip = $('dir-strip');
+    strip.textContent = '';
+    var maxInstances = state.census.directories.reduce(function (m, d) { return Math.max(m, d.instances); }, 1);
+    var relevant = p
+      ? state.census.directories.filter(function (d) { return d.patterns.indexOf(p.id) >= 0; })
+      : state.census.directories;
+    relevant.forEach(function (d) {
+      var count = p ? (d.patterns.indexOf(p.id) >= 0 ? state.census.instances.filter(function (i) { return i.pattern === p.id && i.path.indexOf(d.path + '/') === 0; }).length : 0) : d.instances;
+      var hasTeaching = d.patterns.some(function (id) {
+        var pat = state.census.patterns.filter(function (x) { return x.id === id; })[0];
+        return pat && pat.teaching;
+      });
+      var block = el('div', {
+        class: 'dirblock' + (hasTeaching ? ' teaching' : ''),
+        style: 'flex: 0 0 auto; min-width: ' + (88 + Math.round((count / maxInstances) * 120)) + 'px',
+        title: d.path + ' — ' + count + ' instance(s) of ' + (p ? p.id : 'any pattern'),
+        'aria-label': d.path + ': ' + count + ' exemplar instances'
+      }, [
+        el('span', { class: 'n', text: String(count) }),
+        el('span', { class: 'p', text: d.path }),
+        el('span', { class: 'status', text: (hasTeaching ? '⛔ teaches' : '✔ guarded') + (d.expired_exceptions ? ' · ' + d.expired_exceptions + ' expired' : '') })
+      ]);
+      strip.appendChild(block);
+    });
+
+    var list = $('instance-list');
+    list.textContent = '';
+    var rows = state.census.instances.filter(function (i) { return !p || i.pattern === p.id; });
+    $('instances-title').textContent = p
+      ? 'Instances of ' + p.id + ' (' + rows.length + ')'
+      : 'Instances (' + rows.length + ')';
+    if (!rows.length) {
+      list.appendChild(el('div', { class: 'instance', text: 'no instances — this pattern is not taught by the corpus' }));
+      return;
+    }
+    rows.forEach(function (inst) {
+      list.appendChild(el('div', { class: 'instance' }, [
+        el('span', { class: 'loc', text: inst.path + ':' + inst.line }),
+        el('span', { class: 'txt', text: inst.text })
+      ]));
+    });
+  }
+
+  function selectPattern(id) {
+    state.selectedPattern = id;
+    renderPatterns();
+    renderCensusDetail();
+    announce('selected pattern ' + id);
+  }
+
+  /* ---------- pane 2 ---------- */
+  function renderGate() {
+    var names = activeDiffNames();
+    var slot = $('custom-diff-slot');
+    slot.textContent = '';
+    if (names.indexOf('custom') >= 0) {
+      var customBtn = el('button', {
+        class: 'btn',
+        type: 'button',
+        'data-diff': 'custom',
+        text: 'pasted diff',
+        onclick: function () { state.diff = 'custom'; state.selectedFinding = 0; renderGate(); }
+      });
+      slot.appendChild(customBtn);
+    }
+    names.forEach(function (name) {
+      var btn = document.querySelector('[data-diff="' + name + '"]');
+      if (btn) btn.setAttribute('aria-pressed', name === state.diff ? 'true' : 'false');
+    });
+    var gate = state.gates[state.diff];
+    if (!gate) return;
+    var banner = $('verdict-banner');
+    banner.className = 'banner ' + gate.verdict;
+    banner.textContent = '';
+    banner.appendChild(el('span', { class: 'verdict', text: statusIcon(gate.verdict) + ' ' + gate.verdict.toUpperCase() }));
+    banner.appendChild(el('span', {
+      text: gate.counts.quarantine + ' quarantined · ' + gate.counts.warn + ' advisory · ' + gate.counts.info + ' informational · exit ' + gate.exit_code + ' at --fail-on ' + gate.fail_on
+    }));
+    $('diff-title').textContent = 'Unified diff — ' + gate.diff + ' (only + lines are evaluated)';
+
+    var view = $('diff-view');
+    view.textContent = '';
+    var parsed = gate._parsed || XQ.parseUnifiedDiff(state.bundle.diffs[state.diff] || '');
+    var byLine = {};
+    gate.new_instances.forEach(function (f) {
+      var key = f.path + ':' + f.line;
+      if (!byLine[key]) byLine[key] = [];
+      byLine[key].push(f);
+    });
+    parsed.files.forEach(function (file) {
+      view.appendChild(el('div', { class: 'diffline head' }, [el('span', { class: 'mark', text: '' }), el('span', { text: 'diff --git a/' + file.path + ' b/' + file.path })]));
+      file.hunks.forEach(function (hunk) {
+        view.appendChild(el('div', { class: 'diffline hunk' }, [
+          el('span', { class: 'mark', text: '' }),
+          el('span', { text: '@@ -' + hunk.old_start + ' +' + hunk.new_start + ' @@' })
+        ]));
+        hunk.lines.forEach(function (ln) {
+          var cls = ln.type === '+' ? 'add' : ln.type === '-' ? 'del' : 'ctx';
+          var chips = [];
+          if (ln.type === '+') {
+            (byLine[file.path + ':' + ln.new_line] || []).forEach(function (f) {
+              var idx = gate.new_instances.indexOf(f);
+              chips.push(el('button', {
+                class: 'chip ' + f.severity,
+                type: 'button',
+                'aria-label': f.severity + ' finding: ' + f.pattern + ' copied from ' + copiedCount(f.pattern) + ' files',
+                text: statusIcon(f.severity) + ' ' + f.severity + ' · ' + f.pattern + ' · copied from ' + copiedCount(f.pattern) + ' files',
+                onclick: function () { selectFinding(idx); }
+              }));
+            });
+          }
+          view.appendChild(el('div', { class: 'diffline ' + cls }, [
+            el('span', { class: 'ln', text: ln.new_line === null ? '' : String(ln.new_line) }),
+            el('span', { class: 'mark', text: ln.type === ' ' ? ' ' : ln.type }),
+            el('span', { text: ln.text }),
+            chips.length ? el('span', { class: 'chips' }, chips) : null
+          ]));
+        });
+      });
+    });
+    renderRemedies();
+  }
+
+  function copiedCount(patternId) {
+    var c = (state.gate.copied_from || []).filter(function (x) { return x.pattern === patternId; })[0];
+    return c ? c.count : 0;
+  }
+
+  function selectFinding(index) {
+    state.selectedFinding = index;
+    renderRemedies();
+    var gate = state.gate;
+    var f = gate.new_instances[index];
+    if (f) announce('finding ' + (index + 1) + ' of ' + gate.new_instances.length + ': ' + f.severity + ' ' + f.pattern + ' at ' + f.path + ':' + f.line);
+  }
+
+  function renderRemedies() {
+    var gate = state.gate;
+    var panel = $('remedy-panel');
+    panel.textContent = '';
+    var finding = gate.new_instances[state.selectedFinding] || gate.new_instances[0];
+    if (!finding) {
+      $('remedy-for').textContent = 'no finding in this diff — nothing to remedy.';
+      return;
+    }
+    $('remedy-for').textContent = 'showing remedies for ' + finding.pattern + ' (' + finding.path + ':' + finding.line + ')';
+    var remedies = gate.remedies.filter(function (r) { return r.pattern === finding.pattern; });
+    remedies.forEach(function (r) {
+      var pre = el('pre', { class: 'snippet', text: r.snippet });
+      var copy = el('button', {
+        class: 'btn',
+        type: 'button',
+        text: 'Copy',
+        onclick: function () {
+          var done = function () { announce(r.kind + ' snippet copied for ' + r.pattern); copy.textContent = 'Copied ✔'; window.setTimeout(function () { copy.textContent = 'Copy'; }, 1200); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(r.snippet).then(done, fallback);
+          else fallback();
+          function fallback() {
+            var ta = document.createElement('textarea');
+            ta.value = r.snippet;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) { /* selection stays for manual copy */ }
+            document.body.removeChild(ta);
+            done();
+          }
+        }
+      });
+      panel.appendChild(el('div', { class: 'remedy' }, [
+        el('div', { class: 'head' }, [
+          el('span', { class: 'badge ' + (r.kind === 'codify-check' ? 'teaching' : r.kind === 'use-alternative' ? 'guarded' : 'info'), text: r.kind }),
+          el('strong', { text: r.pattern }),
+          copy
+        ]),
+        el('div', { class: 'detail', text: r.detail }),
+        pre
+      ]));
+    });
+  }
+
+  function runGate() {
+    var gate = state.gates[state.diff];
+    if (!gate) return;
+    renderGate();
+    announce('gate verdict for ' + gate.diff + ': ' + gate.verdict + ', ' + gate.counts.quarantine + ' quarantined copies, exit ' + gate.exit_code);
+  }
+
+  function cycleDiff() {
+    var names = activeDiffNames();
+    var idx = names.indexOf(state.diff);
+    state.diff = names[(idx + 1) % names.length];
+    state.selectedFinding = 0;
+    renderGate();
+    announce('sample diff ' + state.diff + ', verdict ' + state.gate.verdict);
+  }
+
+  /* ---------- pane 3 ---------- */
+  function renderChart() {
+    var weekly = state.census.compounding.weekly || [];
+    var NS = 'http://www.w3.org/2000/svg';
+    var width = 720, height = 220, padL = 34, padR = 12, padT = 14, padB = 34;
+    var plotW = width - padL - padR, plotH = height - padT - padB;
+    var baseline = padT + plotH / 2;
+    var maxAbs = weekly.reduce(function (m, w) { return Math.max(m, w.introduced, w.removed, Math.abs(w.net)); }, 1);
+    var scale = (plotH / 2 - 6) / maxAbs;
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'chart');
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Weekly exemplar instances introduced and removed over ' + weekly.length + ' weeks: ' +
+      weekly.map(function (w) { return w.week_start + ' plus ' + w.introduced + ' minus ' + w.removed; }).join('; '));
+
+    function add(tag, attrs, text) {
+      var node = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach(function (k) { node.setAttribute(k, String(attrs[k])); });
+      if (text !== undefined) node.textContent = text;
+      svg.appendChild(node);
+      return node;
+    }
+    add('line', { x1: padL, y1: baseline, x2: width - padR, y2: baseline, stroke: 'currentColor', 'stroke-opacity': 0.35, 'stroke-width': 1 });
+    add('text', { x: 4, y: padT + 8, fill: 'currentColor', 'fill-opacity': 0.7, 'font-size': 10 }, '+' + maxAbs);
+    add('text', { x: 4, y: baseline - 3, fill: 'currentColor', 'fill-opacity': 0.7, 'font-size': 10 }, '0');
+    add('text', { x: 4, y: baseline + plotH / 2, fill: 'currentColor', 'fill-opacity': 0.7, 'font-size': 10 }, '-' + maxAbs);
+
+    var slot = weekly.length ? plotW / weekly.length : plotW;
+    var barW = Math.max(6, Math.min(24, slot * 0.42));
+    var points = [];
+    weekly.forEach(function (w, i) {
+      var cx = padL + slot * i + slot / 2;
+      var hIn = w.introduced * scale;
+      var hOut = w.removed * scale;
+      if (hIn > 0) {
+        var r1 = add('rect', { x: cx - barW / 2, y: baseline - hIn, width: barW, height: hIn, fill: 'var(--bad)', rx: 2 });
+        r1.appendChild(document.createElementNS(NS, 'title')).textContent = w.week_start + ': +' + w.introduced + ' introduced';
+      }
+      if (hOut > 0) {
+        var r2 = add('rect', { x: cx - barW / 2, y: baseline, width: barW, height: hOut, fill: 'var(--good)', rx: 2 });
+        r2.appendChild(document.createElementNS(NS, 'title')).textContent = w.week_start + ': -' + w.removed + ' removed';
+      }
+      points.push([cx, baseline - w.net * scale]);
+      if (i % 2 === 0 || weekly.length <= 8) {
+        add('text', { x: cx, y: height - padB + 16, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.7, 'font-size': 9 }, w.week_start.slice(5));
+      }
+    });
+    if (points.length) {
+      add('polyline', {
+        fill: 'none',
+        stroke: 'var(--accent)',
+        'stroke-width': 2,
+        'stroke-linejoin': 'round',
+        points: points.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ')
+      });
+      points.forEach(function (p, i) {
+        var c = add('circle', { cx: p[0], cy: p[1], r: 2.5, fill: 'var(--accent)' });
+        c.appendChild(document.createElementNS(NS, 'title')).textContent = weekly[i].week_start + ': net ' + fmtSigned(weekly[i].net);
+      });
+    }
+    var host = $('chart-host');
+    host.textContent = '';
+    host.appendChild(svg);
+    var c = state.census.compounding;
+    var arrow = c.trend === 'compounding' ? '▲' : c.trend === 'shrinking' ? '▼' : '▬';
+    $('trend-label').textContent = arrow + ' ' + c.trend + ' · +' + c.introduced + ' added / -' + c.removed + ' removed = ' + fmtSigned(c.net) + ' net (' + fmtSigned(c.net_per_week) + '/wk)';
+  }
+
+  function renderOverlay() {
+    var host = $('crt-cards');
+    host.textContent = '';
+    state.overlay.overlays.forEach(function (o) {
+      host.appendChild(el('div', { class: 'crt-card ' + o.badge }, [
+        el('div', { class: 't' }, [o.target, ' ', badge(o.badge)]),
+        el('div', { class: 'v' }, [String(o.value), el('span', { text: o.unit })]),
+        el('div', { class: 'l', text: o.label }),
+        el('div', { class: 'd', text: o.detail }),
+        el('div', { class: 's', text: 'source: ' + o.source + ' · captured_at ' + o.captured_at })
+      ]));
+    });
+    var status = $('diagram-status');
+    if (state.overlay.diagram_validated) {
+      status.textContent = 'CRT nodes found: ' + (state.overlay.crt_nodes_found.join(', ') || 'none') +
+        ' · missing: ' + (state.overlay.crt_nodes_missing.join(', ') || 'none') +
+        ' · the diagram file is never mutated';
+    } else {
+      status.textContent = 'no diagram supplied — target ids were not validated';
+    }
+    $('sidecar-json').textContent = JSON.stringify({
+      schema: state.overlay.schema,
+      generated_at: state.overlay.generated_at,
+      evaluated_on: state.overlay.evaluated_on,
+      overlays: state.overlay.overlays,
+      crt_nodes_found: state.overlay.crt_nodes_found,
+      crt_nodes_missing: state.overlay.crt_nodes_missing
+    }, null, 2);
+    $('sidecar-json').hidden = !state.showSidecar;
+    $('sidecar-toggle').setAttribute('aria-pressed', state.showSidecar ? 'true' : 'false');
+  }
+
+  /* ---------- panes, theme, help ---------- */
+  function setPane(name) {
+    if (['census', 'gate', 'overlay'].indexOf(name) < 0) return;
+    state.pane = name;
+    ['census', 'gate', 'overlay'].forEach(function (p) {
+      var pane = $('pane-' + p);
+      var tab = $('tab-' + p);
+      var active = p === name;
+      pane.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    if (window.location.hash !== '#' + name) {
+      try { window.history.replaceState(null, '', '#' + name); } catch (err) { window.location.hash = name; }
+    }
+    announce('pane ' + name);
+  }
+
+  function applyTheme(mode) {
+    state.theme = mode;
+    if (mode === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', mode);
+    $('theme-toggle').textContent = 'Theme: ' + mode;
+  }
+
+  function openHelp(open) {
+    $('help-sheet').classList.toggle('open', open);
+    if (open) $('help-close').focus();
+  }
+
+  /* ---------- import ---------- */
+  function applyImport() {
+    var text = $('import-text').value.trim();
+    var status = $('import-status');
+    if (!text) {
+      status.textContent = 'nothing to apply — paste JSON or a unified diff first.';
+      return;
+    }
+    if (text.indexOf('@@') >= 0 && text.indexOf('diff --git') >= 0) {
+      state.customDiff = { name: 'pasted-diff', text: text };
+      state.diff = 'custom';
+      recompute();
+      renderAll();
+      status.textContent = 'unified diff applied: verdict ' + state.gate.verdict + ' (' + state.gate.counts.total + ' finding(s)).';
+      announce('pasted diff verdict ' + state.gates.custom.verdict);
+      return;
+    }
+    var parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (err) {
+      status.textContent = 'not JSON and not a unified diff: ' + err.message;
+      return;
+    }
+    if (!parsed || typeof parsed !== 'object' || !parsed.files) {
+      status.textContent = 'bundle JSON must expose a "files" map of path → content.';
+      return;
+    }
+    state.bundle = {
+      now: parsed.now || DEMO_BUNDLE.now,
+      repo: parsed.repo || 'imported',
+      files: parsed.files,
+      history: parsed.history || '',
+      diffs: parsed.diffs || {},
+      diagram: parsed.diagram || null,
+      fixture_sha256: 'imported'
+    };
+    state.customDiff = null;
+    state.diff = activeDiffNames()[0] || 'copy';
+    state.selectedPattern = null;
+    recompute();
+    renderAll();
+    status.textContent = 'bundle applied: ' + state.census.totals.instances + ' instances, ' +
+      state.census.totals.teaching_patterns + ' teaching pattern(s).';
+    announce('bundle applied');
+  }
+
+  function resetDemo() {
+    state.bundle = DEMO_BUNDLE;
+    state.customDiff = null;
+    state.diff = 'copy';
+    state.selectedPattern = null;
+    recompute();
+    renderAll();
+    $('import-status').textContent = 'demo fixtures restored.';
+    $('import-text').value = '';
+    announce('demo fixtures restored');
+  }
+
+  /* ---------- render all ---------- */
+  function renderAll() {
+    renderCounters();
+    renderPatterns();
+    renderCensusDetail();
+    renderGate();
+    renderChart();
+    renderOverlay();
+    $('fixture-hash').textContent = 'embedded fixtures sha256 ' + (state.bundle.fixture_sha256 || 'n/a') +
+      ' · now ' + state.bundle.now;
+  }
+
+  /* ---------- events ---------- */
+  ['census', 'gate', 'overlay'].forEach(function (p) {
+    $('tab-' + p).addEventListener('click', function () { setPane(p); });
+  });
+  document.querySelectorAll('[data-diff]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.diff = btn.getAttribute('data-diff');
+      state.selectedFinding = 0;
+      renderGate();
+      announce('sample diff ' + state.diff + ', verdict ' + state.gate.verdict);
+    });
+  });
+  $('run-gate').addEventListener('click', runGate);
+  $('sidecar-toggle').addEventListener('click', function () {
+    state.showSidecar = !state.showSidecar;
+    renderOverlay();
+    announce(state.showSidecar ? 'overlay sidecar shown' : 'overlay sidecar hidden');
+  });
+  $('theme-toggle').addEventListener('click', function () {
+    applyTheme(state.theme === 'auto' ? 'light' : state.theme === 'light' ? 'dark' : 'auto');
+  });
+  $('help-btn').addEventListener('click', function () { openHelp(true); });
+  $('help-close').addEventListener('click', function () { openHelp(false); });
+  $('help-sheet').addEventListener('click', function (ev) { if (ev.target === $('help-sheet')) openHelp(false); });
+  $('import-apply').addEventListener('click', applyImport);
+  $('import-reset').addEventListener('click', resetDemo);
+  $('import-file').addEventListener('change', function (ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      $('import-text').value = String(reader.result || '');
+      $('import-status').textContent = 'loaded ' + file.name + ' — press Apply.';
+    };
+    reader.readAsText(file);
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    var target = ev.target || {};
+    var typing = target.tagName === 'TEXTAREA' || target.tagName === 'INPUT' || target.isContentEditable;
+    if (ev.key === 'Escape') { openHelp(false); return; }
+    if (typing || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (ev.key === '1') { setPane('census'); return; }
+    if (ev.key === '2') { setPane('gate'); return; }
+    if (ev.key === '3') { setPane('overlay'); return; }
+    if (ev.key === '?') { openHelp(true); return; }
+    if (ev.key === 't') { applyTheme(state.theme === 'auto' ? 'light' : state.theme === 'light' ? 'dark' : 'auto'); return; }
+    if (ev.key === 'd') { cycleDiff(); return; }
+    if (ev.key === 'g') { runGate(); return; }
+    if (ev.key === 'o') {
+      state.showSidecar = !state.showSidecar;
+      renderOverlay();
+      announce(state.showSidecar ? 'overlay sidecar shown' : 'overlay sidecar hidden');
+      return;
+    }
+    if (ev.key === 'j' || ev.key === 'ArrowDown' || ev.key === 'k' || ev.key === 'ArrowUp') {
+      var down = ev.key === 'j' || ev.key === 'ArrowDown';
+      if (state.pane === 'census') {
+        var ids = state.census.patterns.map(function (p) { return p.id; });
+        var idx = ids.indexOf(state.selectedPattern);
+        var next = Math.max(0, Math.min(ids.length - 1, idx + (down ? 1 : -1)));
+        ev.preventDefault();
+        selectPattern(ids[next]);
+        var row = document.querySelector('[data-pattern="' + ids[next] + '"]');
+        if (row) row.focus();
+      } else if (state.pane === 'gate') {
+        var total = state.gate.new_instances.length;
+        if (!total) return;
+        ev.preventDefault();
+        selectFinding((state.selectedFinding + (down ? 1 : -1) + total) % total);
+      }
+      return;
+    }
+    if (ev.key === 'Enter') {
+      if (state.pane === 'census') {
+        renderCensusDetail();
+        announce('instances of ' + state.selectedPattern);
+      } else if (state.pane === 'gate') {
+        runGate();
+      } else {
+        state.showSidecar = !state.showSidecar;
+        renderOverlay();
+      }
+    }
+  });
+
+  /* ---------- boot ---------- */
+  applyTheme('auto');
+  recompute();
+  renderAll();
+  var hash = (window.location.hash || '').replace('#', '');
+  setPane(['census', 'gate', 'overlay'].indexOf(hash) >= 0 ? hash : 'census');
+  window.addEventListener('hashchange', function () {
+    var name = (window.location.hash || '').replace('#', '');
+    if (['census', 'gate', 'overlay'].indexOf(name) >= 0 && name !== state.pane) setPane(name);
+  });
+})();
+</script>
+</body>
+</html>
