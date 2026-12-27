@@ -1092,7 +1092,7 @@ export function renderText(report) {
   }
   L.push(`BUFFER AFTER FREEZE  ${r(report.buffer.queueDays, 1)} -> ${r(report.buffer.queueDaysAfterFreeze, 1)} queue days (target ${r(report.buffer.targetDays, 1)}) — before ${report.buffer.status}, after ${statusOf(report.buffer.queueDaysAfterFreeze, report.buffer.targetDays)}`);
   if (report.warnings.length) L.push(`WARNINGS ${report.warnings.length}: ${report.warnings[0]}`);
-  L.push('Ranks streams, never people. Author fields are stripped at parse time.');
+  L.push('Ranks streams, never people. Identity fields are stripped by stripIdentity() at parse time.');
   return L.join('\n');
 }
 

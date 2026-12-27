@@ -170,7 +170,7 @@
   <div class="toolbar">
     <button type="button" id="btn-freeze25" class="primary" title="Key: F">Freeze bottom 25%</button>
     <button type="button" id="btn-reset" title="Key: R">Reset overrides</button>
-    <button type="button" id="btn-import" title="Paste or upload your own export">Load JSON…</button>
+    <button type="button" id="btn-load-json" title="Paste or upload your own export">Load JSON…</button>
     <button type="button" id="btn-help" title="Key: ?">Shortcuts</button>
   </div>
 </header>
@@ -1047,7 +1047,7 @@
   el('btn-freeze25').addEventListener('click', applyFreezeBand);
   el('btn-reset').addEventListener('click', resetOverrides);
   el('btn-help').addEventListener('click', function () { var dlg = el('help-dialog'); if (dlg.showModal) dlg.showModal(); });
-  el('btn-import').addEventListener('click', function () { el('load-panel').classList.toggle('hidden'); el('paste-box').focus(); });
+  el('btn-load-json').addEventListener('click', function () { el('load-panel').classList.toggle('hidden'); el('paste-box').focus(); });
 
   el('btn-apply-paste').addEventListener('click', applyPasted);
   el('file-input').addEventListener('change', function (e) {
