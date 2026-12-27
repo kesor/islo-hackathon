@@ -393,7 +393,10 @@ export function classifyTurns(pr, asOf, config = DEFAULT_CONFIG) {
     open_to_close: h(endMs - createdMs),
   };
 
-  const is_draft_now = pr.is_draft === true || turn === 'draft';
+  // The turn state machine is authoritative: an open PR is draft-shaped only while its
+  // current turn is 'draft' (is_draft / convert_to_draft put it there; a ready_for_review
+  // event takes it out again). A stale raw is_draft flag can never pin a ready PR in draft.
+  const is_draft_now = turn === 'draft';
   const phase_age_h = h(endMs - turnStartMs);
   const ready_age_h = h(endMs - (readyMs !== null && readyMs <= endMs ? readyMs : createdMs));
   const threshold = turn === 'draft' ? null : cfg.thresholds_hours[turn] ?? null;
@@ -810,7 +813,9 @@ export function headlineSentence(result) {
   }
   return `${fmtPct(t1)} of a merged PR's open life is spent waiting for someone to look at it for the first time (median T1 ${fmtNum(
     medT1,
-  )}h of ${fmtNum(l.completed.median_h)}h total); ${stale} open PR${stale === 1 ? '' : 's'} sit past their turn threshold right now.`;
+  )}h of ${fmtNum(l.completed.median_h)}h total); ${stale} open PR${stale === 1 ? '' : 's'} ${
+    stale === 1 ? 'sits' : 'sit'
+  } past their turn threshold right now.`;
 }
 
 function sectionFlags(opts) {

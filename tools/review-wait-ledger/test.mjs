@@ -218,6 +218,54 @@ test('T03 · draft time is excluded from T1 and from staleness', () => {
   );
 });
 
+test('T03b · the turn state machine, not a stale is_draft flag, decides draft-shaped', () => {
+  // A ready_for_review event takes the PR out of draft even if the raw flag says draft…
+  const readyDespiteFlag = mkPr({
+    number: 1061,
+    state: 'open',
+    is_draft: true,
+    created: T0,
+    events: [
+      ev('ready_for_review', 10, 'alice'),
+      ev('review', 12, 'bob', { review_state: 'commented' }),
+    ],
+  });
+  // …and a convert_to_draft event puts a PR into draft even if the raw flag says otherwise.
+  const draftByEvent = mkPr({
+    number: 1062,
+    state: 'open',
+    is_draft: false,
+    created: T0,
+    events: [ev('ready_for_review', 2, 'alice'), ev('convert_to_draft', 5, 'alice')],
+  });
+  const asOf = isoFrom(20);
+  const { prs, analyses } = analyze([readyDespiteFlag, draftByEvent], asOf);
+  const a = analyses[0];
+  assert.equal(a.turn, 't2_review_turn');
+  assert.equal(a.is_draft_now, false);
+  assert.equal(a.buckets_h.draft, 10);
+  assert.equal(a.buckets_h.t1_queue_wait, 2);
+  assert.equal(a.buckets_h.t2_review_turn, 8);
+  assert.equal(a.phase_age_h, 8);
+  assert.equal(a.stale, false, 'phase age 8h is under the 12h review-turn threshold');
+
+  const d = analyses[1];
+  assert.equal(d.turn, 'draft');
+  assert.equal(d.is_draft_now, true);
+  assert.equal(d.buckets_h.draft, 17);
+  assert.equal(d.buckets_h.t1_queue_wait, 3);
+  assert.equal(d.stale, false);
+
+  const ledger = computeLedger(prs, asOf, DEFAULT_CONFIG);
+  assert.equal(ledger.open_snapshot.open_non_draft, 1);
+  assert.equal(ledger.open_snapshot.open_draft, 1);
+  const board = buildBoard(prs, asOf, DEFAULT_CONFIG);
+  const lane = board.lanes.find((l) => l.turn === 't2_review_turn');
+  assert.equal(lane.count, 1);
+  assert.equal(lane.items[0].number, 1061);
+  assert.equal(board.lanes.reduce((n, l) => n + l.count, 0), 1, 'the draft-shaped PR stays out of the lanes');
+});
+
 /* =============================================== T04 multi-round hand-back */
 
 test('T04 · rework rounds, author-turn hand-back, and reviewer comments that do not flip the turn', () => {
@@ -922,6 +970,8 @@ test('helpers · headline, digest and title truncation behave sanely', () => {
   const sentence = headlineSentence(fixtureReport);
   assert.match(sentence, /of a merged PR's open life is spent waiting for someone to look at it for the first time/);
   assert.match(sentence, /6 open PRs sit past their turn threshold/);
+  const oneStale = { ...fixtureReport, board: { ...fixtureReport.board, stale_total: 1 } };
+  assert.match(headlineSentence(oneStale), /1 open PR sits past their turn threshold/);
 
   assert.equal(truncTitle('short title', 56), 'short title');
   assert.equal(truncTitle('x'.repeat(80), 56).length, 56);

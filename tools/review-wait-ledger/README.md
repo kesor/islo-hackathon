@@ -220,51 +220,77 @@ queue exists so that unowned waits (`R2`) are visible instead of invisible.
 
 ```bash
 REPO=owner/name
-gh api --paginate "repos/$REPO/pulls?state=all&per_page=100" > pulls.json
+OUT=snap
+mkdir -p "$OUT/maps"
+gh api --paginate "repos/$REPO/pulls?state=all&per_page=100" > "$OUT/pulls.json"
 
-# per PR: reviews + issue timeline, mapped to the canonical event map
-jq -r '.[].number' pulls.json | while read -r n; do
-  gh api --paginate "repos/$REPO/pulls/$n/reviews"    > "reviews-$n.json"
-  gh api --paginate "repos/$REPO/issues/$n/timeline"  > "timeline-$n.json"
-  gh api --paginate "repos/$REPO/pulls/$n/files"      > "files-$n.json"
+# per PR: reviews, issue timeline, files and commits (the canonical event sources)
+jq -r '.[].number' "$OUT/pulls.json" | while read -r n; do
+  gh api --paginate "repos/$REPO/pulls/$n/reviews"    > "$OUT/$n.reviews.json"
+  gh api --paginate "repos/$REPO/issues/$n/timeline"  > "$OUT/$n.timeline.json"
+  gh api --paginate "repos/$REPO/pulls/$n/files"      > "$OUT/$n.files.json"
+  gh api --paginate "repos/$REPO/pulls/$n/commits"    > "$OUT/$n.commits.json"
 done
 
-# one consolidated snapshot (jq recipe)
-jq -n --slurpfile pulls pulls.json '{
-  prs: ($pulls[0] | map(
-    . as $p | {
-      number: .number,
-      title: .title,
-      state: (if .merged_at then "merged" elif .state == "open" then "open" else "closed" end),
-      is_draft: (.draft // false),
-      created_at: .created_at,
-      ready_for_review_at: null,
-      merged_at: .merged_at,
-      closed_at: (if (.merged_at == null and .state == "closed") then .closed_at else null end),
-      labels: [.labels[].name],
-      files: [ $files[($p.number|tostring)][].filename ],
-      author: .user.login,
-      events: (
-        ([ $reviews[($p.number|tostring)][] | {
-            type: "review", at: .submitted_at, actor: .user.login,
-            review_state: (.state | ascii_downcase)
-          } ]
-         + [ $timeline[($p.number|tostring)][]
-             | select(.event == "commented" or .event == "committed"
-                      or .event == "review_requested" or .event == "ready_for_review"
-                      or .event == "convert_to_draft")
-             | { type: (if .event == "commented" then "comment" else .event end),
-                 at: (if .event == "committed" then .author.date else .created_at end),
-                 actor: (if .event == "committed" then .author.name else .actor.login end) } ])
-        | sort_by(.at)
-      )
-    }))
-}' > fixtures/repo-snapshot.json
+# collapse the per-PR sidecars into {"<number>": [ ... ]} maps
+for kind in reviews timeline files commits; do
+  jq -n 'reduce inputs as $in ({};
+    (input_filename | capture("(?<n>[0-9]+)\\.").n) as $n | .[$n] = $in)
+  ' "$OUT"/*."$kind".json > "$OUT/maps/$kind.json"
+done
+
+# one consolidated snapshot in the canonical schema
+jq -n \
+  --slurpfile pulls "$OUT/pulls.json" \
+  --slurpfile reviews "$OUT/maps/reviews.json" \
+  --slurpfile timeline "$OUT/maps/timeline.json" \
+  --slurpfile files "$OUT/maps/files.json" \
+  --slurpfile commits "$OUT/maps/commits.json" '
+  { prs: ($pulls[0] | map(
+      . as $p | ($p.number | tostring) as $n |
+      {
+        number: $p.number,
+        title: $p.title,
+        state: (if $p.merged_at then "merged" elif $p.state == "open" then "open" else "closed" end),
+        is_draft: ($p.draft // false),
+        created_at: $p.created_at,
+        ready_for_review_at: null,
+        merged_at: $p.merged_at,
+        closed_at: (if ($p.merged_at == null and $p.state == "closed") then $p.closed_at else null end),
+        labels: [($p.labels // [])[].name],
+        files: [($files[0][$n] // [])[].filename],
+        author: $p.user.login,
+        events: (
+          [ ($reviews[0][$n] // [])[]
+            | { type: "review", at: .submitted_at, actor: .user.login,
+                review_state: (.state | ascii_downcase) } ]
+          + [ ($timeline[0][$n] // [])[]
+              | select(.event == "commented" or .event == "review_requested"
+                       or .event == "ready_for_review" or .event == "convert_to_draft")
+              | { type: (if .event == "commented" then "comment" else .event end),
+                  at: .created_at, actor: (.actor.login // "") } ]
+          + [ ($commits[0][$n] // [])[]
+              | { type: "commit", at: .commit.author.date,
+                  actor: (.author.login // .commit.author.email) } ]
+          | sort_by(.at)
+        )
+      }
+  )) }
+' > "$OUT/snapshot.json"
+
+node tools/review-wait-ledger/cli.mjs --input "$OUT/snapshot.json" \
+  --queues tools/review-wait-ledger/fixtures/queue-map.json \
+  --config tools/review-wait-ledger/fixtures/config.json
 ```
 
 Notes:
 - `labels`, `files` and `author` are what the queue map and the `self` flag need; everything
   else is timestamps and event types. Review comment **text** is never read.
+- Commits come from `pulls/{n}/commits` rather than timeline `committed` events so the commit
+  carries `.author.login`; that is what lets the tool tell an author push (returns the PR from
+  the author turn to the review pool) from a reviewer's push.
+- Without `--now`, the CLI evaluates open PRs at the latest timestamp in the snapshot; pass
+  `--now $(date -u +%Y-%m-%dT%H:%M:%SZ)` in a cron job when you want the live instant.
 - If CI state matters, add `check_run` events from
   `gh api repos/$REPO/commits/<sha>/check-runs` with `{type:"check_run", at, actor, conclusion}`.
 - The tool itself performs **no network calls**: the snapshot is the only input.
@@ -498,13 +524,14 @@ node tools/review-wait-ledger/embed.mjs --check    # exit 1 if index.html is sta
 node --test tools/review-wait-ledger/test.mjs
 ```
 
-29 tests covering the acceptance matrix `T01`–`T15`:
+30 tests covering the acceptance matrix `T01`–`T15`:
 
 | id | what it locks down |
 | --- | --- |
 | `T01` | exact T1/T2 arithmetic; buckets sum to the open lifetime |
 | `T02` | bots, CI, author commits and review requests never end T1; a non-author comment does |
 | `T03` | draft time is excluded from T1 and from staleness; open drafts are counted separately |
+| `T03b` | the turn state machine (not a stale raw `is_draft` flag) decides whether a PR is draft-shaped |
 | `T04` | 3 rework rounds, author-turn hand-back, reviewer comment that does **not** flip the turn, re-request returning to the pool |
 | `T05` | phase age vs raw age (`ready_age_h 240` / `phase_age_h 2` / not stale) |
 | `T06` | nearest-rank percentile edge cases |
