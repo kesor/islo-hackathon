@@ -559,9 +559,9 @@ export function analyzePr(pr, asOfMs) {
     draft: pr.draft,
     queue: pr.queue,
     created_at: pr.created_at,
-    ready_at: pr.ready_at,
-    merged_at: pr.merged_at,
-    closed_at: pr.closed_at,
+    ready_at: readyMs != null ? iso(readyMs) : null,
+    merged_at: mergedMs != null ? iso(mergedMs) : null,
+    closed_at: state === 'closed' && closedMs != null ? iso(closedMs) : null,
     _createdMs: createdMs,
     _readyMs: readyMs,
     _mergedMs: mergedMs,
@@ -1223,6 +1223,7 @@ export function compareReports(before, after) {
   }
 
   const shifted = before.bottleneck.stage !== after.bottleneck.stage;
+  const shareDeltaPct = round1(after.bottleneck.share_pct - before.bottleneck.share_pct);
   const bottleneckNote = shifted
     ? `shifted: ${before.bottleneck.stage} (${fmtPct(before.bottleneck.share_pct)}) → ${after.bottleneck.stage} (${fmtPct(after.bottleneck.share_pct)})`
     : `unchanged: ${after.bottleneck.stage} (${fmtPct(before.bottleneck.share_pct)} → ${fmtPct(after.bottleneck.share_pct)})`;
@@ -1264,6 +1265,7 @@ export function compareReports(before, after) {
       after_stage: after.bottleneck.stage,
       before_share_pct: before.bottleneck.share_pct,
       after_share_pct: after.bottleneck.share_pct,
+      share_delta_pct: shareDeltaPct,
       shifted,
       note: bottleneckNote,
     },
@@ -1315,7 +1317,7 @@ export function renderHuman(report) {
   );
   if (r.inputs.dropped_person_fields > 0) {
     out.push(
-      `privacy: ${r.inputs.dropped_person_fields} person field(s) neutralised at parse — names, logins and emails are never stored`,
+      `privacy: ${r.inputs.dropped_person_fields} person field(s) neutralised at parse — names, handles and addresses are never stored`,
     );
   }
   out.push('');

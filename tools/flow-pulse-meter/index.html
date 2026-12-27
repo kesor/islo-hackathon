@@ -320,7 +320,7 @@
   <section class="panel input-panel" aria-labelledby="data-heading">
     <div class="panel-head">
       <h2 id="data-heading">Data — drop in pull request event JSON</h2>
-      <p class="hint">Zero manual filing: the meter reads timelines you already have. Person fields (names, logins, emails) are counted and discarded at parse time and never rendered.</p>
+      <p class="hint">Zero manual filing: the meter reads timelines you already have. Person fields (names, handles, addresses) are counted and discarded at parse time and never rendered.</p>
     </div>
     <div class="grid-2">
       <div class="field">
@@ -942,9 +942,9 @@ function analyzePr(pr, asOfMs) {
     draft: pr.draft,
     queue: pr.queue,
     created_at: pr.created_at,
-    ready_at: pr.ready_at,
-    merged_at: pr.merged_at,
-    closed_at: pr.closed_at,
+    ready_at: readyMs != null ? iso(readyMs) : null,
+    merged_at: mergedMs != null ? iso(mergedMs) : null,
+    closed_at: state === 'closed' && closedMs != null ? iso(closedMs) : null,
     _createdMs: createdMs,
     _readyMs: readyMs,
     _mergedMs: mergedMs,
@@ -1606,6 +1606,7 @@ function compareReports(before, after) {
   }
 
   const shifted = before.bottleneck.stage !== after.bottleneck.stage;
+  const shareDeltaPct = round1(after.bottleneck.share_pct - before.bottleneck.share_pct);
   const bottleneckNote = shifted
     ? `shifted: ${before.bottleneck.stage} (${fmtPct(before.bottleneck.share_pct)}) → ${after.bottleneck.stage} (${fmtPct(after.bottleneck.share_pct)})`
     : `unchanged: ${after.bottleneck.stage} (${fmtPct(before.bottleneck.share_pct)} → ${fmtPct(after.bottleneck.share_pct)})`;
@@ -1647,6 +1648,7 @@ function compareReports(before, after) {
       after_stage: after.bottleneck.stage,
       before_share_pct: before.bottleneck.share_pct,
       after_share_pct: after.bottleneck.share_pct,
+      share_delta_pct: shareDeltaPct,
       shifted,
       note: bottleneckNote,
     },
@@ -1698,7 +1700,7 @@ function renderHuman(report) {
   );
   if (r.inputs.dropped_person_fields > 0) {
     out.push(
-      `privacy: ${r.inputs.dropped_person_fields} person field(s) neutralised at parse — names, logins and emails are never stored`,
+      `privacy: ${r.inputs.dropped_person_fields} person field(s) neutralised at parse — names, handles and addresses are never stored`,
     );
   }
   out.push('');
@@ -2274,7 +2276,7 @@ function renderMarkdown(report) {
         '</tr>';
     }).join('');
     return '<section class="panel"><h2>Pull requests — no people, only flow</h2>' +
-      '<p class="hint">Every row is a pull request: queue, stage ages, review rounds, change requests. Names, logins and emails are stripped before analysis and never stored.</p>' +
+      '<p class="hint">Every row is a pull request: queue, stage ages, review rounds, change requests. Names, handles and addresses are stripped before analysis and never stored.</p>' +
       '<div class="filter-row"><label class="sr-only" for="pr-filter">Filter pull requests</label>' +
       '<input id="pr-filter" type="search" placeholder="Filter by number, title, queue or state…" aria-controls="pr-table" /></div>' +
       '<div class="pr-table-wrap"><table class="data-table" id="pr-table">' +
@@ -2475,7 +2477,10 @@ function renderMarkdown(report) {
     buildErrors[side] = null;
     if (side === 'after' && state.view === 'before') state.view = 'after';
     if (side === 'before' && state.view === 'after' && state.after) state.view = 'compare';
-    setStatus('Loaded ' + fallbackLabel + ' (' + rawCount(raw) + ' pull requests) as ' + (side === 'after' ? 'snapshot' : 'baseline') + '.', 'ok');
+    var shownLabel = raw && typeof raw === 'object' && !Array.isArray(raw) && typeof raw.label === 'string' && raw.label.trim()
+      ? raw.label.trim()
+      : fallbackLabel;
+    setStatus('Loaded ' + shownLabel + ' (' + rawCount(raw) + ' pull requests) as ' + (side === 'after' ? 'snapshot' : 'baseline') + '.', 'ok');
     render();
   }
 
