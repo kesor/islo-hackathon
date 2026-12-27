@@ -1,0 +1,1110 @@
+{
+  "schema": "flow-pulse-meter/v1",
+  "label": "after — WIP rope, public queue, full-kit readiness",
+  "source": "synthetic GitHub pull-request timelines (2026-03-09 → 2026-04-06)",
+  "pull_requests": [
+    {
+      "number": 4901,
+      "title": "Split checkout controller into pricing and tax steps",
+      "state": "merged",
+      "queue": "payments",
+      "draft": true,
+      "created_at": "2026-03-09T00:00:00.000Z",
+      "ready_for_review_at": "2026-03-09T00:45:01.290Z",
+      "merged_at": "2026-03-09T12:20:16.010Z",
+      "additions": 27,
+      "deletions": 5,
+      "changed_files": 2,
+      "labels": [
+        "queue:payments"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-09T00:45:01.290Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-09T00:45:01.290Z",
+          "queue": "payments"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-09T02:45:01.290Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-09T10:01:26.700Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-09T12:20:16.010Z"
+        }
+      ]
+    },
+    {
+      "number": 4902,
+      "title": "Harden webhook signature check to constant time",
+      "state": "merged",
+      "queue": "checkout",
+      "draft": true,
+      "created_at": "2026-03-10T02:36:31.304Z",
+      "ready_for_review_at": "2026-03-10T05:37:25.423Z",
+      "merged_at": "2026-03-10T20:51:49.595Z",
+      "additions": 34,
+      "deletions": 8,
+      "changed_files": 3,
+      "labels": [
+        "queue:checkout"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-10T05:37:25.423Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-10T05:37:25.423Z",
+          "queue": "checkout"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-10T11:37:25.423Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-10T19:11:45.344Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-10T20:51:49.595Z"
+        }
+      ]
+    },
+    {
+      "number": 4903,
+      "title": "Cache catalog lookups per request",
+      "state": "merged",
+      "queue": "platform",
+      "draft": true,
+      "created_at": "2026-03-11T05:13:02.609Z",
+      "ready_for_review_at": "2026-03-11T07:27:39.496Z",
+      "merged_at": "2026-03-11T17:54:13.408Z",
+      "additions": 41,
+      "deletions": 11,
+      "changed_files": 4,
+      "labels": [
+        "queue:platform"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-11T07:27:39.496Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-11T07:27:39.496Z",
+          "queue": "platform"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-11T08:57:39.496Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-11T16:55:12.785Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-11T17:54:13.408Z"
+        }
+      ]
+    },
+    {
+      "number": 4904,
+      "title": "Migrate legacy coupon codes to new schema",
+      "state": "merged",
+      "queue": "payments",
+      "draft": true,
+      "created_at": "2026-03-12T07:49:33.913Z",
+      "ready_for_review_at": "2026-03-12T09:09:06.600Z",
+      "merged_at": "2026-03-12T21:34:12.638Z",
+      "additions": 48,
+      "deletions": 14,
+      "changed_files": 5,
+      "labels": [
+        "queue:payments"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-12T09:09:06.600Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-12T09:09:06.600Z",
+          "queue": "payments"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-12T10:09:06.600Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-12T20:17:40.182Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-12T21:34:12.638Z"
+        }
+      ]
+    },
+    {
+      "number": 4905,
+      "title": "Drop unused legacy checkout endpoints",
+      "state": "merged",
+      "queue": "checkout",
+      "draft": true,
+      "created_at": "2026-03-13T10:26:05.217Z",
+      "ready_for_review_at": "2026-03-13T14:10:39.605Z",
+      "merged_at": "2026-03-14T05:50:45.949Z",
+      "additions": 55,
+      "deletions": 17,
+      "changed_files": 1,
+      "labels": [
+        "queue:checkout"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-13T14:10:39.605Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-13T14:10:39.605Z",
+          "queue": "checkout"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-13T18:10:39.605Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-14T03:25:33.380Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-14T05:50:45.949Z"
+        }
+      ]
+    },
+    {
+      "number": 4906,
+      "title": "Guard against duplicate settlement rows",
+      "state": "merged",
+      "queue": "platform",
+      "draft": true,
+      "created_at": "2026-03-14T13:02:36.522Z",
+      "ready_for_review_at": "2026-03-14T16:19:49.162Z",
+      "merged_at": "2026-03-15T06:42:48.294Z",
+      "additions": 62,
+      "deletions": 20,
+      "changed_files": 2,
+      "labels": [
+        "queue:platform"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-14T16:19:49.162Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-14T16:19:49.162Z",
+          "queue": "platform"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-14T23:19:49.162Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-15T05:06:45.292Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-15T06:42:48.294Z"
+        }
+      ]
+    },
+    {
+      "number": 4907,
+      "title": "Validate shipping address before quote",
+      "state": "merged",
+      "queue": "payments",
+      "draft": true,
+      "created_at": "2026-03-15T15:39:07.826Z",
+      "ready_for_review_at": "2026-03-15T21:03:08.817Z",
+      "merged_at": "2026-03-16T15:16:51.440Z",
+      "additions": 69,
+      "deletions": 23,
+      "changed_files": 3,
+      "labels": [
+        "queue:payments"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-15T21:03:08.817Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-15T21:03:08.817Z",
+          "queue": "payments"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-16T01:33:08.817Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-16T12:50:26.200Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-16T15:16:51.440Z"
+        }
+      ]
+    },
+    {
+      "number": 4908,
+      "title": "Add migration test for payout ledger",
+      "state": "merged",
+      "queue": "checkout",
+      "draft": true,
+      "created_at": "2026-03-16T18:15:39.130Z",
+      "ready_for_review_at": "2026-03-16T19:46:26.075Z",
+      "merged_at": "2026-03-17T11:48:01.568Z",
+      "additions": 76,
+      "deletions": 26,
+      "changed_files": 4,
+      "labels": [
+        "queue:checkout"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-16T19:46:26.075Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-16T19:46:26.075Z",
+          "queue": "checkout"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-17T00:46:26.075Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-17T11:01:46.861Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-17T11:48:01.568Z"
+        }
+      ]
+    },
+    {
+      "number": 4909,
+      "title": "Correct tax exemption for B2B buyers",
+      "state": "merged",
+      "queue": "platform",
+      "draft": true,
+      "created_at": "2026-03-17T20:52:10.435Z",
+      "ready_for_review_at": "2026-03-17T21:44:44.418Z",
+      "merged_at": "2026-03-18T16:07:09.186Z",
+      "additions": 83,
+      "deletions": 29,
+      "changed_files": 5,
+      "labels": [
+        "queue:platform"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-17T21:44:44.418Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-17T21:44:44.418Z",
+          "queue": "platform"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-18T02:44:44.418Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-18T15:09:22.706Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-18T16:07:09.186Z"
+        }
+      ]
+    },
+    {
+      "number": 4910,
+      "title": "Fix deadlock between ledger and payout workers",
+      "state": "merged",
+      "queue": "payments",
+      "draft": true,
+      "created_at": "2026-03-18T23:28:41.739Z",
+      "ready_for_review_at": "2026-03-19T04:02:57.390Z",
+      "merged_at": "2026-03-19T23:39:31.223Z",
+      "additions": 90,
+      "deletions": 2,
+      "changed_files": 1,
+      "labels": [
+        "queue:payments"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-19T04:02:57.390Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-19T04:02:57.390Z",
+          "queue": "payments"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-19T13:02:57.390Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-19T22:54:39.976Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-19T23:39:31.223Z"
+        }
+      ]
+    },
+    {
+      "number": 4911,
+      "title": "Batch settlement writes per merchant",
+      "state": "merged",
+      "queue": "checkout",
+      "draft": true,
+      "created_at": "2026-03-20T02:05:13.043Z",
+      "ready_for_review_at": "2026-03-20T05:26:15.102Z",
+      "merged_at": "2026-03-20T19:47:36.505Z",
+      "additions": 97,
+      "deletions": 5,
+      "changed_files": 2,
+      "labels": [
+        "queue:checkout"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-20T05:26:15.102Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-20T05:26:15.102Z",
+          "queue": "checkout"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-20T05:56:15.102Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-20T18:02:58.652Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-20T19:47:36.505Z"
+        }
+      ]
+    },
+    {
+      "number": 4912,
+      "title": "Stabilise flaky test in checkout totals",
+      "state": "merged",
+      "queue": "platform",
+      "draft": true,
+      "created_at": "2026-03-21T04:41:44.348Z",
+      "ready_for_review_at": "2026-03-21T08:58:08.295Z",
+      "merged_at": "2026-03-22T13:40:37.250Z",
+      "additions": 14,
+      "deletions": 8,
+      "changed_files": 3,
+      "labels": [
+        "queue:platform"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-21T08:58:08.295Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-21T08:58:08.295Z",
+          "queue": "platform"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-22T02:58:08.295Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-22T11:40:35.077Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-22T13:40:37.250Z"
+        }
+      ]
+    },
+    {
+      "number": 4913,
+      "title": "Add idempotency key to refund webhook",
+      "state": "merged",
+      "queue": "payments",
+      "draft": true,
+      "created_at": "2026-03-22T07:18:15.652Z",
+      "ready_for_review_at": "2026-03-22T12:20:17.196Z",
+      "merged_at": "2026-03-22T23:33:36.415Z",
+      "additions": 21,
+      "deletions": 11,
+      "changed_files": 4,
+      "labels": [
+        "queue:payments"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-22T12:20:17.196Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-22T12:20:17.196Z",
+          "queue": "payments"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-22T14:20:17.196Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-22T20:56:55.684Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-22T23:33:36.415Z"
+        }
+      ]
+    },
+    {
+      "number": 4914,
+      "title": "Retry carrier label purchase on 5xx response",
+      "state": "merged",
+      "queue": "checkout",
+      "draft": true,
+      "created_at": "2026-03-23T09:54:46.957Z",
+      "ready_for_review_at": "2026-03-23T12:04:54.174Z",
+      "merged_at": "2026-03-24T00:51:51.366Z",
+      "additions": 28,
+      "deletions": 14,
+      "changed_files": 5,
+      "labels": [
+        "queue:checkout"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-23T12:04:54.174Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-23T12:04:54.174Z",
+          "queue": "checkout"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-23T15:04:54.174Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-23T22:30:56.097Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-24T00:51:51.366Z"
+        }
+      ]
+    },
+    {
+      "number": 4915,
+      "title": "Move invoice PDF renderer behind a feature flag",
+      "state": "merged",
+      "queue": "platform",
+      "draft": true,
+      "created_at": "2026-03-24T12:31:18.261Z",
+      "ready_for_review_at": "2026-03-24T14:36:25.565Z",
+      "merged_at": "2026-03-25T03:17:05.258Z",
+      "additions": 35,
+      "deletions": 17,
+      "changed_files": 1,
+      "labels": [
+        "queue:platform"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-24T14:36:25.565Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-24T14:36:25.565Z",
+          "queue": "platform"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-24T20:36:25.565Z",
+          "state": "changes_requested"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-25T01:18:31.330Z",
+          "queue": "platform"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-25T01:18:31.330Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-25T03:17:05.258Z"
+        }
+      ]
+    },
+    {
+      "number": 4916,
+      "title": "Rate limit password reset endpoint",
+      "state": "merged",
+      "queue": "payments",
+      "draft": true,
+      "created_at": "2026-03-25T15:07:49.565Z",
+      "ready_for_review_at": "2026-03-25T16:53:26.297Z",
+      "merged_at": "2026-03-26T10:27:38.513Z",
+      "additions": 42,
+      "deletions": 20,
+      "changed_files": 2,
+      "labels": [
+        "queue:payments"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-25T16:53:26.297Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-25T16:53:26.297Z",
+          "queue": "payments"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-25T19:53:26.297Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-26T08:44:16.426Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-26T10:27:38.513Z"
+        }
+      ]
+    },
+    {
+      "number": 4917,
+      "title": "Handle partial capture in payment intent replay",
+      "state": "merged",
+      "queue": "checkout",
+      "draft": true,
+      "created_at": "2026-03-26T17:44:20.870Z",
+      "ready_for_review_at": "2026-03-26T20:29:05.586Z",
+      "merged_at": "2026-03-27T06:00:16.414Z",
+      "additions": 49,
+      "deletions": 23,
+      "changed_files": 3,
+      "labels": [
+        "queue:checkout"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-26T20:29:05.586Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-26T20:29:05.586Z",
+          "queue": "checkout"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-26T23:59:05.586Z",
+          "state": "changes_requested"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-27T03:36:45.406Z",
+          "queue": "checkout"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-27T03:36:45.406Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-27T06:00:16.414Z"
+        }
+      ]
+    },
+    {
+      "number": 4918,
+      "title": "Clarify gateway timeout error to operators",
+      "state": "merged",
+      "queue": "platform",
+      "draft": true,
+      "created_at": "2026-03-27T20:20:52.174Z",
+      "ready_for_review_at": "2026-03-27T23:00:54.849Z",
+      "merged_at": "2026-03-29T03:04:56.925Z",
+      "additions": 56,
+      "deletions": 26,
+      "changed_files": 4,
+      "labels": [
+        "queue:platform"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-27T23:00:54.849Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-27T23:00:54.849Z",
+          "queue": "platform"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-28T13:00:54.849Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-29T00:29:57.013Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-29T03:04:56.925Z"
+        }
+      ]
+    },
+    {
+      "number": 4919,
+      "title": "Add canary smoke check for refund flow",
+      "state": "merged",
+      "queue": "payments",
+      "draft": true,
+      "created_at": "2026-03-28T22:57:23.478Z",
+      "ready_for_review_at": "2026-03-29T04:46:31.439Z",
+      "merged_at": "2026-03-30T00:44:29.154Z",
+      "additions": 63,
+      "deletions": 29,
+      "changed_files": 5,
+      "labels": [
+        "queue:payments"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-29T04:46:31.439Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-29T04:46:31.439Z",
+          "queue": "payments"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-29T16:46:31.439Z",
+          "state": "changes_requested"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-29T22:38:14.540Z",
+          "queue": "payments"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-29T22:38:14.540Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-30T00:44:29.154Z"
+        }
+      ]
+    },
+    {
+      "number": 4920,
+      "title": "Reduce log noise in fraud scoring pipeline",
+      "state": "merged",
+      "queue": "checkout",
+      "draft": true,
+      "created_at": "2026-03-30T01:33:54.783Z",
+      "ready_for_review_at": "2026-03-30T03:14:11.569Z",
+      "merged_at": "2026-03-30T22:49:36.952Z",
+      "additions": 70,
+      "deletions": 2,
+      "changed_files": 1,
+      "labels": [
+        "queue:checkout"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-30T03:14:11.569Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-30T03:14:11.569Z",
+          "queue": "checkout"
+        },
+        {
+          "type": "commented",
+          "at": "2026-03-30T11:14:11.569Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-30T21:57:24.497Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-30T22:49:36.952Z"
+        }
+      ]
+    },
+    {
+      "number": 4921,
+      "title": "Retry notification fan-out with jitter",
+      "state": "merged",
+      "queue": "platform",
+      "draft": true,
+      "created_at": "2026-03-31T04:10:26.087Z",
+      "ready_for_review_at": "2026-03-31T05:51:34.884Z",
+      "merged_at": "2026-03-31T22:26:27.101Z",
+      "additions": 77,
+      "deletions": 5,
+      "changed_files": 2,
+      "labels": [
+        "queue:platform"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-31T05:51:34.884Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-31T05:51:34.884Z",
+          "queue": "platform"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-31T15:51:34.884Z",
+          "state": "changes_requested"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-31T21:29:39.195Z",
+          "queue": "platform"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-31T21:29:39.195Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-03-31T22:26:27.101Z"
+        }
+      ]
+    },
+    {
+      "number": 4922,
+      "title": "Trim settlement batch window to 15 minutes",
+      "state": "merged",
+      "queue": "payments",
+      "draft": true,
+      "created_at": "2026-04-01T06:46:57.391Z",
+      "ready_for_review_at": "2026-04-01T07:30:09.490Z",
+      "merged_at": "2026-04-01T21:41:31.520Z",
+      "additions": 84,
+      "deletions": 8,
+      "changed_files": 3,
+      "labels": [
+        "queue:payments"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-04-01T07:30:09.490Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-04-01T07:30:09.490Z",
+          "queue": "payments"
+        },
+        {
+          "type": "commented",
+          "at": "2026-04-01T13:00:09.490Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-04-01T21:06:49.606Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-04-01T21:41:31.520Z"
+        }
+      ]
+    },
+    {
+      "number": 4923,
+      "title": "Document queue ownership in the runbook",
+      "state": "merged",
+      "queue": "checkout",
+      "draft": true,
+      "created_at": "2026-04-02T09:23:28.696Z",
+      "ready_for_review_at": "2026-04-02T13:33:08.291Z",
+      "merged_at": "2026-04-03T00:21:50.265Z",
+      "additions": 91,
+      "deletions": 11,
+      "changed_files": 4,
+      "labels": [
+        "queue:checkout"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-04-02T13:33:08.291Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-04-02T13:33:08.291Z",
+          "queue": "checkout"
+        },
+        {
+          "type": "commented",
+          "at": "2026-04-02T16:03:08.291Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-04-02T21:37:49.065Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-04-03T00:21:50.265Z"
+        }
+      ]
+    },
+    {
+      "number": 4924,
+      "title": "Correct reconciliation report totals",
+      "state": "merged",
+      "queue": "platform",
+      "draft": true,
+      "created_at": "2026-04-03T12:00:00.000Z",
+      "ready_for_review_at": "2026-04-03T14:34:13.859Z",
+      "merged_at": "2026-04-04T04:47:19.336Z",
+      "additions": 98,
+      "deletions": 14,
+      "changed_files": 5,
+      "labels": [
+        "queue:platform"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-04-03T14:34:13.859Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-04-03T14:34:13.859Z",
+          "queue": "platform"
+        },
+        {
+          "type": "commented",
+          "at": "2026-04-03T18:34:13.859Z"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-04-04T03:30:43.622Z",
+          "state": "approved"
+        },
+        {
+          "type": "merged",
+          "at": "2026-04-04T04:47:19.336Z"
+        }
+      ]
+    },
+    {
+      "number": 4925,
+      "title": "Add idempotency key to refund webhook",
+      "state": "open",
+      "queue": "payments",
+      "draft": true,
+      "created_at": "2026-04-05T16:00:00.000Z",
+      "ready_for_review_at": "2026-04-05T17:00:00.000Z",
+      "merged_at": null,
+      "additions": 33,
+      "deletions": 5,
+      "changed_files": 2,
+      "labels": [
+        "queue:payments"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-04-05T17:00:00.000Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-04-05T17:00:00.000Z",
+          "queue": "payments"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-04-06T00:00:00.000Z",
+          "queue": "payments"
+        }
+      ]
+    },
+    {
+      "number": 4926,
+      "title": "Fix rounding drift in multi-currency cart totals",
+      "state": "open",
+      "queue": "checkout",
+      "draft": true,
+      "created_at": "2026-04-04T22:00:00.000Z",
+      "ready_for_review_at": "2026-04-04T23:00:00.000Z",
+      "merged_at": null,
+      "additions": 46,
+      "deletions": 18,
+      "changed_files": 3,
+      "labels": [
+        "queue:checkout"
+      ],
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-04-04T23:00:00.000Z"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-04-04T23:00:00.000Z",
+          "queue": "checkout"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-04-05T02:00:00.000Z",
+          "state": "changes_requested"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-04-05T14:00:00.000Z",
+          "queue": "checkout"
+        }
+      ]
+    },
+    {
+      "number": 4927,
+      "title": "Reduce log noise in fraud scoring pipeline",
+      "state": "open",
+      "queue": "platform",
+      "draft": true,
+      "created_at": "2026-04-05T18:00:00.000Z",
+      "ready_for_review_at": null,
+      "merged_at": null,
+      "additions": 20,
+      "deletions": 4,
+      "changed_files": 2,
+      "labels": [
+        "queue:platform"
+      ],
+      "events": []
+    },
+    {
+      "number": 4928,
+      "title": "Experimental dynamic pricing hook",
+      "state": "closed",
+      "queue": "payments",
+      "draft": false,
+      "created_at": "2026-03-20T10:00:00.000Z",
+      "ready_for_review_at": "2026-03-20T11:00:00.000Z",
+      "merged_at": null,
+      "closed_at": "2026-03-20T23:00:00.000Z",
+      "additions": 15,
+      "deletions": 3,
+      "changed_files": 2,
+      "labels": [
+        "queue:payments"
+      ],
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-20T11:00:00.000Z",
+          "queue": "payments"
+        },
+        {
+          "type": "review_submitted",
+          "at": "2026-03-20T15:00:00.000Z",
+          "state": "changes_requested"
+        },
+        {
+          "type": "closed",
+          "at": "2026-03-20T23:00:00.000Z"
+        }
+      ]
+    }
+  ]
+}
