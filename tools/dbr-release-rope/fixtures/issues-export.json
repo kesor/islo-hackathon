@@ -1,0 +1,207 @@
+[
+  {
+    "number": 101,
+    "key": "ISLO-101",
+    "title": "review-wait histogram on the old board",
+    "state": "closed",
+    "labels": [
+      "flow"
+    ],
+    "dependsOn": [],
+    "customerLink": null,
+    "readySince": null,
+    "estimatedLines": null
+  },
+  {
+    "number": 102,
+    "key": "ISLO-102",
+    "title": "stale buffer gauge after a config save",
+    "state": "closed",
+    "labels": [
+      "flow"
+    ],
+    "dependsOn": [],
+    "customerLink": null,
+    "readySince": null,
+    "estimatedLines": null
+  },
+  {
+    "number": 118,
+    "key": "ISLO-118",
+    "title": "Drum beat in the merge-queue header",
+    "state": "open",
+    "labels": [
+      "flow",
+      "queue:ready"
+    ],
+    "dependsOn": [],
+    "customerLink": null,
+    "readySince": "2025-06-16T00:00:00.000Z",
+    "estimatedLines": 90
+  },
+  {
+    "number": 121,
+    "key": "ISLO-121",
+    "title": "Ledger rows with inline editing",
+    "state": "open",
+    "labels": [
+      "flow"
+    ],
+    "dependsOn": [],
+    "customerLink": {
+      "hypothesis": "Editors fix the exported ledger in place instead of re-importing, so the first value pass ships a day sooner.",
+      "metric": "median days from first ledger export to first customer-visible row"
+    },
+    "readySince": "2025-06-14T00:00:00.000Z",
+    "estimatedLines": 300
+  },
+  {
+    "number": 129,
+    "key": "ISLO-129",
+    "title": "Buffer gauge zone colours on the release board",
+    "state": "open",
+    "labels": [
+      "flow"
+    ],
+    "dependsOn": [
+      "ISLO-134"
+    ],
+    "customerLink": {
+      "hypothesis": "A zoned gauge stops status debates in the weekly flow review.",
+      "metric": "minutes spent re-deriving buffer status in the flow review"
+    },
+    "readySince": "2025-06-19T00:00:00.000Z",
+    "estimatedLines": 140
+  },
+  {
+    "number": 134,
+    "key": "ISLO-134",
+    "title": "Derive the review-wait percentile from the trailing window",
+    "state": "open",
+    "labels": [
+      "flow"
+    ],
+    "dependsOn": [],
+    "customerLink": {
+      "hypothesis": "A measured percentile replaces the hand-picked wait target that nobody trusts.",
+      "metric": "share of reviews that quote a measured wait target"
+    },
+    "readySince": "2025-06-17T00:00:00.000Z",
+    "estimatedLines": 110
+  },
+  {
+    "number": 136,
+    "key": "ISLO-136",
+    "title": "Permit queue rows with slice ceilings",
+    "state": "open",
+    "labels": [
+      "flow"
+    ],
+    "dependsOn": [
+      "ISLO-121"
+    ],
+    "customerLink": {
+      "hypothesis": "Slice ceilings stop the first PR of a stream from arriving too big to review.",
+      "metric": "share of new streams whose first PR is under the slice ceiling"
+    },
+    "readySince": "2025-06-22T00:00:00.000Z",
+    "estimatedLines": 200
+  },
+  {
+    "number": 138,
+    "key": "ISLO-138",
+    "title": "Frozen-stream parking lot view",
+    "state": "open",
+    "labels": [
+      "flow"
+    ],
+    "dependsOn": [
+      "ISLO-121"
+    ],
+    "customerLink": {
+      "hypothesis": "A visible parking lot keeps frozen work from being silently restarted.",
+      "metric": "frozen streams re-admitted through the permit queue rather than restarted ad hoc"
+    },
+    "readySince": "2025-06-23T00:00:00.000Z",
+    "estimatedLines": 80
+  },
+  {
+    "number": 139,
+    "key": "ISLO-139",
+    "title": "Export the freeze list as a saved view",
+    "state": "open",
+    "labels": [
+      "flow"
+    ],
+    "dependsOn": [
+      "ISLO-121"
+    ],
+    "customerLink": {
+      "hypothesis": "A saved view makes the freeze decision auditable in the weekly review.",
+      "metric": "weekly reviews that attach the freeze export"
+    },
+    "readySince": "2025-06-24T00:00:00.000Z",
+    "estimatedLines": 320
+  },
+  {
+    "number": 140,
+    "key": "ISLO-140",
+    "title": "Customer-facing changelog generated from merged value links",
+    "state": "open",
+    "labels": [
+      "queue:ready"
+    ],
+    "dependsOn": [],
+    "customerLink": {
+      "hypothesis": "Customers see what shipped in the week it shipped instead of at the next release note.",
+      "metric": "median days from merge to customer-visible changelog entry"
+    },
+    "readySince": "2025-06-18T00:00:00.000Z",
+    "estimatedLines": 110
+  },
+  {
+    "number": 141,
+    "key": "ISLO-141",
+    "title": "Rename the internal flow board routes",
+    "state": "open",
+    "labels": [
+      "queue:ready"
+    ],
+    "dependsOn": [],
+    "customerLink": null,
+    "readySince": "2025-06-15T00:00:00.000Z",
+    "estimatedLines": 90
+  },
+  {
+    "number": 142,
+    "key": "ISLO-142",
+    "title": "Rewrite the board as a single-page app",
+    "state": "open",
+    "labels": [
+      "queue:ready"
+    ],
+    "dependsOn": [],
+    "customerLink": {
+      "hypothesis": "A single-page board removes the reload between gauges.",
+      "metric": "reloads per flow review session"
+    },
+    "readySince": "2025-06-21T00:00:00.000Z",
+    "estimatedLines": 480
+  },
+  {
+    "number": 150,
+    "key": "ISLO-150",
+    "title": "Start-permit badge on the queue:ready label",
+    "state": "open",
+    "labels": [
+      "queue:ready"
+    ],
+    "dependsOn": [],
+    "customerLink": {
+      "hypothesis": "A permit badge tells the requester when work may start without asking in chat.",
+      "metric": "permit requests answered from the badge instead of chat"
+    },
+    "readySince": "2025-06-24T00:00:00.000Z",
+    "estimatedLines": 110
+  }
+]
