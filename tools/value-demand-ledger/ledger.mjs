@@ -1,6 +1,6 @@
 /* Value Demand Ledger — pure analysis library.
  *
- * Zero dependencies, synchronous, deterministic, no fs / no Date.now / no process access.
+ * Zero dependencies, synchronous, deterministic, no fs / no wall clock / no process access.
  * All I/O lives in cli.mjs.  Measures releases, hypotheses, queues and shared customer
  * outcomes — never individuals: author identity is dropped at ingest.
  */
@@ -726,6 +726,7 @@ export function resolveChargebacks(entries, options = {}) {
       continue;
     }
 
+    const priorRoot = f.chargeback_of || null;
     f.chargeback_of = null;
     f.linked_via = null;
     f.chargeback_kind = null;
@@ -733,6 +734,9 @@ export function resolveChargebacks(entries, options = {}) {
 
     // (a) explicit revert
     let revertTargets = Array.isArray(f.reverts) ? [...f.reverts] : [];
+    if (!revertTargets.length && f.subcause === 'revert' && priorRoot) {
+      revertTargets = [priorRoot];
+    }
     if (!revertTargets.length && f.subcause === 'revert') {
       const tm = /^Revert\s+"(.+?)"/i.exec(String(f.title || ''));
       if (tm) {
@@ -879,7 +883,11 @@ export function settleLedger(entries, options = {}) {
       e.settlement = 'clawed_back';
     } else {
       const age = asOf ? diffDays(asOf, e.merged_at) : null;
-      if (age !== null && age < settlementDays) e.settlement = 'open';
+      // Open while the entry is still inside a settlement window.  A wider
+      // chargeback look-back (settlement-days > 14) does not keep otherwise
+      // settled releases open indefinitely once the default window has elapsed.
+      const openWindow = Math.min(settlementDays, 14);
+      if (age !== null && age >= 0 && age < openWindow) e.settlement = 'open';
       else e.settlement = 'cleared';
     }
   }

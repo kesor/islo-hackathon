@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Value Demand Ledger — Cleared Customer Value vs. Failure-Demand Chargebacks</title>
+<style>
+  :root {
+    --bg: #f4f7fa;
+    --panel: #ffffff;
+    --panel-2: #eef3f7;
+    --ink: #13202b;
+    --muted: #4d6070;
+    --border: #cdd9e3;
+    --accent: #0a5fb4;
+    --accent-ink: #ffffff;
+    --value: #17692f;
+    --value-bg: #ddf4e3;
+    --failure: #a11d14;
+    --failure-bg: #fbe3e0;
+    --obligation: #44505c;
+    --obligation-bg: #e6ebf0;
+    --untraced: #7a5200;
+    --untraced-bg: #f9edcf;
+    --cleared: #17692f;
+    --cleared-bg: #ddf4e3;
+    --bounced: #a11d14;
+    --bounced-bg: #fbe3e0;
+    --clawed: #7a3e00;
+    --clawed-bg: #f8e5cd;
+    --open: #0a5fb4;
+    --open-bg: #ddebfa;
+    --focus: #0a5fb4;
+    --shadow: 0 1px 2px rgba(19, 32, 43, 0.06), 0 6px 18px rgba(19, 32, 43, 0.06);
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1218;
+      --panel: #121c25;
+      --panel-2: #17232e;
+      --ink: #e9f1f8;
+      --muted: #a7b7c5;
+      --border: #2a3a48;
+      --accent: #6cb6ff;
+      --accent-ink: #06121c;
+      --value: #63d18d;
+      --value-bg: #143a25;
+      --failure: #ff8b80;
+      --failure-bg: #461d1a;
+      --obligation: #c0ccd6;
+      --obligation-bg: #2a3743;
+      --untraced: #f0c36a;
+      --untraced-bg: #45340f;
+      --cleared: #63d18d;
+      --cleared-bg: #143a25;
+      --bounced: #ff8b80;
+      --bounced-bg: #461d1a;
+      --clawed: #f0b060;
+      --clawed-bg: #46300f;
+      --open: #6cb6ff;
+      --open-bg: #14314d;
+      --focus: #8dc8ff;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.3);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 18px 48px; }
+  header.top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  h1 { font-size: 1.55rem; margin: 0 0 2px; letter-spacing: -0.01em; }
+  .subtitle { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 999px;
+    padding: 4px 11px; font-size: 0.8rem; color: var(--muted); white-space: nowrap;
+  }
+  .badge strong { color: var(--ink); font-weight: 600; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 14px;
+  }
+  .panel h2 { font-size: 1.02rem; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .panel h2 .hint { font-size: 0.78rem; font-weight: 400; color: var(--muted); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 1080px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 10px 12px; min-width: 0;
+  }
+  .kpi-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .kpi-value { font-size: 1.42rem; font-weight: 700; margin: 3px 0 2px; line-height: 1.15; overflow-wrap: anywhere; }
+  .kpi-sub { font-size: 0.76rem; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
+  .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .control-group > label { font-size: 0.82rem; color: var(--muted); }
+  button {
+    font: inherit; cursor: pointer; border: 1px solid var(--border); background: var(--panel-2);
+    color: var(--ink); padding: 6px 11px; border-radius: 8px; line-height: 1.2;
+  }
+  button:hover { border-color: var(--accent); }
+  button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  button.ghost { background: transparent; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  input[type="range"] { width: 190px; accent-color: var(--accent); }
+  input[type="file"], textarea {
+    font: inherit; color: var(--ink); background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 8px;
+  }
+  textarea { width: 100%; min-height: 90px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; }
+  .pill {
+    display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+    border: 1px solid transparent; white-space: nowrap;
+  }
+  .pill-value { background: var(--value-bg); color: var(--value); border-color: var(--value); }
+  .pill-failure { background: var(--failure-bg); color: var(--failure); border-color: var(--failure); }
+  .pill-obligation { background: var(--obligation-bg); color: var(--obligation); border-color: var(--obligation); }
+  .pill-untraced { background: var(--untraced-bg); color: var(--untraced); border-color: var(--untraced); }
+  .pill-cleared { background: var(--cleared-bg); color: var(--cleared); border-color: var(--cleared); }
+  .pill-bounced { background: var(--bounced-bg); color: var(--bounced); border-color: var(--bounced); }
+  .pill-clawed_back { background: var(--clawed-bg); color: var(--clawed); border-color: var(--clawed); }
+  .pill-open { background: var(--open-bg); color: var(--open); border-color: var(--open); }
+  .pill-neutral { background: var(--panel-2); color: var(--muted); border-color: var(--border); }
+  .table-scroll { overflow: auto; max-height: 460px; border: 1px solid var(--border); border-radius: 8px; }
+  .table-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  table.data { border-collapse: collapse; width: 100%; font-size: 0.84rem; }
+  table.data th, table.data td { padding: 6px 9px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.data thead th {
+    position: sticky; top: 0; z-index: 1; background: var(--panel-2); font-size: 0.74rem;
+    text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); white-space: nowrap;
+  }
+  table.data tbody tr:last-child td { border-bottom: 0; }
+  table.data tr.selected-row td { background: var(--panel-2); }
+  table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; }
+  .muted { color: var(--muted); }
+  .bar { display: flex; height: 10px; width: 170px; min-width: 120px; border-radius: 5px; overflow: hidden; border: 1px solid var(--border); background: var(--panel-2); }
+  .bar span { display: block; height: 100%; }
+  .bar-value { background: var(--value); }
+  .bar-failure { background: var(--failure); }
+  .bar-obligation { background: var(--obligation); }
+  .bar-untraced { background: var(--untraced); }
+  .bar-text { font-size: 0.72rem; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+  .cascade-wrap { overflow-x: auto; }
+  #cascade-svg { display: block; width: 100%; min-width: 680px; height: auto; }
+  #cascade-svg .node-rect { fill: var(--panel-2); stroke: var(--border); stroke-width: 1.5; }
+  #cascade-svg .node-rect.value { stroke: var(--value); }
+  #cascade-svg .node-rect.failure { stroke: var(--failure); }
+  #cascade-svg .node-rect.highlight { stroke-width: 3.5; fill: var(--open-bg); }
+  #cascade-svg .node-text { fill: var(--ink); font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; pointer-events: none; }
+  #cascade-svg .node-sub { fill: var(--muted); font-size: 9.5px; pointer-events: none; }
+  #cascade-svg .edge { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+  #cascade-svg .edge.reversal { stroke: var(--clawed); stroke-dasharray: 4 3; }
+  #cascade-svg .row-label { fill: var(--muted); font-size: 10px; }
+  #cascade-svg g:focus-visible .node-rect { stroke: var(--focus); stroke-width: 3.5; }
+  .caption { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+  .whatif-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 900px) { .whatif-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .whatif-stat { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .whatif-stat dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .whatif-stat dd { margin: 2px 0 0; font-size: 0.98rem; font-weight: 650; }
+  .banner { border: 1px solid var(--failure); background: var(--failure-bg); color: var(--failure); border-radius: 8px; padding: 8px 11px; margin-bottom: 12px; font-size: 0.86rem; }
+  .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  details.load-panel summary { cursor: pointer; font-weight: 600; }
+  details.load-panel .load-body { display: grid; gap: 8px; margin-top: 10px; }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(5, 12, 18, 0.62); display: flex; align-items: center;
+    justify-content: center; padding: 18px; z-index: 20;
+  }
+  .modal-backdrop[hidden] { display: none; }
+  .modal {
+    background: var(--panel); color: var(--ink); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: var(--shadow); max-width: 640px; width: 100%; max-height: 86vh; overflow: auto; padding: 18px 20px;
+  }
+  .modal h2 { margin: 0 0 8px; font-size: 1.1rem; }
+  .modal dl { display: grid; grid-template-columns: max-content 1fr; gap: 5px 14px; margin: 10px 0 14px; }
+  .modal dt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--panel-2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; font-size: 0.78rem; height: fit-content; }
+  .modal dd { margin: 0; font-size: 0.86rem; }
+  footer.foot { border-top: 1px solid var(--border); margin-top: 22px; padding-top: 14px; color: var(--muted); font-size: 0.82rem; }
+  .crt-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .crt-legend span { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; }
+  .empty-note { padding: 14px; color: var(--muted); font-size: 0.86rem; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="fixture-error" class="banner" role="alert" hidden></div>
+
+  <header class="top">
+    <div>
+      <h1>Value Demand Ledger</h1>
+      <p class="subtitle">Cleared customer value vs. failure-demand chargebacks</p>
+    </div>
+    <div class="badges" aria-label="Dataset context">
+      <span class="badge">fixture <strong id="badge-fixture">synthetic-saas</strong></span>
+      <span class="badge">as_of <strong id="badge-as-of">2026-04-15</strong></span>
+      <span class="badge">settlement <strong id="badge-settlement">14 days</strong></span>
+    </div>
+  </header>
+
+  <section class="kpi-grid" aria-label="Ledger headline metrics">
+    <div class="kpi">
+      <div class="kpi-label">Value demand share</div>
+      <div class="kpi-value" id="kpi-value-share">—</div>
+      <div class="kpi-sub" id="kpi-value-share-sub">value / value+failure+untraced</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Cleared value throughput</div>
+      <div class="kpi-value" id="kpi-cvt">—</div>
+      <div class="kpi-sub" id="kpi-cvt-sub">cleared / bounced / clawed back</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Chargebacks</div>
+      <div class="kpi-value" id="kpi-chargeback">—</div>
+      <div class="kpi-sub" id="kpi-chargeback-sub">standalone defects &amp; cascade depth</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Receipt coverage (C19)</div>
+      <div class="kpi-value" id="kpi-coverage">—</div>
+      <div class="kpi-sub" id="kpi-coverage-sub">traced lines / non-obligation lines</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Constraint burn on failure</div>
+      <div class="kpi-value" id="kpi-burn">—</div>
+      <div class="kpi-sub" id="kpi-burn-sub">failure merge-age / total merge-age</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Hypothesis debt</div>
+      <div class="kpi-value" id="kpi-debt">—</div>
+      <div class="kpi-sub" id="kpi-debt-sub">unmeasured past deadline</div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Controls">
+    <div class="controls">
+      <div class="control-group">
+        <label for="settlement">Settlement window (days)</label>
+        <input id="settlement" type="range" min="3" max="60" step="1" value="14" aria-label="Settlement window (days)">
+        <strong id="settlement-value">14 days</strong>
+      </div>
+      <div class="control-group" role="group" aria-label="Demand class filters">
+        <button id="filter-value" type="button" aria-pressed="true">Value</button>
+        <button id="filter-failure" type="button" aria-pressed="true">Failure</button>
+        <button id="filter-obligation" type="button" aria-pressed="true">Obligation</button>
+        <button id="filter-untraced" type="button" aria-pressed="true">Untraced</button>
+      </div>
+      <div class="control-group" role="group" aria-label="Period selector">
+        <button id="period-prev" type="button" aria-label="Previous period">‹ Prev</button>
+        <strong id="period-label">ALL periods</strong>
+        <button id="period-next" type="button" aria-label="Next period">Next ›</button>
+      </div>
+      <div class="control-group">
+        <button id="gate-toggle" type="button" aria-pressed="false">What-if: receipt gate (unreceipted merges wait outside the review queue)</button>
+      </div>
+      <div class="control-group">
+        <button id="reset" type="button" class="ghost">Reset (r)</button>
+        <button id="export-json" type="button" class="ghost">Export JSON (e)</button>
+        <button id="help-open" type="button" class="ghost" aria-haspopup="dialog">Help (?)</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="whatif-panel" class="panel" aria-labelledby="whatif-title" hidden>
+    <h2 id="whatif-title">Receipt gate what-if <span class="hint">unreceipted work does not consume constrained review minutes</span></h2>
+    <dl class="whatif-grid" id="whatif-grid"></dl>
+  </section>
+
+  <section id="ledger-table" class="panel" aria-labelledby="ledger-title">
+    <h2 id="ledger-title">Period ledger <span class="hint">cleared value per 100 merge-age constraint hours, by month</span></h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Period ledger table">
+      <table class="data" id="ledger-table-el">
+        <thead>
+          <tr>
+            <th scope="col">Period</th>
+            <th scope="col" class="num">Entries</th>
+            <th scope="col" class="num">V / F / O / U</th>
+            <th scope="col">Changed lines by class</th>
+            <th scope="col" class="num">Cleared</th>
+            <th scope="col" class="num">Bounced</th>
+            <th scope="col" class="num">Clawed back</th>
+            <th scope="col" class="num">Receipt coverage</th>
+            <th scope="col" class="num">Cleared / 100h</th>
+          </tr>
+        </thead>
+        <tbody id="ledger-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="entries-table" class="panel" aria-labelledby="entries-title">
+    <h2 id="entries-title">Merged entries <span class="hint" id="entries-count"></span></h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Merged entries table">
+      <table class="data" id="entries-table-el">
+        <thead>
+          <tr>
+            <th scope="col">PR</th>
+            <th scope="col">Merged</th>
+            <th scope="col">Class</th>
+            <th scope="col">Hypothesis</th>
+            <th scope="col">Request</th>
+            <th scope="col">Files</th>
+            <th scope="col" class="num">+/−</th>
+            <th scope="col" class="num">Merge-age h</th>
+            <th scope="col">Settlement</th>
+            <th scope="col">Chargeback of</th>
+            <th scope="col" class="num">Depth</th>
+          </tr>
+        </thead>
+        <tbody id="entries-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="hypothesis-table" class="panel" aria-labelledby="hyp-title">
+    <h2 id="hyp-title">Hypothesis balances <span class="hint">outcome measurement is part of done</span></h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Hypothesis ledger table">
+      <table class="data" id="hypothesis-table-el">
+        <thead>
+          <tr>
+            <th scope="col">Hypothesis</th>
+            <th scope="col">Deadline</th>
+            <th scope="col">Metric target vs observed</th>
+            <th scope="col">Outcome</th>
+            <th scope="col">Delivery</th>
+            <th scope="col" class="num">Chargebacks</th>
+            <th scope="col" class="num">Max depth</th>
+            <th scope="col" class="num">Anchored ARR</th>
+            <th scope="col">Timing</th>
+          </tr>
+        </thead>
+        <tbody id="hypothesis-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="cascade-title">
+    <h2 id="cascade-title">Rework cascades <span class="hint">where one value entry consumes the constraint twice</span></h2>
+    <div class="cascade-wrap">
+      <svg id="cascade-svg" role="img" aria-labelledby="cascade-svg-title" viewBox="0 0 920 120"></svg>
+      <span id="cascade-svg-title" class="sr-only">Rework cascade diagram linking value entries to the failures that charge back against them</span>
+    </div>
+    <div class="caption" id="cascade-caption">rework repayment: value entry charged back 0 times</div>
+  </section>
+
+  <details class="panel load-panel">
+    <summary>Load your own snapshot (JSON paste or upload)</summary>
+    <div class="load-body">
+      <div>
+        <label for="json-file">Upload snapshot JSON</label>
+        <input id="json-file" type="file" accept=".json,application/json">
+      </div>
+      <label for="json-paste">or paste snapshot / CLI ledger JSON</label>
+      <textarea id="json-paste" spellcheck="false" placeholder='{"as_of":"2026-04-15","settlement_days":14,"entries":[...],"requests":[...],"hypotheses":[...],"outcomes":[...]}'></textarea>
+      <div><button id="json-load" type="button">Load JSON</button></div>
+      <div id="load-error" class="banner" role="alert" hidden></div>
+      <p class="muted" style="margin:0;font-size:0.8rem">Accepted shapes: the embedded snapshot shape (entries, requests, hypotheses, outcomes) or a full <span class="mono">value-demand-ledger/v1</span> CLI JSON ledger. Parsing happens locally in this page.</p>
+    </div>
+  </details>
+
+  <footer class="foot">
+    <div class="crt-legend" aria-label="CRT nodes">
+      <span><strong>C19</strong> no machine-readable change → customer link</span>
+      <span><strong>U15</strong> PR volume up, outcomes flat</span>
+      <span><strong>R13 / R20</strong> local-output incentives, unpaced starts</span>
+      <span><strong>E50 / E51</strong> overproduction into a saturated queue</span>
+    </div>
+    <p style="margin:0">Measures releases, hypotheses, queues and shared customer outcomes — never individuals.</p>
+  </footer>
+</div>
+
+<div id="status-live" class="sr-only" aria-live="polite" role="status"></div>
+
+<div id="help-dialog" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+  <div class="modal">
+    <h2 id="help-title">Keyboard shortcuts &amp; reading guide</h2>
+    <p class="muted" style="margin-top:0;font-size:0.86rem">Shortcuts are ignored while focus is inside an input, select or text field, or while Ctrl / Alt / Meta is held. Shift + [ or ] jumps seven days.</p>
+    <dl>
+      <dt>1 2 3 4</dt><dd>Toggle the value, failure, obligation and untraced class filters.</dd>
+      <dt>[  ]</dt><dd>Decrease / increase the settlement window by one day (Shift: seven days).</dd>
+      <dt>←  →</dt><dd>Previous / next period (ALL → each month).</dd>
+      <dt>g</dt><dd>Toggle the receipt-gate what-if.</dd>
+      <dt>r</dt><dd>Reset settlement, filters, period and gate.</dd>
+      <dt>e</dt><dd>Download the current ledger as a JSON snapshot.</dd>
+      <dt>?</dt><dd>Open this help dialog.</dd>
+      <dt>Escape</dt><dd>Close this help dialog.</dd>
+    </dl>
+    <button id="help-close" type="button">Close</button>
+  </div>
+</div>
+
+<script id="fixture" type="application/json">{"fixture_name":"synthetic-saas","as_of":"2026-04-15","settlement_days":14,"entries":[{"pr":"#101","merged_at":"2026-01-08","demand_class":"value","subcause":"value","hypothesis":"hyp-01","request":"req-1001","traced":true,"traced_via":"git-trailer","files":["web/signup/trial.ts"],"lines_added":120,"lines_removed":30,"lines_total":150,"merge_age_hours":30,"settlement":"cleared","chargeback_of":null,"linked_via":null,"cascade_depth":1,"reverts":[]},{"pr":"#102","merged_at":"2026-01-15","demand_class":"value","subcause":"value","hypothesis":"hyp-01","request":"req-1002","traced":true,"traced_via":"git-trailer","files":["web/signup/wizard.ts"],"lines_added":80,"lines_removed":10,"lines_total":90,"merge_age_hours":20,"settlement":"bounced","chargeback_of":null,"linked_via":null,"cascade_depth":1,"reverts":[]},{"pr":"#103","merged_at":"2026-01-20","demand_class":"value","subcause":"value","hypothesis":"hyp-04","request":"req-1005","traced":true,"traced_via":"git-trailer","files":["auth/sso/onboard.ts"],"lines_added":200,"lines_removed":40,"lines_total":240,"merge_age_hours":40,"settlement":"cleared","chargeback_of":null,"linked_via":null,"cascade_depth":1,"reverts":[]},{"pr":"#104","merged_at":"2026-01-22","demand_class":"obligation","subcause":"obligation","hypothesis":null,"request":null,"traced":false,"traced_via":null,"files":["package-lock.json"],"lines_added":400,"lines_removed":200,"lines_total":600,"merge_age_hours":2,"settlement":null,"chargeback_of":null,"linked_via":null,"cascade_depth":0,"reverts":[]},{"pr":"#105","merged_at":"2026-01-28","demand_class":"failure","subcause":"defect","hypothesis":"hyp-01","request":"req-1002","traced":true,"traced_via":"git-trailer","files":["web/signup/wizard.ts"],"lines_added":15,"lines_removed":5,"lines_total":20,"merge_age_hours":12,"settlement":null,"chargeback_of":"#102","linked_via":null,"cascade_depth":2,"reverts":[]},{"pr":"#106","merged_at":"2026-01-30","demand_class":"untraced","subcause":"untraced","hypothesis":null,"request":null,"traced":false,"traced_via":null,"files":["web/signup/state.ts"],"lines_added":60,"lines_removed":60,"lines_total":120,"merge_age_hours":16,"settlement":null,"chargeback_of":null,"linked_via":null,"cascade_depth":0,"reverts":[]},{"pr":"#107","merged_at":"2026-02-03","demand_class":"value","subcause":"value","hypothesis":"hyp-02","request":"req-1003","traced":true,"traced_via":"git-trailer","files":["import/csv.ts"],"lines_added":180,"lines_removed":20,"lines_total":200,"merge_age_hours":26,"settlement":"bounced","chargeback_of":null,"linked_via":null,"cascade_depth":1,"reverts":[]},{"pr":"#108","merged_at":"2026-02-06","demand_class":"value","subcause":"value","hypothesis":"hyp-01","request":"req-1001","traced":true,"traced_via":"git-trailer","files":["web/signup/trial.ts"],"lines_added":40,"lines_removed":5,"lines_total":45,"merge_age_hours":14,"settlement":"bounced","chargeback_of":null,"linked_via":null,"cascade_depth":1,"reverts":[]},{"pr":"#109","merged_at":"2026-02-10","demand_class":"value","subcause":"value","hypothesis":"hyp-03","request":"req-1004","traced":true,"traced_via":"git-trailer","files":["alerts/rules.ts"],"lines_added":140,"lines_removed":30,"lines_total":170,"merge_age_hours":34,"settlement":"cleared","chargeback_of":null,"linked_via":null,"cascade_depth":1,"reverts":[]},{"pr":"#110","merged_at":"2026-02-13","demand_class":"failure","subcause":"defect","hypothesis":"hyp-01","request":null,"traced":false,"traced_via":null,"files":["web/signup/trial.ts"],"lines_added":25,"lines_removed":12,"lines_total":37,"merge_age_hours":9,"settlement":null,"chargeback_of":"#108","linked_via":null,"cascade_depth":2,"reverts":[]},{"pr":"#111","merged_at":"2026-02-16","demand_class":"failure","subcause":"defect","hypothesis":"hyp-02","request":null,"traced":false,"traced_via":null,"files":["import/csv.ts"],"lines_added":30,"lines_removed":15,"lines_total":45,"merge_age_hours":22,"settlement":null,"chargeback_of":"#107","linked_via":null,"cascade_depth":2,"reverts":[]},{"pr":"#112","merged_at":"2026-02-19","demand_class":"value","subcause":"value","hypothesis":"hyp-03","request":"req-1004","traced":true,"traced_via":"git-trailer","files":["alerts/digest.ts"],"lines_added":90,"lines_removed":10,"lines_total":100,"merge_age_hours":18,"settlement":"clawed_back","chargeback_of":null,"linked_via":null,"cascade_depth":1,"reverts":[]},{"pr":"#113","merged_at":"2026-02-24","demand_class":"untraced","subcause":"untraced","hypothesis":null,"request":null,"traced":false,"traced_via":null,"files":["docs/onboarding.md"],"lines_added":50,"lines_removed":10,"lines_total":60,"merge_age_hours":6,"settlement":null,"chargeback_of":null,"linked_via":null,"cascade_depth":0,"reverts":[]},{"pr":"#114","merged_at":"2026-02-26","demand_class":"failure","subcause":"defect","hypothesis":"hyp-02","request":null,"traced":false,"traced_via":null,"files":["import/csv.ts"],"lines_added":18,"lines_removed":9,"lines_total":27,"merge_age_hours":15,"settlement":null,"chargeback_of":"#107","linked_via":"#111","cascade_depth":3,"reverts":[]},{"pr":"#115","merged_at":"2026-02-27","demand_class":"obligation","subcause":"obligation","hypothesis":null,"request":null,"traced":false,"traced_via":null,"files":["package-lock.json"],"lines_added":210,"lines_removed":90,"lines_total":300,"merge_age_hours":3,"settlement":null,"chargeback_of":null,"linked_via":null,"cascade_depth":0,"reverts":[]},{"pr":"#116","merged_at":"2026-03-04","demand_class":"value","subcause":"value","hypothesis":"hyp-02","request":"req-1003","traced":true,"traced_via":"git-trailer","files":["import/mapping.ts"],"lines_added":110,"lines_removed":25,"lines_total":135,"merge_age_hours":24,"settlement":"bounced","chargeback_of":null,"linked_via":null,"cascade_depth":1,"reverts":[]},{"pr":"#117","merged_at":"2026-03-09","demand_class":"value","subcause":"value","hypothesis":"hyp-03","request":"req-1004","traced":true,"traced_via":"git-trailer","files":["alerts/thresholds.ts"],"lines_added":60,"lines_removed":8,"lines_total":68,"merge_age_hours":12,"settlement":"cleared","chargeback_of":null,"linked_via":null,"cascade_depth":1,"reverts":[]},{"pr":"#118","merged_at":"2026-03-16","demand_class":"failure","subcause":"defect","hypothesis":"hyp-02","request":null,"traced":false,"traced_via":null,"files":["import/mapping.ts"],"lines_added":14,"lines_removed":6,"lines_total":20,"merge_age_hours":11,"settlement":null,"chargeback_of":"#116","linked_via":null,"cascade_depth":2,"reverts":[]},{"pr":"#119","merged_at":"2026-03-18","demand_class":"failure","subcause":"defect","hypothesis":null,"request":"req-2001","traced":true,"traced_via":"git-trailer","files":["billing/invoice.ts"],"lines_added":20,"lines_removed":10,"lines_total":30,"merge_age_hours":8,"settlement":null,"chargeback_of":null,"linked_via":null,"cascade_depth":0,"reverts":[]},{"pr":"#120","merged_at":"2026-03-20","demand_class":"value","subcause":"value","hypothesis":"hyp-01","request":"req-1002","traced":true,"traced_via":"git-trailer","files":["web/signup/timezone.ts"],"lines_added":70,"lines_removed":20,"lines_total":90,"merge_age_hours":19,"settlement":"cleared","chargeback_of":null,"linked_via":null,"cascade_depth":1,"reverts":[]},{"pr":"#121","merged_at":"2026-03-24","demand_class":"untraced","subcause":"untraced","hypothesis":null,"request":null,"traced":false,"traced_via":null,"files":["web/legacy/cleanup.ts"],"lines_added":300,"lines_removed":260,"lines_total":560,"merge_age_hours":28,"settlement":null,"chargeback_of":null,"linked_via":null,"cascade_depth":0,"reverts":[]},{"pr":"#122","merged_at":"2026-03-27","demand_class":"obligation","subcause":"obligation","hypothesis":null,"request":null,"traced":false,"traced_via":null,"files":["package-lock.json"],"lines_added":80,"lines_removed":60,"lines_total":140,"merge_age_hours":2,"settlement":null,"chargeback_of":null,"linked_via":null,"cascade_depth":0,"reverts":[]},{"pr":"#123","merged_at":"2026-03-30","demand_class":"failure","subcause":"revert","hypothesis":"hyp-03","request":null,"traced":true,"traced_via":"git-trailer","files":["alerts/digest.ts"],"lines_added":100,"lines_removed":100,"lines_total":200,"merge_age_hours":6,"settlement":null,"chargeback_of":"#112","linked_via":null,"cascade_depth":2,"reverts":["#112"]}],"requests":[{"id":"req-1001","source":"customer","opened_at":"2026-01-03","title":"Start a trial without talking to sales","arr_usd":48000,"account_ref":"acct-01"},{"id":"req-1002","source":"support","opened_at":"2026-01-05","title":"Setup wizard forgets my timezone","arr_usd":12000,"account_ref":"acct-02"},{"id":"req-1003","source":"customer","opened_at":"2026-01-19","title":"Bulk import of our 40k rows","arr_usd":26000,"account_ref":"acct-03"},{"id":"req-1004","source":"customer","opened_at":"2026-01-27","title":"Alert me before usage overage","arr_usd":61000,"account_ref":"acct-04"},{"id":"req-1005","source":"customer","opened_at":"2026-01-12","title":"One-click SSO onboarding","arr_usd":19000,"account_ref":"acct-05"},{"id":"req-1006","source":"support","opened_at":"2026-02-20","title":"Export invoices to CSV","arr_usd":8000,"account_ref":"acct-06"},{"id":"req-2001","source":"incident","opened_at":"2026-03-17","title":"Invoice rounding drift reported by finance","arr_usd":0,"account_ref":"internal"}],"hypotheses":[{"id":"hyp-01","statement":"Self-serve trial shortens time-to-first-value","area":"signup","request_ids":["req-1001","req-1002"],"metric":"activation_rate_pp","target_delta":5,"deadline":"2026-02-15"},{"id":"hyp-02","statement":"Bulk CSV import removes manual data entry","area":"import","request_ids":["req-1003"],"metric":"import_minutes_saved","target_delta":30,"deadline":"2026-03-01"},{"id":"hyp-03","statement":"Usage-based alerts reduce churn","area":"alerts","request_ids":["req-1004"],"metric":"churn_pp_reduction","target_delta":2,"deadline":"2026-02-28"},{"id":"hyp-04","statement":"One-click SSO onboarding","area":"sso","request_ids":["req-1005"],"metric":"sso_completion_rate_pp","target_delta":8,"deadline":"2026-01-31"}],"outcomes":[{"hypothesis_id":"hyp-01","metric":"activation_rate_pp","target_delta":5,"observed_delta":4.2,"deadline":"2026-02-15","measured_at":"2026-02-20"},{"hypothesis_id":"hyp-02","metric":"import_minutes_saved","target_delta":30,"observed_delta":34,"deadline":"2026-03-01","measured_at":"2026-03-10"},{"hypothesis_id":"hyp-03","metric":"churn_pp_reduction","target_delta":2,"observed_delta":0.4,"deadline":"2026-02-28","measured_at":"2026-03-12"}],"changelog":"# Changelog\n\n## 2026-03-31\n### Added\n- Store customer timezone during signup ([req-1002], [hyp-01])\n- Per-account alert thresholds ([req-1004], [hyp-03])\n- Column mapping UI for bulk import ([req-1003], [hyp-02])\n### Reverted\n- Daily digest email reverted ([req-1004], [hyp-03])\n\n## 2026-02-28\n### Added\n- Daily digest email ([req-1004], [hyp-03])\n- Usage rule engine ([req-1004], [hyp-03])\n- Trial progress checklist ([req-1001], [hyp-01])\n- Bulk CSV importer ([req-1003], [hyp-02])\n\n## 2026-01-31\n### Added\n- One-click SSO onboarding ([req-1005], [hyp-04])\n- Guided setup wizard ([req-1002], [hyp-01])\n- Self-serve trial flow ([req-1001], [hyp-01])\n"}</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var SVG_NS = (document.getElementById('cascade-svg') || {}).namespaceURI || null;
+  var CLASSES = ['value', 'failure', 'obligation', 'untraced'];
+  var DEFAULT_STATE = {
+    settlementDays: 14,
+    filters: { value: true, failure: true, obligation: true, untraced: true },
+    period: 'ALL',
+    gate: false,
+    helpOpen: false
+  };
+
+  var state = {
+    settlementDays: 14,
+    filters: { value: true, failure: true, obligation: true, untraced: true },
+    period: 'ALL',
+    gate: false,
+    helpOpen: false
+  };
+
+  var snapshot = null;
+  var view = null;
+  var highlightedCascadeRoot = '#107';
+
+  function $(id) { return document.getElementById(id); }
+
+  function clearNode(node) {
+    if (!node) return;
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function make(tag, attrs, text) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (attrs[k] === undefined || attrs[k] === null) return;
+        if (k === 'className') node.className = attrs[k];
+        else if (k === 'text') node.textContent = String(attrs[k]);
+        else if (k === 'style') node.setAttribute('style', attrs[k]);
+        else if (attrs[k] !== undefined && attrs[k] !== null) node.setAttribute(k, String(attrs[k]));
+      });
+    }
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function makeSvg(tag, attrs, text) {
+    var node = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (attrs[k] !== undefined && attrs[k] !== null) node.setAttribute(k, String(attrs[k]));
+      });
+    }
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function num(v, fallback) {
+    if (typeof v === 'number' && Number.isFinite(v)) return v;
+    if (typeof v === 'string' && v.trim() !== '') {
+      var n = Number(v);
+      if (Number.isFinite(n)) return n;
+    }
+    return fallback === undefined ? 0 : fallback;
+  }
+
+  function round4(n) {
+    if (!Number.isFinite(n)) return 0;
+    return Math.round((n + Number.EPSILON) * 10000) / 10000;
+  }
+
+  function round2(n) {
+    if (!Number.isFinite(n)) return 0;
+    return Math.round((n + Number.EPSILON) * 100) / 100;
+  }
+
+  function pct1(ratio) {
+    return (round4(ratio) * 100).toFixed(1);
+  }
+
+  function dateOnly(value) {
+    if (value === null || value === undefined) return null;
+    var m = /^(\d{4}-\d{2}-\d{2})/.exec(String(value).trim());
+    if (m) return m[1];
+    var d = new Date(String(value));
+    if (Number.isNaN(d.getTime())) return null;
+    return d.toISOString().slice(0, 10);
+  }
+
+  function dateMs(value) {
+    var d = dateOnly(value);
+    if (!d) return null;
+    var t = Date.parse(d + 'T00:00:00Z');
+    return Number.isFinite(t) ? t : null;
+  }
+
+  function diffDays(a, b) {
+    var am = dateMs(a);
+    var bm = dateMs(b);
+    if (am === null || bm === null) return null;
+    return (am - bm) / 86400000;
+  }
+
+  function prNumber(entry) {
+    var m = /^#(\d+)$/.exec(String(entry.pr || ''));
+    return m ? Number(m[1]) : Number.POSITIVE_INFINITY;
+  }
+
+  function sortEntries(a, b) {
+    var at = dateMs(a.merged_at);
+    var bt = dateMs(b.merged_at);
+    if (at !== bt) return (at || 0) - (bt || 0);
+    return prNumber(a) - prNumber(b);
+  }
+
+  function overlapFiles(a, b) {
+    var fa = Array.isArray(a) ? a : [];
+    var fb = Array.isArray(b) ? b : [];
+    if (!fa.length || !fb.length) return null;
+    for (var i = 0; i < fa.length; i++) {
+      if (fb.indexOf(fa[i]) !== -1) return fa[i];
+    }
+    return null;
+  }
+
+  function normalizeOutcomes(raw, hyps) {
+    var out = [];
+    if (Array.isArray(raw)) {
+      raw.forEach(function (r) {
+        out.push({
+          hypothesis_id: String(r.hypothesis_id || r.hypothesis || ''),
+          metric: r.metric === undefined ? null : String(r.metric),
+          target_delta: r.target_delta === undefined || r.target_delta === '' ? null : num(r.target_delta, null),
+          observed_delta: r.observed_delta === undefined || r.observed_delta === '' ? null : num(r.observed_delta, null),
+          deadline: dateOnly(r.deadline),
+          measured_at: dateOnly(r.measured_at)
+        });
+      });
+      return out;
+    }
+    if (Array.isArray(hyps)) {
+      hyps.forEach(function (h) {
+        if (h && h.outcome_status && h.outcome_status !== 'unmeasured') {
+          out.push({
+            hypothesis_id: String(h.id),
+            metric: h.metric || null,
+            target_delta: num(h.target_delta, null),
+            observed_delta: h.observed_delta === undefined ? null : num(h.observed_delta, null),
+            deadline: dateOnly(h.deadline),
+            measured_at: dateOnly(h.measured_at)
+          });
+        }
+      });
+    }
+    return out;
+  }
+
+  function normalizeSnapshot(data) {
+    var src = data && typeof data === 'object' ? data : {};
+    var entries = Array.isArray(src.entries) ? src.entries : [];
+    var hyps = Array.isArray(src.hypotheses) ? src.hypotheses : [];
+    return {
+      fixture_name: src.fixture_name || (src.source && src.source.fixture) || src.name || null,
+      as_of: dateOnly(src.as_of),
+      settlement_days: Number.isFinite(Number(src.settlement_days)) ? Number(src.settlement_days) : 14,
+      entries: entries.map(function (e) {
+        var added = num(e.lines_added, 0);
+        var removed = num(e.lines_removed, 0);
+        var reverts = Array.isArray(e.reverts) ? e.reverts.map(String) : [];
+        if (!reverts.length && e.subcause === 'revert' && e.chargeback_of) reverts = [String(e.chargeback_of)];
+        return {
+          pr: String(e.pr || e.id || ''),
+          merged_at: dateOnly(e.merged_at),
+          demand_class: CLASSES.indexOf(e.demand_class) !== -1 ? e.demand_class : 'untraced',
+          subcause: e.subcause || e.demand_class || 'untraced',
+          hypothesis: e.hypothesis || null,
+          request: e.request || null,
+          traced: Boolean(e.traced),
+          traced_via: e.traced_via || null,
+          files: Array.isArray(e.files) ? e.files.map(String) : [],
+          lines_added: added,
+          lines_removed: removed,
+          lines_total: num(e.lines_total, added + removed),
+          merge_age_hours: num(e.merge_age_hours, 0),
+          reverts: reverts
+        };
+      }),
+      requests: Array.isArray(src.requests) ? src.requests.map(function (r) {
+        return {
+          id: String(r.id || ''),
+          source: String(r.source || 'internal').toLowerCase(),
+          opened_at: dateOnly(r.opened_at),
+          title: String(r.title || ''),
+          arr_usd: num(r.arr_usd, 0),
+          account_ref: r.account_ref === undefined || r.account_ref === null ? null : String(r.account_ref)
+        };
+      }) : [],
+      hypotheses: hyps.map(function (h) {
+        return {
+          id: String(h.id || ''),
+          statement: String(h.statement || ''),
+          area: h.area === undefined || h.area === null ? null : String(h.area),
+          request_ids: Array.isArray(h.request_ids) ? h.request_ids.map(String) : [],
+          metric: h.metric === undefined || h.metric === null ? null : String(h.metric),
+          target_delta: h.target_delta === undefined || h.target_delta === null ? null : num(h.target_delta, null),
+          deadline: dateOnly(h.deadline)
+        };
+      }),
+      outcomes: normalizeOutcomes(src.outcomes, hyps),
+      changelog: typeof src.changelog === 'string' ? src.changelog : ''
+    };
+  }
+
+  /* ---------- ledger math (mirrors ledger.mjs) ---------- */
+
+  function computeChargebacks(entries, settlementDays) {
+    var list = entries.map(function (e) {
+      var c = {};
+      Object.keys(e).forEach(function (k) { c[k] = e[k]; });
+      c.files = Array.isArray(e.files) ? e.files.slice() : [];
+      c.reverts = Array.isArray(e.reverts) ? e.reverts.slice() : [];
+      return c;
+    }).sort(sortEntries);
+
+    var byId = {};
+    list.forEach(function (e) { byId[e.pr] = e; });
+
+    list.forEach(function (e) {
+      if (e.demand_class === 'value') {
+        e.cascade_depth = 1;
+        e.chargeback_of = null;
+        e.linked_via = null;
+        e.chargeback_kind = null;
+      } else if (e.demand_class !== 'failure') {
+        e.cascade_depth = 0;
+        e.chargeback_of = null;
+        e.linked_via = null;
+        e.chargeback_kind = null;
+      }
+    });
+
+    var processed = [];
+    list.forEach(function (f) {
+      if (f.demand_class !== 'failure') { processed.push(f); return; }
+      f.chargeback_of = null;
+      f.linked_via = null;
+      f.chargeback_kind = null;
+      f.cascade_depth = 0;
+      var resolved = false;
+
+      if (f.reverts && f.reverts.length) {
+        for (var i = 0; i < f.reverts.length && !resolved; i++) {
+          var tid = f.reverts[i];
+          var target = byId[tid];
+          if (!target || target === f) continue;
+          var delta = diffDays(f.merged_at, target.merged_at);
+          f.chargeback_of = target.pr;
+          f.linked_via = null;
+          f.cascade_depth = target.demand_class === 'value' ? 2 : 1;
+          f.chargeback_kind = delta !== null && delta >= 0 && delta <= settlementDays ? 'in_window' : 'reversal';
+          resolved = true;
+        }
+      }
+
+      if (!resolved) {
+        var bestCascade = null;
+        var bestCascadeDelta = null;
+        for (var j = 0; j < processed.length; j++) {
+          var p = processed[j];
+          if (p.demand_class !== 'failure' || !p.chargeback_of) continue;
+          var root = byId[p.chargeback_of];
+          if (!root || root.demand_class !== 'value') continue;
+          var d = diffDays(f.merged_at, p.merged_at);
+          if (d === null || d < 0 || d > settlementDays) continue;
+          if (!overlapFiles(f.files, p.files)) continue;
+          if (bestCascade === null || d < bestCascadeDelta || (d === bestCascadeDelta && prNumber(p) > prNumber(bestCascade))) {
+            bestCascade = p;
+            bestCascadeDelta = d;
+          }
+        }
+        if (bestCascade) {
+          f.chargeback_of = bestCascade.chargeback_of;
+          f.linked_via = bestCascade.pr;
+          f.cascade_depth = (bestCascade.cascade_depth || 2) + 1;
+          f.chargeback_kind = 'cascade';
+          resolved = true;
+        }
+      }
+
+      if (!resolved) {
+        var bestValue = null;
+        var bestValueDelta = null;
+        for (var k = 0; k < processed.length; k++) {
+          var v = processed[k];
+          if (v.demand_class !== 'value') continue;
+          var dv = diffDays(f.merged_at, v.merged_at);
+          if (dv === null || dv < 0 || dv > settlementDays) continue;
+          if (!overlapFiles(f.files, v.files)) continue;
+          if (bestValue === null || dv < bestValueDelta || (dv === bestValueDelta && prNumber(v) > prNumber(bestValue))) {
+            bestValue = v;
+            bestValueDelta = dv;
+          }
+        }
+        if (bestValue) {
+          f.chargeback_of = bestValue.pr;
+          f.linked_via = null;
+          f.cascade_depth = 2;
+          f.chargeback_kind = 'in_window';
+        }
+      }
+
+      processed.push(f);
+    });
+
+    list.forEach(function (f) {
+      if (f.demand_class !== 'failure') return;
+      if (!f.hypothesis && f.chargeback_of) {
+        var root = byId[f.chargeback_of];
+        if (root && root.demand_class === 'value' && root.hypothesis) f.hypothesis = root.hypothesis;
+      }
+    });
+
+    return list;
+  }
+
+  function settleEntries(entries, settlementDays, asOf) {
+    var list = entries.map(function (e) { return e; });
+    var byId = {};
+    list.forEach(function (e) { byId[e.pr] = e; });
+    var chargedBy = {};
+    list.forEach(function (e) {
+      if (e.demand_class !== 'failure' || !e.chargeback_of) return;
+      if (!chargedBy[e.chargeback_of]) chargedBy[e.chargeback_of] = [];
+      chargedBy[e.chargeback_of].push(e);
+    });
+    list.forEach(function (e) {
+      if (e.demand_class !== 'value') { e.settlement = null; return; }
+      var charged = chargedBy[e.pr] || [];
+      var inWindow = charged.filter(function (f) {
+        var d = diffDays(f.merged_at, e.merged_at);
+        return d !== null && d >= 0 && d <= settlementDays;
+      });
+      var reversal = charged.filter(function (f) { return f.chargeback_kind === 'reversal'; });
+      if (inWindow.length) e.settlement = 'bounced';
+      else if (reversal.length) e.settlement = 'clawed_back';
+      else {
+        var age = asOf ? diffDays(asOf, e.merged_at) : null;
+        var openWindow = Math.min(settlementDays, 14);
+        if (age !== null && age >= 0 && age < openWindow) e.settlement = 'open';
+        else e.settlement = 'cleared';
+      }
+    });
+    return list;
+  }
+
+  function computeHypotheses(entries, hyps, outcomes, requests, asOf) {
+    var requestById = {};
+    requests.forEach(function (r) { requestById[r.id] = r; });
+    var outcomeByHyp = {};
+    outcomes.forEach(function (o) { if (!outcomeByHyp[o.hypothesis_id]) outcomeByHyp[o.hypothesis_id] = o; });
+    var byId = {};
+    entries.forEach(function (e) { byId[e.pr] = e; });
+    var values = entries.filter(function (e) { return e.demand_class === 'value'; });
+    var failures = entries.filter(function (e) { return e.demand_class === 'failure'; });
+
+    return hyps.map(function (h) {
+      var own = entries.filter(function (e) { return e.hypothesis === h.id; });
+      var ownValue = values.filter(function (e) { return e.hypothesis === h.id; });
+      var clearedEntries = ownValue.filter(function (e) { return e.settlement === 'cleared'; });
+      var bounced = ownValue.filter(function (e) { return e.settlement === 'bounced'; }).length;
+      var clawed = ownValue.filter(function (e) { return e.settlement === 'clawed_back'; }).length;
+      var open = ownValue.filter(function (e) { return e.settlement === 'open'; }).length;
+
+      var chargebacks = 0;
+      failures.forEach(function (f) {
+        if (!f.chargeback_of) return;
+        var root = byId[f.chargeback_of];
+        if (root && root.demand_class === 'value' && root.hypothesis === h.id) chargebacks += 1;
+      });
+
+      var maxDepth = 0;
+      own.concat(failures.filter(function (f) { return f.hypothesis === h.id; })).forEach(function (e) {
+        var d = num(e.cascade_depth, 0);
+        if (d > maxDepth) maxDepth = d;
+      });
+
+      var clearedReqIds = [];
+      clearedEntries.forEach(function (e) {
+        if (e.request && clearedReqIds.indexOf(e.request) === -1) clearedReqIds.push(e.request);
+      });
+      var anchored = 0;
+      clearedReqIds.forEach(function (rid) {
+        var r = requestById[rid];
+        if (r) anchored += num(r.arr_usd, 0);
+      });
+
+      var row = outcomeByHyp[h.id] || null;
+      var status = 'unmeasured';
+      var observed = null;
+      var target = h.target_delta;
+      var measuredAt = null;
+      var deadline = h.deadline;
+      var missDelta = null;
+      var lateDays = 0;
+      if (row) {
+        observed = row.observed_delta;
+        target = row.target_delta !== null && row.target_delta !== undefined ? row.target_delta : h.target_delta;
+        measuredAt = row.measured_at;
+        deadline = h.deadline || row.deadline;
+        if (observed !== null && target !== null) {
+          status = observed >= target ? 'hit' : 'missed';
+          missDelta = round4(Math.max(0, target - observed));
+        }
+        if (measuredAt && deadline) {
+          var d = diffDays(measuredAt, deadline);
+          if (d !== null && d > 0) lateDays = round4(d);
+        }
+      }
+      var debt = Boolean(!row && deadline && asOf && deadline < asOf);
+      var delivery = 'none';
+      if (ownValue.length) {
+        if (clearedEntries.length) delivery = 'cleared';
+        else if (bounced) delivery = 'bounced';
+        else if (clawed) delivery = 'clawed_back';
+        else if (open) delivery = 'open';
+      }
+      return {
+        id: h.id,
+        statement: h.statement,
+        area: h.area,
+        metric: h.metric,
+        target_delta: h.target_delta,
+        deadline: deadline,
+        request_ids: h.request_ids,
+        value_entries: ownValue.length,
+        total: ownValue.length,
+        cleared: clearedEntries.length,
+        bounced: bounced,
+        clawed_back: clawed,
+        open: open,
+        chargebacks: chargebacks,
+        max_cascade_depth: maxDepth,
+        anchored_arr_usd: Math.round(anchored),
+        arr_usd: Math.round(anchored),
+        outcome_status: status,
+        observed_delta: observed,
+        miss_delta: missDelta,
+        measured_at: measuredAt,
+        measured_late_days: lateDays,
+        late_days: lateDays,
+        hypothesis_debt: debt,
+        delivery_status: delivery
+      };
+    });
+  }
+
+  function computeCascades(entries, settlementDays) {
+    var list = entries.slice().sort(sortEntries);
+    var byId = {};
+    list.forEach(function (e) { byId[e.pr] = e; });
+    var order = [];
+    var roots = {};
+    list.forEach(function (f) {
+      if (f.demand_class !== 'failure' || !f.chargeback_of) return;
+      var root = byId[f.chargeback_of];
+      if (!root || root.demand_class !== 'value') return;
+      if (!roots[f.chargeback_of]) { roots[f.chargeback_of] = { root: root, children: [] }; order.push(f.chargeback_of); }
+      roots[f.chargeback_of].children.push(f);
+    });
+    var out = [];
+    order.forEach(function (rootId) {
+      var group = roots[rootId];
+      var root = group.root;
+      var children = group.children.slice().sort(sortEntries);
+      var depth = Math.max.apply(null, children.map(function (c) { return c.cascade_depth || 2; }));
+      var leaf = null;
+      children.forEach(function (c) {
+        if (!leaf || (c.cascade_depth || 2) > (leaf.cascade_depth || 2)) leaf = c;
+      });
+      var path = [leaf];
+      var seen = [leaf.pr];
+      var cur = leaf;
+      while (cur && cur.linked_via && byId[cur.linked_via] && seen.indexOf(cur.linked_via) === -1) {
+        cur = byId[cur.linked_via];
+        seen.push(cur.pr);
+        path.unshift(cur);
+      }
+      var chain = [root.pr].concat(path.map(function (p) { return p.pr; }));
+      var file = overlapFiles(root.files, leaf.files) || (leaf.files && leaf.files[0]) || (root.files && root.files[0]) || null;
+      var kind = 'late';
+      var anyInWindow = children.some(function (c) {
+        var d = diffDays(c.merged_at, root.merged_at);
+        return d !== null && d >= 0 && d <= settlementDays;
+      });
+      if (anyInWindow) kind = 'in_window';
+      else if (children.some(function (c) { return c.chargeback_kind === 'reversal'; })) kind = 'reversal';
+      out.push({
+        root: root.pr,
+        hypothesis: root.hypothesis || null,
+        chain: chain,
+        chain_label: chain.join('>'),
+        depth: depth,
+        file: file,
+        kind: kind,
+        chargebacks: children.length,
+        root_merged_at: root.merged_at,
+        children: children.map(function (c) {
+          return {
+            pr: c.pr,
+            merged_at: c.merged_at,
+            depth: c.cascade_depth || 2,
+            linked_via: c.linked_via || null,
+            kind: c.chargeback_kind || null,
+            file: overlapFiles(root.files, c.files) || (c.files && c.files[0]) || null
+          };
+        })
+      });
+    });
+    return out.sort(function (a, b) { return b.depth - a.depth; });
+  }
+
+  function baseStats(entries, rootValueIds) {
+    var byClass = { value: 0, failure: 0, obligation: 0, untraced: 0 };
+    var linesByClass = { value: 0, failure: 0, obligation: 0, untraced: 0 };
+    var hoursByClass = { value: 0, failure: 0, obligation: 0, untraced: 0 };
+    entries.forEach(function (e) {
+      var cls = CLASSES.indexOf(e.demand_class) !== -1 ? e.demand_class : 'untraced';
+      byClass[cls] += 1;
+      linesByClass[cls] += num(e.lines_total, 0);
+      hoursByClass[cls] += num(e.merge_age_hours, 0);
+    });
+    var hoursTotal = round4(CLASSES.reduce(function (s, c) { return s + hoursByClass[c]; }, 0));
+    var vs = { cleared: 0, bounced: 0, clawed_back: 0, open: 0 };
+    var valueEntries = entries.filter(function (e) { return e.demand_class === 'value'; });
+    valueEntries.forEach(function (v) {
+      if (v.settlement === 'cleared') vs.cleared += 1;
+      else if (v.settlement === 'bounced') vs.bounced += 1;
+      else if (v.settlement === 'clawed_back') vs.clawed_back += 1;
+      else if (v.settlement === 'open') vs.open += 1;
+    });
+    var ids = rootValueIds || {};
+    var failures = entries.filter(function (e) { return e.demand_class === 'failure'; });
+    var chargebacks = 0;
+    var standalone = 0;
+    failures.forEach(function (f) {
+      if (f.chargeback_of && ids[f.chargeback_of]) chargebacks += 1;
+      else standalone += 1;
+    });
+    var maxDepth = 0;
+    entries.forEach(function (e) {
+      if (e.demand_class === 'failure' && num(e.cascade_depth, 0) > maxDepth) maxDepth = num(e.cascade_depth, 0);
+    });
+    var tracedLines = 0;
+    var nonOblLines = 0;
+    entries.forEach(function (e) {
+      if (e.demand_class === 'obligation') return;
+      var lines = num(e.lines_total, 0);
+      nonOblLines += lines;
+      if (e.traced) tracedLines += lines;
+    });
+    var value = byClass.value;
+    var failure = byClass.failure;
+    var untraced = byClass.untraced;
+    var nonObl = value + failure + untraced;
+    return {
+      entries: entries.length,
+      by_class: byClass,
+      lines_by_class: linesByClass,
+      hours_by_class: hoursByClass,
+      hours_total: hoursTotal,
+      value_demand_share: round4(nonObl > 0 ? value / nonObl : 0),
+      failure_share_of_demand: round4(value + failure > 0 ? failure / (value + failure) : 0),
+      value_settlement: vs,
+      cleared_value_throughput: vs.cleared,
+      chargebacks: chargebacks,
+      standalone_defects: standalone,
+      max_cascade_depth: maxDepth,
+      failure_per_cleared_value: round4(vs.cleared > 0 ? failure / vs.cleared : 0),
+      traced_lines: tracedLines,
+      non_obligation_lines: nonOblLines,
+      receipt_coverage: round4(nonOblLines > 0 ? tracedLines / nonOblLines : 0),
+      constraint_burn_share: round4(hoursTotal > 0 ? hoursByClass.failure / hoursTotal : 0),
+      cleared_value_per_100_hours: round4(hoursTotal > 0 ? (vs.cleared / hoursTotal) * 100 : 0)
+    };
+  }
+
+  function valueIdMap(allEntries) {
+    var map = {};
+    allEntries.forEach(function (e) { if (e.demand_class === 'value') map[e.pr] = true; });
+    return map;
+  }
+
+  function computeTotals(entries, allEntries) {
+    return baseStats(entries, valueIdMap(allEntries || entries));
+  }
+
+  function computePeriods(entries) {
+    var groups = {};
+    entries.forEach(function (e) {
+      var p = dateOnly(e.merged_at);
+      var key = p ? p.slice(0, 7) : 'unknown';
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(e);
+    });
+    var ids = valueIdMap(entries);
+    return Object.keys(groups).sort().map(function (period) {
+      var stats = baseStats(groups[period], ids);
+      stats.period = period;
+      return stats;
+    });
+  }
+
+  function whatIf(entries) {
+    var untraced = entries.filter(function (e) { return e.demand_class === 'untraced'; });
+    var values = entries.filter(function (e) { return e.demand_class === 'value'; });
+    var valueCount = values.length;
+    var failureCount = entries.filter(function (e) { return e.demand_class === 'failure'; }).length;
+    var untracedHours = round4(untraced.reduce(function (s, e) { return s + num(e.merge_age_hours, 0); }, 0));
+    var untracedLines = round4(untraced.reduce(function (s, e) { return s + num(e.lines_total, 0); }, 0));
+    var hoursTotal = round4(entries.reduce(function (s, e) { return s + num(e.merge_age_hours, 0); }, 0));
+    var hoursAfter = round4(Math.max(0, hoursTotal - untracedHours));
+    var cleared = values.filter(function (e) { return e.settlement === 'cleared'; }).length;
+    var shareBefore = valueCount + failureCount + untraced.length > 0 ? valueCount / (valueCount + failureCount + untraced.length) : 0;
+    var shareAfter = valueCount + failureCount > 0 ? valueCount / (valueCount + failureCount) : 0;
+    var medianHours = median(values.map(function (e) { return num(e.merge_age_hours, 0); }));
+    return {
+      untraced_blocked: untraced.length,
+      untraced_lines: untracedLines,
+      untraced_hours: untracedHours,
+      hours_total: hoursTotal,
+      hours_after: hoursAfter,
+      value_share_before: round4(shareBefore),
+      value_share_after: round4(shareAfter),
+      cleared_per_100h_before: round4(hoursTotal > 0 ? (cleared / hoursTotal) * 100 : 0),
+      cleared_per_100h_after: round4(hoursAfter > 0 ? (cleared / hoursAfter) * 100 : 0),
+      median_value_hours: round4(medianHours),
+      freed_slots: medianHours > 0 ? round2(untracedHours / medianHours) : 0
+    };
+  }
+
+  function median(values) {
+    if (!values.length) return 0;
+    var sorted = values.slice().sort(function (a, b) { return a - b; });
+    var mid = Math.floor(sorted.length / 2);
+    if (sorted.length % 2 === 1) return sorted[mid];
+    return (sorted[mid - 1] + sorted[mid]) / 2;
+  }
+
+  /* ---------- view computation ---------- */
+
+  function computeView() {
+    var charged = computeChargebacks(snapshot.entries, state.settlementDays);
+    var settled = settleEntries(charged, state.settlementDays, snapshot.as_of);
+    var hypotheses = computeHypotheses(settled, snapshot.hypotheses, snapshot.outcomes, snapshot.requests, snapshot.as_of);
+    var periods = computePeriods(settled);
+    var cascades = computeCascades(settled, state.settlementDays);
+    return {
+      settled: settled,
+      hypotheses: hypotheses,
+      periods: periods,
+      cascades: cascades,
+      periodList: ['ALL'].concat(periods.map(function (p) { return p.period; }))
+    };
+  }
+
+  function periodEntries(period) {
+    if (!view) return [];
+    if (!period || period === 'ALL') return view.settled;
+    return view.settled.filter(function (e) {
+      var d = dateOnly(e.merged_at);
+      return d && d.slice(0, 7) === period;
+    });
+  }
+
+  function ensurePeriodValid() {
+    if (!view || state.period === 'ALL') return;
+    if (view.periodList.indexOf(state.period) === -1) state.period = 'ALL';
+  }
+
+  /* ---------- rendering ---------- */
+
+  function renderHeader() {
+    $('badge-fixture').textContent = snapshot.fixture_name || 'snapshot';
+    $('badge-as-of').textContent = snapshot.as_of || 'none';
+    $('badge-settlement').textContent = state.settlementDays + ' days';
+  }
+
+  function renderKpis(cur, totals) {
+    $('kpi-value-share').textContent = pct1(totals.value_demand_share) + '%';
+    $('kpi-value-share-sub').textContent = 'value / value+failure+untraced (' + cur.length + ' entries)';
+    var vs = totals.value_settlement;
+    $('kpi-cvt').textContent = totals.cleared_value_throughput + ' cleared';
+    $('kpi-cvt-sub').textContent = vs.bounced + ' bounced · ' + vs.clawed_back + ' clawed back · ' + vs.open + ' open';
+    $('kpi-chargeback').textContent = totals.chargebacks + ' chargebacks';
+    $('kpi-chargeback-sub').textContent = totals.standalone_defects + ' standalone defects · depth ' + totals.max_cascade_depth + ' · ' + num(totals.failure_per_cleared_value, 0).toFixed(2) + ' failures/cleared';
+    $('kpi-coverage').textContent = pct1(totals.receipt_coverage) + '%';
+    $('kpi-coverage-sub').textContent = 'traced ' + Math.round(totals.traced_lines) + ' / ' + Math.round(totals.non_obligation_lines) + ' non-obligation lines (C19)';
+    $('kpi-burn').textContent = num(totals.hours_by_class.failure, 0).toFixed(1) + ' h';
+    $('kpi-burn-sub').textContent = pct1(totals.constraint_burn_share) + '% of ' + num(totals.hours_total, 0).toFixed(1) + ' h merge-age';
+    var debtHyp = view.hypotheses.filter(function (h) { return h.hypothesis_debt; }).length;
+    var lateHyp = view.hypotheses.filter(function (h) { return h.measured_late_days > 0; }).length;
+    var hit = view.hypotheses.filter(function (h) { return h.outcome_status === 'hit'; }).length;
+    var missed = view.hypotheses.filter(function (h) { return h.outcome_status === 'missed'; }).length;
+    $('kpi-debt').textContent = String(debtHyp);
+    $('kpi-debt-sub').textContent = 'measured late ' + lateHyp + '/' + view.hypotheses.length + ' · outcome hit ' + hit + ' missed ' + missed;
+  }
+
+  function renderControls() {
+    var range = $('settlement');
+    range.value = String(state.settlementDays);
+    range.setAttribute('aria-valuetext', state.settlementDays + ' days');
+    $('settlement-value').textContent = state.settlementDays + ' days';
+    CLASSES.forEach(function (cls) {
+      var btn = $('filter-' + cls);
+      if (btn) btn.setAttribute('aria-pressed', state.filters[cls] ? 'true' : 'false');
+    });
+    $('period-label').textContent = state.period === 'ALL' ? 'ALL periods' : state.period;
+    $('gate-toggle').setAttribute('aria-pressed', state.gate ? 'true' : 'false');
+    var panel = $('whatif-panel');
+    if (state.gate) panel.removeAttribute('hidden');
+    else panel.setAttribute('hidden', '');
+  }
+
+  function renderLedgerTable() {
+    var body = $('ledger-body');
+    clearNode(body);
+    if (!view.periods.length) {
+      var trEmpty = make('tr');
+      var tdEmpty = make('td', { colspan: '9', className: 'empty-note' }, 'No merged entries in the selected window.');
+      trEmpty.appendChild(tdEmpty);
+      body.appendChild(trEmpty);
+      return;
+    }
+    view.periods.forEach(function (p) {
+      var tr = make('tr', { className: state.period === p.period ? 'selected-row' : null });
+      tr.appendChild(make('td', null, p.period));
+      tr.appendChild(make('td', { className: 'num' }, p.entries));
+      tr.appendChild(make('td', { className: 'num' }, p.by_class.value + ' / ' + p.by_class.failure + ' / ' + p.by_class.obligation + ' / ' + p.by_class.untraced));
+
+      var tdBar = make('td');
+      var totalLines = p.lines_by_class.value + p.lines_by_class.failure + p.lines_by_class.obligation + p.lines_by_class.untraced;
+      var bar = make('div', { className: 'bar', role: 'img', 'aria-label': 'Changed lines by class: value ' + p.lines_by_class.value + ', failure ' + p.lines_by_class.failure + ', obligation ' + p.lines_by_class.obligation + ', untraced ' + p.lines_by_class.untraced });
+      CLASSES.forEach(function (cls) {
+        if (!totalLines) return;
+        var seg = make('span', { className: 'bar-' + cls });
+        seg.style.width = ((p.lines_by_class[cls] / totalLines) * 100).toFixed(2) + '%';
+        bar.appendChild(seg);
+      });
+      tdBar.appendChild(bar);
+      tdBar.appendChild(make('div', { className: 'bar-text' }, 'V ' + p.lines_by_class.value + ' · F ' + p.lines_by_class.failure + ' · O ' + p.lines_by_class.obligation + ' · U ' + p.lines_by_class.untraced));
+      tr.appendChild(tdBar);
+
+      tr.appendChild(make('td', { className: 'num' }, p.value_settlement.cleared));
+      tr.appendChild(make('td', { className: 'num' }, p.value_settlement.bounced));
+      tr.appendChild(make('td', { className: 'num' }, p.value_settlement.clawed_back));
+      tr.appendChild(make('td', { className: 'num' }, pct1(p.receipt_coverage) + '%'));
+      tr.appendChild(make('td', { className: 'num' }, num(p.cleared_value_per_100_hours, 0).toFixed(2)));
+      body.appendChild(tr);
+    });
+  }
+
+  function classPill(cls) {
+    return make('span', { className: 'pill pill-' + cls }, cls);
+  }
+
+  function settlementPill(stateName) {
+    if (!stateName) return make('span', { className: 'muted' }, '—');
+    if (['cleared', 'bounced', 'clawed_back', 'open'].indexOf(stateName) !== -1) {
+      return make('span', { className: 'pill pill-' + stateName }, stateName.replace('_', ' '));
+    }
+    return make('span', { className: 'pill pill-neutral' }, stateName);
+  }
+
+  function renderEntriesTableFixed(cur) {
+    var body = $('entries-body');
+    clearNode(body);
+    var rows = cur.filter(function (e) { return state.filters[e.demand_class]; }).slice().sort(sortEntries);
+    $('entries-count').textContent = rows.length + ' of ' + cur.length + ' entries' + (state.period === 'ALL' ? '' : ' in ' + state.period);
+    if (!rows.length) {
+      var trEmpty = make('tr');
+      trEmpty.appendChild(make('td', { colspan: '11', className: 'empty-note' }, 'No entries match the current filters.'));
+      body.appendChild(trEmpty);
+      return;
+    }
+    rows.forEach(function (e) {
+      var tr = make('tr');
+      tr.appendChild(make('td', { className: 'mono' }, e.pr));
+      tr.appendChild(make('td', { className: 'mono' }, e.merged_at || '—'));
+      var tdClass = make('td');
+      var pill = classPill(e.demand_class);
+      pill.setAttribute('title', 'subcause: ' + (e.subcause || e.demand_class));
+      tdClass.appendChild(pill);
+      tr.appendChild(tdClass);
+      tr.appendChild(make('td', { className: 'mono' }, e.hypothesis || '—'));
+      tr.appendChild(make('td', { className: 'mono' }, e.request || '—'));
+      tr.appendChild(make('td', { className: 'mono' }, (e.files && e.files.length) ? e.files.join(', ') : '—'));
+      tr.appendChild(make('td', { className: 'num mono' }, '+' + e.lines_added + ' / −' + e.lines_removed));
+      tr.appendChild(make('td', { className: 'num' }, num(e.merge_age_hours, 0)));
+      var tdSet = make('td');
+      tdSet.appendChild(settlementPill(e.settlement));
+      tr.appendChild(tdSet);
+      tr.appendChild(make('td', { className: 'mono' }, e.chargeback_of || '—'));
+      tr.appendChild(make('td', { className: 'num' }, num(e.cascade_depth, 0)));
+      body.appendChild(tr);
+    });
+  }
+
+  function renderHypothesisTable() {
+    var body = $('hypothesis-body');
+    clearNode(body);
+    if (!view.hypotheses.length) {
+      var trEmpty = make('tr');
+      trEmpty.appendChild(make('td', { colspan: '9', className: 'empty-note' }, 'No hypotheses supplied.'));
+      body.appendChild(trEmpty);
+      return;
+    }
+    view.hypotheses.forEach(function (h) {
+      var tr = make('tr');
+      var tdName = make('td');
+      tdName.appendChild(make('div', { className: 'mono' }, h.id));
+      tdName.appendChild(make('div', null, h.statement || '—'));
+      tr.appendChild(tdName);
+      tr.appendChild(make('td', { className: 'mono' }, h.deadline || '—'));
+
+      var metricText = (h.metric || 'metric') + ': target ' + (h.target_delta === null || h.target_delta === undefined ? '—' : h.target_delta);
+      if (h.observed_delta !== null && h.observed_delta !== undefined) metricText += ' · observed ' + h.observed_delta;
+      else metricText += ' · not measured';
+      if (h.miss_delta !== null && h.miss_delta !== undefined && h.miss_delta > 0) metricText += ' · miss ' + h.miss_delta;
+      tr.appendChild(make('td', null, metricText));
+
+      var tdOut = make('td');
+      var outLabel;
+      var outClass;
+      if (h.outcome_status === 'hit') { outLabel = 'HIT'; outClass = 'pill-cleared'; }
+      else if (h.outcome_status === 'missed') { outLabel = 'MISSED'; outClass = 'pill-bounced'; }
+      else if (h.hypothesis_debt) { outLabel = 'UNMEASURED-DEBT'; outClass = 'pill-clawed_back'; }
+      else { outLabel = 'UNMEASURED'; outClass = 'pill-neutral'; }
+      tdOut.appendChild(make('span', { className: 'pill ' + outClass }, outLabel));
+      tr.appendChild(tdOut);
+
+      var tdDel = make('td');
+      var delLabel;
+      var delClass;
+      if (h.delivery_status === 'cleared') { delLabel = 'CLEARED ' + h.cleared + '/' + h.value_entries; delClass = 'pill-cleared'; }
+      else if (h.delivery_status === 'bounced') { delLabel = 'BOUNCED ' + h.bounced + '/' + h.value_entries; delClass = 'pill-bounced'; }
+      else if (h.delivery_status === 'clawed_back') { delLabel = 'CLAWED BACK ' + h.clawed_back + '/' + h.value_entries; delClass = 'pill-clawed_back'; }
+      else if (h.delivery_status === 'open') { delLabel = 'OPEN ' + h.open + '/' + h.value_entries; delClass = 'pill-open'; }
+      else { delLabel = 'NO VALUE ' + h.cleared + '/' + h.value_entries; delClass = 'pill-neutral'; }
+      tdDel.appendChild(make('span', { className: 'pill ' + delClass }, delLabel));
+      tr.appendChild(tdDel);
+
+      tr.appendChild(make('td', { className: 'num' }, h.chargebacks));
+      tr.appendChild(make('td', { className: 'num' }, h.max_cascade_depth));
+      tr.appendChild(make('td', { className: 'num' }, '$' + h.anchored_arr_usd));
+
+      var timing;
+      if (h.measured_late_days > 0) timing = 'measured +' + Math.round(h.measured_late_days) + 'd late';
+      else if (h.hypothesis_debt) timing = 'past deadline, unmeasured';
+      else if (h.measured_at) timing = 'measured ' + h.measured_at;
+      else timing = 'not measured';
+      tr.appendChild(make('td', null, timing));
+      body.appendChild(tr);
+    });
+  }
+
+  function findEntry(pr) {
+    if (!view) return null;
+    for (var i = 0; i < view.settled.length; i++) {
+      if (view.settled[i].pr === pr) return view.settled[i];
+    }
+    return null;
+  }
+
+  function renderCascadeSvg() {
+    var svg = $('cascade-svg');
+    clearNode(svg);
+    var cascades = (view.cascades || []).slice().sort(function (a, b) {
+      if (b.depth !== a.depth) return b.depth - a.depth;
+      var ad = dateMs(a.root_merged_at) || 0;
+      var bd = dateMs(b.root_merged_at) || 0;
+      if (ad !== bd) return ad - bd;
+      return String(a.root).localeCompare(String(b.root));
+    });
+
+    var rowHeight = 72;
+    var height = Math.max(110, 26 + cascades.length * rowHeight);
+    svg.setAttribute('viewBox', '0 0 940 ' + height);
+    svg.setAttribute('height', String(height));
+
+    if (!cascades.length) {
+      svg.appendChild(makeSvg('text', { x: 18, y: 46, class: 'row-label' }, 'No rework cascades at this settlement window.'));
+      $('cascade-caption').textContent = 'rework repayment: value entry charged back 0 times';
+      return;
+    }
+
+    var defaultCascade = cascades.filter(function (c) { return c.root === highlightedCascadeRoot; })[0] || cascades[0];
+    if (!cascades.some(function (c) { return c.root === highlightedCascadeRoot; })) {
+      highlightedCascadeRoot = defaultCascade.root;
+    }
+
+    cascades.forEach(function (c, idx) {
+      var y = 24 + idx * rowHeight;
+      var isHighlight = c.root === highlightedCascadeRoot;
+      svg.appendChild(makeSvg('text', { x: 14, y: y - 8, class: 'row-label' }, c.root + ' · ' + (c.hypothesis || 'no hypothesis') + ' · depth ' + c.depth + ' · ' + (c.file || 'files n/a') + ' · ' + c.kind));
+
+      var group = makeSvg('g', { tabindex: '0', role: 'group', 'aria-label': 'Cascade rooted at ' + c.root + ': ' + c.chain.join(' then ') + ', depth ' + c.depth + ', ' + c.kind });
+      group.addEventListener('focus', function () {
+        highlightedCascadeRoot = c.root;
+        updateCascadeHighlight(svg, cascades);
+      });
+      group.addEventListener('blur', function () {
+        updateCascadeHighlight(svg, cascades);
+      });
+
+      var nodeW = 132;
+      var nodeH = 38;
+      var gap = 34;
+      var startX = 18;
+      c.chain.forEach(function (pr, j) {
+        var x = startX + j * (nodeW + gap);
+        var entry = findEntry(pr);
+        var isRoot = j === 0;
+        var rectClass = 'node-rect ' + (isRoot ? 'value' : 'failure') + (isHighlight ? ' highlight' : '');
+        var rect = makeSvg('rect', {
+          x: x, y: y, width: nodeW, height: nodeH, rx: 7,
+          class: rectClass,
+          'data-cascade-root': c.root,
+          'data-pr': pr
+        });
+        rect.setAttribute('tabindex', '0');
+        var role = isRoot ? 'value entry' : 'failure chargeback';
+        var label = pr + ' ' + role + (entry && entry.hypothesis ? ' (' + entry.hypothesis + ')' : '') + (entry && entry.settlement ? ', ' + entry.settlement : '') + (c.file ? ', file ' + c.file : '');
+        rect.setAttribute('aria-label', label);
+        group.appendChild(rect);
+        group.appendChild(makeSvg('text', { x: x + 9, y: y + 16, class: 'node-text' }, pr));
+        var sub = isRoot ? 'value' : ('failure d' + (entry ? (entry.cascade_depth || 2) : 2));
+        group.appendChild(makeSvg('text', { x: x + 9, y: y + 29, class: 'node-sub' }, sub));
+
+        if (j > 0) {
+          var prevX = startX + (j - 1) * (nodeW + gap) + nodeW;
+          var lineClass = 'edge' + (c.kind === 'reversal' ? ' reversal' : '');
+          group.appendChild(makeSvg('line', { x1: prevX + 2, y1: y + nodeH / 2, x2: x - 2, y2: y + nodeH / 2, class: lineClass }));
+          group.appendChild(makeSvg('polygon', {
+            points: (x - 2) + ',' + (y + nodeH / 2) + ' ' + (x - 8) + ',' + (y + nodeH / 2 - 4) + ' ' + (x - 8) + ',' + (y + nodeH / 2 + 4),
+            fill: c.kind === 'reversal' ? 'var(--clawed)' : 'var(--muted)'
+          }));
+        }
+      });
+      svg.appendChild(group);
+    });
+
+    updateCascadeCaption(defaultCascade);
+  }
+
+  function updateCascadeHighlight(svg, cascades) {
+    var rects = svg.querySelectorAll('rect.node-rect');
+    for (var i = 0; i < rects.length; i++) {
+      var r = rects[i];
+      if (r.getAttribute('data-cascade-root') === highlightedCascadeRoot) r.classList.add('highlight');
+      else r.classList.remove('highlight');
+    }
+    var picked = cascades.filter(function (c) { return c.root === highlightedCascadeRoot; })[0] || cascades[0];
+    updateCascadeCaption(picked);
+  }
+
+  function updateCascadeCaption(c) {
+    var cap = $('cascade-caption');
+    if (!cap) return;
+    if (!c) { cap.textContent = 'rework repayment: value entry charged back 0 times'; return; }
+    cap.textContent = 'rework repayment: value entry charged back ' + c.chargebacks + ' times';
+  }
+
+  function renderWhatIf(cur) {
+    var grid = $('whatif-grid');
+    clearNode(grid);
+    if (!state.gate) return;
+    var w = whatIf(cur);
+    var stats = [
+      ['Untraced blocked', w.untraced_blocked + ' entries · ' + Math.round(w.untraced_lines) + ' lines · ' + num(w.untraced_hours, 0).toFixed(1) + ' h'],
+      ['Constraint hours', num(w.hours_total, 0).toFixed(1) + ' h → ' + num(w.hours_after, 0).toFixed(1) + ' h'],
+      ['Value demand share', pct1(w.value_share_before) + '% → ' + pct1(w.value_share_after) + '%'],
+      ['Cleared value / 100h', num(w.cleared_per_100h_before, 0).toFixed(2) + ' → ' + num(w.cleared_per_100h_after, 0).toFixed(2)],
+      ['Freed value slots', String(w.freed_slots) + ' (median value item ' + w.median_value_hours + ' h)']
+    ];
+    stats.forEach(function (pair) {
+      var wrap = make('div', { className: 'whatif-stat' });
+      wrap.appendChild(make('dt', null, pair[0]));
+      wrap.appendChild(make('dd', null, pair[1]));
+      grid.appendChild(wrap);
+    });
+  }
+
+  function renderAll() {
+    view = computeView();
+    ensurePeriodValid();
+    var cur = periodEntries(state.period);
+    var totals = computeTotals(cur, view.settled);
+    renderHeader();
+    renderControls();
+    renderKpis(cur, totals);
+    renderLedgerTable();
+    renderEntriesTableFixed(cur);
+    renderHypothesisTable();
+    renderCascadeSvg();
+    renderWhatIf(cur);
+  }
+
+  /* ---------- announcements ---------- */
+
+  function announce(message) {
+    var live = $('status-live');
+    if (live) live.textContent = message;
+  }
+
+  function settlementSentence() {
+    if (!view) return '';
+    var cur = periodEntries(state.period);
+    var totals = computeTotals(cur, view.settled);
+    var vs = totals.value_settlement;
+    return 'Settlement ' + state.settlementDays + ' days. ' + totals.cleared_value_throughput +
+      ' cleared value items, ' + vs.bounced + ' bounced, ' + vs.clawed_back + ' clawed back. Value demand share ' +
+      pct1(totals.value_demand_share) + '%.';
+  }
+
+  /* ---------- interactions ---------- */
+
+  function setSettlement(value) {
+    var next = Math.max(3, Math.min(60, Math.round(value)));
+    if (!Number.isFinite(next)) return;
+    state.settlementDays = next;
+    renderAll();
+    announce(settlementSentence());
+  }
+
+  function adjustSettlement(delta) {
+    setSettlement(state.settlementDays + delta);
+  }
+
+  function toggleFilter(cls) {
+    if (!state.filters.hasOwnProperty(cls)) return;
+    state.filters[cls] = !state.filters[cls];
+    renderControls();
+    var cur = periodEntries(state.period);
+    renderEntriesTableFixed(cur);
+    var visible = cur.filter(function (e) { return state.filters[e.demand_class]; }).length;
+    announce(cls + ' filter ' + (state.filters[cls] ? 'on' : 'off') + '. ' + visible + ' of ' + cur.length + ' entries visible.');
+  }
+
+  function cyclePeriod(direction) {
+    if (!view) return;
+    var list = view.periodList;
+    var idx = list.indexOf(state.period);
+    if (idx === -1) idx = 0;
+    idx = (idx + direction + list.length) % list.length;
+    state.period = list[idx];
+    renderAll();
+    announce('Period ' + (state.period === 'ALL' ? 'ALL' : state.period) + '. ' + settlementSentence());
+  }
+
+  function toggleGate() {
+    state.gate = !state.gate;
+    renderControls();
+    var cur = periodEntries(state.period);
+    renderWhatIf(cur);
+    var w = whatIf(cur);
+    if (state.gate) {
+      announce('Receipt gate on. ' + w.untraced_blocked + ' untraced entries blocked, freeing ' +
+        num(w.untraced_hours, 0).toFixed(1) + ' h. Value demand share ' + pct1(w.value_share_before) + '% to ' +
+        pct1(w.value_share_after) + '%.');
+    } else {
+      announce('Receipt gate off. Untraced work remains in the review queue.');
+    }
+  }
+
+  function resetState() {
+    state.settlementDays = DEFAULT_STATE.settlementDays;
+    state.filters = { value: true, failure: true, obligation: true, untraced: true };
+    state.period = 'ALL';
+    state.gate = false;
+    state.helpOpen = false;
+    $('help-dialog').setAttribute('hidden', '');
+    highlightedCascadeRoot = '#107';
+    renderAll();
+    announce('Reset. ' + settlementSentence());
+  }
+
+  function openHelp() {
+    state.helpOpen = true;
+    var dialog = $('help-dialog');
+    dialog.removeAttribute('hidden');
+    var closeBtn = $('help-close');
+    if (closeBtn && typeof closeBtn.focus === 'function') closeBtn.focus();
+    announce('Help dialog opened.');
+  }
+
+  function closeHelp() {
+    if (!state.helpOpen) return;
+    state.helpOpen = false;
+    $('help-dialog').setAttribute('hidden', '');
+    var opener = $('help-open');
+    if (opener && typeof opener.focus === 'function') opener.focus();
+    announce('Help dialog closed.');
+  }
+
+  function exportSnapshot() {
+    if (!view) return;
+    var cur = periodEntries(state.period);
+    var payload = {
+      schema: 'value-demand-ledger/ui-snapshot/v1',
+      fixture_name: snapshot.fixture_name || 'snapshot',
+      as_of: snapshot.as_of,
+      settlement_days: state.settlementDays,
+      period: state.period,
+      filters: state.filters,
+      totals: computeTotals(cur, view.settled),
+      periods: view.periods,
+      hypotheses: view.hypotheses,
+      cascades: view.cascades,
+      entries: view.settled
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'value-demand-ledger-snapshot.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+    announce('JSON snapshot downloaded for settlement ' + state.settlementDays + ' days.');
+  }
+
+  function showLoadError(message) {
+    var box = $('load-error');
+    box.textContent = message;
+    box.removeAttribute('hidden');
+  }
+
+  function loadSnapshotText(text) {
+    var data;
+    try {
+      data = JSON.parse(text);
+    } catch (err) {
+      showLoadError('Could not parse JSON: ' + (err && err.message ? err.message : String(err)));
+      return;
+    }
+    var norm = normalizeSnapshot(data);
+    if (!norm.entries.length && !norm.hypotheses.length) {
+      showLoadError('Snapshot has no entries or hypotheses.');
+      return;
+    }
+    snapshot = norm;
+    state.period = 'ALL';
+    if (Number.isFinite(Number(snapshot.settlement_days)) && Number(snapshot.settlement_days) >= 3) {
+      state.settlementDays = Math.max(3, Math.min(60, Math.round(Number(snapshot.settlement_days))));
+    }
+    $('load-error').setAttribute('hidden', '');
+    renderAll();
+    announce('Snapshot loaded: ' + norm.entries.length + ' entries. ' + settlementSentence());
+  }
+
+  /* ---------- wiring ---------- */
+
+  function wireEvents() {
+    $('settlement').addEventListener('input', function (ev) {
+      setSettlement(Number(ev.target.value));
+    });
+    CLASSES.forEach(function (cls) {
+      $('filter-' + cls).addEventListener('click', function () { toggleFilter(cls); });
+    });
+    $('period-prev').addEventListener('click', function () { cyclePeriod(-1); });
+    $('period-next').addEventListener('click', function () { cyclePeriod(1); });
+    $('gate-toggle').addEventListener('click', toggleGate);
+    $('reset').addEventListener('click', resetState);
+    $('export-json').addEventListener('click', exportSnapshot);
+    $('help-open').addEventListener('click', openHelp);
+    $('help-close').addEventListener('click', closeHelp);
+
+    var dialog = $('help-dialog');
+    dialog.addEventListener('click', function (ev) {
+      if (ev.target === dialog) closeHelp();
+    });
+
+    $('json-load').addEventListener('click', function () {
+      var text = $('json-paste').value;
+      if (!text || !text.trim()) { showLoadError('Paste a JSON snapshot first.'); return; }
+      loadSnapshotText(text);
+    });
+
+    $('json-file').addEventListener('change', function (ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      if (typeof file.text === 'function') {
+        file.text().then(function (text) { loadSnapshotText(text); }).catch(function (err) {
+          showLoadError('Could not read file: ' + (err && err.message ? err.message : String(err)));
+        });
+      } else if (typeof FileReader !== 'undefined') {
+        var reader = new FileReader();
+        reader.onload = function () { loadSnapshotText(String(reader.result)); };
+        reader.onerror = function () { showLoadError('Could not read file.'); };
+        reader.readAsText(file);
+      } else {
+        showLoadError('File reading is not available in this browser.');
+      }
+    });
+
+    document.addEventListener('keydown', function (ev) {
+      if (state.helpOpen && ev.key === 'Escape') {
+        ev.preventDefault();
+        closeHelp();
+        return;
+      }
+      var target = ev.target;
+      if (target && typeof target.closest === 'function') {
+        var guarded = target.closest('input, select, textarea, [contenteditable="true"]');
+        if (guarded) return;
+      }
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (state.helpOpen) return;
+
+      var key = ev.key;
+      if (key === '1') { toggleFilter('value'); ev.preventDefault(); }
+      else if (key === '2') { toggleFilter('failure'); ev.preventDefault(); }
+      else if (key === '3') { toggleFilter('obligation'); ev.preventDefault(); }
+      else if (key === '4') { toggleFilter('untraced'); ev.preventDefault(); }
+      else if (key === '[') { adjustSettlement(ev.shiftKey ? -7 : -1); ev.preventDefault(); }
+      else if (key === ']') { adjustSettlement(ev.shiftKey ? 7 : 1); ev.preventDefault(); }
+      else if (key === 'ArrowLeft') { cyclePeriod(-1); ev.preventDefault(); }
+      else if (key === 'ArrowRight') { cyclePeriod(1); ev.preventDefault(); }
+      else if (key === 'g' || key === 'G') { toggleGate(); ev.preventDefault(); }
+      else if (key === 'r' || key === 'R') { resetState(); ev.preventDefault(); }
+      else if (key === 'e' || key === 'E') { exportSnapshot(); ev.preventDefault(); }
+      else if (key === '?') { openHelp(); ev.preventDefault(); }
+      else if (key === 'Escape') { closeHelp(); }
+    });
+  }
+
+  function showFixtureError(message) {
+    var box = $('fixture-error');
+    if (!box) return;
+    box.textContent = message;
+    box.removeAttribute('hidden');
+  }
+
+  function boot() {
+    var node = $('fixture');
+    var data = null;
+    try {
+      data = JSON.parse((node && node.textContent) || '');
+    } catch (err) {
+      showFixtureError('Embedded fixture could not be parsed: ' + (err && err.message ? err.message : String(err)));
+      data = { as_of: null, fixture_name: 'none', settlement_days: 14, entries: [], requests: [], hypotheses: [], outcomes: [], changelog: '' };
+    }
+    snapshot = normalizeSnapshot(data);
+    if (Number.isFinite(Number(snapshot.settlement_days)) && Number(snapshot.settlement_days) >= 3) {
+      state.settlementDays = Math.max(3, Math.min(60, Math.round(Number(snapshot.settlement_days))));
+    }
+    wireEvents();
+    try {
+      renderAll();
+      announce(settlementSentence());
+    } catch (err) {
+      showFixtureError('Rendering failed: ' + (err && err.message ? err.message : String(err)));
+      var body = $('entries-body');
+      if (body) {
+        clearNode(body);
+        var tr = make('tr');
+        tr.appendChild(make('td', { colspan: '11', className: 'empty-note' }, 'Unable to render dataset.'));
+        body.appendChild(tr);
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
