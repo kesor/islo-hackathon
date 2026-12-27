@@ -1,0 +1,11 @@
+{
+  "name": "sample-repo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fixture corpus for the Exemplar Quarantine Radar census (C20 -> E10 -> E11).",
+  "eslintConfig": {
+    "rules": {
+      "no-empty": "error"
+    }
+  }
+}

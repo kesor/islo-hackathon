@@ -1,0 +1,53 @@
+{
+  "version": 6,
+  "nodes": [
+    {
+      "id": "C20",
+      "type": "card",
+      "header": "C20",
+      "text": "Coding agents copy workarounds and patterns present in the repository, spreading accidental complexity unless correction classes are codified into machine checks."
+    },
+    {
+      "id": "C21",
+      "type": "card",
+      "header": "C21",
+      "text": "The imitation surface: the files that currently carry unguarded exemplars an agent can read and copy."
+    },
+    {
+      "id": "E10",
+      "type": "card",
+      "header": "E10",
+      "text": "Exemplars compound: every week the corpus teaches more workarounds than it removes."
+    },
+    {
+      "id": "E11",
+      "type": "card",
+      "header": "E11",
+      "text": "Defects escape to customers through copied workarounds that no reviewer or gate inspected."
+    },
+    {
+      "id": "U13",
+      "type": "card",
+      "header": "U13",
+      "text": "Failure demand inside review: saved rounds spent on repeated correction classes."
+    }
+  ],
+  "links": [
+    {
+      "from": "C20",
+      "to": "E10"
+    },
+    {
+      "from": "C21",
+      "to": "C20"
+    },
+    {
+      "from": "E10",
+      "to": "U13"
+    },
+    {
+      "from": "U13",
+      "to": "E11"
+    }
+  ]
+}

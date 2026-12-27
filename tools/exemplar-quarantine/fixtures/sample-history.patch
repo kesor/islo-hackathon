@@ -1,0 +1,98 @@
+commit 4f2c9a1b7d3e5f6a8b9c0d1e2f3a4b5c6d7e8f90
+Author: Legacy Account <legacy.account@example.invalid>
+Date:   Wed Nov 5 09:12:44 2025 +0000
+
+    feat(legacy): add merge helper
+
+diff --git a/src/legacy/sync.js b/src/legacy/sync.js
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/src/legacy/sync.js
+@@ -0,0 +1,8 @@
++export function merge(a, b) {
++  // legacy merge helper
++  // TODO: remove after migration
++  const out = Object.assign({}, a, b);
++  try {
++    return validate(out);
++  } catch (e) {}
++}
+commit 8b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c
+Author: Legacy Account <legacy.account@example.invalid>
+Date:   Wed Nov 26 14:03:10 2025 +0000
+
+    feat(agents): add polling loop
+
+diff --git a/src/agents/loop.ts b/src/agents/loop.ts
+new file mode 100644
+index 0000000..2222222
+--- /dev/null
++++ b/src/agents/loop.ts
+@@ -0,0 +1,9 @@
++import { request } from '../api/client';
++
++export async function poll(fn) {
++  const onError = (e) => {
++    // FIXME race when retry fires twice
++    return e;
++  };
++  return request('/poll').catch(() => {});
++}
+commit c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f50
+Author: Legacy Account <legacy.account@example.invalid>
+Date:   Wed Dec 17 11:45:02 2025 +0000
+
+    refactor(agents): type the loop options, drop the old worker
+
+diff --git a/src/agents/loop.ts b/src/agents/loop.ts
+index 2222222..3333333 100644
+--- a/src/agents/loop.ts
++++ b/src/agents/loop.ts
+@@ -1,4 +1,6 @@
++// @ts-ignore
+ import { request } from '../api/client';
+ 
+-export async function poll(fn) {
++export async function poll(fn, opts) {
++  const cfg = opts as any;
+   const onError = (e) => {
+diff --git a/src/legacy/old-worker.js b/src/legacy/old-worker.js
+deleted file mode 100644
+index 4444444..0000000
+--- a/src/legacy/old-worker.js
++++ /dev/null
+@@ -1,5 +0,0 @@
+-// @ts-ignore
+-export function work(job) {
+-  // TODO: port to the queue
+-  try { return run(job); } catch (e) {}
+-}
+commit e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4
+Author: Legacy Account <legacy.account@example.invalid>
+Date:   Wed Jan 7 08:20:15 2026 +0000
+
+    feat(legacy): retry helper and typed payload escape hatch
+
+diff --git a/src/legacy/retry.js b/src/legacy/retry.js
+new file mode 100644
+index 0000000..5555555
+--- /dev/null
++++ b/src/legacy/retry.js
+@@ -0,0 +1,7 @@
++// eslint-disable-next-line no-console
++export async function retryOnce(fn) {
++  // fixed backoff is the legacy workaround
++  await new Promise(r => setTimeout(r, 500));
++  return fn();
++}
++export const retryLimit = 3;
+diff --git a/src/api/client.ts b/src/api/client.ts
+index 6666666..7777777 100644
+--- a/src/api/client.ts
++++ b/src/api/client.ts
+@@ -7,3 +7,4 @@
+ export function parse(raw: string) {
++  const payload: any = JSON.parse(raw);
+   return payload;
+ }
