@@ -1,0 +1,18 @@
+{
+  "freezeFraction": 0.25,
+  "targetFlowDays": 5,
+  "bufferMultiplier": 2,
+  "drumWindowDays": 28,
+  "waitGrowthThreshold": 0.25,
+  "streamEscalationThreshold": 0.5,
+  "sliceCeilingMultiple": 1.5,
+  "readyLabel": "queue:ready",
+  "weights": {
+    "finishDistance": 0.35,
+    "agePressure": 0.15,
+    "blockingImpact": 0.2,
+    "valueLink": 0.15,
+    "batchCreep": 0.075,
+    "wipDrag": 0.075
+  }
+}

@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBR Release Rope — constraint-paced WIP freeze &amp; start-permit board</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f7fb;
+    --panel: #ffffff;
+    --panel-2: #eef1f7;
+    --ink: #12161f;
+    --ink-2: #4a5464;
+    --line: #d3dae6;
+    --accent: #1d4ed8;
+    --accent-ink: #ffffff;
+    --green: #0f6b3a;
+    --green-bg: #dcf5e6;
+    --amber: #7a4a00;
+    --amber-bg: #fdeecb;
+    --red: #9b1c1c;
+    --red-bg: #fde2e1;
+    --frozen: #1e3a8a;
+    --frozen-bg: #dfe6ff;
+    --guard: #5b21b6;
+    --guard-bg: #ece3ff;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .06);
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0f16;
+      --panel: #121823;
+      --panel-2: #1a2230;
+      --ink: #eef2f8;
+      --ink-2: #9aa7bb;
+      --line: #27303f;
+      --accent: #7ea2ff;
+      --accent-ink: #06101f;
+      --green: #7ee2a8;
+      --green-bg: #10301f;
+      --amber: #ffd479;
+      --amber-bg: #35270a;
+      --red: #ff9d9d;
+      --red-bg: #3a1414;
+      --frozen: #a8c0ff;
+      --frozen-bg: #16203c;
+      --guard: #c9b3ff;
+      --guard-bg: #241a3d;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 30px rgba(0, 0, 0, .35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.45;
+    padding: 20px clamp(12px, 3vw, 32px) 56px;
+    max-width: 1320px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: .82rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin: 0 0 10px; font-weight: 700; }
+  .sub { color: var(--ink-2); font-size: .88rem; margin: 0; }
+  header.top { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; margin-bottom: 16px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, .btn {
+    font: inherit; font-size: .84rem; font-weight: 600;
+    background: var(--panel); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 7px 12px; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .card .label { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); font-weight: 700; }
+  .card .big { font-family: var(--mono); font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin-top: 2px; }
+  .card .unit { font-size: .8rem; color: var(--ink-2); font-weight: 600; }
+  .card .note { font-size: .78rem; color: var(--ink-2); margin-top: 6px; font-family: var(--mono); }
+  .pill { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .pill.green { color: var(--green); background: var(--green-bg); }
+  .pill.amber { color: var(--amber); background: var(--amber-bg); }
+  .pill.red { color: var(--red); background: var(--red-bg); }
+  .pill.neutral { color: var(--ink-2); background: var(--panel-2); }
+
+  .gauge { position: relative; height: 12px; border-radius: 8px; background: var(--panel-2); margin-top: 10px; overflow: hidden; border: 1px solid var(--line); }
+  .gauge .zone { position: absolute; top: 0; bottom: 0; }
+  .gauge .zone.g { left: 0; width: 50%; background: var(--green-bg); }
+  .gauge .zone.a { left: 50%; width: 25%; background: var(--amber-bg); }
+  .gauge .zone.r { left: 75%; width: 25%; background: var(--red-bg); }
+  .gauge .marker { position: absolute; top: -3px; bottom: -3px; width: 4px; border-radius: 3px; background: var(--ink); }
+  .gauge-legend { display: flex; justify-content: space-between; font-size: .68rem; color: var(--ink-2); font-family: var(--mono); margin-top: 4px; }
+
+  .ropebar { position: relative; height: 12px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); margin-top: 10px; overflow: hidden; }
+  .ropebar .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); opacity: .55; }
+  .ropebar .limit { position: absolute; top: -3px; bottom: -3px; width: 3px; background: var(--red); border-radius: 2px; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); }
+
+  .rows { display: flex; flex-direction: column; gap: 8px; }
+  .row {
+    display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 9px 11px; cursor: pointer;
+  }
+  .row:hover { border-color: var(--accent); }
+  .row.frozen { background: var(--frozen-bg); border-color: var(--frozen); }
+  .row.guard { background: var(--guard-bg); border-color: var(--guard); }
+  .row .rank { font-family: var(--mono); font-size: .78rem; color: var(--ink-2); text-align: right; }
+  .row .key { font-family: var(--mono); font-weight: 700; font-size: .92rem; }
+  .row .title { font-size: .8rem; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .fpiwrap { display: flex; align-items: center; gap: 8px; }
+  .fpi-track { width: 92px; height: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .fpi-fill { height: 100%; background: var(--accent); }
+  .fpi-num { font-family: var(--mono); font-size: .82rem; font-weight: 700; min-width: 38px; text-align: right; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .chip { font-size: .67rem; font-weight: 700; letter-spacing: .02em; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); background: var(--panel); white-space: nowrap; }
+  .chip.frozen { color: var(--frozen); border-color: var(--frozen); }
+  .chip.guard { color: var(--guard); border-color: var(--guard); }
+  .chip.warn { color: var(--amber); border-color: var(--amber); }
+  .chip.value { color: var(--green); border-color: var(--green); }
+  .metrics { font-family: var(--mono); font-size: .72rem; color: var(--ink-2); margin-top: 4px; }
+
+  .ctrl { display: block; margin-bottom: 14px; }
+  .ctrl .row1 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .ctrl label { font-size: .82rem; font-weight: 700; }
+  .ctrl output { font-family: var(--mono); font-size: .82rem; color: var(--ink-2); }
+  input[type=range] { width: 100%; margin-top: 6px; accent-color: var(--accent); }
+  input[type=number] { width: 100%; margin-top: 6px; font: inherit; font-family: var(--mono); font-size: .85rem; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); }
+  textarea { width: 100%; min-height: 96px; font-family: var(--mono); font-size: .74rem; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); }
+  .hint { font-size: .74rem; color: var(--ink-2); margin-top: 6px; }
+
+  .permits { margin-top: 14px; }
+  .permit { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin-bottom: 7px; }
+  .permit .pk { font-family: var(--mono); font-weight: 700; }
+  .permit .pw { font-size: .78rem; color: var(--ink-2); }
+  .trigger { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber); border-radius: 10px; padding: 10px 12px; font-size: .86rem; font-weight: 600; }
+
+  .footnote { margin-top: 18px; font-size: .76rem; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); box-shadow: var(--shadow); max-width: 520px; padding: 18px 20px; }
+  dialog::backdrop { background: rgba(6, 10, 18, .55); }
+  dialog h3 { margin: 0 0 10px; font-size: 1rem; }
+  dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: .84rem; }
+  dialog dt { font-family: var(--mono); font-weight: 700; }
+  dialog dd { margin: 0; color: var(--ink-2); }
+  .warnbox { margin-top: 12px; font-size: .76rem; color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber); border-radius: 10px; padding: 8px 10px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <h1>DBR Release Rope</h1>
+    <p class="sub">Constraint-paced WIP freeze &amp; start-permit board — measured beat, time buffer, bottom-quartile freeze, rope-limited starts.</p>
+  </div>
+  <div class="toolbar">
+    <button type="button" id="btn-freeze25" class="primary" title="Key: F">Freeze bottom 25%</button>
+    <button type="button" id="btn-reset" title="Key: R">Reset overrides</button>
+    <button type="button" id="btn-load-json" title="Paste or upload your own export">Load JSON…</button>
+    <button type="button" id="btn-help" title="Key: ?">Shortcuts</button>
+  </div>
+</header>
+
+<div id="load-panel" class="panel hidden" style="margin-bottom:14px">
+  <h2>Load your own export</h2>
+  <p class="hint">Paste a JSON object <code>{"prs": [...], "issues": [...], "config": {...}}</code> or a bare array of pull requests in the <code>gh pr list --json</code> shape. Author fields are stripped on load and never displayed.</p>
+  <textarea id="paste-box" aria-label="Paste JSON export"></textarea>
+  <div class="toolbar" style="margin-top:8px">
+    <button type="button" id="btn-apply-paste" class="primary">Analyze pasted JSON</button>
+    <input type="file" id="file-input" accept="application/json,.json" aria-label="Upload a JSON export">
+  </div>
+  <p class="hint" id="load-msg"></p>
+</div>
+
+<div class="cards">
+  <section class="card" id="card-drum" tabindex="-1" aria-label="Drum beat readout">
+    <div class="label">Drum — constraint beat</div>
+    <div><span class="big" id="drum-rate">–</span> <span class="unit">merges/day</span></div>
+    <div class="note" id="drum-note">–</div>
+    <div class="note" id="drum-note2">–</div>
+    <div style="margin-top:8px"><span class="pill neutral" id="drum-conf">–</span></div>
+  </section>
+
+  <section class="card" id="card-buffer" tabindex="-1" aria-label="Buffer readout">
+    <div class="label">Buffer — time in front of the constraint</div>
+    <div>
+      <span class="big" id="buffer-days">–</span> <span class="unit">queue days</span>
+      <span class="pill" id="buffer-status">–</span>
+    </div>
+    <div class="gauge" aria-hidden="true">
+      <div class="zone g"></div><div class="zone a"></div><div class="zone r"></div>
+      <div class="marker" id="buffer-marker" style="left:0%"></div>
+    </div>
+    <div class="gauge-legend"><span>0</span><span>1.0x</span><span>1.5x</span><span>2.0x</span></div>
+    <div class="note" id="buffer-note">–</div>
+  </section>
+
+  <section class="card" id="card-rope" tabindex="-1" aria-label="Rope readout">
+    <div class="label">Rope — starts the constraint can absorb</div>
+    <div><span class="big" id="rope-slack">–</span> <span class="unit" id="rope-slack-label">slack</span></div>
+    <div class="ropebar" aria-hidden="true">
+      <div class="fill" id="rope-fill" style="width:0%"></div>
+      <div class="limit" id="rope-limit" style="left:0%"></div>
+    </div>
+    <div class="note" id="rope-note">–</div>
+    <div class="note" id="rope-note2">–</div>
+  </section>
+</div>
+
+<div id="status" class="sr-only" role="status" aria-live="polite"></div>
+
+<div class="grid">
+  <section class="panel">
+    <h2>Freeze board — stream Finish Priority Index (lowest first)</h2>
+    <div id="stream-list" class="rows" role="listbox" aria-label="Freeze board, streams ordered by Finish Priority Index"></div>
+    <p class="hint" id="freeze-note"></p>
+    <div id="warnbox" class="warnbox hidden"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Simulator</h2>
+    <div class="ctrl">
+      <div class="row1"><label for="s-flow">Target flow days</label><output id="o-flow" for="s-flow">5</output></div>
+      <input type="range" id="s-flow" min="1" max="14" step="1" value="5">
+      <p class="hint">Rope length = floor(drum × target flow days). Little's Law: WIP = throughput × flow time.</p>
+    </div>
+    <div class="ctrl">
+      <div class="row1"><label for="s-buf">Buffer multiplier</label><output id="o-buf" for="s-buf">2.0×</output></div>
+      <input type="range" id="s-buf" min="1" max="4" step="0.1" value="2">
+      <p class="hint">Buffer target = multiplier × p75 review wait. Green ≤ 1.0×, amber ≤ 1.5×, red above.</p>
+    </div>
+    <div class="ctrl">
+      <div class="row1"><label for="s-freeze">Freeze fraction</label><output id="o-freeze" for="s-freeze">25%</output></div>
+      <input type="range" id="s-freeze" min="0" max="0.5" step="0.05" value="0.25">
+      <p class="hint">Bottom share of active streams parked to return capacity to the constraint.</p>
+    </div>
+    <div class="ctrl">
+      <div class="row1"><label for="i-drum">Drum override (merges/day)</label><output id="o-drum" for="i-drum">measured</output></div>
+      <input type="number" id="i-drum" min="0" step="0.01" placeholder="measured">
+      <p class="hint">Leave empty to use the measured beat. Override to test what a faster or slower review station would change.</p>
+    </div>
+    <button type="button" id="btn-clear-drum">Use measured drum</button>
+  </section>
+</div>
+
+<section class="panel permits" id="permit-panel" tabindex="-1" aria-label="Start permit queue">
+  <h2>Start permit queue</h2>
+  <div id="permit-list"></div>
+</section>
+
+<footer class="footnote">
+  <span>Ranks streams, never people. Author fields are stripped at load.</span>
+  <span id="foot-right">–</span>
+</footer>
+
+<dialog id="help-dialog" aria-label="Keyboard shortcuts">
+  <h3>Keyboard shortcuts</h3>
+  <dl>
+    <dt>Tab / Shift+Tab</dt><dd>Move through sliders, buttons and the stream list.</dd>
+    <dt>ArrowUp / ArrowDown</dt><dd>Move the focused stream row.</dd>
+    <dt>Space / Enter</dt><dd>Toggle freeze on the focused stream (guarded streams refuse).</dd>
+    <dt>F</dt><dd>Freeze the bottom 25% at the current freeze fraction.</dd>
+    <dt>R</dt><dd>Reset manual freeze overrides to the computed set.</dd>
+    <dt>1 / 2 / 3</dt><dd>Jump focus to the buffer readout, the freeze board, the permit queue.</dd>
+    <dt>?</dt><dd>Toggle this dialog. Esc closes it.</dd>
+  </dl>
+</dialog>
+
+<script type="application/json" id="sample-data">{"prs":[{"number":412,"title":"feat: review-wait histogram on the old board","state":"MERGED","isDraft":false,"createdAt":"2025-05-19T00:00:00.000Z","reviewRequestedAt":"2025-05-19T02:24:00.000Z","firstHumanReviewAt":"2025-05-20T00:00:00.000Z","approvedAt":"2025-05-20T14:24:00.000Z","mergedAt":"2025-05-21T00:00:00.000Z","additions":180,"deletions":30,"changedFiles":4,"labels":["flow"],"linkedIssue":"ISLO-101","timeline":[{"type":"committed","at":"2025-05-19T00:00:00.000Z","additions":180},{"type":"reviewed","at":"2025-05-20T00:00:00.000Z","state":"APPROVED"},{"type":"ci","at":"2025-05-20T09:36:00.000Z","conclusion":"success"},{"type":"committed","at":"2025-05-20T21:36:00.000Z","additions":180}]},{"number":413,"title":"fix: stale buffer gauge after a config save","state":"MERGED","isDraft":false,"createdAt":"2025-05-24T00:00:00.000Z","reviewRequestedAt":"2025-05-24T02:24:00.000Z","firstHumanReviewAt":"2025-05-25T00:00:00.000Z","approvedAt":"2025-05-25T14:24:00.000Z","mergedAt":"2025-05-26T00:00:00.000Z","additions":70,"deletions":12,"changedFiles":2,"labels":["flow"],"linkedIssue":"ISLO-102","timeline":[{"type":"committed","at":"2025-05-24T00:00:00.000Z","additions":70},{"type":"reviewed","at":"2025-05-25T00:00:00.000Z","state":"APPROVED"},{"type":"ci","at":"2025-05-25T09:36:00.000Z","conclusion":"success"},{"type":"committed","at":"2025-05-25T21:36:00.000Z","additions":70}]},{"number":421,"title":"docs: tighten the review-wait definition in the flow primer","state":"MERGED","isDraft":false,"createdAt":"2025-06-27T12:00:00.000Z","reviewRequestedAt":"2025-06-27T14:24:00.000Z","firstHumanReviewAt":"2025-06-28T14:24:00.000Z","approvedAt":"2025-06-28T19:12:00.000Z","mergedAt":"2025-06-29T00:00:00.000Z","additions":90,"deletions":10,"changedFiles":2,"labels":["flow"],"linkedIssue":null,"timeline":[{"type":"committed","at":"2025-06-27T12:00:00.000Z","additions":54},{"type":"committed","at":"2025-06-27T14:24:00.000Z","additions":90},{"type":"reviewed","at":"2025-06-28T14:24:00.000Z","state":"APPROVED"},{"type":"ci","at":"2025-06-28T16:48:00.000Z","conclusion":"success"},{"type":"committed","at":"2025-06-28T22:48:00.000Z","additions":90}]},{"number":422,"title":"fix: chart legend clipped on narrow viewports","state":"MERGED","isDraft":false,"createdAt":"2025-06-23T00:00:00.000Z","reviewRequestedAt":"2025-06-23T02:24:00.000Z","firstHumanReviewAt":"2025-06-25T12:00:00.000Z","approvedAt":"2025-06-25T19:12:00.000Z","mergedAt":"2025-06-26T00:00:00.000Z","additions":60,"deletions":8,"changedFiles":2,"labels":["flow"],"linkedIssue":null,"timeline":[{"type":"committed","at":"2025-06-23T00:00:00.000Z","additions":36},{"type":"committed","at":"2025-06-23T02:24:00.000Z","additions":60},{"type":"reviewed","at":"2025-06-25T12:00:00.000Z","state":"CHANGES_REQUESTED"},{"type":"committed","at":"2025-06-25T16:48:00.000Z","additions":75},{"type":"ci","at":"2025-06-25T16:48:00.000Z","conclusion":"success"},{"type":"committed","at":"2025-06-25T22:48:00.000Z","additions":60}]},{"number":423,"title":"refactor: split the ledger query builder out of the view","state":"MERGED","isDraft":false,"createdAt":"2025-06-21T00:00:00.000Z","reviewRequestedAt":"2025-06-21T02:24:00.000Z","firstHumanReviewAt":"2025-06-22T07:12:00.000Z","approvedAt":"2025-06-22T19:12:00.000Z","mergedAt":"2025-06-23T00:00:00.000Z","additions":200,"deletions":40,"changedFiles":4,"labels":["flow"],"linkedIssue":null,"timeline":[{"type":"committed","at":"2025-06-21T00:00:00.000Z","additions":120},{"type":"committed","at":"2025-06-21T02:24:00.000Z","additions":200},{"type":"reviewed","at":"2025-06-22T07:12:00.000Z","state":"CHANGES_REQUESTED"},{"type":"committed","at":"2025-06-22T13:55:12.000Z","additions":250},{"type":"ci","at":"2025-06-22T16:48:00.000Z","conclusion":"success"},{"type":"committed","at":"2025-06-22T22:48:00.000Z","additions":200}]},{"number":424,"title":"chore: bump fixture snapshots after the schema rename","state":"MERGED","isDraft":false,"createdAt":"2025-06-19T00:00:00.000Z","reviewRequestedAt":"2025-06-19T02:24:00.000Z","firstHumanReviewAt":"2025-06-19T14:24:00.000Z","approvedAt":"2025-06-19T19:12:00.000Z","mergedAt":"2025-06-20T00:00:00.000Z","additions":150,"deletions":30,"changedFiles":3,"labels":["flow"],"linkedIssue":null,"timeline":[{"type":"committed","at":"2025-06-19T00:00:00.000Z","additions":90},{"type":"committed","at":"2025-06-19T02:24:00.000Z","additions":150},{"type":"reviewed","at":"2025-06-19T14:24:00.000Z","state":"APPROVED"},{"type":"ci","at":"2025-06-19T16:48:00.000Z","conclusion":"success"},{"type":"committed","at":"2025-06-19T22:48:00.000Z","additions":150}]},{"number":425,"title":"feat: add CSV export to the throughput board","state":"MERGED","isDraft":false,"createdAt":"2025-06-13T00:00:00.000Z","reviewRequestedAt":"2025-06-13T02:24:00.000Z","firstHumanReviewAt":"2025-06-16T02:24:00.000Z","approvedAt":"2025-06-16T19:12:00.000Z","mergedAt":"2025-06-17T00:00:00.000Z","additions":260,"deletions":50,"changedFiles":5,"labels":["flow"],"linkedIssue":null,"timeline":[{"type":"committed","at":"2025-06-13T00:00:00.000Z","additions":156},{"type":"committed","at":"2025-06-13T02:24:00.000Z","additions":260},{"type":"reviewed","at":"2025-06-16T02:24:00.000Z","state":"CHANGES_REQUESTED"},{"type":"committed","at":"2025-06-16T11:02:24.000Z","additions":325},{"type":"ci","at":"2025-06-16T16:48:00.000Z","conclusion":"success"},{"type":"committed","at":"2025-06-16T22:48:00.000Z","additions":260}]},{"number":426,"title":"feat: customer-value ledger import pipeline","state":"MERGED","isDraft":false,"createdAt":"2025-06-11T12:00:00.000Z","reviewRequestedAt":"2025-06-11T14:24:00.000Z","firstHumanReviewAt":"2025-06-13T04:48:00.000Z","approvedAt":"2025-06-13T19:12:00.000Z","mergedAt":"2025-06-14T00:00:00.000Z","additions":420,"deletions":80,"changedFiles":8,"labels":["flow"],"linkedIssue":null,"timeline":[{"type":"committed","at":"2025-06-11T12:00:00.000Z","additions":252},{"type":"committed","at":"2025-06-11T14:24:00.000Z","additions":420},{"type":"reviewed","at":"2025-06-13T04:48:00.000Z","state":"APPROVED"},{"type":"ci","at":"2025-06-13T16:48:00.000Z","conclusion":"success"},{"type":"committed","at":"2025-06-13T22:48:00.000Z","additions":420}]},{"number":427,"title":"docs: fix broken anchor in the flow primer","state":"MERGED","isDraft":false,"createdAt":"2025-06-10T12:00:00.000Z","reviewRequestedAt":"2025-06-10T14:24:00.000Z","firstHumanReviewAt":"2025-06-10T19:12:00.000Z","approvedAt":"2025-06-10T19:12:00.000Z","mergedAt":"2025-06-11T00:00:00.000Z","additions":40,"deletions":5,"changedFiles":2,"labels":["flow"],"linkedIssue":null,"timeline":[{"type":"committed","at":"2025-06-10T12:00:00.000Z","additions":24},{"type":"committed","at":"2025-06-10T14:24:00.000Z","additions":40},{"type":"reviewed","at":"2025-06-10T19:12:00.000Z","state":"APPROVED"},{"type":"ci","at":"2025-06-10T16:48:00.000Z","conclusion":"success"},{"type":"committed","at":"2025-06-10T22:48:00.000Z","additions":40}]},{"number":428,"title":"test: cover the buffer-status thresholds","state":"MERGED","isDraft":false,"createdAt":"2025-06-04T12:00:00.000Z","reviewRequestedAt":"2025-06-04T14:24:00.000Z","firstHumanReviewAt":"2025-06-07T09:36:00.000Z","approvedAt":"2025-06-07T19:12:00.000Z","mergedAt":"2025-06-08T00:00:00.000Z","additions":120,"deletions":20,"changedFiles":2,"labels":["flow"],"linkedIssue":null,"timeline":[{"type":"committed","at":"2025-06-04T12:00:00.000Z","additions":72},{"type":"committed","at":"2025-06-04T14:24:00.000Z","additions":120},{"type":"reviewed","at":"2025-06-07T09:36:00.000Z","state":"APPROVED"},{"type":"ci","at":"2025-06-07T16:48:00.000Z","conclusion":"success"},{"type":"committed","at":"2025-06-07T22:48:00.000Z","additions":120}]},{"number":429,"title":"feat: start-permit queue view on the board","state":"MERGED","isDraft":false,"createdAt":"2025-06-03T12:00:00.000Z","reviewRequestedAt":"2025-06-03T14:24:00.000Z","firstHumanReviewAt":"2025-06-04T12:00:00.000Z","approvedAt":"2025-06-04T19:12:00.000Z","mergedAt":"2025-06-05T00:00:00.000Z","additions":380,"deletions":60,"changedFiles":7,"labels":["flow"],"linkedIssue":null,"timeline":[{"type":"committed","at":"2025-06-03T12:00:00.000Z","additions":228},{"type":"committed","at":"2025-06-03T14:24:00.000Z","additions":380},{"type":"reviewed","at":"2025-06-04T12:00:00.000Z","state":"APPROVED"},{"type":"ci","at":"2025-06-04T16:48:00.000Z","conclusion":"success"},{"type":"committed","at":"2025-06-04T22:48:00.000Z","additions":380}]},{"number":437,"title":"feat: surface the drum beat in the merge-queue header","state":"OPEN","isDraft":false,"createdAt":"2025-06-29T14:24:00.000Z","reviewRequestedAt":"2025-06-29T14:24:00.000Z","firstHumanReviewAt":"2025-06-29T17:16:48.000Z","approvedAt":"2025-06-29T19:12:00.000Z","mergedAt":null,"additions":92,"deletions":8,"changedFiles":3,"labels":["flow"],"linkedIssue":"ISLO-118","timeline":[{"type":"committed","at":"2025-06-29T14:24:00.000Z","additions":92},{"type":"reviewed","at":"2025-06-29T17:16:48.000Z","state":"APPROVED"},{"type":"ci","at":"2025-06-30T00:00:00.000Z","conclusion":"success"}]},{"number":438,"title":"wip: experiment with a second throughput chart","state":"OPEN","isDraft":false,"createdAt":"2025-06-22T00:00:00.000Z","reviewRequestedAt":"2025-06-22T02:24:00.000Z","firstHumanReviewAt":"2025-06-25T00:00:00.000Z","approvedAt":null,"mergedAt":null,"additions":190,"deletions":20,"changedFiles":5,"labels":[],"linkedIssue":null,"timeline":[{"type":"committed","at":"2025-06-22T00:00:00.000Z","additions":190},{"type":"reviewed","at":"2025-06-25T00:00:00.000Z","state":"CHANGES_REQUESTED"},{"type":"ci","at":"2025-06-26T00:00:00.000Z","conclusion":"failure"}]},{"number":439,"title":"feat: ledger rows plus inline editing, bulk import and undo","state":"OPEN","isDraft":false,"createdAt":"2025-06-25T00:00:00.000Z","reviewRequestedAt":"2025-06-25T02:24:00.000Z","firstHumanReviewAt":"2025-06-29T00:00:00.000Z","approvedAt":null,"mergedAt":null,"additions":260,"deletions":15,"changedFiles":9,"labels":["flow"],"linkedIssue":"ISLO-121","timeline":[{"type":"committed","at":"2025-06-25T00:00:00.000Z","additions":90},{"type":"committed","at":"2025-06-25T02:24:00.000Z","additions":90},{"type":"reviewed","at":"2025-06-29T00:00:00.000Z","state":"CHANGES_REQUESTED"},{"type":"committed","at":"2025-06-27T00:00:00.000Z","additions":170},{"type":"committed","at":"2025-06-28T00:00:00.000Z","additions":260},{"type":"ci","at":"2025-06-29T12:00:00.000Z","conclusion":"failure"}]},{"number":440,"title":"feat: value-link badge on the ledger rows","state":"OPEN","isDraft":false,"createdAt":"2025-06-23T00:00:00.000Z","reviewRequestedAt":"2025-06-23T02:24:00.000Z","firstHumanReviewAt":null,"approvedAt":null,"mergedAt":null,"additions":80,"deletions":10,"changedFiles":2,"labels":["flow"],"linkedIssue":"ISLO-121","timeline":[{"type":"committed","at":"2025-06-23T00:00:00.000Z","additions":80},{"type":"ci","at":"2025-06-25T00:00:00.000Z","conclusion":"success"}]},{"number":441,"title":"feat: buffer gauge zone colours on the release board","state":"OPEN","isDraft":false,"createdAt":"2025-06-21T00:00:00.000Z","reviewRequestedAt":"2025-06-21T02:24:00.000Z","firstHumanReviewAt":"2025-06-23T00:00:00.000Z","approvedAt":null,"mergedAt":null,"additions":120,"deletions":18,"changedFiles":4,"labels":["flow"],"linkedIssue":"ISLO-129","timeline":[{"type":"committed","at":"2025-06-21T00:00:00.000Z","additions":120},{"type":"reviewed","at":"2025-06-23T00:00:00.000Z","state":"CHANGES_REQUESTED"},{"type":"ci","at":"2025-06-24T00:00:00.000Z","conclusion":"failure"}]},{"number":442,"title":"fix: derive the review-wait percentile from the trailing window","state":"OPEN","isDraft":false,"createdAt":"2025-06-25T00:00:00.000Z","reviewRequestedAt":"2025-06-25T02:24:00.000Z","firstHumanReviewAt":"2025-06-27T00:00:00.000Z","approvedAt":"2025-06-28T00:00:00.000Z","mergedAt":null,"additions":95,"deletions":12,"changedFiles":3,"labels":["flow"],"linkedIssue":"ISLO-134","timeline":[{"type":"committed","at":"2025-06-25T00:00:00.000Z","additions":95},{"type":"reviewed","at":"2025-06-27T00:00:00.000Z","state":"APPROVED"},{"type":"ci","at":"2025-06-28T12:00:00.000Z","conclusion":"failure"}]},{"number":443,"title":"feat: permit queue rows with slice ceilings","state":"OPEN","isDraft":false,"createdAt":"2025-06-27T00:00:00.000Z","reviewRequestedAt":"2025-06-27T02:24:00.000Z","firstHumanReviewAt":"2025-06-28T00:00:00.000Z","approvedAt":null,"mergedAt":null,"additions":200,"deletions":25,"changedFiles":6,"labels":["flow"],"linkedIssue":"ISLO-136","timeline":[{"type":"committed","at":"2025-06-27T00:00:00.000Z","additions":200},{"type":"reviewed","at":"2025-06-28T00:00:00.000Z","state":"CHANGES_REQUESTED"},{"type":"ci","at":"2025-06-29T00:00:00.000Z","conclusion":"failure"}]},{"number":444,"title":"feat: frozen-stream parking lot view","state":"OPEN","isDraft":false,"createdAt":"2025-06-25T00:00:00.000Z","reviewRequestedAt":"2025-06-25T02:24:00.000Z","firstHumanReviewAt":null,"approvedAt":null,"mergedAt":null,"additions":60,"deletions":8,"changedFiles":2,"labels":["flow"],"linkedIssue":"ISLO-138","timeline":[{"type":"committed","at":"2025-06-25T00:00:00.000Z","additions":60},{"type":"ci","at":"2025-06-29T19:12:00.000Z","conclusion":"pending"}]},{"number":445,"title":"feat: export the freeze list as a saved view","state":"OPEN","isDraft":false,"createdAt":"2025-06-25T00:00:00.000Z","reviewRequestedAt":"2025-06-25T02:24:00.000Z","firstHumanReviewAt":"2025-06-27T00:00:00.000Z","approvedAt":null,"mergedAt":null,"additions":300,"deletions":40,"changedFiles":8,"labels":["flow"],"linkedIssue":"ISLO-139","timeline":[{"type":"committed","at":"2025-06-25T00:00:00.000Z","additions":300},{"type":"reviewed","at":"2025-06-27T00:00:00.000Z","state":"APPROVED"},{"type":"ci","at":"2025-06-27T12:00:00.000Z","conclusion":"success"}]}],"issues":[{"number":101,"key":"ISLO-101","title":"review-wait histogram on the old board","state":"closed","labels":["flow"],"dependsOn":[],"customerLink":null,"readySince":null,"estimatedLines":null},{"number":102,"key":"ISLO-102","title":"stale buffer gauge after a config save","state":"closed","labels":["flow"],"dependsOn":[],"customerLink":null,"readySince":null,"estimatedLines":null},{"number":118,"key":"ISLO-118","title":"Drum beat in the merge-queue header","state":"open","labels":["flow","queue:ready"],"dependsOn":[],"customerLink":null,"readySince":"2025-06-16T00:00:00.000Z","estimatedLines":90},{"number":121,"key":"ISLO-121","title":"Ledger rows with inline editing","state":"open","labels":["flow"],"dependsOn":[],"customerLink":{"hypothesis":"Editors fix the exported ledger in place instead of re-importing, so the first value pass ships a day sooner.","metric":"median days from first ledger export to first customer-visible row"},"readySince":"2025-06-14T00:00:00.000Z","estimatedLines":300},{"number":129,"key":"ISLO-129","title":"Buffer gauge zone colours on the release board","state":"open","labels":["flow"],"dependsOn":["ISLO-134"],"customerLink":{"hypothesis":"A zoned gauge stops status debates in the weekly flow review.","metric":"minutes spent re-deriving buffer status in the flow review"},"readySince":"2025-06-19T00:00:00.000Z","estimatedLines":140},{"number":134,"key":"ISLO-134","title":"Derive the review-wait percentile from the trailing window","state":"open","labels":["flow"],"dependsOn":[],"customerLink":{"hypothesis":"A measured percentile replaces the hand-picked wait target that nobody trusts.","metric":"share of reviews that quote a measured wait target"},"readySince":"2025-06-17T00:00:00.000Z","estimatedLines":110},{"number":136,"key":"ISLO-136","title":"Permit queue rows with slice ceilings","state":"open","labels":["flow"],"dependsOn":["ISLO-121"],"customerLink":{"hypothesis":"Slice ceilings stop the first PR of a stream from arriving too big to review.","metric":"share of new streams whose first PR is under the slice ceiling"},"readySince":"2025-06-22T00:00:00.000Z","estimatedLines":200},{"number":138,"key":"ISLO-138","title":"Frozen-stream parking lot view","state":"open","labels":["flow"],"dependsOn":["ISLO-121"],"customerLink":{"hypothesis":"A visible parking lot keeps frozen work from being silently restarted.","metric":"frozen streams re-admitted through the permit queue rather than restarted ad hoc"},"readySince":"2025-06-23T00:00:00.000Z","estimatedLines":80},{"number":139,"key":"ISLO-139","title":"Export the freeze list as a saved view","state":"open","labels":["flow"],"dependsOn":["ISLO-121"],"customerLink":{"hypothesis":"A saved view makes the freeze decision auditable in the weekly review.","metric":"weekly reviews that attach the freeze export"},"readySince":"2025-06-24T00:00:00.000Z","estimatedLines":320},{"number":140,"key":"ISLO-140","title":"Customer-facing changelog generated from merged value links","state":"open","labels":["queue:ready"],"dependsOn":[],"customerLink":{"hypothesis":"Customers see what shipped in the week it shipped instead of at the next release note.","metric":"median days from merge to customer-visible changelog entry"},"readySince":"2025-06-18T00:00:00.000Z","estimatedLines":110},{"number":141,"key":"ISLO-141","title":"Rename the internal flow board routes","state":"open","labels":["queue:ready"],"dependsOn":[],"customerLink":null,"readySince":"2025-06-15T00:00:00.000Z","estimatedLines":90},{"number":142,"key":"ISLO-142","title":"Rewrite the board as a single-page app","state":"open","labels":["queue:ready"],"dependsOn":[],"customerLink":{"hypothesis":"A single-page board removes the reload between gauges.","metric":"reloads per flow review session"},"readySince":"2025-06-21T00:00:00.000Z","estimatedLines":480},{"number":150,"key":"ISLO-150","title":"Start-permit badge on the queue:ready label","state":"open","labels":["queue:ready"],"dependsOn":[],"customerLink":{"hypothesis":"A permit badge tells the requester when work may start without asking in chat.","metric":"permit requests answered from the badge instead of chat"},"readySince":"2025-06-24T00:00:00.000Z","estimatedLines":110}],"config":{"freezeFraction":0.25,"targetFlowDays":5,"bufferMultiplier":2,"drumWindowDays":28,"waitGrowthThreshold":0.25,"streamEscalationThreshold":0.5,"sliceCeilingMultiple":1.5,"readyLabel":"queue:ready","weights":{"finishDistance":0.35,"agePressure":0.15,"blockingImpact":0.2,"valueLink":0.15,"batchCreep":0.075,"wipDrag":0.075}}}</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var DAY = 86400000;
+  var ID_KEYS = ['author', 'authors', 'authorLogin', 'login', 'actor', 'user', 'username', 'by',
+    'reviewer', 'reviewers', 'committer', 'assignee', 'assignees', 'mergedBy', 'createdBy',
+    'avatarUrl', 'email'];
+  var ID_SET = {};
+  ID_KEYS.forEach(function (k) { ID_SET[k] = true; });
+
+  var CI_GREEN = { success: 1, green: 1, passed: 1, passing: 1, ok: 1 };
+  var CI_PENDING = { pending: 1, queued: 1, in_progress: 1, waiting: 1 };
+
+  var DEFAULTS = {
+    freezeFraction: 0.25, targetFlowDays: 5, bufferMultiplier: 2.0, drumWindowDays: 28,
+    waitGrowthThreshold: 0.25, streamEscalationThreshold: 0.5, sliceCeilingMultiple: 1.5,
+    readyLabel: 'queue:ready', minConfidenceMerges: 8,
+    weights: { finishDistance: 0.35, agePressure: 0.15, blockingImpact: 0.20, valueLink: 0.15, batchCreep: 0.075, wipDrag: 0.075 }
+  };
+
+  /* ---------------------------------------------------------- small utils */
+
+  function stripIdentity(v) {
+    if (Array.isArray(v)) return v.map(stripIdentity);
+    if (v && typeof v === 'object') {
+      var o = {};
+      Object.keys(v).forEach(function (k) {
+        if (ID_SET[k]) return;
+        o[k] = stripIdentity(v[k]);
+      });
+      return o;
+    }
+    return v;
+  }
+  function toTime(v) {
+    if (v === null || v === undefined || v === '') return null;
+    if (typeof v === 'number') return Number.isFinite(v) ? (v < 1e11 ? Math.round(v * 1000) : Math.round(v)) : null;
+    var t = Date.parse(String(v));
+    return Number.isFinite(t) ? t : null;
+  }
+  function numOrNull(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var n = typeof v === 'number' ? v : Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+  function quantile(sorted, p) {
+    if (!sorted.length) return null;
+    if (sorted.length === 1) return sorted[0];
+    var i = p * (sorted.length - 1);
+    var lo = Math.floor(i), hi = Math.ceil(i);
+    if (lo === hi) return sorted[lo];
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
+  }
+  function medianOf(values) {
+    var s = values.filter(function (n) { return Number.isFinite(n); }).sort(function (a, b) { return a - b; });
+    return quantile(s, 0.5);
+  }
+  function p75Of(values) {
+    var s = values.filter(function (n) { return Number.isFinite(n); }).sort(function (a, b) { return a - b; });
+    return quantile(s, 0.75);
+  }
+  function meanOf(values) {
+    var s = values.filter(function (n) { return Number.isFinite(n); });
+    if (!s.length) return null;
+    return s.reduce(function (a, b) { return a + b; }, 0) / s.length;
+  }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function sizeClassOf(size) { return size <= 100 ? 'small' : size <= 400 ? 'medium' : 'large'; }
+
+  /* ------------------------------------------------------------- parsing */
+
+  function normalizePrs(rawList) {
+    var out = [];
+    var seen = {};
+    (Array.isArray(rawList) ? rawList : []).forEach(function (raw) {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+      var number = numOrNull(raw.number);
+      if (number === null || seen[number]) return;
+      var state = String(raw.state || '').toUpperCase();
+      if (state !== 'MERGED' && state !== 'OPEN' && state !== 'CLOSED') return;
+      var createdAt = toTime(raw.createdAt);
+      if (createdAt === null) return;
+      var mergedAt = toTime(raw.mergedAt);
+      if (state === 'MERGED' && mergedAt === null) return;
+
+      var timeline = [];
+      (Array.isArray(raw.timeline) ? raw.timeline : []).forEach(function (e, idx) {
+        if (!e || typeof e !== 'object') return;
+        var at = toTime(e.at !== undefined ? e.at : (e.createdAt !== undefined ? e.createdAt : e.date));
+        if (at === null) return;
+        timeline.push({
+          idx: idx,
+          type: String(e.type || '').toLowerCase(),
+          at: at,
+          additions: numOrNull(e.additions),
+          state: e.state ? String(e.state).toUpperCase() : null,
+          conclusion: e.conclusion ? String(e.conclusion).toLowerCase() : null
+        });
+      });
+      timeline.sort(function (a, b) { return a.at - b.at || a.idx - b.idx; });
+
+      var ci = null;
+      for (var i = timeline.length - 1; i >= 0; i -= 1) {
+        var ev = timeline[i];
+        if (ev.type !== 'ci') continue;
+        var v = (ev.conclusion || ev.state || '').toLowerCase();
+        ci = !v ? null : CI_GREEN[v] ? 'success' : CI_PENDING[v] ? 'pending' : 'failure';
+        break;
+      }
+      var rework = 0;
+      timeline.forEach(function (e) { if (e.type === 'reviewed' && e.state === 'CHANGES_REQUESTED') rework += 1; });
+
+      var additions = Math.max(0, numOrNull(raw.additions) || 0);
+      var deletions = Math.max(0, numOrNull(raw.deletions) || 0);
+      var link = raw.linkedIssue;
+      if (link && typeof link === 'object') link = link.key ? String(link.key) : (link.number !== undefined ? { number: numOrNull(link.number) } : null);
+      else if (link !== null && link !== undefined && link !== '') link = String(link);
+      else link = null;
+
+      seen[number] = true;
+      out.push({
+        number: number,
+        title: String(raw.title || ('PR #' + number)),
+        state: state,
+        isDraft: raw.isDraft === true || String(raw.isDraft).toLowerCase() === 'true',
+        createdAt: createdAt,
+        reviewRequestedAt: toTime(raw.reviewRequestedAt),
+        firstHumanReviewAt: toTime(raw.firstHumanReviewAt),
+        approvedAt: toTime(raw.approvedAt),
+        mergedAt: state === 'MERGED' ? mergedAt : null,
+        additions: additions,
+        deletions: deletions,
+        size: additions + deletions,
+        sizeClass: sizeClassOf(additions + deletions),
+        labels: Array.isArray(raw.labels) ? raw.labels.map(function (l) { return typeof l === 'string' ? l : (l && l.name) || ''; }).filter(Boolean) : [],
+        linkedIssue: link,
+        timeline: timeline,
+        reworkRounds: rework,
+        ci: ci,
+        ciGreen: ci !== null && !!CI_GREEN[ci]
+      });
+    });
+    out.sort(function (a, b) { return a.number - b.number; });
+    return out;
+  }
+
+  function normalizeIssues(rawList) {
+    var out = [];
+    var seen = {};
+    (Array.isArray(rawList) ? rawList : []).forEach(function (raw) {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+      var number = numOrNull(raw.number);
+      if (number === null || seen[number]) return;
+      var key = raw.key ? String(raw.key) : ('ISSUE-' + number);
+      var cl = raw.customerLink && typeof raw.customerLink === 'object' ? raw.customerLink : null;
+      var hyp = cl ? String(cl.hypothesis || '').trim() : '';
+      var met = cl ? String(cl.metric || '').trim() : '';
+      seen[number] = true;
+      out.push({
+        number: number,
+        key: key,
+        title: String(raw.title || key),
+        state: String(raw.state || 'open').toLowerCase() === 'closed' ? 'closed' : 'open',
+        labels: Array.isArray(raw.labels) ? raw.labels.map(function (l) { return typeof l === 'string' ? l : (l && l.name) || ''; }).filter(Boolean) : [],
+        dependsOn: Array.isArray(raw.dependsOn) ? raw.dependsOn.map(String) : [],
+        customerLink: (hyp || met) ? { hypothesis: hyp, metric: met } : null,
+        readySince: toTime(raw.readySince),
+        estimatedLines: numOrNull(raw.estimatedLines)
+      });
+    });
+    out.sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : a.number - b.number; });
+    return out;
+  }
+
+  /* ---------------------------------------------------------- drum/buffer */
+
+  function allTimestamps(prs) {
+    var out = [];
+    prs.forEach(function (p) {
+      [p.createdAt, p.reviewRequestedAt, p.firstHumanReviewAt, p.approvedAt, p.mergedAt].forEach(function (t) { if (t !== null) out.push(t); });
+      p.timeline.forEach(function (e) { out.push(e.at); });
+    });
+    return out;
+  }
+
+  function computeDrum(prs, now, cfg) {
+    var stamps = allTimestamps(prs);
+    var earliest = stamps.length ? Math.min.apply(null, stamps) : null;
+    var span = earliest === null ? cfg.drumWindowDays : (now - earliest) / DAY;
+    var observedDays = span >= cfg.drumWindowDays ? cfg.drumWindowDays : Math.max(1, span);
+    var windowStart = now - cfg.drumWindowDays * DAY;
+    var merged = prs.filter(function (p) {
+      return p.state === 'MERGED' && p.mergedAt !== null && p.mergedAt >= windowStart && p.mergedAt <= now;
+    });
+    var mergeDays = merged.map(function (p) { return (p.mergedAt - p.createdAt) / DAY; });
+    var waits = merged.filter(function (p) { return p.reviewRequestedAt !== null && p.firstHumanReviewAt !== null; })
+      .map(function (p) { return Math.max(0, (p.firstHumanReviewAt - p.reviewRequestedAt) / DAY); });
+    var byClass = { small: null, medium: null, large: null };
+    ['small', 'medium', 'large'].forEach(function (cls) {
+      var rounds = merged.filter(function (p) { return p.sizeClass === cls; }).map(function (p) { return p.reworkRounds; });
+      byClass[cls] = rounds.length ? meanOf(rounds) : null;
+    });
+    return {
+      windowStart: windowStart,
+      mergesPerDay: observedDays > 0 ? merged.length / observedDays : 0,
+      mergesInWindow: merged.length,
+      observedDays: observedDays,
+      medianMergeDays: medianOf(mergeDays),
+      p75ReviewWaitDays: p75Of(waits),
+      globalReworkRounds: merged.length ? meanOf(merged.map(function (p) { return p.reworkRounds; })) : 0,
+      sizeClassRework: byClass,
+      medianMergedPrSize: medianOf(merged.map(function (p) { return p.size; })),
+      confidence: merged.length < cfg.minConfidenceMerges ? 'low' : 'ok'
+    };
+  }
+
+  function expectedRework(cls, drum) {
+    var v = drum.sizeClassRework[cls];
+    if (v !== null && v !== undefined) return v;
+    if (drum.globalReworkRounds !== null && drum.globalReworkRounds !== undefined) return drum.globalReworkRounds;
+    return 0;
+  }
+  function prBeats(pr, drum) { return 1 + expectedRework(pr.sizeClass, drum); }
+
+  function computeBuffer(openPrs, drum, cfg) {
+    var beats = openPrs.reduce(function (a, p) { return a + prBeats(p, drum); }, 0);
+    var rate = drum.mergesPerDay;
+    var queueDays = rate > 0 ? beats / rate : null;
+    var wait = drum.p75ReviewWaitDays !== null ? drum.p75ReviewWaitDays : drum.medianMergeDays;
+    var target = (wait !== null && wait > 0) ? cfg.bufferMultiplier * wait : null;
+    var ratio = null, status;
+    if (queueDays === null) status = 'red';
+    else if (target === null || target <= 0) status = beats > 0 ? 'red' : 'green';
+    else {
+      ratio = queueDays / target;
+      status = ratio <= 1.0 ? 'green' : ratio <= 1.5 ? 'amber' : 'red';
+    }
+    return { inFlightBeats: beats, queueDays: queueDays, targetDays: target, ratio: ratio, status: status };
+  }
+
+  /* ------------------------------------------------------------- streams */
+
+  function additionsAtReviewRequest(pr) {
+    var commits = pr.timeline.filter(function (e) { return e.type === 'committed' && Number.isFinite(e.additions); });
+    if (!commits.length) return null;
+    var cut = pr.reviewRequestedAt !== null ? pr.reviewRequestedAt : commits[0].at;
+    var chosen = null;
+    commits.forEach(function (c) { if (c.at <= cut) chosen = c; });
+    if (chosen === null) chosen = commits[0];
+    return chosen.additions;
+  }
+
+  function computeModel(prsRaw, issuesRaw, cfg, overrides) {
+    var prs = normalizePrs(stripIdentity(prsRaw || []));
+    var issues = normalizeIssues(stripIdentity(issuesRaw || []));
+    var stamps = allTimestamps(prs);
+    var now = stamps.length ? Math.max.apply(null, stamps) : Date.now();
+    var drum = computeDrum(prs, now, cfg);
+    if (overrides && overrides.drum !== null && overrides.drum !== undefined && Number.isFinite(overrides.drum)) {
+      drum.measuredMergesPerDay = drum.mergesPerDay;
+      drum.mergesPerDay = overrides.drum;
+      drum.confidence = 'manual';
+    }
+
+    var openPrs = prs.filter(function (p) { return p.state === 'OPEN' && !p.isDraft; });
+    var bufferBase = computeBuffer(openPrs, drum, cfg);
+
+    var byKey = {}, byNumber = {};
+    issues.forEach(function (i) { byKey[i.key] = i; byNumber[i.number] = i; });
+
+    var buckets = {}, order = [];
+    prs.forEach(function (pr) {
+      var key, issue = null;
+      if (pr.linkedIssue === null) key = 'pr#' + pr.number;
+      else if (typeof pr.linkedIssue === 'object') {
+        var f = byNumber[pr.linkedIssue.number];
+        key = f ? f.key : ('ISSUE-' + pr.linkedIssue.number);
+        issue = f || null;
+      } else {
+        key = String(pr.linkedIssue);
+        issue = byKey[key] || byNumber[Number(key)] || null;
+      }
+      if (!buckets[key]) { buckets[key] = { streamKey: key, issue: issue, all: [], open: [] }; order.push(key); }
+      var b = buckets[key];
+      if (!b.issue && issue) b.issue = issue;
+      b.all.push(pr);
+      if (pr.state === 'OPEN' && !pr.isDraft) b.open.push(pr);
+    });
+    order.sort();
+    var groups = order.map(function (k) {
+      var g = buckets[k];
+      g.all.sort(function (a, b) { return a.createdAt - b.createdAt || a.number - b.number; });
+      g.open.sort(function (a, b) { return a.number - b.number; });
+      return g;
+    });
+
+    // spirals
+    var spirals = [];
+    var flagged = {};
+    groups.forEach(function (g) {
+      g.open.forEach(function (pr) {
+        var atReview = additionsAtReviewRequest(pr);
+        if (atReview === null) return;
+        var growth = (pr.additions - atReview) / Math.max(1, atReview);
+        if (growth >= cfg.waitGrowthThreshold) {
+          spirals.push({ streamKey: g.streamKey, type: 'wait-growth', evidence: { prNumber: pr.number, additionsAtReviewRequest: atReview, finalAdditions: pr.additions, growthRatio: growth } });
+          flagged[g.streamKey] = true;
+        }
+      });
+      if (g.all.length >= 2 && g.open.length > 0) {
+        var newest = g.all.reduce(function (a, b) { return (b.createdAt > a.createdAt || (b.createdAt === a.createdAt && b.number > a.number)) ? b : a; });
+        var earlier = g.all.filter(function (p) { return p !== newest; });
+        if (earlier.length >= 1 && g.open.indexOf(newest) !== -1) {
+          var base = medianOf(earlier.map(function (p) { return p.size; }));
+          if (base !== null && base > 0 && newest.size >= (1 + cfg.streamEscalationThreshold) * base) {
+            spirals.push({ streamKey: g.streamKey, type: 'stream-escalation', evidence: { prNumber: newest.number, sizes: earlier.map(function (p) { return p.size; }), medianEarlierSize: base, newestSize: newest.size, ratio: newest.size / base } });
+            flagged[g.streamKey] = true;
+          }
+        }
+      }
+    });
+
+    // dependents
+    var dependentsOf = {};
+    issues.forEach(function (i) {
+      if (i.state !== 'open') return;
+      i.dependsOn.forEach(function (d) {
+        if (!dependentsOf[d]) dependentsOf[d] = [];
+        dependentsOf[d].push(i.key);
+      });
+    });
+
+    var w = cfg.weights;
+    var wsum = Object.keys(w).reduce(function (a, k) { return a + w[k]; }, 0) || 1;
+
+    var streams = groups.filter(function (g) { return g.open.length > 0; }).map(function (g) {
+      var issue = g.issue || byKey[g.streamKey] || null;
+      var steps = 0;
+      var finishLine = false;
+      g.open.forEach(function (pr) {
+        if (pr.firstHumanReviewAt === null) steps += 1;
+        if (pr.approvedAt === null) steps += 1;
+        if (!pr.ciGreen) steps += 1;
+        if (pr.approvedAt !== null && pr.ciGreen) finishLine = true;
+      });
+      var oldestCreated = Math.min.apply(null, g.open.map(function (p) { return p.createdAt; }));
+      var age = Math.max(0, (now - oldestCreated) / DAY);
+      var deps = (dependentsOf[g.streamKey] || []).slice().sort();
+      var openDependents = deps.length;
+      var blockedBy = issue ? issue.dependsOn.filter(function (k) {
+        var d = byKey[k];
+        return d ? d.state === 'open' : true;
+      }).slice().sort() : [];
+      var creep = flagged[g.streamKey] ? 1 : 0;
+      var wipDrag = 1 - 1 / g.open.length;
+      var valueLink = (issue && issue.customerLink) ? 1 : 0;
+      var finishDistance = 1 / (1 + steps);
+      var agePressure = (drum.medianMergeDays && drum.medianMergeDays > 0) ? Math.min(1, age / (2 * drum.medianMergeDays)) : 0;
+      var blockingImpact = Math.min(1, openDependents / 3);
+
+      var positive = w.finishDistance * finishDistance + w.agePressure * agePressure + w.blockingImpact * blockingImpact + w.valueLink * valueLink;
+      var penalty = w.batchCreep * creep + w.wipDrag * wipDrag;
+      var fpi = clamp(100 * ((positive - penalty) / wsum), 0, 100);
+
+      var guard = null, guardReason = null;
+      if (finishLine) {
+        guard = 'finish-line';
+        guardReason = 'holds an approved, CI-green PR (#' + g.open.map(function (p) { return p.number; }).join(', #') + ')';
+      } else if (openDependents > 0) {
+        guard = 'dependency-pinned';
+        guardReason = openDependents + ' open dependent' + (openDependents === 1 ? '' : 's') + ' (' + deps.join(', ') + ')';
+      }
+
+      return {
+        streamKey: g.streamKey,
+        title: issue ? issue.title : g.open[0].title,
+        fpi: fpi,
+        remainingSteps: steps,
+        openPrNumbers: g.open.map(function (p) { return p.number; }).sort(function (a, b) { return a - b; }),
+        openPrCount: g.open.length,
+        oldestOpenAgeDays: age,
+        batchCreep: creep === 1,
+        signals: { finishDistance: finishDistance, agePressure: agePressure, blockingImpact: blockingImpact, valueLink: valueLink, batchCreep: creep, wipDrag: wipDrag },
+        valueLinked: valueLink === 1,
+        blockedBy: blockedBy,
+        openDependents: openDependents,
+        dependentKeys: deps,
+        beats: g.open.reduce(function (a, p) { return a + prBeats(p, drum); }, 0),
+        guard: guard,
+        guardReason: guardReason,
+        frozen: false,
+        status: guard || 'active'
+      };
+    });
+
+    streams.sort(function (a, b) { return a.fpi - b.fpi || (a.streamKey < b.streamKey ? -1 : a.streamKey > b.streamKey ? 1 : 0); });
+
+    // freeze selection
+    var activeStreams = streams.length;
+    var eligible = streams.filter(function (s) { return !s.guard; });
+    var rawTarget = cfg.freezeFraction <= 0 ? 0 : Math.max(1, Math.round(cfg.freezeFraction * activeStreams));
+    var targetCount = Math.min(rawTarget, eligible.length, activeStreams);
+    var chosen = [], skipped = [];
+    streams.forEach(function (s) {
+      if (chosen.length >= targetCount) return;
+      if (s.guard) { skipped.push(s); return; }
+      chosen.push(s);
+      s.frozen = true;
+      s.status = 'frozen';
+    });
+    var rankOf = {};
+    streams.forEach(function (s, i) { rankOf[s.streamKey] = i; });
+    var notes = skipped.map(function (g) {
+      var sub = null;
+      chosen.forEach(function (c) { if (!sub && rankOf[c.streamKey] > rankOf[g.streamKey]) sub = c; });
+      return 'Guard: ' + g.streamKey + ' is ' + g.guard + ' (' + g.guardReason + ') and was skipped in the freeze band — ' +
+        (sub ? sub.streamKey : 'no eligible stream') + ' frozen in its place.';
+    });
+
+    // manual overrides
+    var overrideKeys = [];
+    if (overrides && overrides.frozen) {
+      Object.keys(overrides.frozen).forEach(function (k) { if (overrides.frozen[k]) overrideKeys.push(k); });
+    }
+    if (overrides && overrides.unfrozen) {
+      Object.keys(overrides.unfrozen).forEach(function (k) { if (overrides.unfrozen[k]) overrideKeys.push('-' + k); });
+    }
+    streams.forEach(function (s) {
+      if (overrides && overrides.frozen && overrides.frozen[s.streamKey] && !s.guard) { s.frozen = true; s.status = 'frozen'; }
+      if (overrides && overrides.unfrozen && overrides.unfrozen[s.streamKey] && s.frozen) { s.frozen = false; s.status = s.guard || 'active'; }
+    });
+
+    var frozenStreams = streams.filter(function (s) { return s.frozen; });
+    var freedBeats = frozenStreams.reduce(function (a, s) { return a + s.beats; }, 0);
+
+    // rope
+    var ropeLength = Math.floor(drum.mergesPerDay * cfg.targetFlowDays);
+    var afterFreeze = activeStreams - frozenStreams.length;
+    var slack = ropeLength - afterFreeze;
+    var queued = issues.filter(function (i) {
+      return i.state === 'open' && i.labels.indexOf(cfg.readyLabel) !== -1 && !streams.some(function (s) { return s.streamKey === i.key; });
+    });
+    queued.sort(function (a, b) {
+      var ac = a.customerLink ? 0 : 1, bc = b.customerLink ? 0 : 1;
+      if (ac !== bc) return ac - bc;
+      var ae = a.estimatedLines === null ? Infinity : a.estimatedLines;
+      var be = b.estimatedLines === null ? Infinity : b.estimatedLines;
+      if (ae !== be) return ae - be;
+      var ar = a.readySince === null ? Infinity : a.readySince;
+      var br = b.readySince === null ? Infinity : b.readySince;
+      if (ar !== br) return ar - br;
+      return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
+    });
+    var permitsIssued = Math.min(Math.max(0, slack), queued.length);
+    var sliceCeiling = drum.medianMergedPrSize === null ? null : Math.round(drum.medianMergedPrSize * cfg.sliceCeilingMultiple);
+    var permits = queued.slice(0, permitsIssued).map(function (i) {
+      var why = [];
+      why.push(i.customerLink ? 'customer-linked' : 'no customer link');
+      why.push(i.estimatedLines === null ? 'slice size unestimated' : ('estimated slice ' + i.estimatedLines + ' lines'));
+      if (i.readySince !== null) why.push('ready ' + Math.round(Math.max(0, (now - i.readySince) / DAY)) + 'd');
+      return {
+        streamKey: i.key, title: i.title, why: why.join(' · '), sliceCeilingLines: sliceCeiling,
+        readySinceDays: i.readySince === null ? null : Math.max(0, (now - i.readySince) / DAY)
+      };
+    });
+
+    var nextTrigger = null;
+    if (slack <= 0 && streams.length > 0) {
+      var ranked = streams.slice().sort(function (a, b) {
+        return b.fpi - a.fpi || a.remainingSteps - b.remainingSteps || (a.streamKey < b.streamKey ? -1 : 1);
+      });
+      var pick = ranked[0];
+      nextTrigger = {
+        streamKey: pick.streamKey, remainingSteps: pick.remainingSteps,
+        expectedDays: drum.mergesPerDay > 0 ? pick.remainingSteps / drum.mergesPerDay : null
+      };
+    }
+
+    var queueDaysAfter = drum.mergesPerDay > 0 ? (bufferBase.inFlightBeats - freedBeats) / drum.mergesPerDay : null;
+
+    var warnings = [];
+    notes.forEach(function (n) { warnings.push(n); });
+    if (drum.confidence === 'low') warnings.push('Low confidence: only ' + drum.mergesInWindow + ' merge(s) in the trailing ' + cfg.drumWindowDays + ' days.');
+    if (drum.mergesPerDay === 0) warnings.push('Drum rate is 0 merges/day: buffer-queue days cannot be expressed.');
+    if (activeStreams === 0) warnings.push('No active streams: nothing in flight, nothing to freeze.');
+    if (activeStreams > 0 && eligible.length === 0) warnings.push('No eligible freeze candidates: every active stream is protected by a guard.');
+    if (drum.medianMergedPrSize === null) warnings.push('No merged PR history in the trailing window: slice ceiling unavailable.');
+
+    return {
+      now: now,
+      drum: drum,
+      buffer: {
+        inFlightBeats: bufferBase.inFlightBeats, queueDays: bufferBase.queueDays, targetDays: bufferBase.targetDays,
+        ratio: bufferBase.ratio, status: bufferBase.status,
+        inFlightBeatsAfterFreeze: bufferBase.inFlightBeats - freedBeats, queueDaysAfterFreeze: queueDaysAfter
+      },
+      streams: streams,
+      spirals: spirals,
+      freeze: {
+        fraction: cfg.freezeFraction, targetCount: targetCount, frozenCount: frozenStreams.length,
+        freedBeats: freedBeats, excludedByGuard: streams.filter(function (s) { return s.guard; }).map(function (s) { return { streamKey: s.streamKey, reason: s.guard + ': ' + s.guardReason }; })
+      },
+      rope: {
+        lengthStreams: ropeLength, activeStreams: activeStreams, activeStreamsAfterFreeze: afterFreeze,
+        slack: slack, permitsIssued: permitsIssued, queuedStreams: queued.length,
+        sliceCeilingLines: sliceCeiling, nextTrigger: nextTrigger
+      },
+      permits: permits,
+      warnings: warnings
+    };
+  }
+
+  /* ---------------------------------------------------------------- state */
+
+  var sample = JSON.parse(document.getElementById('sample-data').textContent);
+  var DATA = { prs: sample.prs, issues: sample.issues };
+  var baseConfig = Object.assign({}, DEFAULTS, sample.config || {});
+  baseConfig.weights = Object.assign({}, DEFAULTS.weights, (sample.config && sample.config.weights) || {});
+
+  var state = {
+    config: Object.assign({}, baseConfig),
+    drumOverride: null,
+    manual: { frozen: {}, unfrozen: {} },
+    model: null,
+    focusIndex: 0
+  };
+
+  var el = function (id) { return document.getElementById(id); };
+  var fmt = function (v, d) { return (v === null || v === undefined || !Number.isFinite(v)) ? 'n/a' : Number(v).toFixed(d === undefined ? 2 : d); };
+  var statusWord = function (q, t) {
+    if (q === null || t === null || t <= 0) return 'red';
+    var r = q / t;
+    return r <= 1 ? 'green' : r <= 1.5 ? 'amber' : 'red';
+  };
+
+  /* --------------------------------------------------------------- render */
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function recompute() {
+    state.model = computeModel(DATA.prs, DATA.issues, state.config, { drum: state.drumOverride, frozen: state.manual.frozen, unfrozen: state.manual.unfrozen });
+  }
+
+  function render() {
+    var m = state.model;
+    var d = m.drum, b = m.buffer, r = m.rope;
+
+    el('drum-rate').textContent = fmt(d.mergesPerDay, 3);
+    el('drum-note').textContent = d.mergesInWindow + ' merges / ' + fmt(d.observedDays, 1) + 'd · median merge ' + fmt(d.medianMergeDays, 2) + 'd · p75 review wait ' + fmt(d.p75ReviewWaitDays, 2) + 'd';
+    el('drum-note2').textContent = 'rework small ' + fmt(d.sizeClassRework.small, 2) + ' · medium ' + fmt(d.sizeClassRework.medium, 2) + ' · large ' + fmt(d.sizeClassRework.large, 2);
+    var conf = el('drum-conf');
+    conf.textContent = 'drum confidence: ' + d.confidence;
+    conf.className = 'pill ' + (d.confidence === 'low' ? 'amber' : d.confidence === 'manual' ? 'neutral' : 'green');
+
+    el('buffer-days').textContent = fmt(b.queueDays, 1);
+    var bs = el('buffer-status');
+    bs.textContent = b.status;
+    bs.className = 'pill ' + b.status;
+    var ratioShown = b.ratio === null ? 2 : b.ratio;
+    el('buffer-marker').style.left = clamp((ratioShown / 2) * 100, 0, 99.5) + '%';
+    el('buffer-note').textContent = 'target ' + fmt(b.targetDays, 1) + 'd · ' + (b.ratio === null ? 'ratio n/a' : fmt(b.ratio, 2) + 'x') + ' · ' + fmt(b.inFlightBeats, 2) + ' beats in flight';
+
+    el('rope-slack').textContent = (r.slack > 0 ? '+' : '') + r.slack;
+    el('rope-slack-label').textContent = r.slack > 0 ? 'slack — starts permitted' : 'slack — no permit until a stream finishes';
+    el('rope-note').textContent = 'rope length ' + r.lengthStreams + ' · active ' + r.activeStreams + ' → ' + r.activeStreamsAfterFreeze + ' after freeze · queued ready ' + r.queuedStreams;
+    el('rope-note2').textContent = 'slice ceiling ' + (r.sliceCeilingLines === null ? 'n/a' : r.sliceCeilingLines + ' lines') + ' · permits issued ' + r.permitsIssued;
+    var scale = Math.max(r.lengthStreams, r.activeStreams, 1);
+    el('rope-fill').style.width = clamp((r.activeStreamsAfterFreeze / scale) * 100, 0, 100) + '%';
+    el('rope-limit').style.left = clamp((r.lengthStreams / scale) * 100, 0, 100) + '%';
+
+    renderStreams();
+    renderPermits();
+
+    var afterStatus = statusWord(b.queueDaysAfterFreeze, b.targetDays);
+    el('freeze-note').textContent = 'Frozen ' + m.freeze.frozenCount + ' of ' + r.activeStreams + ' active streams (target ' + m.freeze.targetCount + '), freeing ' +
+      fmt(m.freeze.freedBeats, 2) + ' beats. Buffer ' + fmt(b.queueDays, 1) + ' → ' + fmt(b.queueDaysAfterFreeze, 1) + ' queue days (' + b.status + ' → ' + afterStatus + ').';
+
+    var wb = el('warnbox');
+    if (m.warnings.length) {
+      wb.classList.remove('hidden');
+      wb.innerHTML = m.warnings.map(function (w) { return '<div>' + esc(w) + '</div>'; }).join('');
+    } else {
+      wb.classList.add('hidden');
+      wb.textContent = '';
+    }
+
+    el('foot-right').textContent = 'observation clock ' + new Date(m.now).toISOString().slice(0, 16).replace('T', ' ') + 'Z · ' + m.streams.length + ' streams · ' + m.spirals.length + ' spiral flags';
+
+    var statusLine = 'Drum ' + fmt(d.mergesPerDay, 3) + ' merges per day. Buffer status ' + b.status + ', ' + fmt(b.queueDays, 1) + ' queue days, target ' + fmt(b.targetDays, 1) + '. ' +
+      m.freeze.frozenCount + ' streams frozen, freeing ' + fmt(m.freeze.freedBeats, 2) + ' beats. Rope slack ' + r.slack + '. ' + r.permitsIssued + ' permits issued.';
+    el('status').textContent = statusLine;
+  }
+
+  function renderStreams() {
+    var m = state.model;
+    var list = el('stream-list');
+    list.innerHTML = '';
+    m.streams.forEach(function (s, i) {
+      var row = document.createElement('div');
+      row.className = 'row' + (s.frozen ? ' frozen' : '') + (s.guard && !s.frozen ? ' guard' : '');
+      row.setAttribute('role', 'option');
+      row.setAttribute('aria-selected', s.frozen ? 'true' : 'false');
+      row.setAttribute('tabindex', i === state.focusIndex ? '0' : '-1');
+      row.dataset.key = s.streamKey;
+
+      var chips = [];
+      if (s.frozen) chips.push('<span class="chip frozen">FROZEN</span>');
+      if (s.guard === 'finish-line') chips.push('<span class="chip guard">finish-line</span>');
+      if (s.guard === 'dependency-pinned') chips.push('<span class="chip guard">dependency-pinned</span>');
+      if (s.valueLinked) chips.push('<span class="chip value">value-link</span>');
+      if (s.openDependents > 0) chips.push('<span class="chip">blocks ' + s.openDependents + '</span>');
+      if (s.batchCreep) chips.push('<span class="chip warn">batch-creep</span>');
+      if (s.openPrCount > 1) chips.push('<span class="chip warn">' + s.openPrCount + ' open PRs</span>');
+      if (s.blockedBy.length) chips.push('<span class="chip">blocked by ' + esc(s.blockedBy.join(', ')) + '</span>');
+
+      row.innerHTML =
+        '<div class="rank">' + (i + 1) + '</div>' +
+        '<div>' +
+          '<div class="key">' + esc(s.streamKey) + '</div>' +
+          '<div class="title">' + esc(s.title) + '</div>' +
+          '<div class="metrics">PR #' + s.openPrNumbers.join(', #') + ' · age ' + fmt(s.oldestOpenAgeDays, 1) + 'd · ' + s.remainingSteps + ' step' + (s.remainingSteps === 1 ? '' : 's') + ' left · ' + fmt(s.beats, 2) + ' beats</div>' +
+          '<div class="chips">' + chips.join('') + '</div>' +
+        '</div>' +
+        '<div class="fpiwrap">' +
+          '<div class="fpi-track"><div class="fpi-fill" style="width:' + clamp(s.fpi, 0, 100) + '%"></div></div>' +
+          '<div class="fpi-num">' + fmt(s.fpi, 1) + '</div>' +
+        '</div>';
+
+      row.addEventListener('click', function () { toggleStream(s.streamKey); });
+      row.addEventListener('focus', function () { state.focusIndex = i; });
+      row.addEventListener('keydown', function (ev) {
+        if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); toggleStream(s.streamKey); }
+      });
+      list.appendChild(row);
+    });
+  }
+
+  function renderPermits() {
+    var m = state.model;
+    var wrap = el('permit-list');
+    wrap.innerHTML = '';
+    if (m.permits.length) {
+      m.permits.forEach(function (p) {
+        var div = document.createElement('div');
+        div.className = 'permit';
+        div.innerHTML = '<span class="pk">+ ' + esc(p.streamKey) + '</span>' +
+          '<span class="pw">' + esc(p.why) + ' · slice ceiling ' + (p.sliceCeilingLines === null ? 'n/a' : p.sliceCeilingLines + ' lines') + '</span>' +
+          '<span class="chip value">permit issued</span>';
+        wrap.appendChild(div);
+      });
+      return;
+    }
+    if (m.rope.nextTrigger) {
+      var t = m.rope.nextTrigger;
+      var div2 = document.createElement('div');
+      div2.className = 'trigger';
+      div2.textContent = 'No permit issued: rope slack is ' + m.rope.slack + '. Next trigger — ' + t.streamKey +
+        ' finishing (' + t.remainingSteps + ' remaining step' + (t.remainingSteps === 1 ? '' : 's') + ', about ' +
+        fmt(t.expectedDays, 1) + 'd at the drum beat) unlocks the next start.';
+      wrap.appendChild(div2);
+      return;
+    }
+    var empty = document.createElement('div');
+    empty.className = 'trigger';
+    empty.textContent = 'No permit issued: no queue:ready issue is waiting and the rope has no slack.';
+    wrap.appendChild(empty);
+  }
+
+  /* --------------------------------------------------------------- actions */
+
+  function toggleStream(key) {
+    var s = null;
+    state.model.streams.forEach(function (x) { if (x.streamKey === key) s = x; });
+    if (!s) return;
+    var hadFocus = !!(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('row'));
+    if (s.guard && !s.frozen) {
+      el('status').textContent = key + ' is ' + s.guard + ' and can never be frozen. ' + s.guardReason + '.';
+      return;
+    }
+    if (s.frozen) {
+      delete state.manual.frozen[key];
+      state.manual.unfrozen[key] = true;
+    } else {
+      delete state.manual.unfrozen[key];
+      state.manual.frozen[key] = true;
+    }
+    refresh();
+    if (hadFocus) focusRow(state.focusIndex);
+  }
+
+  function refresh() {
+    recompute();
+    if (state.focusIndex >= state.model.streams.length) state.focusIndex = Math.max(0, state.model.streams.length - 1);
+    render();
+    // keep focus on the same row
+    var rows = el('stream-list').children;
+    for (var i = 0; i < rows.length; i += 1) {
+      rows[i].setAttribute('tabindex', i === state.focusIndex ? '0' : '-1');
+    }
+  }
+
+  function resetOverrides() {
+    state.manual = { frozen: {}, unfrozen: {} };
+    state.drumOverride = null;
+    el('i-drum').value = '';
+    el('o-drum').textContent = 'measured';
+    refresh();
+  }
+
+  function applyFreezeBand() {
+    state.config.freezeFraction = 0.25;
+    el('s-freeze').value = '0.25';
+    el('o-freeze').textContent = '25%';
+    state.manual = { frozen: {}, unfrozen: {} };
+    refresh();
+  }
+
+  function focusRow(index) {
+    state.focusIndex = clamp(index, 0, Math.max(0, state.model.streams.length - 1));
+    var rows = el('stream-list').children;
+    for (var i = 0; i < rows.length; i += 1) {
+      rows[i].setAttribute('tabindex', i === state.focusIndex ? '0' : '-1');
+    }
+    if (rows[state.focusIndex]) rows[state.focusIndex].focus();
+  }
+
+  /* -------------------------------------------------------------- listeners */
+
+  el('s-flow').addEventListener('input', function (e) {
+    state.config.targetFlowDays = Number(e.target.value);
+    el('o-flow').textContent = String(state.config.targetFlowDays);
+    e.target.setAttribute('aria-valuetext', state.config.targetFlowDays + ' flow days');
+    refresh();
+  });
+  el('s-buf').addEventListener('input', function (e) {
+    state.config.bufferMultiplier = Number(e.target.value);
+    el('o-buf').textContent = state.config.bufferMultiplier.toFixed(1) + '×';
+    e.target.setAttribute('aria-valuetext', state.config.bufferMultiplier.toFixed(1) + ' times the p75 review wait');
+    refresh();
+  });
+  el('s-freeze').addEventListener('input', function (e) {
+    state.config.freezeFraction = Number(e.target.value);
+    el('o-freeze').textContent = Math.round(state.config.freezeFraction * 100) + '%';
+    e.target.setAttribute('aria-valuetext', Math.round(state.config.freezeFraction * 100) + ' percent of streams frozen');
+    state.manual = { frozen: {}, unfrozen: {} };
+    refresh();
+  });
+  el('i-drum').addEventListener('input', function (e) {
+    var v = e.target.value === '' ? null : Number(e.target.value);
+    state.drumOverride = (v !== null && Number.isFinite(v)) ? v : null;
+    el('o-drum').textContent = state.drumOverride === null ? 'measured' : state.drumOverride.toFixed(3) + ' merges/day';
+    refresh();
+  });
+  el('btn-clear-drum').addEventListener('click', function () {
+    state.drumOverride = null;
+    el('i-drum').value = '';
+    el('o-drum').textContent = 'measured';
+    refresh();
+  });
+  el('btn-freeze25').addEventListener('click', applyFreezeBand);
+  el('btn-reset').addEventListener('click', resetOverrides);
+  el('btn-help').addEventListener('click', function () { var dlg = el('help-dialog'); if (dlg.showModal) dlg.showModal(); });
+  el('btn-load-json').addEventListener('click', function () { el('load-panel').classList.toggle('hidden'); el('paste-box').focus(); });
+
+  el('btn-apply-paste').addEventListener('click', applyPasted);
+  el('file-input').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () { el('paste-box').value = String(reader.result); applyPasted(); };
+    reader.readAsText(f);
+  });
+
+  function applyPasted() {
+    var msg = el('load-msg');
+    var text = el('paste-box').value.trim();
+    if (!text) { msg.textContent = 'Nothing to load.'; return; }
+    var parsed;
+    try { parsed = JSON.parse(text); } catch (err) { msg.textContent = 'Invalid JSON: ' + err.message; return; }
+    var prs = null, issues = null, cfg = null;
+    if (Array.isArray(parsed)) prs = parsed;
+    else if (parsed && typeof parsed === 'object') {
+      prs = parsed.prs || parsed.pullRequests || null;
+      issues = parsed.issues || null;
+      cfg = parsed.config || null;
+    }
+    if (!Array.isArray(prs) || !prs.length) { msg.textContent = 'Expected a non-empty "prs" array.'; return; }
+    DATA = { prs: prs, issues: Array.isArray(issues) ? issues : [] };
+    state.config = Object.assign({}, DEFAULTS, cfg || {}, { weights: Object.assign({}, DEFAULTS.weights, (cfg && cfg.weights) || {}) });
+    state.manual = { frozen: {}, unfrozen: {} };
+    state.drumOverride = null;
+    syncSliders();
+    refresh();
+    msg.textContent = 'Loaded ' + prs.length + ' pull requests' + (Array.isArray(issues) ? ' and ' + issues.length + ' issues' : '') + '. Author fields stripped.';
+  }
+
+  function syncSliders() {
+    el('s-flow').value = String(state.config.targetFlowDays);
+    el('o-flow').textContent = String(state.config.targetFlowDays);
+    el('s-buf').value = String(state.config.bufferMultiplier);
+    el('o-buf').textContent = Number(state.config.bufferMultiplier).toFixed(1) + '×';
+    el('s-freeze').value = String(state.config.freezeFraction);
+    el('o-freeze').textContent = Math.round(state.config.freezeFraction * 100) + '%';
+    el('s-flow').setAttribute('aria-valuetext', state.config.targetFlowDays + ' flow days');
+    el('s-buf').setAttribute('aria-valuetext', Number(state.config.bufferMultiplier).toFixed(1) + ' times the p75 review wait');
+    el('s-freeze').setAttribute('aria-valuetext', Math.round(state.config.freezeFraction * 100) + ' percent of streams frozen');
+  }
+
+  document.addEventListener('keydown', function (ev) {
+    var tag = (ev.target && ev.target.tagName) || '';
+    var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    var dlg = el('help-dialog');
+
+    if (ev.key === 'Escape' && dlg.open) { dlg.close(); return; }
+    if (ev.key === '?' && !typing) {
+      ev.preventDefault();
+      if (dlg.open) dlg.close(); else if (dlg.showModal) dlg.showModal();
+      return;
+    }
+    if (typing) return;
+
+    if (ev.key === 'f' || ev.key === 'F') { ev.preventDefault(); applyFreezeBand(); return; }
+    if (ev.key === 'r' || ev.key === 'R') { ev.preventDefault(); resetOverrides(); return; }
+    if (ev.key === '1') { ev.preventDefault(); el('card-buffer').focus(); return; }
+    if (ev.key === '2') { ev.preventDefault(); focusRow(state.focusIndex); return; }
+    if (ev.key === '3') { ev.preventDefault(); el('permit-panel').focus(); return; }
+
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      var inside = el('stream-list').contains(ev.target) || ev.target === document.body;
+      if (!inside) return;
+      ev.preventDefault();
+      focusRow(state.focusIndex + (ev.key === 'ArrowDown' ? 1 : -1));
+    }
+  });
+
+  /* ------------------------------------------------------------------ boot */
+
+  syncSliders();
+  recompute();
+  render();
+  el('s-flow').setAttribute('aria-valuetext', state.config.targetFlowDays + ' flow days');
+  el('s-buf').setAttribute('aria-valuetext', Number(state.config.bufferMultiplier).toFixed(1) + ' times the p75 review wait');
+  el('s-freeze').setAttribute('aria-valuetext', Math.round(state.config.freezeFraction * 100) + ' percent of streams frozen');
+
+  window.__dbr = { computeModel: computeModel, DEFAULTS: DEFAULTS, state: state, getModel: function () { return state.model; } };
+})();
+</script>
+</body>
+</html>
