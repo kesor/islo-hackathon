@@ -1,0 +1,21 @@
+{
+  "note": "PR -> team queue map. Queues are teams, never people: the ledger resolves every PR to exactly one queue so that the queue (R2) is the unit of accountability. Resolution order: first queue in file order whose exact label matches, else first queue whose path glob matches (* = one segment, ** = any depth), else the fallback queue, which surfaces unowned waits.",
+  "queues": [
+    {
+      "id": "payments-team",
+      "labels": ["area/payments"],
+      "paths": ["src/payments/**"]
+    },
+    {
+      "id": "growth-team",
+      "labels": ["area/growth"],
+      "paths": ["src/growth/**"]
+    },
+    {
+      "id": "platform-team",
+      "labels": ["area/platform"],
+      "paths": ["src/platform/**"]
+    }
+  ],
+  "fallback": "unowned-queue"
+}
