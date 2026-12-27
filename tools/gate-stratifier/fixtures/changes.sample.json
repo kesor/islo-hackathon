@@ -1,0 +1,1359 @@
+{
+  "repo": "kesor/islo-hackathon",
+  "window": {
+    "from": "2026-02-01T00:00:00Z",
+    "to": "2026-02-28T23:59:59Z"
+  },
+  "seed_commits": {
+    "9f3c1d2e4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d": "2026-02-15T09:00:00Z"
+  },
+  "review_time": {
+    "median_review_minutes_standard": 45,
+    "median_review_minutes_tier2": 120,
+    "sample_audit_minutes": 45
+  },
+  "changes": [
+    {
+      "id": "PR#401",
+      "merged_at": "2026-02-03T10:00:00Z",
+      "state": "merged",
+      "origin": "human",
+      "files": [
+        {
+          "path": "docs/architecture/overview.md",
+          "additions": 380,
+          "deletions": 0,
+          "status": "added",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#402",
+      "merged_at": "2026-02-05T11:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "dist/bundle.js",
+          "additions": 900,
+          "deletions": 0,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "src/util/format.js",
+          "additions": 8,
+          "deletions": 4,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#403",
+      "merged_at": "2026-02-07T09:30:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "web/lockfile.lock",
+          "additions": 600,
+          "deletions": 100,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "src/router/links.js",
+          "additions": 6,
+          "deletions": 2,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#404",
+      "merged_at": "2026-02-08T14:00:00Z",
+      "state": "merged",
+      "origin": "human",
+      "files": [
+        {
+          "path": "src/ui/button.js",
+          "additions": 0,
+          "deletions": 0,
+          "status": "renamed",
+          "binary": false,
+          "previous_path": "src/ui/btn.js"
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#405",
+      "merged_at": "2026-02-09T16:20:00Z",
+      "state": "merged",
+      "origin": "human",
+      "files": [
+        {
+          "path": "assets/hero.png",
+          "additions": 0,
+          "deletions": 0,
+          "status": "modified",
+          "binary": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#406",
+      "merged_at": "2026-02-02T09:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/util/date.js",
+          "additions": 6,
+          "deletions": 2,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#407",
+      "merged_at": "2026-02-04T13:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/ui/theme.js",
+          "additions": 12,
+          "deletions": 4,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "src/ui/icons.js",
+          "additions": 3,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#408",
+      "merged_at": "2026-02-06T15:00:00Z",
+      "state": "merged",
+      "origin": "human",
+      "files": [
+        {
+          "path": "lib/parse.js",
+          "additions": 18,
+          "deletions": 7,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#409",
+      "merged_at": "2026-02-10T10:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/api/http-client.js",
+          "additions": 9,
+          "deletions": 9,
+          "status": "renamed",
+          "binary": false,
+          "previous_path": "src/api/client.js"
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#410",
+      "merged_at": "2026-02-11T11:30:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "tests/unit/format.test.js",
+          "additions": 22,
+          "deletions": 0,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#411",
+      "merged_at": "2026-02-12T09:15:00Z",
+      "state": "merged",
+      "origin": "human",
+      "files": [
+        {
+          "path": "README.md",
+          "additions": 30,
+          "deletions": 5,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#412",
+      "merged_at": "2026-02-13T10:45:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/ui/modal.js",
+          "additions": 20,
+          "deletions": 10,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#413",
+      "merged_at": "2026-02-14T12:00:00Z",
+      "state": "merged",
+      "origin": "human",
+      "files": [
+        {
+          "path": "src/ui/tooltip.js",
+          "additions": 5,
+          "deletions": 1,
+          "status": "renamed",
+          "binary": false,
+          "previous_path": "src/ui/hint.js"
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#414",
+      "merged_at": "2026-02-16T08:30:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "scripts/lint-fix.js",
+          "additions": 14,
+          "deletions": 2,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#415",
+      "merged_at": "2026-02-17T10:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/search/query.js",
+          "additions": 11,
+          "deletions": 4,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "src/search/rank.js",
+          "additions": 4,
+          "deletions": 2,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#416",
+      "merged_at": "2026-02-18T14:30:00Z",
+      "state": "merged",
+      "origin": "human",
+      "files": [
+        {
+          "path": "config/defaults.json",
+          "additions": 4,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#417",
+      "merged_at": "2026-02-19T09:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "lib/cache.js",
+          "additions": 27,
+          "deletions": 9,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#418",
+      "merged_at": "2026-02-20T11:00:00Z",
+      "state": "merged",
+      "origin": "human",
+      "files": [
+        {
+          "path": "src/ui/label.js",
+          "additions": 2,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#419",
+      "merged_at": "2026-02-21T13:20:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/api/retry.js",
+          "additions": 16,
+          "deletions": 5,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#420",
+      "merged_at": "2026-02-22T10:10:00Z",
+      "state": "merged",
+      "origin": "human",
+      "files": [
+        {
+          "path": "docs/guides/onboarding.md",
+          "additions": 24,
+          "deletions": 3,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#421",
+      "merged_at": "2026-02-23T09:40:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/util/slug.js",
+          "additions": 7,
+          "deletions": 3,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#422",
+      "merged_at": "2026-02-24T15:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "tests/unit/cache.test.js",
+          "additions": 19,
+          "deletions": 0,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#423",
+      "merged_at": "2026-02-25T11:00:00Z",
+      "state": "merged",
+      "origin": "human",
+      "files": [
+        {
+          "path": "src/orders/format.js",
+          "additions": 9,
+          "deletions": 2,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "src/orders/status.js",
+          "additions": 3,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#424",
+      "merged_at": "2026-02-26T16:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/ui/theme-tokens.js",
+          "additions": 18,
+          "deletions": 6,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#425",
+      "merged_at": "2026-02-02T15:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/billing/invoice.js",
+          "additions": 55,
+          "deletions": 10,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 1,
+        "domain_owner_approved": true
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#426",
+      "merged_at": "2026-02-05T16:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "lib/mapper.js",
+          "additions": 120,
+          "deletions": 30,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 1,
+        "domain_owner_approved": true
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#427",
+      "merged_at": "2026-02-09T09:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/ui/a.js",
+          "additions": 5,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "src/ui/b.js",
+          "additions": 4,
+          "deletions": 2,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "src/ui/c.js",
+          "additions": 6,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "src/ui/d.js",
+          "additions": 3,
+          "deletions": 0,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 1,
+        "domain_owner_approved": true
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#428",
+      "merged_at": "2026-02-12T15:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/reports/export.js",
+          "additions": 210,
+          "deletions": 60,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 1,
+        "domain_owner_approved": true
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#429",
+      "merged_at": "2026-02-15T10:00:00Z",
+      "state": "merged",
+      "origin": "human",
+      "files": [
+        {
+          "path": "api/webhooks/handler.js",
+          "additions": 48,
+          "deletions": 9,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 1,
+        "domain_owner_approved": true
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#430",
+      "merged_at": "2026-02-18T09:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "web/checkout/cart.js",
+          "additions": 140,
+          "deletions": 20,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "web/checkout/totals.js",
+          "additions": 30,
+          "deletions": 10,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 1,
+        "domain_owner_approved": true
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#431",
+      "merged_at": "2026-02-20T14:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/x1.js",
+          "additions": 4,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "src/x2.js",
+          "additions": 4,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "src/x3.js",
+          "additions": 4,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "src/x4.js",
+          "additions": 4,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "tests/t1.js",
+          "additions": 6,
+          "deletions": 0,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "tests/t2.js",
+          "additions": 5,
+          "deletions": 0,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 1,
+        "domain_owner_approved": true
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#432",
+      "merged_at": "2026-02-22T16:30:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "lib/parser.js",
+          "additions": 88,
+          "deletions": 12,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 1,
+        "domain_owner_approved": true
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#433",
+      "merged_at": "2026-02-25T09:30:00Z",
+      "state": "merged",
+      "origin": "human",
+      "files": [
+        {
+          "path": "scripts/migrate-data.js",
+          "additions": 75,
+          "deletions": 25,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 1,
+        "domain_owner_approved": true
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#434",
+      "merged_at": "2026-02-27T11:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/notifications/mailer.js",
+          "additions": 45,
+          "deletions": 8,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 1,
+        "domain_owner_approved": true
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#435",
+      "merged_at": "2026-02-04T17:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/auth/session.js",
+          "additions": 1,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 2,
+        "domain_owner_approved": true
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#436",
+      "merged_at": "2026-02-11T17:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/payments/ledger.js",
+          "additions": 400,
+          "deletions": 120,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 2,
+        "domain_owner_approved": true
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#437",
+      "merged_at": "2026-02-16T15:00:00Z",
+      "state": "merged",
+      "origin": "human",
+      "files": [
+        {
+          "path": "api/health.js",
+          "additions": 2,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "jobs/cleanup.js",
+          "additions": 3,
+          "deletions": 0,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "lib/trace.js",
+          "additions": 2,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "scripts/seed.js",
+          "additions": 1,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "src/boot.js",
+          "additions": 2,
+          "deletions": 0,
+          "status": "modified",
+          "binary": false
+        },
+        {
+          "path": "web/probe.js",
+          "additions": 1,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 2,
+        "domain_owner_approved": true
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#438",
+      "merged_at": "2026-02-19T15:00:00Z",
+      "state": "merged",
+      "origin": "human",
+      "files": [
+        {
+          "path": "policy/gate-policy.json",
+          "additions": 2,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 2,
+        "domain_owner_approved": true
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#439",
+      "merged_at": "2026-02-23T15:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/orders/total.js",
+          "additions": 12,
+          "deletions": 3,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 2,
+        "domain_owner_approved": true
+      },
+      "drift": {
+        "approved_sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+        "merge_sha": "e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e",
+        "unreviewed_delta_lines": 9,
+        "audit_ref": "approval-drift-audit:PR#439"
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#440",
+      "merged_at": "2026-02-26T09:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/search/index.js",
+          "additions": 25,
+          "deletions": 5,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "failure"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 2,
+        "domain_owner_approved": true
+      },
+      "dependents_count": 2
+    }
+  ]
+}

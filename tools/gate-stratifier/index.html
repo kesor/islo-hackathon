@@ -1,0 +1,2880 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate Stratifier — deterministic blast-radius tiering + seeded acceptance sampler</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #121826;
+    --panel-2: #0f1522;
+    --panel-3: #182134;
+    --text: #e8eef9;
+    --muted: #9fb0c9;
+    --border: #29364f;
+    --border-strong: #3b4c6b;
+    --accent: #66b0ff;
+    --accent-ink: #05101f;
+    --t0: #3ddc97;
+    --t1: #fbc252;
+    --t2: #ff7b7b;
+    --ok: #3ddc97;
+    --warn: #fbc252;
+    --bad: #ff7b7b;
+    --shadow: 0 1px 0 rgba(255,255,255,.03), 0 10px 30px rgba(0,0,0,.35);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  html[data-theme="light"] {
+    --bg: #f4f7fc;
+    --panel: #ffffff;
+    --panel-2: #eef3fa;
+    --panel-3: #e3eaf5;
+    --text: #0d1728;
+    --muted: #475a78;
+    --border: #c9d5e6;
+    --border-strong: #9fb2cc;
+    --accent: #1f5fd6;
+    --accent-ink: #ffffff;
+    --t0: #057a55;
+    --t1: #9a5b00;
+    --t2: #b91c1c;
+    --ok: #057a55;
+    --warn: #9a5b00;
+    --bad: #b91c1c;
+    --shadow: 0 1px 2px rgba(13,23,40,.06), 0 8px 24px rgba(13,23,40,.08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14.5px;
+    line-height: 1.45;
+    padding-bottom: 48px;
+  }
+  .skip {
+    position: absolute; left: -9999px; top: 0; padding: 8px 12px;
+    background: var(--accent); color: var(--accent-ink); z-index: 50; border-radius: 0 0 8px 0;
+  }
+  .skip:focus { left: 0; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between;
+    padding: 18px 22px 12px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--panel) 0%, var(--bg) 100%);
+  }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: .2px; }
+  .sub { margin: 4px 0 0; color: var(--muted); max-width: 860px; font-size: 13px; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .badge {
+    font-family: var(--mono); font-size: 11.5px; padding: 4px 8px; border: 1px solid var(--border);
+    border-radius: 999px; background: var(--panel-2); color: var(--muted); white-space: nowrap;
+  }
+  button, select, input, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .btn {
+    background: var(--panel-3); border: 1px solid var(--border-strong); color: var(--text);
+    padding: 6px 10px; border-radius: 8px; font-size: 13px;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  .btn.small { padding: 3px 8px; font-size: 12px; }
+  kbd {
+    font-family: var(--mono); font-size: 11px; padding: 1px 5px; border-radius: 5px;
+    border: 1px solid var(--border-strong); background: var(--panel-2); color: var(--text);
+  }
+  main { padding: 16px 22px 0; max-width: 1500px; margin: 0 auto; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px;
+  }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+    box-shadow: var(--shadow); min-width: 0;
+  }
+  .kpi .k { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; }
+  .kpi .v { font-size: 22px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi .s { color: var(--muted); font-size: 11.5px; margin-top: 2px; overflow-wrap: anywhere; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px 16px; margin-bottom: 14px; box-shadow: var(--shadow); min-width: 0;
+  }
+  .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .panel h2 { margin: 0; font-size: 15.5px; letter-spacing: .2px; }
+  .panel h3 { margin: 12px 0 6px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .hint { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 14px; }
+  @media (max-width: 1050px) { .grid-2 { grid-template-columns: 1fr; } }
+  .pill {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px;
+    padding: 4px 10px; font-size: 12.5px; color: var(--text);
+  }
+  .pill[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel-2)); font-weight: 600; }
+  .lane-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 900px) { .lanes { grid-template-columns: 1fr; } }
+  .lane {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; min-height: 120px;
+  }
+  .lane[hidden] { display: none; }
+  .lane-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+    background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 4px 6px; text-align: left;
+  }
+  .lane-head:hover { border-color: var(--border-strong); }
+  .lane-head[aria-selected="true"] { border-color: var(--accent); background: var(--panel-3); }
+  .lane-title { font-weight: 700; font-size: 13.5px; }
+  .lane-count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .lane-sub { color: var(--muted); font-size: 11.5px; margin: 2px 6px 8px; }
+  .lane-list { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+  .lane-empty { color: var(--muted); font-size: 12px; padding: 6px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px;
+    background: var(--panel); color: var(--text); border: 2px solid var(--border-strong); font-size: 12px;
+    font-family: var(--mono); max-width: 100%;
+  }
+  .lane[data-tier="2"] .chip { border-style: solid; border-width: 3px; }
+  .lane[data-tier="1"] .chip { border-style: dashed; }
+  .lane[data-tier="0"] .chip { border-style: dotted; }
+  .lane[data-tier="2"] .chip { border-color: var(--t2); }
+  .lane[data-tier="1"] .chip { border-color: var(--t1); }
+  .lane[data-tier="0"] .chip { border-color: var(--t0); }
+  .chip[aria-current="true"] { background: color-mix(in srgb, var(--accent) 22%, var(--panel)); box-shadow: 0 0 0 2px var(--accent); }
+  .chip .tier-tag { font-weight: 700; font-size: 10.5px; padding: 1px 4px; border-radius: 4px; background: var(--panel-3); }
+  .chip .cid { font-weight: 600; }
+  .chip .cmeta { color: var(--muted); font-size: 11px; }
+  .chip .sampled-dot { color: var(--accent); font-weight: 700; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .insp-id { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+  .tag {
+    display: inline-block; font-family: var(--mono); font-size: 11px; padding: 2px 6px; border-radius: 6px;
+    border: 1px solid var(--border-strong); background: var(--panel-2); margin-right: 4px; white-space: nowrap;
+  }
+  .tag.t0 { border-color: var(--t0); color: var(--t0); }
+  .tag.t1 { border-color: var(--t1); color: var(--t1); }
+  .tag.t2 { border-color: var(--t2); color: var(--t2); }
+  .tag.bad { border-color: var(--bad); color: var(--bad); }
+  .tag.ok { border-color: var(--ok); color: var(--ok); }
+  .tag.warn { border-color: var(--warn); color: var(--warn); }
+  .reasons { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .reason { border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 6px 8px; background: var(--panel-2); }
+  .reason code { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--accent); }
+  .reason .rd { color: var(--muted); font-size: 12.5px; margin-top: 2px; overflow-wrap: anywhere; }
+  table.files { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12.5px; }
+  table.files th, table.files td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.files th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  .fpath { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
+  .bars { display: inline-flex; align-items: center; gap: 4px; min-width: 110px; }
+  .bar { height: 7px; border-radius: 3px; display: inline-block; }
+  .bar.add { background: var(--ok); }
+  .bar.del { background: var(--bad); }
+  .bar.total { background: var(--accent); }
+  .rulechain { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; }
+  .rulechain li { margin-bottom: 3px; }
+  .rulechain .fired { color: var(--text); font-weight: 600; }
+  .rulechain .no { color: var(--muted); }
+  .rulechain code { font-family: var(--mono); font-size: 11.5px; }
+  .control-box {
+    background: var(--panel-2); border: 1px solid var(--border-strong); border-left: 4px solid var(--accent);
+    border-radius: 10px; padding: 10px 12px; font-size: 13.5px; margin: 8px 0;
+  }
+  .control-box.uncommitted { border-left-color: var(--bad); }
+  .control-box.underpowered { border-left-color: var(--warn); }
+  .control-box.powered { border-left-color: var(--ok); }
+  .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 8px 0; }
+  .readout { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+  .readout .rk { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  .readout .rv { font-family: var(--mono); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .control-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 76px; gap: 8px; align-items: center; margin: 7px 0; }
+  .control-row label { font-size: 12.5px; color: var(--muted); }
+  .control-row output { font-family: var(--mono); font-size: 12.5px; text-align: right; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  input[type="text"], input[type="number"], textarea {
+    background: var(--panel-2); border: 1px solid var(--border-strong); border-radius: 8px; padding: 5px 8px; width: 100%;
+  }
+  input[type="number"] { max-width: 110px; }
+  .mono { font-family: var(--mono); }
+  .sample-list { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+  .sample-id { font-family: var(--mono); font-size: 12px; padding: 2px 7px; border: 1px solid var(--accent); border-radius: 999px; background: var(--panel-2); }
+  .check-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .svg-wrap { width: 100%; overflow-x: auto; }
+  svg.oc { width: 100%; height: auto; min-width: 520px; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .legend .sw { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
+  .levers-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  @media (max-width: 900px) { .levers-grid { grid-template-columns: 1fr; } }
+  .toggle-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .toggle { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; background: var(--panel-2); font-size: 12px; font-family: var(--mono); }
+  .evidence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+  .ev-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+  .ev-card h3 { margin: 0 0 4px; font-size: 13.5px; color: var(--text); text-transform: none; letter-spacing: 0; }
+  .ev-card p { margin: 4px 0; font-size: 12.5px; }
+  .ev-meta { color: var(--muted); font-size: 11.5px; }
+  .ev-gaps { margin: 6px 0 0; padding-left: 18px; font-size: 12px; }
+  .ev-gaps li { color: var(--warn); }
+  .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+  textarea#json-input { min-height: 84px; font-family: var(--mono); font-size: 12px; }
+  .loader { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); }
+  .gap-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .gap-item { font-size: 12px; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; background: var(--panel-2); }
+  .gap-item.blocking { border-color: var(--bad); }
+  .gap-item.warning { border-color: var(--warn); }
+  .gap-item.info { border-color: var(--border-strong); }
+  .gap-item code { font-family: var(--mono); font-weight: 700; font-size: 11.5px; }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(4, 8, 15, .72); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+  }
+  .overlay[hidden] { display: none; }
+  .overlay-card {
+    background: var(--panel); border: 1px solid var(--border-strong); border-radius: 14px; padding: 16px 18px; max-width: 560px; width: 100%;
+    box-shadow: var(--shadow);
+  }
+  .overlay-card h2 { margin-top: 0; }
+  .overlay-card dl { display: grid; grid-template-columns: 160px 1fr; gap: 6px 10px; font-size: 13px; }
+  .overlay-card dt { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .overlay-card dd { margin: 0; color: var(--muted); }
+  #toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: var(--panel-3); border: 1px solid var(--accent); border-radius: 10px; padding: 8px 14px; font-size: 13px;
+    opacity: 0; pointer-events: none; transition: opacity .15s ease; z-index: 120; max-width: 90vw;
+  }
+  #toast.show { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div>
+    <h1>Gate Stratifier</h1>
+    <p class="sub">Deterministic blast-radius tiering with a pre-committed seeded acceptance sampler — evidence for SOC 2 CC8.1 / PCI DSS 6.2.3. Exploits the human approval gate (the constraint) instead of rubber-stamping it. No per-person metrics: only changes, tiers, queues and shared capacity.</p>
+  </div>
+  <div class="header-actions">
+    <span class="badge" id="window-badge" aria-live="polite"></span>
+    <span class="badge" id="policy-badge"></span>
+    <button class="btn" id="theme-toggle" type="button" aria-label="Toggle colour theme">Light theme</button>
+    <button class="btn" id="help-toggle" type="button" aria-keyshortcuts="?">? Shortcuts</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="kpis" aria-label="Summary readouts" aria-live="polite">
+    <div class="kpi"><div class="k">Tier 2 · human escalation</div><div class="v" id="kpi-t2">–</div><div class="s">2 reviewers · sensitive, large or risky</div></div>
+    <div class="kpi"><div class="k">Tier 1 · domain reviewer</div><div class="v" id="kpi-t1">–</div><div class="s">single reviewer · above Tier-0 ceilings</div></div>
+    <div class="kpi"><div class="k">Tier 0 · automated + sample</div><div class="v" id="kpi-t0">–</div><div class="s">green checks + seeded acceptance sample</div></div>
+    <div class="kpi"><div class="k">Sample drawn</div><div class="v" id="kpi-sample">–</div><div class="s" id="kpi-sample-sub">of Tier-0 pool</div></div>
+    <div class="kpi"><div class="k">Achieved upper bound</div><div class="v" id="kpi-bound">–</div><div class="s" id="kpi-bound-sub">one-sided escape rate</div></div>
+    <div class="kpi"><div class="k">Constraint minutes returned</div><div class="v" id="kpi-net">–</div><div class="s" id="kpi-net-sub">review minutes avoided − audit minutes</div></div>
+  </section>
+
+  <section class="panel" id="panel-lanes" aria-labelledby="h-lanes">
+    <div class="panel-head">
+      <h2 id="h-lanes">A · Gate lanes</h2>
+      <div class="lane-controls" role="group" aria-label="Lane filters">
+        <button class="pill" type="button" data-filter="all" aria-pressed="true">All</button>
+        <button class="pill" type="button" data-filter="0" aria-pressed="false"><kbd>1</kbd> Tier 0</button>
+        <button class="pill" type="button" data-filter="1" aria-pressed="false"><kbd>2</kbd> Tier 1</button>
+        <button class="pill" type="button" data-filter="2" aria-pressed="false"><kbd>3</kbd> Tier 2</button>
+        <button class="pill" type="button" id="sample-only-toggle" aria-pressed="false"><kbd>s</kbd> Sample only</button>
+      </div>
+    </div>
+    <div id="lanes" class="lanes" role="tablist" aria-label="Blast-radius tiers"></div>
+    <p class="hint">Arrow keys move between chips; Enter/click inspects. Border pattern plus a T0/T1/T2 label encode tier — never colour alone. ◆ marks a change in the seeded sample.</p>
+  </section>
+
+  <div class="grid-2">
+    <section class="panel" id="panel-inspector" aria-labelledby="h-inspector">
+      <div class="panel-head"><h2 id="h-inspector">B · Change inspector</h2><span class="badge" id="insp-eligibility"></span></div>
+      <div id="inspector" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" id="panel-sampler" aria-labelledby="h-sampler">
+      <div class="panel-head"><h2 id="h-sampler">C · Acceptance sampler</h2><span class="badge" id="sampler-status-badge"></span></div>
+      <div class="control-row">
+        <label for="conf-slider">Confidence C</label>
+        <input type="range" id="conf-slider" min="0.80" max="0.99" step="0.01" value="0.90">
+        <output id="conf-out" for="conf-slider">90%</output>
+      </div>
+      <div class="control-row">
+        <label for="tol-slider">Tolerable escape rate p</label>
+        <input type="range" id="tol-slider" min="0.01" max="0.20" step="0.01" value="0.05">
+        <output id="tol-out" for="tol-slider">5.0%</output>
+      </div>
+      <div class="control-row">
+        <label for="max-input">max_per_period</label>
+        <input type="number" id="max-input" min="1" max="500" step="1" value="10" aria-describedby="max-hint">
+        <output id="max-out" for="max-input"></output>
+      </div>
+      <p class="hint" id="max-hint">Clamping below the required n is allowed — and honestly reported: the achieved bound replaces the requested one.</p>
+      <div class="control-row">
+        <label for="seed-input">seed_commit (pre-committed SHA)</label>
+        <input type="text" id="seed-input" class="mono" spellcheck="false" autocomplete="off" aria-describedby="seed-hint">
+        <button class="btn small" id="reseed-btn" type="button" title="Reseed (r)">Reseed</button>
+      </div>
+      <p class="hint" id="seed-hint">Must have existed before the window closed. Blank or post-window ⇒ blocking gap <code>SEED_NOT_PRECOMMITTED</code> and an <strong>UNCOMMITTED DRAW — NOT AUDIT-READY</strong> control statement.</p>
+
+      <div class="readouts" aria-live="polite">
+        <div class="readout"><div class="rk">required n (unclamped)</div><div class="rv" id="ro-req">–</div></div>
+        <div class="readout"><div class="rk">n drawn</div><div class="rv" id="ro-n">–</div></div>
+        <div class="readout"><div class="rk">pool size</div><div class="rv" id="ro-pool">–</div></div>
+        <div class="readout"><div class="rk">achieved bound</div><div class="rv" id="ro-bound">–</div></div>
+      </div>
+      <div class="control-box" id="control-statement" aria-live="polite"></div>
+      <p class="hint">The sample is drawn by <code>sha256(seed:id)</code>, never by a human choosing. <span id="seed-readout" class="mono"></span></p>
+      <div class="sample-list" id="sample-list" aria-label="Sample ids in draw order"></div>
+      <div id="prior-audit"></div>
+    </section>
+  </div>
+
+  <section class="panel" id="panel-oc" aria-labelledby="h-oc">
+    <div class="panel-head">
+      <h2 id="h-oc">D · Operating-characteristic curve</h2>
+      <div class="control-row" style="grid-template-columns: 130px 180px 60px; margin: 0;">
+        <label for="oc-n">compare n</label>
+        <input type="range" id="oc-n" min="1" max="200" step="1" value="20">
+        <output id="oc-n-out" for="oc-n">20</output>
+      </div>
+    </div>
+    <p class="hint">P(detect at least one escape) = 1 − (1 − p)<sup>n</sup> against the true escape rate p. The curve shows exactly what the sample paid for: n=10 buys 20.6% assurance at 90% confidence; the required n=45 buys the 5% target.</p>
+    <div class="svg-wrap" id="oc-chart"></div>
+    <div class="legend" id="oc-legend"></div>
+  </section>
+
+  <section class="panel" id="panel-levers" aria-labelledby="h-levers">
+    <div class="panel-head"><h2 id="h-levers">E · Lever simulator (constraint exploit)</h2><span class="badge" id="lever-badge"></span></div>
+    <p class="hint">Move the policy levers and watch the Goldratt trade-off live: raising the Tier-0 ceiling returns constraint minutes, but grows the sample pool — and the required n to defend the claim grows with the risk you shifted into the automated lane.</p>
+    <div class="levers-grid">
+      <div>
+        <div class="control-row">
+          <label for="lever-lines">tier0_max_lines</label>
+          <input type="range" id="lever-lines" min="10" max="160" step="5">
+          <output id="lever-lines-out" for="lever-lines"></output>
+        </div>
+        <div class="control-row">
+          <label for="lever-files">tier0_max_files</label>
+          <input type="range" id="lever-files" min="1" max="10" step="1">
+          <output id="lever-files-out" for="lever-files"></output>
+        </div>
+        <div class="control-row">
+          <label for="lever-areas">area_tier2_threshold</label>
+          <input type="range" id="lever-areas" min="2" max="8" step="1">
+          <output id="lever-areas-out" for="lever-areas"></output>
+        </div>
+        <h3>Policy rules</h3>
+        <div class="toggle-list" id="lever-toggles"></div>
+      </div>
+      <div>
+        <div class="readouts">
+          <div class="readout"><div class="rk">tier histogram</div><div class="rv" id="lever-hist">–</div></div>
+          <div class="readout"><div class="rk">net constraint minutes</div><div class="rv" id="lever-net">–</div></div>
+          <div class="readout"><div class="rk">sample pool</div><div class="rv" id="lever-pool">–</div></div>
+          <div class="readout"><div class="rk">achieved bound</div><div class="rv" id="lever-bound">–</div></div>
+        </div>
+        <p class="hint" id="lever-note"></p>
+        <button class="btn small" id="lever-reset" type="button">Reset levers</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-evidence" aria-labelledby="h-evidence">
+    <div class="panel-head"><h2 id="h-evidence">F · Evidence &amp; export</h2><span class="badge" id="ledger-badge"></span></div>
+    <div class="evidence-grid" id="evidence-cards"></div>
+    <h3>Gaps &amp; policy warnings</h3>
+    <ul class="gap-list" id="gap-list"></ul>
+    <div class="actions-row">
+      <button class="btn" type="button" id="copy-evidence">Copy evidence JSON</button>
+      <button class="btn" type="button" id="download-ledger">Download ledger.jsonl</button>
+      <button class="btn" type="button" id="download-report">Download report.json</button>
+      <button class="btn" type="button" id="copy-statement">Copy control statement</button>
+    </div>
+    <div class="loader">
+      <h3>Load your own data (JSON paste or upload)</h3>
+      <p class="hint">Paste a <code>changes</code> document (repo, window, changes[], review_time, optional seed_commits), a policy document (<code>policy_version</code>, <code>sensitive_globs</code>, …), or a bundle <code>{ changes, policy, outcomes }</code>. Nothing is uploaded anywhere; everything runs in this file.</p>
+      <textarea id="json-input" spellcheck="false" aria-label="JSON input for changes, policy or bundle" placeholder='{"window":{"from":"2026-02-01T00:00:00Z","to":"2026-02-28T23:59:59Z"},"changes":[…]}, or {"policy_version":"…"}, or {"changes":{…},"policy":{…},"outcomes":{…}}'></textarea>
+      <div class="actions-row">
+        <button class="btn primary" type="button" id="load-json">Load pasted JSON</button>
+        <input type="file" id="file-input" accept=".json,application/json" aria-label="Upload JSON file">
+        <button class="btn" type="button" id="reset-demo">Reset to embedded demo</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="shortcut-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+  <div class="overlay-card">
+    <h2 id="overlay-title">Keyboard shortcuts</h2>
+    <dl>
+      <dt>Tab / Shift+Tab</dt><dd>Move between controls and panels</dd>
+      <dt>← ↑ ↓ →</dt><dd>Move selection across visible change chips</dd>
+      <dt>Home / End</dt><dd>First / last visible chip</dd>
+      <dt>1 / 2 / 3</dt><dd>Filter lane: Tier 0 / Tier 1 / Tier 2 (press again or Esc to clear)</dd>
+      <dt>s</dt><dd>Toggle sample-only view</dd>
+      <dt>r</dt><dd>Reseed with a fresh pre-committed SHA (draw changes deterministically)</dd>
+      <dt>?</dt><dd>Toggle this overlay</dd>
+      <dt>Esc</dt><dd>Close overlay or clear filters</dd>
+    </dl>
+    <div class="actions-row"><button class="btn primary" type="button" id="overlay-close">Close</button></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script id="sample-data">
+// <sample-data>
+const SAMPLE = {"policy":{"policy_version":"2026.02.1","tier_limits":{"tier0_max_files":3,"tier0_max_lines":40,"tier1_max_files":20,"tier1_max_lines":400,"area_tier2_threshold":3,"dependents_tier2_threshold":50},"sensitive_globs":[{"glob":"src/auth/**","weight":"tier2"},{"glob":"db/migrations/**","weight":"tier2"},{"glob":".github/workflows/**","weight":"tier2"},{"glob":"package-lock.json","weight":"tier2"},{"glob":"docs/**","weight":"docs"}],"self_protected_paths":["policy/gate-policy.json",".github/CODEOWNERS"],"required_checks":["unit","lint"],"sampling":{"confidence":0.9,"tolerable_escape_rate":0.05,"min_per_period":1,"max_per_period":10,"seed_commit":"9f3c1d2e4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d"},"generated_patterns":["dist/**","*.snap","**/lockfile.lock"]},"changes":{"repo":"kesor/islo-hackathon","window":{"from":"2026-02-01T00:00:00Z","to":"2026-02-28T23:59:59Z"},"seed_commits":{"9f3c1d2e4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d":"2026-02-15T09:00:00Z"},"review_time":{"median_review_minutes_standard":45,"median_review_minutes_tier2":120,"sample_audit_minutes":45},"changes":[{"id":"PR#401","merged_at":"2026-02-03T10:00:00Z","state":"merged","origin":"human","files":[{"path":"docs/architecture/overview.md","additions":380,"deletions":0,"status":"added","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#402","merged_at":"2026-02-05T11:00:00Z","state":"merged","origin":"agent","files":[{"path":"dist/bundle.js","additions":900,"deletions":0,"status":"modified","binary":false},{"path":"src/util/format.js","additions":8,"deletions":4,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#403","merged_at":"2026-02-07T09:30:00Z","state":"merged","origin":"agent","files":[{"path":"web/lockfile.lock","additions":600,"deletions":100,"status":"modified","binary":false},{"path":"src/router/links.js","additions":6,"deletions":2,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#404","merged_at":"2026-02-08T14:00:00Z","state":"merged","origin":"human","files":[{"path":"src/ui/button.js","additions":0,"deletions":0,"status":"renamed","binary":false,"previous_path":"src/ui/btn.js"}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#405","merged_at":"2026-02-09T16:20:00Z","state":"merged","origin":"human","files":[{"path":"assets/hero.png","additions":0,"deletions":0,"status":"modified","binary":true}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#406","merged_at":"2026-02-02T09:00:00Z","state":"merged","origin":"agent","files":[{"path":"src/util/date.js","additions":6,"deletions":2,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#407","merged_at":"2026-02-04T13:00:00Z","state":"merged","origin":"agent","files":[{"path":"src/ui/theme.js","additions":12,"deletions":4,"status":"modified","binary":false},{"path":"src/ui/icons.js","additions":3,"deletions":1,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#408","merged_at":"2026-02-06T15:00:00Z","state":"merged","origin":"human","files":[{"path":"lib/parse.js","additions":18,"deletions":7,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#409","merged_at":"2026-02-10T10:00:00Z","state":"merged","origin":"agent","files":[{"path":"src/api/http-client.js","additions":9,"deletions":9,"status":"renamed","binary":false,"previous_path":"src/api/client.js"}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#410","merged_at":"2026-02-11T11:30:00Z","state":"merged","origin":"agent","files":[{"path":"tests/unit/format.test.js","additions":22,"deletions":0,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#411","merged_at":"2026-02-12T09:15:00Z","state":"merged","origin":"human","files":[{"path":"README.md","additions":30,"deletions":5,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#412","merged_at":"2026-02-13T10:45:00Z","state":"merged","origin":"agent","files":[{"path":"src/ui/modal.js","additions":20,"deletions":10,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#413","merged_at":"2026-02-14T12:00:00Z","state":"merged","origin":"human","files":[{"path":"src/ui/tooltip.js","additions":5,"deletions":1,"status":"renamed","binary":false,"previous_path":"src/ui/hint.js"}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#414","merged_at":"2026-02-16T08:30:00Z","state":"merged","origin":"agent","files":[{"path":"scripts/lint-fix.js","additions":14,"deletions":2,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#415","merged_at":"2026-02-17T10:00:00Z","state":"merged","origin":"agent","files":[{"path":"src/search/query.js","additions":11,"deletions":4,"status":"modified","binary":false},{"path":"src/search/rank.js","additions":4,"deletions":2,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#416","merged_at":"2026-02-18T14:30:00Z","state":"merged","origin":"human","files":[{"path":"config/defaults.json","additions":4,"deletions":1,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#417","merged_at":"2026-02-19T09:00:00Z","state":"merged","origin":"agent","files":[{"path":"lib/cache.js","additions":27,"deletions":9,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#418","merged_at":"2026-02-20T11:00:00Z","state":"merged","origin":"human","files":[{"path":"src/ui/label.js","additions":2,"deletions":1,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#419","merged_at":"2026-02-21T13:20:00Z","state":"merged","origin":"agent","files":[{"path":"src/api/retry.js","additions":16,"deletions":5,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#420","merged_at":"2026-02-22T10:10:00Z","state":"merged","origin":"human","files":[{"path":"docs/guides/onboarding.md","additions":24,"deletions":3,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#421","merged_at":"2026-02-23T09:40:00Z","state":"merged","origin":"agent","files":[{"path":"src/util/slug.js","additions":7,"deletions":3,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#422","merged_at":"2026-02-24T15:00:00Z","state":"merged","origin":"agent","files":[{"path":"tests/unit/cache.test.js","additions":19,"deletions":0,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#423","merged_at":"2026-02-25T11:00:00Z","state":"merged","origin":"human","files":[{"path":"src/orders/format.js","additions":9,"deletions":2,"status":"modified","binary":false},{"path":"src/orders/status.js","additions":3,"deletions":1,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#424","merged_at":"2026-02-26T16:00:00Z","state":"merged","origin":"agent","files":[{"path":"src/ui/theme-tokens.js","additions":18,"deletions":6,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":0,"domain_owner_approved":false},"dependents_count":2},{"id":"PR#425","merged_at":"2026-02-02T15:00:00Z","state":"merged","origin":"agent","files":[{"path":"src/billing/invoice.js","additions":55,"deletions":10,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":1,"domain_owner_approved":true},"dependents_count":2},{"id":"PR#426","merged_at":"2026-02-05T16:00:00Z","state":"merged","origin":"agent","files":[{"path":"lib/mapper.js","additions":120,"deletions":30,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":1,"domain_owner_approved":true},"dependents_count":2},{"id":"PR#427","merged_at":"2026-02-09T09:00:00Z","state":"merged","origin":"agent","files":[{"path":"src/ui/a.js","additions":5,"deletions":1,"status":"modified","binary":false},{"path":"src/ui/b.js","additions":4,"deletions":2,"status":"modified","binary":false},{"path":"src/ui/c.js","additions":6,"deletions":1,"status":"modified","binary":false},{"path":"src/ui/d.js","additions":3,"deletions":0,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":1,"domain_owner_approved":true},"dependents_count":2},{"id":"PR#428","merged_at":"2026-02-12T15:00:00Z","state":"merged","origin":"agent","files":[{"path":"src/reports/export.js","additions":210,"deletions":60,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":1,"domain_owner_approved":true},"dependents_count":2},{"id":"PR#429","merged_at":"2026-02-15T10:00:00Z","state":"merged","origin":"human","files":[{"path":"api/webhooks/handler.js","additions":48,"deletions":9,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":1,"domain_owner_approved":true},"dependents_count":2},{"id":"PR#430","merged_at":"2026-02-18T09:00:00Z","state":"merged","origin":"agent","files":[{"path":"web/checkout/cart.js","additions":140,"deletions":20,"status":"modified","binary":false},{"path":"web/checkout/totals.js","additions":30,"deletions":10,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":1,"domain_owner_approved":true},"dependents_count":2},{"id":"PR#431","merged_at":"2026-02-20T14:00:00Z","state":"merged","origin":"agent","files":[{"path":"src/x1.js","additions":4,"deletions":1,"status":"modified","binary":false},{"path":"src/x2.js","additions":4,"deletions":1,"status":"modified","binary":false},{"path":"src/x3.js","additions":4,"deletions":1,"status":"modified","binary":false},{"path":"src/x4.js","additions":4,"deletions":1,"status":"modified","binary":false},{"path":"tests/t1.js","additions":6,"deletions":0,"status":"modified","binary":false},{"path":"tests/t2.js","additions":5,"deletions":0,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":1,"domain_owner_approved":true},"dependents_count":2},{"id":"PR#432","merged_at":"2026-02-22T16:30:00Z","state":"merged","origin":"agent","files":[{"path":"lib/parser.js","additions":88,"deletions":12,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":1,"domain_owner_approved":true},"dependents_count":2},{"id":"PR#433","merged_at":"2026-02-25T09:30:00Z","state":"merged","origin":"human","files":[{"path":"scripts/migrate-data.js","additions":75,"deletions":25,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":1,"domain_owner_approved":true},"dependents_count":2},{"id":"PR#434","merged_at":"2026-02-27T11:00:00Z","state":"merged","origin":"agent","files":[{"path":"src/notifications/mailer.js","additions":45,"deletions":8,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":1,"domain_owner_approved":true},"dependents_count":2},{"id":"PR#435","merged_at":"2026-02-04T17:00:00Z","state":"merged","origin":"agent","files":[{"path":"src/auth/session.js","additions":1,"deletions":1,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":2,"domain_owner_approved":true},"dependents_count":2},{"id":"PR#436","merged_at":"2026-02-11T17:00:00Z","state":"merged","origin":"agent","files":[{"path":"src/payments/ledger.js","additions":400,"deletions":120,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":2,"domain_owner_approved":true},"dependents_count":2},{"id":"PR#437","merged_at":"2026-02-16T15:00:00Z","state":"merged","origin":"human","files":[{"path":"api/health.js","additions":2,"deletions":1,"status":"modified","binary":false},{"path":"jobs/cleanup.js","additions":3,"deletions":0,"status":"modified","binary":false},{"path":"lib/trace.js","additions":2,"deletions":1,"status":"modified","binary":false},{"path":"scripts/seed.js","additions":1,"deletions":1,"status":"modified","binary":false},{"path":"src/boot.js","additions":2,"deletions":0,"status":"modified","binary":false},{"path":"web/probe.js","additions":1,"deletions":1,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":2,"domain_owner_approved":true},"dependents_count":2},{"id":"PR#438","merged_at":"2026-02-19T15:00:00Z","state":"merged","origin":"human","files":[{"path":"policy/gate-policy.json","additions":2,"deletions":1,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":2,"domain_owner_approved":true},"dependents_count":2},{"id":"PR#439","merged_at":"2026-02-23T15:00:00Z","state":"merged","origin":"agent","files":[{"path":"src/orders/total.js","additions":12,"deletions":3,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"success"},{"name":"lint","conclusion":"success"}],"review":{"approvers":2,"domain_owner_approved":true},"drift":{"approved_sha":"a1b2c3d4e5f60718293a4b5c6d7e8f9012345678","merge_sha":"e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e","unreviewed_delta_lines":9,"audit_ref":"approval-drift-audit:PR#439"},"dependents_count":2},{"id":"PR#440","merged_at":"2026-02-26T09:00:00Z","state":"merged","origin":"agent","files":[{"path":"src/search/index.js","additions":25,"deletions":5,"status":"modified","binary":false}],"checks":[{"name":"unit","conclusion":"failure"},{"name":"lint","conclusion":"success"}],"review":{"approvers":2,"domain_owner_approved":true},"dependents_count":2}]},"outcomes":{"period":"2026-01","audited":10,"confidence":0.9,"results":[{"id":"PR#301","outcome":"none"},{"id":"PR#302","outcome":"none"},{"id":"PR#303","outcome":"none"},{"id":"PR#304","outcome":"none"},{"id":"PR#305","outcome":"none"},{"id":"PR#306","outcome":"none"},{"id":"PR#307","outcome":"none"},{"id":"PR#308","outcome":"none"},{"id":"PR#309","outcome":"none"},{"id":"PR#310","outcome":"revert","linked_change":"PR#350"}]}};
+// </sample-data>
+</script>
+<script id="core-lib">
+// <core>
+// gate-stratifier — pure, zero-dependency core (no IO, no node: imports).
+// This file is also inlined verbatim into index.html's core-lib script block
+// (with `export ` stripped) so the browser app and the Node CLI share one
+// classification + sampling engine.
+
+const REPORT_SCHEMA = 'gate-stratifier/report@1';
+const VERIFY_SCHEMA = 'gate-stratifier/verify@1';
+const EXPLAIN_SCHEMA = 'gate-stratifier/explain@1';
+const GENESIS_HASH = '0000000000000000000000000000000000000000000000000000000000000000';
+
+const REASON = Object.freeze({
+  SENSITIVE_PATH: 'SENSITIVE_PATH',
+  POLICY_SELF_PROTECTED: 'POLICY_SELF_PROTECTED',
+  SIZE_EXCEEDS_TIER0: 'SIZE_EXCEEDS_TIER0',
+  SIZE_EXCEEDS_TIER1: 'SIZE_EXCEEDS_TIER1',
+  BLAST_AREAS: 'BLAST_AREAS',
+  DEPENDENTS_HIGH: 'DEPENDENTS_HIGH',
+  MISSING_REQUIRED_CHECK: 'MISSING_REQUIRED_CHECK',
+  FAILING_CHECK: 'FAILING_CHECK',
+  DRIFT_UNREVIEWED_DELTA: 'DRIFT_UNREVIEWED_DELTA',
+  AREA_CUMULATIVE_CREEP: 'AREA_CUMULATIVE_CREEP',
+  DOCS_FAST_PATH: 'DOCS_FAST_PATH'
+});
+
+const TIER1_MAX_WINDOW_HOURS = 72;
+
+/* ------------------------------------------------------------------ */
+/* Hashing (pure JS SHA-256 + canonical JSON)                          */
+/* ------------------------------------------------------------------ */
+
+const SHA256_K = new Uint32Array([
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+]);
+
+function rotr32(x, n) {
+  return (x >>> n) | (x << (32 - n));
+}
+
+function sha256Hex(input) {
+  const data = typeof input === 'string' ? new TextEncoder().encode(input) : input;
+  const bitLen = data.length * 8;
+  const paddedLen = (((data.length + 9) + 63) >> 6) << 6;
+  const buf = new Uint8Array(paddedLen);
+  buf.set(data);
+  buf[data.length] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+  dv.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+  let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const w = new Uint32Array(64);
+  for (let off = 0; off < paddedLen; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr32(w[i - 15], 7) ^ rotr32(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rotr32(w[i - 2], 17) ^ rotr32(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr32(e, 6) ^ rotr32(e, 11) ^ rotr32(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+      const S0 = rotr32(a, 2) ^ rotr32(a, 13) ^ rotr32(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+    h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+  }
+  return [h0, h1, h2, h3, h4, h5, h6, h7].map((x) => x.toString(16).padStart(8, '0')).join('');
+}
+
+function round4(n) {
+  if (typeof n !== 'number' || !Number.isFinite(n)) return n;
+  const r = Math.round(n * 10000) / 10000;
+  return Object.is(r, -0) ? 0 : r;
+}
+
+function canonicalValue(v) {
+  if (v === null || typeof v !== 'object') {
+    if (typeof v === 'number') return round4(v);
+    return v;
+  }
+  if (Array.isArray(v)) return v.map(canonicalValue);
+  const out = {};
+  for (const k of Object.keys(v).sort()) {
+    const val = v[k];
+    if (val === undefined) continue;
+    out[k] = canonicalValue(val);
+  }
+  return out;
+}
+
+function canonicalize(v) {
+  return canonicalValue(v);
+}
+
+function canonicalJson(v) {
+  return JSON.stringify(canonicalValue(v));
+}
+
+function policyDigest(policy) {
+  return sha256Hex(canonicalJson(policy));
+}
+
+/* ------------------------------------------------------------------ */
+/* Glob + path helpers                                                 */
+/* ------------------------------------------------------------------ */
+
+function escapeRegExpChar(c) {
+  return /[.+^${}()|[\]\\]/.test(c) ? '\\' + c : c;
+}
+
+function globToRegExp(glob) {
+  if (typeof glob !== 'string') return null;
+  let g = glob.trim().replace(/\\/g, '/').replace(/^\.\//, '');
+  if (!g) return null;
+  let re = '';
+  let i = 0;
+  while (i < g.length) {
+    const c = g[i];
+    if (c === '*') {
+      if (g[i + 1] === '*') {
+        if (g[i + 2] === '/') { re += '(?:.*/)?'; i += 3; continue; }
+        re += '.*'; i += 2; continue;
+      }
+      re += '[^/]*'; i += 1; continue;
+    }
+    if (c === '?') { re += '[^/]'; i += 1; continue; }
+    if (c === '{') {
+      const close = g.indexOf('}', i);
+      if (close > i + 1) {
+        const parts = g.slice(i + 1, close).split(',').map((p) => p.replace(/[.+^${}()|[\]\\*?]/g, (m) => '\\' + m));
+        re += '(?:' + parts.join('|') + ')';
+        i = close + 1;
+        continue;
+      }
+    }
+    re += escapeRegExpChar(c);
+    i += 1;
+  }
+  const hasSlash = g.includes('/');
+  const prefix = hasSlash ? '^' : '(?:^|.*/)';
+  try {
+    return new RegExp(prefix + re + '$');
+  } catch (e) {
+    return null;
+  }
+}
+
+function pathMatchesGlob(path, glob) {
+  const re = globToRegExp(glob);
+  if (!re) return false;
+  return re.test(normalizePath(path));
+}
+
+function normalizePath(p) {
+  let s = String(p == null ? '' : p).replace(/\\/g, '/').trim();
+  while (s.startsWith('./')) s = s.slice(2);
+  s = s.replace(/^\/+/, '').replace(/\/+/g, '/');
+  return s;
+}
+
+const DOC_EXTENSIONS = ['.md', '.mdx', '.markdown', '.rst', '.txt', '.adoc'];
+
+function ownerArea(path) {
+  const p = normalizePath(path);
+  const idx = p.indexOf('/');
+  return idx === -1 ? '(root)' : p.slice(0, idx);
+}
+
+/* ------------------------------------------------------------------ */
+/* Policy normalisation + validation                                   */
+/* ------------------------------------------------------------------ */
+
+const DEFAULT_LIMITS = {
+  tier0_max_files: 3,
+  tier0_max_lines: 40,
+  tier1_max_files: 20,
+  tier1_max_lines: 400,
+  area_tier2_threshold: 3,
+  dependents_tier2_threshold: 50
+};
+
+const DEFAULT_SAMPLING = {
+  confidence: 0.9,
+  tolerable_escape_rate: 0.05,
+  min_per_period: 1,
+  max_per_period: 10,
+  seed_commit: null
+};
+
+function isFiniteNumber(v) {
+  return typeof v === 'number' && Number.isFinite(v);
+}
+
+function normalisePolicy(rawPolicy) {
+  const policy = rawPolicy && typeof rawPolicy === 'object' ? rawPolicy : {};
+  const warnings = [];
+  const limitsRaw = policy.tier_limits && typeof policy.tier_limits === 'object' ? policy.tier_limits : {};
+  const limits = {};
+  for (const key of Object.keys(DEFAULT_LIMITS)) {
+    const v = limitsRaw[key];
+    if (isFiniteNumber(v) && v >= 0) limits[key] = v;
+    else {
+      limits[key] = DEFAULT_LIMITS[key];
+      if (v !== undefined) warnings.push({ code: 'POLICY_WARNING', detail: `tier_limits.${key} is not a non-negative number; default ${DEFAULT_LIMITS[key]} used` });
+    }
+  }
+
+  const sensitiveGlobs = [];
+  const rawGlobs = Array.isArray(policy.sensitive_globs) ? policy.sensitive_globs : [];
+  for (const g of rawGlobs) {
+    if (!g || typeof g !== 'object' || typeof g.glob !== 'string' || !g.glob.trim()) {
+      warnings.push({ code: 'POLICY_WARNING', detail: `sensitive_globs entry is malformed and was ignored: ${safeJson(g)}` });
+      continue;
+    }
+    const weight = typeof g.weight === 'string' ? g.weight : '';
+    if (weight !== 'tier2' && weight !== 'tier1' && weight !== 'docs') {
+      warnings.push({ code: 'POLICY_WARNING', detail: `unknown weight "${weight}" for sensitive glob "${g.glob}"; glob ignored` });
+      continue;
+    }
+    const re = globToRegExp(g.glob);
+    if (!re) {
+      warnings.push({ code: 'POLICY_WARNING', detail: `sensitive glob "${g.glob}" could not be compiled; glob ignored` });
+      continue;
+    }
+    sensitiveGlobs.push({ glob: g.glob, weight, re });
+  }
+
+  const generatedPatterns = [];
+  const rawGen = Array.isArray(policy.generated_patterns) ? policy.generated_patterns : [];
+  for (const g of rawGen) {
+    if (typeof g !== 'string' || !g.trim()) {
+      warnings.push({ code: 'POLICY_WARNING', detail: `generated_patterns entry is malformed and was ignored: ${safeJson(g)}` });
+      continue;
+    }
+    const re = globToRegExp(g);
+    if (!re) {
+      warnings.push({ code: 'POLICY_WARNING', detail: `generated pattern "${g}" could not be compiled; pattern ignored` });
+      continue;
+    }
+    generatedPatterns.push({ glob: g, re });
+  }
+
+  const selfProtected = [];
+  const rawSelf = Array.isArray(policy.self_protected_paths) ? policy.self_protected_paths : [];
+  for (const p of rawSelf) {
+    if (typeof p !== 'string' || !p.trim()) {
+      warnings.push({ code: 'POLICY_WARNING', detail: `self_protected_paths entry is malformed and was ignored: ${safeJson(p)}` });
+      continue;
+    }
+    const re = globToRegExp(p);
+    if (!re) {
+      warnings.push({ code: 'POLICY_WARNING', detail: `self-protected path "${p}" could not be compiled; entry ignored` });
+      continue;
+    }
+    selfProtected.push({ glob: p, re });
+  }
+
+  const requiredChecks = [];
+  const rawChecks = Array.isArray(policy.required_checks) ? policy.required_checks : [];
+  for (const c of rawChecks) {
+    if (typeof c !== 'string' || !c.trim()) {
+      warnings.push({ code: 'POLICY_WARNING', detail: `required_checks entry is malformed and was ignored: ${safeJson(c)}` });
+      continue;
+    }
+    requiredChecks.push(c);
+  }
+
+  const sampRaw = policy.sampling && typeof policy.sampling === 'object' ? policy.sampling : {};
+  const sampling = {};
+  sampling.confidence = isFiniteNumber(sampRaw.confidence) && sampRaw.confidence > 0 && sampRaw.confidence < 1 ? sampRaw.confidence : DEFAULT_SAMPLING.confidence;
+  if (sampRaw.confidence !== undefined && sampling.confidence !== sampRaw.confidence) {
+    warnings.push({ code: 'POLICY_WARNING', detail: `sampling.confidence must be between 0 and 1; default ${DEFAULT_SAMPLING.confidence} used` });
+  }
+  sampling.tolerable_escape_rate = isFiniteNumber(sampRaw.tolerable_escape_rate) && sampRaw.tolerable_escape_rate > 0 && sampRaw.tolerable_escape_rate < 1
+    ? sampRaw.tolerable_escape_rate : DEFAULT_SAMPLING.tolerable_escape_rate;
+  if (sampRaw.tolerable_escape_rate !== undefined && sampling.tolerable_escape_rate !== sampRaw.tolerable_escape_rate) {
+    warnings.push({ code: 'POLICY_WARNING', detail: `sampling.tolerable_escape_rate must be between 0 and 1; default ${DEFAULT_SAMPLING.tolerable_escape_rate} used` });
+  }
+  sampling.min_per_period = isFiniteNumber(sampRaw.min_per_period) && sampRaw.min_per_period >= 0 ? Math.floor(sampRaw.min_per_period) : DEFAULT_SAMPLING.min_per_period;
+  sampling.max_per_period = isFiniteNumber(sampRaw.max_per_period) && sampRaw.max_per_period >= 0 ? Math.floor(sampRaw.max_per_period) : DEFAULT_SAMPLING.max_per_period;
+  sampling.seed_commit = typeof sampRaw.seed_commit === 'string' && sampRaw.seed_commit.trim() ? sampRaw.seed_commit.trim() : null;
+
+  const docsGlobs = sensitiveGlobs.filter((g) => g.weight === 'docs');
+  const hitGlobs = sensitiveGlobs.filter((g) => g.weight === 'tier1' || g.weight === 'tier2');
+
+  return {
+    version: typeof policy.policy_version === 'string' ? policy.policy_version : 'unversioned',
+    limits,
+    sensitiveGlobs,
+    docsGlobs,
+    hitGlobs,
+    generatedPatterns,
+    selfProtected,
+    requiredChecks,
+    sampling,
+    warnings
+  };
+}
+
+function safeJson(v) {
+  try { return JSON.stringify(v); } catch (e) { return String(v); }
+}
+
+/* ------------------------------------------------------------------ */
+/* File + change analysis                                              */
+/* ------------------------------------------------------------------ */
+
+function toNonNegInt(v) {
+  return isFiniteNumber(v) && v > 0 ? Math.floor(v) : 0;
+}
+
+function classifyFile(file, policy) {
+  const rawPath = file && typeof file === 'object' ? (file.path ?? file.filename ?? '') : '';
+  const path = normalizePath(rawPath);
+  const additions = toNonNegInt(file && file.additions);
+  const deletions = toNonNegInt(file && file.deletions);
+  const lines = additions + deletions;
+  const binary = Boolean(file && file.binary === true);
+  const status = file && typeof file.status === 'string' ? file.status : 'modified';
+
+  let docsHit = false;
+  for (const g of policy.docsGlobs) { if (g.re.test(path)) { docsHit = true; break; } }
+  const lower = path.toLowerCase();
+  const docsExt = DOC_EXTENSIONS.some((ext) => lower.endsWith(ext));
+  const docs = docsHit || docsExt || lower.startsWith('docs/');
+
+  let generated = false;
+  for (const g of policy.generatedPatterns) { if (g.re.test(path)) { generated = true; break; } }
+
+  let category = 'code';
+  if (generated) category = 'generated';
+  else if (docs) category = 'docs';
+  else if (binary) category = 'binary';
+
+  const effective = category === 'code';
+  return {
+    path,
+    additions,
+    deletions,
+    lines,
+    binary,
+    status,
+    docs,
+    generated,
+    category,
+    counted_as_effective: effective,
+    owner_area: ownerArea(path)
+  };
+}
+
+function analyseChangeShape(change, policy) {
+  const files = (Array.isArray(change.files) ? change.files : []).map((f) => classifyFile(f, policy))
+    .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  let effectiveLines = 0;
+  let docsLines = 0;
+  let generatedLines = 0;
+  let totalLines = 0;
+  let binaryFiles = 0;
+  const areas = [];
+  let docsOnly = files.length > 0;
+  for (const f of files) {
+    totalLines += f.lines;
+    if (f.generated) generatedLines += f.lines;
+    else if (f.docs) docsLines += f.lines;
+    if (f.category === 'code') effectiveLines += f.lines;
+    if (f.binary) binaryFiles += 1;
+    if (!f.docs) docsOnly = false;
+    if (!areas.includes(f.owner_area)) areas.push(f.owner_area);
+  }
+  areas.sort();
+  return {
+    files,
+    fileCount: files.length,
+    effectiveLines,
+    docsLines,
+    generatedLines,
+    totalLines,
+    binaryFiles,
+    areas,
+    docsOnly
+  };
+}
+
+function changeState(change) {
+  const s = change && typeof change.state === 'string' ? change.state : 'merged';
+  return s;
+}
+
+function changeMergedAt(change) {
+  const v = change && (change.merged_at ?? change.mergedAt);
+  return typeof v === 'string' && v.trim() ? v : null;
+}
+
+function changeIdOf(change, index) {
+  if (change && change.id != null && String(change.id).trim()) return String(change.id);
+  return `change-${index + 1}`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Required checks + drift extraction                                  */
+/* ------------------------------------------------------------------ */
+
+function evaluateChecks(change, policy) {
+  const provided = Array.isArray(change && change.checks) ? change.checks : [];
+  const byName = new Map();
+  for (const c of provided) {
+    if (!c || typeof c !== 'object' || typeof c.name !== 'string') continue;
+    let conclusion = typeof c.conclusion === 'string' ? c.conclusion.toLowerCase() : 'missing';
+    if (!['success', 'failure', 'pending', 'missing'].includes(conclusion)) conclusion = 'missing';
+    const prev = byName.get(c.name);
+    // Worst conclusion wins: failure > missing/pending > success
+    const rank = { success: 0, missing: 1, pending: 1, failure: 2 };
+    if (!prev || rank[conclusion] > rank[prev]) byName.set(c.name, conclusion);
+  }
+  const required = [];
+  const failing = [];
+  const missing = [];
+  const success = [];
+  for (const name of policy.requiredChecks) {
+    const conclusion = byName.has(name) ? byName.get(name) : 'missing';
+    required.push({ name, status: conclusion === 'success' ? 'success' : conclusion === 'failure' ? 'failed' : conclusion === 'pending' ? 'pending' : 'missing' });
+    if (conclusion === 'failure') failing.push(name);
+    else if (conclusion === 'success') success.push(name);
+    else missing.push({ name, status: conclusion === 'pending' ? 'pending' : 'missing' });
+  }
+  required.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  failing.sort();
+  missing.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  success.sort();
+  return { required, failing, missing, success };
+}
+
+function evaluateDrift(change) {
+  const drift = change && change.drift && typeof change.drift === 'object' ? change.drift : null;
+  if (!drift) return { present: false, unreviewed_delta_lines: 0, audit_ref: null, fired: false };
+  const linesRaw = drift.unreviewed_delta_lines;
+  const lines = isFiniteNumber(linesRaw) ? linesRaw : 0;
+  const auditRef = typeof drift.audit_ref === 'string' ? drift.audit_ref : null;
+  return { present: true, unreviewed_delta_lines: lines, audit_ref: auditRef, fired: lines > 0 };
+}
+
+/* ------------------------------------------------------------------ */
+/* Cumulative area creep (split-evasion guard)                         */
+/* ------------------------------------------------------------------ */
+
+function computeAreaCreep(entries, policy) {
+  // entries: array of {id, mergedMs, effectiveLines, areas, state}
+  // Only changes that individually fit within tier1_max_lines participate:
+  // a single oversized change is already forced to Tier 2 by SIZE_EXCEEDS_TIER1
+  // and must not poison the rolling area window for its neighbours.
+  const threshold = policy.limits.tier1_max_lines;
+  const merged = entries.filter((e) => e.state !== 'open' && e.effectiveLines > 0 && e.effectiveLines <= threshold)
+    .slice()
+    .sort((a, b) => {
+      const at = a.mergedMs;
+      const bt = b.mergedMs;
+      if (at !== bt) return at - bt;
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    });
+  const windowMs = TIER1_MAX_WINDOW_HOURS * 3600 * 1000;
+  const history = new Map(); // area -> [{ms, lines}]
+  const fired = new Map(); // id -> [{area, cumulative_lines}]
+  for (const e of merged) {
+    const hits = [];
+    for (const area of e.areas) {
+      const list = (history.get(area) || []).filter((h) => h.ms >= e.mergedMs - windowMs && h.ms <= e.mergedMs);
+      let cumulative = e.effectiveLines;
+      for (const h of list) cumulative += h.lines;
+      if (cumulative > threshold) hits.push({ area, cumulative_lines: cumulative });
+      list.push({ ms: e.mergedMs, lines: e.effectiveLines });
+      history.set(area, list);
+    }
+    if (hits.length) {
+      hits.sort((a, b) => (a.area < b.area ? -1 : a.area > b.area ? 1 : 0));
+      fired.set(e.id, hits);
+    }
+  }
+  return fired;
+}
+
+/* ------------------------------------------------------------------ */
+/* Per-change classification (deterministic rule order)                */
+/* ------------------------------------------------------------------ */
+
+const RULE_ORDER = [
+  'normalise',
+  'sensitive_glob',
+  'self_protected',
+  'size_and_spread',
+  'reach',
+  'required_checks',
+  'drift',
+  'area_cumulative_creep',
+  'docs_relaxation'
+];
+
+function reason(code, detail) {
+  return { code, detail };
+}
+
+function sortReasons(reasons) {
+  return reasons.slice().sort((a, b) => {
+    if (a.code !== b.code) return a.code < b.code ? -1 : 1;
+    if (a.detail !== b.detail) return a.detail < b.detail ? -1 : 1;
+    return 0;
+  });
+}
+
+function classifyOne(change, id, analysis, policy, creepHits) {
+  const steps = [];
+  const reasons = [];
+  let tier = 0;
+  let blocked = false;
+  let selfProtectedHit = false;
+  let sensitiveHitTier2 = false;
+  let sensitiveHitTier1 = false;
+  let missingCheck = false;
+  const state = changeState(change);
+
+  // Step 1: normalise
+  steps.push({
+    step: 1,
+    rule: 'normalise',
+    fired: true,
+    code: null,
+    detail: `${analysis.fileCount} file(s): ${analysis.effectiveLines} effective line(s), ${analysis.docsLines} docs line(s), ${analysis.generatedLines} generated line(s) excluded, ${analysis.binaryFiles} binary file(s), ${analysis.areas.length} owner area(s)`,
+    evidence: {
+      file_count: analysis.fileCount,
+      effective_lines: analysis.effectiveLines,
+      docs_lines: analysis.docsLines,
+      generated_lines_excluded: analysis.generatedLines,
+      total_lines: analysis.totalLines,
+      binary_files: analysis.binaryFiles,
+      areas: analysis.areas,
+      docs_only: analysis.docsOnly
+    }
+  });
+
+  // Step 2: sensitive globs
+  const sensitiveHits = [];
+  for (const f of analysis.files) {
+    for (const g of policy.sensitiveGlobs) {
+      if (g.weight === 'docs') continue;
+      if (g.re.test(f.path)) {
+        sensitiveHits.push({ path: f.path, glob: g.glob, weight: g.weight });
+        if (g.weight === 'tier2') sensitiveHitTier2 = true;
+        else if (g.weight === 'tier1') sensitiveHitTier1 = true;
+      }
+    }
+  }
+  if (sensitiveHitTier2) {
+    tier = 2;
+    for (const h of sensitiveHits.filter((x) => x.weight === 'tier2')) {
+      reasons.push(reason(REASON.SENSITIVE_PATH, `${h.path} matches sensitive glob ${h.glob} (weight tier2)`));
+    }
+  } else if (sensitiveHitTier1) {
+    tier = Math.max(tier, 1);
+    for (const h of sensitiveHits.filter((x) => x.weight === 'tier1')) {
+      reasons.push(reason(REASON.SENSITIVE_PATH, `${h.path} matches sensitive glob ${h.glob} (weight tier1)`));
+    }
+  }
+  steps.push({
+    step: 2,
+    rule: 'sensitive_glob',
+    fired: sensitiveHitTier2 || sensitiveHitTier1,
+    code: sensitiveHitTier2 || sensitiveHitTier1 ? REASON.SENSITIVE_PATH : null,
+    detail: sensitiveHitTier2 || sensitiveHitTier1
+      ? `${sensitiveHits.length} sensitive path match(es); floor is Tier ${sensitiveHitTier2 ? 2 : 1}`
+      : `no file matched a tier1/tier2 sensitive glob (checked ${policy.hitGlobs.length} glob(s))`,
+    evidence: { hits: sensitiveHits }
+  });
+
+  // Step 3: self-protected paths
+  const selfHits = [];
+  for (const f of analysis.files) {
+    for (const sp of policy.selfProtected) {
+      if (sp.re.test(f.path)) selfHits.push({ path: f.path, pattern: sp.glob });
+    }
+  }
+  if (selfHits.length) {
+    selfProtectedHit = true;
+    tier = 2;
+    for (const h of selfHits) reasons.push(reason(REASON.POLICY_SELF_PROTECTED, `${h.path} is a self-protected path (${h.pattern}); the tiering rules cannot be quietly loosened`));
+  }
+  steps.push({
+    step: 3,
+    rule: 'self_protected',
+    fired: selfHits.length > 0,
+    code: selfHits.length ? REASON.POLICY_SELF_PROTECTED : null,
+    detail: selfHits.length ? `${selfHits.length} self-protected path hit(s) force Tier 2` : 'no self-protected path touched',
+    evidence: { hits: selfHits }
+  });
+
+  // Step 4: size and spread
+  const L = policy.limits;
+  const sizeReasons = [];
+  const overTier1Lines = analysis.effectiveLines > L.tier1_max_lines;
+  const overTier1Files = analysis.fileCount > L.tier1_max_files;
+  const overTier0Lines = analysis.effectiveLines > L.tier0_max_lines;
+  const overTier0Files = analysis.fileCount > L.tier0_max_files;
+  let sizeFired = false;
+  if (overTier1Lines || overTier1Files) {
+    tier = 2;
+    sizeFired = true;
+    const parts = [];
+    if (overTier1Lines) parts.push(`effective_lines=${analysis.effectiveLines} > tier1_max_lines=${L.tier1_max_lines}`);
+    if (overTier1Files) parts.push(`files=${analysis.fileCount} > tier1_max_files=${L.tier1_max_files}`);
+    reasons.push(reason(REASON.SIZE_EXCEEDS_TIER1, parts.join('; ')));
+    sizeReasons.push(REASON.SIZE_EXCEEDS_TIER1);
+  } else if (overTier0Lines || overTier0Files) {
+    tier = Math.max(tier, 1);
+    sizeFired = true;
+    const parts = [];
+    if (overTier0Lines) parts.push(`effective_lines=${analysis.effectiveLines} > tier0_max_lines=${L.tier0_max_lines}`);
+    if (overTier0Files) parts.push(`files=${analysis.fileCount} > tier0_max_files=${L.tier0_max_files}`);
+    reasons.push(reason(REASON.SIZE_EXCEEDS_TIER0, parts.join('; ')));
+    sizeReasons.push(REASON.SIZE_EXCEEDS_TIER0);
+  }
+  const areasFired = analysis.areas.length >= L.area_tier2_threshold;
+  if (areasFired) {
+    tier = 2;
+    reasons.push(reason(REASON.BLAST_AREAS, `blast_areas=${analysis.areas.length} >= area_tier2_threshold=${L.area_tier2_threshold} (areas: ${analysis.areas.join(', ')})`));
+  }
+  steps.push({
+    step: 4,
+    rule: 'size_and_spread',
+    fired: sizeFired || areasFired,
+    code: sizeReasons[0] || (areasFired ? REASON.BLAST_AREAS : null),
+    detail: sizeFired || areasFired ? 'size/spread thresholds exceeded; see reasons' : `within Tier-0 limits (files<=${L.tier0_max_files}, effective_lines<=${L.tier0_max_lines}) and areas ${analysis.areas.length} < ${L.area_tier2_threshold}`,
+    evidence: {
+      effective_lines: analysis.effectiveLines,
+      file_count: analysis.fileCount,
+      areas: analysis.areas,
+      tier0_max_files: L.tier0_max_files,
+      tier0_max_lines: L.tier0_max_lines,
+      tier1_max_files: L.tier1_max_files,
+      tier1_max_lines: L.tier1_max_lines,
+      area_tier2_threshold: L.area_tier2_threshold,
+      over_tier1: overTier1Lines || overTier1Files,
+      over_tier0: overTier0Lines || overTier0Files,
+      blast_areas_fired: areasFired
+    }
+  });
+
+  // Step 5: reach
+  const dependents = isFiniteNumber(change && change.dependents_count) ? Math.floor(change.dependents_count) : 0;
+  const dependentsFired = dependents >= L.dependents_tier2_threshold;
+  if (dependentsFired) {
+    tier = 2;
+    reasons.push(reason(REASON.DEPENDENTS_HIGH, `dependents_count=${dependents} >= dependents_tier2_threshold=${L.dependents_tier2_threshold}`));
+  }
+  steps.push({
+    step: 5,
+    rule: 'reach',
+    fired: dependentsFired,
+    code: dependentsFired ? REASON.DEPENDENTS_HIGH : null,
+    detail: dependentsFired ? `dependents_count=${dependents} reaches the Tier-2 reach threshold` : `dependents_count=${dependents} < ${L.dependents_tier2_threshold}`,
+    evidence: { dependents_count: dependents, dependents_tier2_threshold: L.dependents_tier2_threshold }
+  });
+
+  // Step 6: required checks
+  const checks = evaluateChecks(change, policy);
+  if (checks.failing.length) {
+    tier = 2;
+    blocked = true;
+    reasons.push(reason(REASON.FAILING_CHECK, `required check(s) failed: ${checks.failing.join(', ')}`));
+  }
+  if (checks.missing.length) {
+    missingCheck = true;
+    tier = Math.min(2, tier + 1);
+    for (const m of checks.missing) {
+      reasons.push(reason(REASON.MISSING_REQUIRED_CHECK, `required check '${m.name}' is ${m.status === 'pending' ? 'pending' : 'missing'}; tier elevated by one`));
+    }
+  }
+  steps.push({
+    step: 6,
+    rule: 'required_checks',
+    fired: checks.failing.length > 0 || checks.missing.length > 0,
+    code: checks.failing.length ? REASON.FAILING_CHECK : checks.missing.length ? REASON.MISSING_REQUIRED_CHECK : null,
+    detail: checks.failing.length
+      ? `failed: ${checks.failing.join(', ')}; blocked at Tier 2`
+      : checks.missing.length
+        ? `missing/not-successful: ${checks.missing.map((m) => `${m.name} (${m.status})`).join(', ')}; tier elevated by one`
+        : `all ${checks.success.length} required check(s) passed (${checks.success.join(', ')})`,
+    evidence: { required_checks: checks.required }
+  });
+
+  // Step 7: drift (imported from approval-drift-audit; never re-diffed here)
+  const drift = evaluateDrift(change);
+  if (drift.fired) {
+    tier = 2;
+    reasons.push(reason(REASON.DRIFT_UNREVIEWED_DELTA, `drift.unreviewed_delta_lines=${drift.unreviewed_delta_lines} > 0 (audit_ref: ${drift.audit_ref == null ? 'not supplied' : drift.audit_ref}); excluded from the sample pool`));
+  }
+  steps.push({
+    step: 7,
+    rule: 'drift',
+    fired: drift.fired,
+    code: drift.fired ? REASON.DRIFT_UNREVIEWED_DELTA : null,
+    detail: drift.fired
+      ? `${drift.unreviewed_delta_lines} unreviewed delta line(s) recorded by approval-drift-audit (${drift.audit_ref == null ? 'no audit_ref' : drift.audit_ref}); Tier 2 and sample exclusion`
+      : drift.present
+        ? 'drift block present with 0 unreviewed delta lines; no escalation'
+        : 'no drift block attached; no post-approval delta recorded',
+    evidence: {
+      present: drift.present,
+      unreviewed_delta_lines: drift.unreviewed_delta_lines,
+      audit_ref: drift.audit_ref
+    }
+  });
+
+  // Step 8: cumulative area creep
+  const creep = creepHits ? creepHits.get(id) : null;
+  let creepApplied = false;
+  if (creep && creep.length && tier < 2 && !(analysis.docsOnly && !sensitiveHitTier1 && !sensitiveHitTier2)) {
+    tier = Math.min(2, tier + 1);
+    creepApplied = true;
+    for (const h of creep) {
+      reasons.push(reason(REASON.AREA_CUMULATIVE_CREEP, `area '${h.area}': ${h.cumulative_lines} effective line(s) merged within ${TIER1_MAX_WINDOW_HOURS}h > tier1_max_lines=${L.tier1_max_lines}; escalated one tier`));
+    }
+  }
+  steps.push({
+    step: 8,
+    rule: 'area_cumulative_creep',
+    fired: creepApplied,
+    code: creepApplied ? REASON.AREA_CUMULATIVE_CREEP : null,
+    detail: creepApplied
+      ? `area(s) ${creep.map((h) => `${h.area} (${h.cumulative_lines} lines/${TIER1_MAX_WINDOW_HOURS}h)`).join(', ')} exceed tier1_max_lines=${L.tier1_max_lines}; escalate one tier`
+      : creep && creep.length
+        ? `area(s) ${creep.map((h) => `${h.area} (${h.cumulative_lines} lines/${TIER1_MAX_WINDOW_HOURS}h)`).join(', ')} exceed tier1_max_lines=${L.tier1_max_lines}, but the change is already Tier 2`
+        : `no owner area exceeded ${L.tier1_max_lines} effective lines within a rolling ${TIER1_MAX_WINDOW_HOURS}h window`,
+    evidence: { creep_hits: creep || [], applied: creepApplied, window_hours: TIER1_MAX_WINDOW_HOURS, tier1_max_lines: L.tier1_max_lines }
+  });
+
+  // Step 9: docs relaxation
+  const docsRelaxable = analysis.docsOnly && !sensitiveHitTier2 && !sensitiveHitTier1 && !selfProtectedHit && !blocked && !missingCheck && !drift.fired && !dependentsFired;
+  const rawSizeOverTier0 = analysis.totalLines > L.tier0_max_lines || analysis.fileCount > L.tier0_max_files;
+  let docsFastPath = false;
+  if (docsRelaxable) {
+    // Undo size / creep / area escalations for docs-only changes.
+    const hadEscalation = tier > 0;
+    tier = 0;
+    for (let i = reasons.length - 1; i >= 0; i--) {
+      const c = reasons[i].code;
+      if (c === REASON.SIZE_EXCEEDS_TIER0 || c === REASON.SIZE_EXCEEDS_TIER1 || c === REASON.BLAST_AREAS || c === REASON.AREA_CUMULATIVE_CREEP) reasons.splice(i, 1);
+    }
+    if (rawSizeOverTier0) {
+      docsFastPath = true;
+      reasons.push(reason(REASON.DOCS_FAST_PATH, `docs-only change (${analysis.docsLines} docs line(s), ${analysis.fileCount} file(s)) stays Tier 0 despite exceeding tier0_max_lines=${L.tier0_max_lines}: no code, config or sensitive path is touched`));
+    } else if (hadEscalation) {
+      docsFastPath = true;
+      reasons.push(reason(REASON.DOCS_FAST_PATH, 'docs-only change stays Tier 0 via the docs fast path'));
+    }
+  }
+  steps.push({
+    step: 9,
+    rule: 'docs_relaxation',
+    fired: docsFastPath,
+    code: docsFastPath ? REASON.DOCS_FAST_PATH : null,
+    detail: docsRelaxable
+      ? (rawSizeOverTier0 || docsFastPath
+        ? 'docs-only change with no sensitive hit relaxes back to Tier 0 (DOCS_FAST_PATH)'
+        : 'docs-only change is already within Tier-0 limits; no relaxation needed')
+      : 'relaxation not applicable (not docs-only, or a sensitive/self-protected/check/drift rule holds the tier)',
+    evidence: {
+      docs_only: analysis.docsOnly,
+      docs_lines: analysis.docsLines,
+      total_lines: analysis.totalLines,
+      file_count: analysis.fileCount,
+      relaxable: docsRelaxable,
+      raw_size_over_tier0: rawSizeOverTier0,
+      sensitive_hit: sensitiveHitTier2 || sensitiveHitTier1,
+      self_protected: selfProtectedHit,
+      missing_check: missingCheck,
+      drift: drift.fired,
+      dependents_high: dependentsFired
+    }
+  });
+
+  const sortedReasons = sortReasons(reasons);
+
+  return {
+    id,
+    tier,
+    blocked,
+    reasons: sortedReasons,
+    state,
+    analysis,
+    checks,
+    drift,
+    steps
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Sampling mathematics                                                */
+/* ------------------------------------------------------------------ */
+
+function requiredSampleSize(confidence, tolerable) {
+  if (!isFiniteNumber(confidence) || !isFiniteNumber(tolerable)) return 0;
+  if (confidence <= 0) return 0;
+  if (confidence >= 1) return Infinity;
+  if (tolerable >= 1) return 1;
+  if (tolerable <= 0) return Infinity;
+  return Math.ceil(Math.log(1 - confidence) / Math.log(1 - tolerable));
+}
+
+function zeroDefectUpperBound(n, confidence) {
+  if (!isFiniteNumber(n) || n <= 0) return 1;
+  return 1 - Math.pow(1 - confidence, 1 / n);
+}
+
+function binomialCdf(x, n, p) {
+  if (!isFiniteNumber(n) || n <= 0) return 1;
+  const kMax = Math.max(0, Math.min(n, Math.floor(x)));
+  if (kMax >= n) return 1;
+  if (p <= 0) return 1;
+  if (p >= 1) return 0;
+  const logp = Math.log(p);
+  const logq = Math.log1p(-p);
+  let logTerm = n * logq; // k = 0
+  let sum = Math.exp(logTerm);
+  for (let k = 1; k <= kMax; k++) {
+    logTerm += Math.log((n - k + 1) / k) + logp - logq;
+    sum += Math.exp(logTerm);
+  }
+  return Math.min(1, sum);
+}
+
+function clopperPearsonUpper(x, n, confidence) {
+  if (!isFiniteNumber(n) || n <= 0) return 1;
+  const xi = Math.max(0, Math.floor(x));
+  if (xi >= n) return 1;
+  const target = 1 - confidence;
+  if (target <= 0) return 1;
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    if (binomialCdf(xi, n, mid) > target) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function sampleSizeClamp(requiredN, poolSize, minPerPeriod, maxPerPeriod) {
+  if (poolSize <= 0) return 0;
+  const upper = Math.max(0, Math.min(maxPerPeriod, poolSize));
+  const lower = Math.max(0, Math.min(minPerPeriod, upper));
+  if (!Number.isFinite(requiredN)) return upper;
+  return Math.max(Math.min(requiredN, upper), lower);
+}
+
+/* ------------------------------------------------------------------ */
+/* Seed commit resolution + draw                                       */
+/* ------------------------------------------------------------------ */
+
+function lookupSeedCommitTime(sha, changesDoc, extraTimes) {
+  if (!sha) return null;
+  if (extraTimes && typeof extraTimes === 'object' && typeof extraTimes[sha] === 'string') return extraTimes[sha];
+  const map = changesDoc && changesDoc.seed_commits;
+  if (map && typeof map === 'object') {
+    const v = map[sha];
+    if (typeof v === 'string') return v;
+    if (v && typeof v === 'object' && typeof v.committed_at === 'string') return v.committed_at;
+  }
+  return null;
+}
+
+function computeSeed(policyDigestValue, window, seedCommit) {
+  return sha256Hex(canonicalJson({
+    policy_digest: policyDigestValue,
+    window: { from: window.from ?? null, to: window.to ?? null },
+    seed_commit: seedCommit ?? null
+  }));
+}
+
+function drawSample(poolIds, seed, n) {
+  const keyed = poolIds.map((id) => ({ id, key: sha256Hex(seed + ':' + id) }));
+  keyed.sort((a, b) => {
+    if (a.key !== b.key) return a.key < b.key ? -1 : 1;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
+  const take = Math.max(0, Math.min(n, keyed.length));
+  const ordered = keyed.slice(0, take).map((k) => k.id);
+  const ranked = keyed.map((k, i) => ({ id: k.id, key: k.key, rank: i + 1, sampled: i < take }));
+  return { ordered, ranked, keys: keyed };
+}
+
+/* ------------------------------------------------------------------ */
+/* Outcomes (prior-period retrospective audit) + adaptive loop         */
+/* ------------------------------------------------------------------ */
+
+function normaliseOutcomes(outcomes) {
+  if (!outcomes || typeof outcomes !== 'object') return null;
+  const results = Array.isArray(outcomes.results) ? outcomes.results : null;
+  let x = null;
+  if (isFiniteNumber(outcomes.escapes)) x = Math.max(0, Math.floor(outcomes.escapes));
+  else if (Array.isArray(outcomes.escapes)) x = outcomes.escapes.length;
+  else if (results) {
+    x = results.filter((r) => {
+      const k = r && typeof r === 'object' ? (r.outcome ?? r.kind ?? 'none') : 'none';
+      return typeof k === 'string' && k.toLowerCase() !== 'none';
+    }).length;
+  } else if (isFiniteNumber(outcomes.x)) x = Math.max(0, Math.floor(outcomes.x));
+  else x = 0;
+
+  let n = null;
+  if (isFiniteNumber(outcomes.audited)) n = Math.max(0, Math.floor(outcomes.audited));
+  else if (results) n = results.length;
+  else if (isFiniteNumber(outcomes.n)) n = Math.max(0, Math.floor(outcomes.n));
+  else n = 0;
+
+  return {
+    period: typeof outcomes.period === 'string' ? outcomes.period : null,
+    n,
+    x,
+    confidence: isFiniteNumber(outcomes.confidence) ? outcomes.confidence : null,
+    escapes_detail: Array.isArray(outcomes.escapes)
+      ? outcomes.escapes.map((e) => (typeof e === 'string' ? { id: e, kind: 'escape' } : { id: e && e.id != null ? String(e.id) : null, kind: e && typeof e.kind === 'string' ? e.kind : 'escape', linked_change: e && e.linked_change != null ? String(e.linked_change) : null }))
+      : results
+        ? results.filter((r) => r && (r.outcome ?? r.kind ?? 'none') !== 'none').map((r) => ({ id: r.id != null ? String(r.id) : null, kind: String(r.outcome ?? r.kind), linked_change: r.linked_change != null ? String(r.linked_change) : null }))
+        : []
+  };
+}
+
+function smallestSampleForBound(x, confidence, tolerable, startAt) {
+  const start = Math.max(1, Math.floor(startAt || 1));
+  for (let cand = start; cand <= 20000; cand++) {
+    if (clopperPearsonUpper(x, cand, confidence) <= tolerable) return cand;
+    // Safety valve: once the bound is trending down slowly we still scan on.
+  }
+  return null;
+}
+
+function evaluatePriorAudit(outcomes, policy) {
+  const norm = normaliseOutcomes(outcomes);
+  if (!norm) return null;
+  const confidence = isFiniteNumber(norm.confidence) ? norm.confidence : policy.sampling.confidence;
+  const tolerable = policy.sampling.tolerable_escape_rate;
+  const upper = norm.n > 0 ? clopperPearsonUpper(norm.x, norm.n, confidence) : 1;
+  const status = upper > tolerable ? 'underpowered' : 'powered';
+  let minSample = null;
+  if (status === 'underpowered') {
+    const startAt = Math.max(norm.n, Number.isFinite(requiredSampleSize(confidence, tolerable)) ? requiredSampleSize(confidence, tolerable) : norm.n);
+    minSample = smallestSampleForBound(norm.x, confidence, tolerable, startAt);
+  }
+  const tier0Lines = policy.limits.tier0_max_lines;
+  return {
+    period: norm.period,
+    audited: norm.n,
+    escapes: norm.x,
+    confidence,
+    one_sided_upper_bound: round4(upper),
+    tolerable_escape_rate: tolerable,
+    status,
+    escapes_detail: norm.escapes_detail,
+    recommendation: status === 'underpowered'
+      ? {
+          min_sample_size: minSample,
+          tier0_max_lines_current: tier0Lines,
+          tier0_max_lines_suggestion: Math.max(1, Math.floor(tier0Lines / 2)),
+          note: minSample != null
+            ? `Raise the sample to n'=${minSample} at the observed escape count, or halve tier0_max_lines from ${tier0Lines} to ${Math.max(1, Math.floor(tier0Lines / 2))}`
+            : `Halve tier0_max_lines from ${tier0Lines} to ${Math.max(1, Math.floor(tier0Lines / 2))}`
+        }
+      : null
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Control-confidence statement                                        */
+/* ------------------------------------------------------------------ */
+
+function pct1(x) {
+  return (x * 100).toFixed(1) + '%';
+}
+
+function buildControlStatement(sampling) {
+  const confPct = Math.round(sampling.confidence * 100);
+  const tolPct = pct1(sampling.tolerable_escape_rate);
+  if (sampling.pool_size === 0) {
+    let s = `No Tier-0 changes in this window; no sampling claim is made (target ${tolPct}%).`;
+    if (!sampling.seed_committed) s = `UNCOMMITTED DRAW — NOT AUDIT-READY. ${s}`;
+    return s;
+  }
+  const budget = Math.max(1, Math.floor(sampling.n));
+  const projected = zeroDefectUpperBound(budget, sampling.confidence);
+  const boundPct = pct1(sampling.achieved_upper_bound);
+  let s;
+  if (sampling.achieved_upper_bound <= sampling.tolerable_escape_rate + 1e-12) {
+    s = `With ${confPct}% confidence, escape rate among auto-merged Tier-0 changes ≤ ${boundPct} (target ${tolPct} — met).`;
+    if (projected > sampling.tolerable_escape_rate + 1e-12) {
+      // exact bound meets target even though the rounded display may not; nothing extra needed
+    }
+  } else {
+    const req = sampling.required_n_unclamped;
+    let why;
+    if (sampling.clamped) {
+      if (sampling.max_per_period < req) why = `raise max_per_period to ${req}`;
+      else why = `increase the Tier-0 sample pool to ${req} or raise max_per_period`;
+    } else {
+      why = `raise the sample size to n=${req}`;
+    }
+    s = `With ${confPct}% confidence, escape rate among auto-merged Tier-0 changes ≤ ${boundPct} (target ${tolPct} — unmet; ${why} to claim the target).`;
+  }
+  if (!sampling.seed_committed) s = `UNCOMMITTED DRAW — NOT AUDIT-READY. ${s}`;
+  return s;
+}
+
+/* ------------------------------------------------------------------ */
+/* Evidence map                                                        */
+/* ------------------------------------------------------------------ */
+
+function buildEvidenceMap(report, policy) {
+  const gaps = [];
+  const s = report.sampling;
+  if (!s.seed_committed) gaps.push('seed commit is not provably pre-committed before window close; draw is not audit-ready');
+  if (s.sampling_status === 'underpowered') {
+    gaps.push(`achieved one-sided upper escape-rate bound ${pct1(s.achieved_upper_bound)} exceeds tolerable ${pct1(s.tolerable_escape_rate)}`);
+  }
+  if (s.prior_audit && s.prior_audit.status === 'underpowered') {
+    gaps.push(`prior-period audit (${s.prior_audit.escapes} escape(s) in ${s.prior_audit.audited} sampled) has a ${pct1(s.prior_audit.one_sided_upper_bound)} upper bound, above tolerable ${pct1(s.tolerable_escape_rate)}`);
+  }
+  if (report.blocked.length > 0) gaps.push(`${report.blocked.length} change(s) blocked on failing required checks: ${report.blocked.join(', ')}`);
+  const missingCount = report.changes.filter((c) => c.reasons.some((r) => r.code === REASON.MISSING_REQUIRED_CHECK)).length;
+  if (missingCount > 0) gaps.push(`${missingCount} change(s) had missing or non-successful required checks and were escalated`);
+  const driftCount = report.changes.filter((c) => c.reasons.some((r) => r.code === REASON.DRIFT_UNREVIEWED_DELTA)).length;
+  if (driftCount > 0) gaps.push(`${driftCount} change(s) had unreviewed post-approval delta lines and were forced to Tier 2`);
+  if (report.policy_warnings.length > 0) gaps.push(`${report.policy_warnings.length} policy warning(s) present`);
+  if (report.notes.includes('no changes in window')) gaps.push('no changes in window: no control assertion is made for this period');
+
+  const total = report.window.changes;
+  const artifacts = ['tier', 'reasons', 'evidence_hash', 'policy_digest', 'seed', 'seed_commit', 'sample', 'checks', 'drift', 'ledger_head'];
+  const tierBreakdown = { '0': report.tier_histogram['0'], '1': report.tier_histogram['1'], '2': report.tier_histogram['2'] };
+  const confPct = Math.round(s.confidence * 100);
+  const boundPct = pct1(s.achieved_upper_bound);
+  return [
+    {
+      id: 'SOC 2 CC8.1',
+      framework: 'SOC 2',
+      control: 'CC8.1',
+      claim: `Changes to production are authorised through a versioned, hashed policy (${report.policy.version}, digest ${report.policy.digest.slice(0, 12)}…): Tier 2 changes require two human reviewers, Tier 1 changes a domain-owner reviewer, and Tier 0 changes merge only after all required automated checks pass and are subject to a pre-committed seeded acceptance sample of ${s.n} of ${s.pool_size} Tier-0 changes (seed ${String(s.seed).slice(0, 8)}…). Achieved one-sided bound: with ${confPct}% confidence the escape rate among auto-merged Tier-0 changes is ≤ ${boundPct}.`,
+      covered_changes: total,
+      tier_breakdown: tierBreakdown,
+      sample_covered: s.n,
+      artifacts: artifacts.slice(),
+      gaps: gaps.slice()
+    },
+    {
+      id: 'PCI DSS 6.2.3',
+      framework: 'PCI DSS',
+      control: '6.2.3',
+      claim: `Tier-0 (low blast-radius) changes are NOT covered by pre-merge human review; they are covered by required automated checks (${policy.requiredChecks.join(', ') || 'none configured'}) plus a pre-committed seeded retrospective acceptance sample drawn by sha256(seed + ':' + change_id) taking the first ${s.n} of ${s.pool_size} Tier-0 changes, reporting the achieved one-sided upper escape-rate bound (with ${confPct}% confidence, ≤ ${boundPct}). Tier 1 and Tier 2 changes receive human review; any change touching a sensitive path, a self-protected path, a failing/missing required check, or an unreviewed post-approval delta is forced to Tier 2${s.clamped ? `; the sample is clamped below the unclamped required n=${s.required_n_unclamped}` : ''}.`,
+      covered_changes: total,
+      tier_breakdown: tierBreakdown,
+      sample_covered: s.n,
+      artifacts: artifacts.slice(),
+      gaps: gaps.slice()
+    }
+  ];
+}
+
+/* ------------------------------------------------------------------ */
+/* Ledger (hash-chained JSONL records)                                 */
+/* ------------------------------------------------------------------ */
+
+function ledgerRecordBase(changeRecord, report, extra) {
+  return {
+    change_id: changeRecord.id,
+    tier: changeRecord.tier,
+    blocked: changeRecord.blocked,
+    reasons: changeRecord.reasons.map((r) => r.code),
+    sampled: changeRecord.sampled,
+    evidence_hash: changeRecord.evidence_hash,
+    policy_digest: report.policy.digest,
+    policy_version: report.policy.version,
+    window: { from: report.window.from, to: report.window.to },
+    seed: report.sampling.seed,
+    seed_commit: report.sampling.seed_commit,
+    ...(extra || {})
+  };
+}
+
+function buildLedgerRecords(report, existingRecords, startOverride) {
+  const base = Array.isArray(existingRecords) ? existingRecords.slice() : [];
+  let prevHash = base.length ? base[base.length - 1].record_hash : GENESIS_HASH;
+  let index = base.length ? base[base.length - 1].index + 1 : 0;
+  const appended = [];
+  for (const c of report.changes) {
+    const payload = ledgerRecordBase(c, report, { index });
+    payload.prev_hash = prevHash;
+    const recordHash = sha256Hex(canonicalJson(payload));
+    const record = { ...payload, record_hash: recordHash };
+    appended.push(record);
+    prevHash = recordHash;
+    index += 1;
+  }
+  const records = base.concat(appended);
+  const head = records.length ? records[records.length - 1].record_hash : GENESIS_HASH;
+  return { records, appended, ledger_head: head };
+}
+
+function ledgerToJsonl(records) {
+  return records.map((r) => canonicalJson(r)).join('\n') + (records.length ? '\n' : '');
+}
+
+function parseLedgerJsonl(text) {
+  const lines = String(text || '').split(/\r?\n/).filter((l) => l.trim().length > 0);
+  const records = [];
+  const errors = [];
+  lines.forEach((line, i) => {
+    try {
+      records.push(JSON.parse(line));
+    } catch (e) {
+      errors.push({ line: i + 1, detail: 'invalid JSON: ' + e.message });
+    }
+  });
+  return { records, errors };
+}
+
+function verifyLedger({ records, policy = null, changesDoc = null, seedCommitOverride = null, seedCommitTimes = null }) {
+  const recs = Array.isArray(records) ? records : [];
+  let prev = GENESIS_HASH;
+  let valid = 0;
+  let firstBreak = null;
+  for (let i = 0; i < recs.length; i++) {
+    const rec = recs[i];
+    if (!rec || typeof rec !== 'object') {
+      firstBreak = { index: i, code: 'LEDGER_RECORD_MALFORMED', detail: 'record is not an object', prev_hash_intact_up_to: valid - 1 };
+      break;
+    }
+    if (rec.index !== i) {
+      firstBreak = { index: i, code: 'LEDGER_INDEX_MISMATCH', detail: `record index ${safeJson(rec.index)} does not equal position ${i}`, prev_hash_intact_up_to: valid - 1 };
+      break;
+    }
+    if (rec.prev_hash !== prev) {
+      firstBreak = { index: i, code: 'LEDGER_PREV_HASH_MISMATCH', detail: `record prev_hash does not equal previous record_hash`, prev_hash_intact_up_to: valid - 1 };
+      break;
+    }
+    const { record_hash: storedHash, ...rest } = rec;
+    const expected = sha256Hex(canonicalJson(rest));
+    if (storedHash !== expected) {
+      firstBreak = { index: i, code: 'LEDGER_RECORD_HASH_MISMATCH', detail: `record_hash mismatch at index ${i}: stored ${String(storedHash).slice(0, 12)}… != recomputed ${expected.slice(0, 12)}…`, prev_hash_intact_up_to: valid - 1 };
+      break;
+    }
+    prev = storedHash;
+    valid += 1;
+  }
+  const tampered = valid < recs.length;
+  const lastRecord = recs.length ? recs[recs.length - 1] : null;
+  const ledgerHead = lastRecord && typeof lastRecord.record_hash === 'string' ? lastRecord.record_hash : (recs.length ? null : GENESIS_HASH);
+
+  let policyInfo = null;
+  let gaps = [];
+  if (tampered) {
+    gaps.push({ code: 'LEDGER_TAMPERED', severity: 'blocking', detail: firstBreak ? firstBreak.detail : 'ledger chain does not verify' });
+  }
+
+  let recordedDigest = null;
+  for (const r of recs) { if (r && typeof r.policy_digest === 'string') { recordedDigest = r.policy_digest; break; } }
+  if (policy) {
+    const providedDigest = policyDigest(policy);
+    const match = recordedDigest != null && recordedDigest === providedDigest;
+    policyInfo = { recorded_digest: recordedDigest, provided_digest: providedDigest, match };
+    if (!match) {
+      gaps.push({ code: 'POLICY_DIGEST_MISMATCH', severity: 'blocking', detail: `ledger was produced under policy digest ${recordedDigest ? recordedDigest.slice(0, 12) + '…' : '(none)'} but the supplied policy hashes to ${providedDigest.slice(0, 12)}…` });
+    }
+  } else {
+    policyInfo = { recorded_digest: recordedDigest, provided_digest: null, match: null };
+  }
+
+  let replay = null;
+  if (policy && changesDoc) {
+    const report = buildReport({ changesDoc, policy, seedCommitOverride, seedCommitTimes });
+    const replayedById = new Map(report.changes.map((c) => [c.id, c]));
+    const mismatches = [];
+    let matches = 0;
+    for (const r of recs) {
+      const replayed = replayedById.get(r.change_id);
+      if (!replayed) {
+        mismatches.push({ id: r.change_id, recorded_tier: r.tier, replayed_tier: null, reason: 'change not present in supplied changes file' });
+      } else if (replayed.tier !== r.tier || Boolean(replayed.blocked) !== Boolean(r.blocked)) {
+        mismatches.push({ id: r.change_id, recorded_tier: r.tier, replayed_tier: replayed.tier, recorded_blocked: Boolean(r.blocked), replayed_blocked: Boolean(replayed.blocked) });
+      } else {
+        matches += 1;
+      }
+    }
+    replay = { matches, mismatches, replayed_histogram: report.tier_histogram };
+  } else if (changesDoc && !policy) {
+    replay = { matches: 0, mismatches: [], note: 'policy not supplied; classification replay skipped' };
+  }
+
+  const ok = !tampered && gaps.length === 0 && (!replay || replay.mismatches.length === 0);
+  if (replay && replay.mismatches.length > 0 && policyInfo && policyInfo.match) {
+    gaps.push({ code: 'CLASSIFICATION_NOT_REPRODUCIBLE', severity: 'blocking', detail: `${replay.mismatches.length} recorded tier(s) do not reproduce under the supplied policy` });
+  }
+  return {
+    schema: VERIFY_SCHEMA,
+    ok,
+    records: recs.length,
+    valid_records: valid,
+    first_break: firstBreak,
+    ledger_head: ledgerHead,
+    policy: policyInfo,
+    replayed: replay,
+    gaps
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Report builder                                                      */
+/* ------------------------------------------------------------------ */
+
+function changeEvidenceHash(changeRecord, policyDigestValue, window) {
+  return sha256Hex(canonicalJson({
+    id: changeRecord.id,
+    tier: changeRecord.tier,
+    blocked: changeRecord.blocked,
+    reasons: changeRecord.reasons.map((r) => r.code),
+    policy_digest: policyDigestValue,
+    window: { from: window.from ?? null, to: window.to ?? null }
+  }));
+}
+
+function buildReport({ changesDoc, policy: rawPolicy, outcomes = null, seedCommitOverride = null, seedCommitTimes = null, now = null }) {
+  const rawPolicyObj = rawPolicy && typeof rawPolicy === 'object' ? rawPolicy : {};
+  const policy = normalisePolicy(rawPolicyObj);
+  const digest = policyDigest(rawPolicyObj);
+  const doc = Array.isArray(changesDoc) ? { changes: changesDoc } : (changesDoc && typeof changesDoc === 'object' ? changesDoc : {});
+  const rawChanges = Array.isArray(doc.changes) ? doc.changes.slice() : [];
+  const winRaw = doc.window && typeof doc.window === 'object' ? doc.window : {};
+  const window = {
+    from: typeof winRaw.from === 'string' ? winRaw.from : null,
+    to: typeof winRaw.to === 'string' ? winRaw.to : null
+  };
+  const reviewTime = doc.review_time && typeof doc.review_time === 'object' ? doc.review_time : {};
+  const medianStandard = isFiniteNumber(reviewTime.median_review_minutes_standard) ? reviewTime.median_review_minutes_standard : 45;
+  const medianTier2 = isFiniteNumber(reviewTime.median_review_minutes_tier2) ? reviewTime.median_review_minutes_tier2 : 120;
+  const auditPerChange = isFiniteNumber(reviewTime.sample_audit_minutes) ? reviewTime.sample_audit_minutes : 45;
+
+  // Deterministic order for creep: chronological, id tie-break.
+  const entryByIndex = rawChanges.map((change, i) => {
+    const id = changeIdOf(change, i);
+    const analysis = analyseChangeShape(change || {}, policy);
+    const mergedAt = changeMergedAt(change);
+    const ms = mergedAt ? Date.parse(mergedAt) : NaN;
+    return {
+      change,
+      id,
+      index: i,
+      analysis,
+      state: changeState(change),
+      mergedAt,
+      mergedMs: Number.isFinite(ms) ? ms : (window.to && Number.isFinite(Date.parse(window.to)) ? Date.parse(window.to) : 0)
+    };
+  });
+
+  const creepInput = entryByIndex.map((e) => ({
+    id: e.id,
+    mergedMs: e.mergedMs,
+    effectiveLines: e.analysis.effectiveLines,
+    areas: e.analysis.areas,
+    state: e.state
+  }));
+  const creepHits = computeAreaCreep(creepInput, policy);
+
+  const classified = entryByIndex.map((e) => classifyOne(e.change, e.id, e.analysis, policy, creepHits));
+
+  // Origin aggregate (never per change, never per person).
+  const originTotals = { human: 0, agent: 0, other: 0 };
+  for (const e of entryByIndex) {
+    const o = e.change && typeof e.change.origin === 'string' ? e.change.origin.toLowerCase() : '';
+    if (o === 'human') originTotals.human += 1;
+    else if (o === 'agent') originTotals.agent += 1;
+    else originTotals.other += 1;
+  }
+
+  // Sampling inputs.
+  const seedCommit = (typeof seedCommitOverride === 'string' && seedCommitOverride.trim())
+    ? seedCommitOverride.trim()
+    : policy.sampling.seed_commit;
+  const seedCommitTime = lookupSeedCommitTime(seedCommit, doc, seedCommitTimes);
+  let seedCommitted = false;
+  let seedGapDetail = null;
+  if (!seedCommit) {
+    seedGapDetail = 'no seed_commit supplied in policy.sampling.seed_commit or --seed-commit; the draw is not pre-committed';
+  } else if (!seedCommitTime || !Number.isFinite(Date.parse(seedCommitTime))) {
+    seedGapDetail = `seed commit ${seedCommit} has no verifiable committer timestamp; provide it via changes.seed_commits, git, or --seed-commit`;
+  } else if (!window.to || !Number.isFinite(Date.parse(window.to))) {
+    seedGapDetail = `window.to is missing or not a valid ISO-8601 timestamp; cannot prove seed commit ${seedCommit} existed before the window closed`;
+  } else if (Date.parse(seedCommitTime) > Date.parse(window.to)) {
+    seedGapDetail = `seed commit ${seedCommit} was committed at ${seedCommitTime}, after window.to ${window.to}; the draw was not pre-committed`;
+  } else {
+    seedCommitted = true;
+  }
+
+  const seed = computeSeed(digest, window, seedCommit);
+
+  const gaps = [];
+  const policyWarnings = policy.warnings.map((w) => ({ code: w.code, severity: 'info', detail: w.detail }));
+  if (!seedCommitted) {
+    gaps.push({ code: 'SEED_NOT_PRECOMMITTED', severity: 'blocking', detail: seedGapDetail });
+  }
+
+  // Sample eligibility per change.
+  const changesOut = [];
+  const pool = [];
+  for (const c of classified) {
+    const a = c.analysis;
+    const eligible = !c.blocked && c.tier === 0 && !c.drift.fired && c.state !== 'open';
+    let why;
+    if (c.blocked) why = 'blocked: a required check failed';
+    else if (c.drift.fired) why = 'excluded permanently: drift.unreviewed_delta_lines > 0 forced Tier 2';
+    else if (c.tier !== 0) why = `tier ${c.tier} requires human review`;
+    else if (c.state === 'open') why = 'not merged yet';
+    else why = 'auto-merged Tier-0 change: included in the seeded acceptance-sample pool';
+
+    const rec = {
+      id: c.id,
+      tier: c.tier,
+      blocked: c.blocked,
+      reasons: c.reasons,
+      sampled: false,
+      evidence_hash: '',
+      state: c.state,
+      merged_at: changeMergedAt(c.change ?? null),
+      files_count: a.fileCount,
+      effective_lines: a.effectiveLines,
+      docs_lines: a.docsLines,
+      generated_lines_excluded: a.generatedLines,
+      total_lines: a.totalLines,
+      binary_files: a.binaryFiles,
+      areas: a.areas,
+      docs_only: a.docsOnly,
+      dependents_count: isFiniteNumber(c.change && c.change.dependents_count) ? Math.floor(c.change.dependents_count) : 0,
+      checks: c.checks.required,
+      drift: c.drift.present ? { unreviewed_delta_lines: c.drift.unreviewed_delta_lines, audit_ref: c.drift.audit_ref } : null,
+      sample_eligibility: { eligible, why }
+    };
+    rec.evidence_hash = changeEvidenceHash(rec, digest, window);
+    changesOut.push(rec);
+    if (eligible) pool.push(rec.id);
+    if (c.blocked) gaps.push({ code: 'FAILING_CHECK', severity: 'blocking', detail: `${c.id}: ${c.reasons.filter((r) => r.code === REASON.FAILING_CHECK).map((r) => r.detail).join('; ')}`, change: c.id });
+    if (c.checks.missing.length) gaps.push({ code: 'MISSING_REQUIRED_CHECK', severity: 'warning', detail: `${c.id}: required check(s) ${c.checks.missing.map((m) => m.name).join(', ')} not successful; tier elevated`, change: c.id });
+    if (c.drift.fired) gaps.push({ code: 'DRIFT_UNREVIEWED_DELTA', severity: 'warning', detail: `${c.id}: drift.unreviewed_delta_lines=${c.drift.unreviewed_delta_lines} (audit_ref: ${c.drift.audit_ref == null ? 'not supplied' : c.drift.audit_ref}) forced Tier 2 and sample exclusion`, change: c.id });
+  }
+  changesOut.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+
+  // Sampling calculation.
+  const conf = policy.sampling.confidence;
+  const tol = policy.sampling.tolerable_escape_rate;
+  const requiredN = requiredSampleSize(conf, tol);
+  const requiredNRounded = Number.isFinite(requiredN) ? requiredN : null;
+  const poolSize = pool.length;
+  const n = sampleSizeClamp(requiredN, poolSize, policy.sampling.min_per_period, policy.sampling.max_per_period);
+  const clamped = n !== requiredN;
+  const achieved = zeroDefectUpperBound(n, conf);
+  const drawn = drawSample(pool, seed, n);
+  const sampledSet = new Set(drawn.ordered);
+  const rankById = new Map(drawn.ranked.map((r) => [r.id, r.rank]));
+  for (const rec of changesOut) {
+    rec.sampled = sampledSet.has(rec.id);
+    if (rec.sampled) rec.sample_rank = rankById.get(rec.id);
+  }
+
+  const priorAudit = evaluatePriorAudit(outcomes, policy);
+
+  let samplingStatus;
+  if (poolSize === 0) samplingStatus = 'empty';
+  else if (achieved > tol + 1e-12 || (priorAudit && priorAudit.status === 'underpowered')) samplingStatus = 'underpowered';
+  else samplingStatus = 'powered';
+
+  if (priorAudit && priorAudit.status === 'underpowered') {
+    const rec = priorAudit.recommendation;
+    gaps.push({
+      code: 'RECOMMEND_TIGHTEN',
+      severity: 'warning',
+      detail: `Prior-period audit ${priorAudit.period ? '(' + priorAudit.period + ') ' : ''}observed ${priorAudit.escapes} escape(s) in ${priorAudit.audited} sampled change(s): one-sided ${Math.round(priorAudit.confidence * 100)}% upper bound ${pct1(priorAudit.one_sided_upper_bound)} > tolerable ${pct1(priorAudit.tolerable_escape_rate)}. ${rec.note}.`,
+      recommendation: {
+        min_sample_size: rec.min_sample_size,
+        tier0_max_lines_current: rec.tier0_max_lines_current,
+        tier0_max_lines_suggestion: rec.tier0_max_lines_suggestion,
+        observed_escapes: priorAudit.escapes,
+        observed_audited: priorAudit.audited,
+        observed_upper_bound: priorAudit.one_sided_upper_bound
+      }
+    });
+  }
+
+  gaps.sort((a, b) => {
+    if (a.code !== b.code) return a.code < b.code ? -1 : 1;
+    const ac = a.change || '';
+    const bc = b.change || '';
+    if (ac !== bc) return ac < bc ? -1 : 1;
+    return a.detail < b.detail ? -1 : a.detail > b.detail ? 1 : 0;
+  });
+
+  const tierHistogram = { '0': 0, '1': 0, '2': 0 };
+  for (const rec of changesOut) tierHistogram[String(rec.tier)] += 1;
+
+  const blockedIds = changesOut.filter((c) => c.blocked).map((c) => c.id).sort();
+  const tier0Count = tierHistogram['0'];
+  const reviewMinutesAvoided = tier0Count * medianStandard;
+  const sampleAuditMinutes = n * auditPerChange;
+  const netMinutes = reviewMinutesAvoided - sampleAuditMinutes;
+
+  const notes = [];
+  if (rawChanges.length === 0) notes.push('no changes in window');
+  if (poolSize === 0 && rawChanges.length > 0) notes.push('no Tier-0 changes in the sample pool');
+
+  const sampling = {
+    confidence: conf,
+    tolerable_escape_rate: tol,
+    required_n_unclamped: requiredNRounded,
+    n,
+    clamped,
+    achieved_upper_bound: round4(achieved),
+    seed,
+    seed_commit: seedCommit,
+    seed_committed: seedCommitted,
+    seed_commit_time: seedCommitTime || null,
+    pool_size: poolSize,
+    min_per_period: policy.sampling.min_per_period,
+    max_per_period: policy.sampling.max_per_period,
+    sample: drawn.ordered,
+    sampling_status: samplingStatus,
+    prior_audit: priorAudit
+  };
+  sampling.control_confidence_statement = buildControlStatement(sampling);
+
+  const report = {
+    schema: REPORT_SCHEMA,
+    policy: { version: policy.version, digest },
+    window: { from: window.from, to: window.to, changes: rawChanges.length },
+    tier_histogram: tierHistogram,
+    blocked: blockedIds,
+    gaps,
+    policy_warnings: policyWarnings,
+    notes,
+    sampling,
+    control_confidence_statement: sampling.control_confidence_statement,
+    constraint_impact: {
+      median_review_minutes_standard: medianStandard,
+      median_review_minutes_tier2: medianTier2,
+      tier0_auto_merged: tier0Count,
+      tier1_human_review: tierHistogram['1'],
+      tier2_human_review: tierHistogram['2'],
+      review_minutes_avoided: reviewMinutesAvoided,
+      sample_audit_minutes_per_change: auditPerChange,
+      sample_audit_minutes: sampleAuditMinutes,
+      net_constraint_minutes_returned: netMinutes,
+      net_constraint_hours_returned: round4(netMinutes / 60),
+      tier2_review_minutes_required: tierHistogram['2'] * medianTier2
+    },
+    origin_totals: originTotals,
+    changes: changesOut,
+    ledger_head: GENESIS_HASH,
+    ledger_records: null
+  };
+
+  report.evidence_map = buildEvidenceMap(report, policy);
+
+  const ledger = buildLedgerRecords(report);
+  report.ledger_head = ledger.ledger_head;
+  report.ledger_records = ledger.appended;
+
+  // The canonical report payload excludes the bulky ledger_records array.
+  return canonicalizePublicReport(report);
+}
+
+function canonicalizePublicReport(report) {
+  // Round floats for stable, byte-identical output; strip undefined.
+  const clone = { ...report };
+  delete clone.ledger_records;
+  return canonicalize(clone);
+}
+
+function ledgerRecordsFromReport(report) {
+  // Rebuild the deterministic ledger records from a (canonical) report.
+  const rebuilt = [];
+  let prev = GENESIS_HASH;
+  let index = 0;
+  for (const c of report.changes) {
+    const payload = {
+      change_id: c.id,
+      tier: c.tier,
+      blocked: c.blocked,
+      reasons: c.reasons.map((r) => r.code),
+      sampled: c.sampled,
+      evidence_hash: c.evidence_hash,
+      policy_digest: report.policy.digest,
+      policy_version: report.policy.version,
+      window: { from: report.window.from, to: report.window.to },
+      seed: report.sampling.seed,
+      seed_commit: report.sampling.seed_commit,
+      index,
+      prev_hash: prev
+    };
+    const recordHash = sha256Hex(canonicalJson(payload));
+    rebuilt.push({ ...payload, record_hash: recordHash });
+    prev = recordHash;
+    index += 1;
+  }
+  return rebuilt;
+}
+
+/* ------------------------------------------------------------------ */
+/* Explain (ordered rule chain for one change)                         */
+/* ------------------------------------------------------------------ */
+
+function explainChange({ changesDoc, policy: rawPolicy, changeId, outcomes = null, seedCommitOverride = null, seedCommitTimes = null }) {
+  const rawPolicyObj = rawPolicy && typeof rawPolicy === 'object' ? rawPolicy : {};
+  const policy = normalisePolicy(rawPolicyObj);
+  const doc = Array.isArray(changesDoc) ? { changes: changesDoc } : (changesDoc || {});
+  const rawChanges = Array.isArray(doc.changes) ? doc.changes : [];
+  const report = buildReport({ changesDoc: doc, policy: rawPolicyObj, outcomes, seedCommitOverride, seedCommitTimes });
+  const entryByIndex = rawChanges.map((change, i) => {
+    const id = changeIdOf(change, i);
+    const analysis = analyseChangeShape(change || {}, policy);
+    const mergedAt = changeMergedAt(change);
+    const ms = mergedAt ? Date.parse(mergedAt) : NaN;
+    const windowTo = doc.window && typeof doc.window.to === 'string' ? doc.window.to : null;
+    return {
+      change,
+      id,
+      index: i,
+      analysis,
+      state: changeState(change),
+      mergedAt,
+      mergedMs: Number.isFinite(ms) ? ms : (windowTo && Number.isFinite(Date.parse(windowTo)) ? Date.parse(windowTo) : 0)
+    };
+  });
+  const target = entryByIndex.find((e) => e.id === String(changeId));
+  if (!target) return null;
+  const creepHits = computeAreaCreep(entryByIndex.map((e) => ({ id: e.id, mergedMs: e.mergedMs, effectiveLines: e.analysis.effectiveLines, areas: e.analysis.areas, state: e.state })), policy);
+  const c = classifyOne(target.change, target.id, target.analysis, policy, creepHits);
+  const rec = report.changes.find((r) => r.id === target.id);
+  const rank = report.sampling.sample.indexOf(target.id);
+  return {
+    schema: EXPLAIN_SCHEMA,
+    change_id: target.id,
+    tier: c.tier,
+    blocked: c.blocked,
+    sampled: Boolean(rec && rec.sampled),
+    sample_rank: rank === -1 ? null : rank + 1,
+    sample_pool_size: report.sampling.pool_size,
+    n: report.sampling.n,
+    eligibility: rec ? rec.sample_eligibility : null,
+    reason_chain: c.steps.map((s) => ({
+      step: s.step,
+      rule: s.rule,
+      fired: s.fired,
+      code: s.code,
+      detail: s.detail,
+      evidence: s.evidence
+    })),
+    reasons: c.reasons,
+    files: target.analysis.files.map((f) => ({
+      path: f.path,
+      category: f.category,
+      status: f.status,
+      additions: f.additions,
+      deletions: f.deletions,
+      lines: f.lines,
+      counted_as_effective: f.counted_as_effective,
+      owner_area: f.owner_area
+    })),
+    checks: c.checks,
+    drift: c.drift,
+    rule_order: RULE_ORDER.slice(),
+    policy: report.policy,
+    seed: report.sampling.seed,
+    seed_commit: report.sampling.seed_commit,
+    seed_committed: report.sampling.seed_committed
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Text + Markdown formatters                                          */
+/* ------------------------------------------------------------------ */
+
+function dateOnly(iso) {
+  if (typeof iso !== 'string' || !iso) return 'unknown';
+  return iso.slice(0, 10);
+}
+
+function formatText(report) {
+  const h = report.tier_histogram;
+  const s = report.sampling;
+  const ci = report.constraint_impact;
+  const lines = [];
+  lines.push(`GATE STRATIFIER — window ${dateOnly(report.window.from)}..${dateOnly(report.window.to)}, ${report.window.changes} changes`);
+  lines.push(`Tier 2 (human, 2 reviewers): ${h['2']}   Tier 1 (domain reviewer): ${h['1']}   Tier 0 (automated + sample): ${h['0']}`);
+  const seedShort = String(s.seed || '').slice(0, 8);
+  const commitShort = s.seed_commit ? String(s.seed_commit).slice(0, 8) : 'none';
+  const commitLabel = s.seed_committed ? `committed at ${commitShort}` : 'UNCOMMITTED';
+  const reqLabel = s.required_n_unclamped == null ? 'unbounded' : s.required_n_unclamped;
+  if (s.clamped) {
+    lines.push(`Sampling: required n=${reqLabel} -> clamped to ${s.n} of ${s.pool_size} Tier-0 changes (seed ${seedShort}…, ${commitLabel})`);
+  } else {
+    lines.push(`Sampling: required n=${reqLabel} -> sampled ${s.n} of ${s.pool_size} Tier-0 changes (seed ${seedShort}…, ${commitLabel})`);
+  }
+  lines.push(`CONTROL: ${s.control_confidence_statement}`);
+  lines.push(`Constraint impact: ${ci.review_minutes_avoided} review-minutes avoided on Tier 0, ${ci.sample_audit_minutes} spent auditing the sample, net ${ci.net_constraint_minutes_returned} minutes (${ci.net_constraint_hours_returned} h) returned to the constraint.`);
+  const blocking = report.gaps.filter((g) => g.severity === 'blocking').length;
+  const warnings = report.gaps.filter((g) => g.severity !== 'blocking').length;
+  lines.push(`Gaps: ${blocking} blocking, ${warnings} advisory${report.policy_warnings.length ? `, ${report.policy_warnings.length} policy warning(s)` : ''}`);
+  for (const g of report.gaps) lines.push(`  - [${g.severity}] ${g.code}: ${g.detail}`);
+  for (const n of report.notes) lines.push(`Note: ${n}`);
+  if (report.blocked.length) lines.push(`Blocked: ${report.blocked.join(', ')}`);
+  lines.push(`Sample (seed order): ${s.sample.length ? s.sample.join(', ') : '(none)'}`);
+  return lines.join('\n') + '\n';
+}
+
+function formatMarkdown(report) {
+  const h = report.tier_histogram;
+  const s = report.sampling;
+  const ci = report.constraint_impact;
+  const lines = [];
+  lines.push('# Gate Stratifier — Audit Memo');
+  lines.push('');
+  lines.push(`- **Schema:** ${report.schema}`);
+  lines.push(`- **Policy:** ${report.policy.version} (sha256 \`${report.policy.digest}\`)`);
+  lines.push(`- **Window:** ${report.window.from} .. ${report.window.to} (${report.window.changes} changes)`);
+  lines.push(`- **Seed:** \`${s.seed}\` (seed_commit \`${s.seed_commit || 'none'}\`, committed: ${s.seed_committed ? 'yes' : 'NO — not audit-ready'})`);
+  lines.push('');
+  lines.push('## Control-confidence statement');
+  lines.push('');
+  lines.push(`> ${s.control_confidence_statement}`);
+  lines.push('');
+  lines.push('## Tiering');
+  lines.push('');
+  lines.push('| Tier | Lane | Changes |');
+  lines.push('| --- | --- | --- |');
+  lines.push(`| Tier 2 | Human escalation, 2 reviewers | ${h['2']} |`);
+  lines.push(`| Tier 1 | Single domain reviewer | ${h['1']} |`);
+  lines.push(`| Tier 0 | Automated checks + seeded acceptance sample | ${h['0']} |`);
+  lines.push('');
+  lines.push('## Sampling');
+  lines.push('');
+  lines.push(`- Required sample size before clamping: ${s.required_n_unclamped == null ? 'unbounded' : s.required_n_unclamped}`);
+  lines.push(`- Sample actually drawn: n=${s.n} of pool ${s.pool_size} (clamped: ${s.clamped ? 'yes' : 'no'})`);
+  lines.push(`- Achieved one-sided upper bound: ${(s.achieved_upper_bound * 100).toFixed(1)}% at ${Math.round(s.confidence * 100)}% confidence (tolerable: ${(s.tolerable_escape_rate * 100).toFixed(1)}%)`);
+  lines.push(`- Status: ${s.sampling_status}`);
+  lines.push('');
+  lines.push(`### Sample — n=${s.n} (seed order; sorted by sha256(seed + ':' + change_id))`);
+  lines.push('');
+  if (s.sample.length === 0) lines.push('_No Tier-0 changes sampled._');
+  else for (const id of s.sample) lines.push(`- ${id}`);
+  lines.push('');
+  lines.push('## Constraint impact');
+  lines.push('');
+  lines.push(`- Tier-0 review minutes avoided: ${ci.review_minutes_avoided} (${ci.tier0_auto_merged} changes × ${ci.median_review_minutes_standard} min)`);
+  lines.push(`- Sample audit minutes spent: ${ci.sample_audit_minutes} (${s.n} × ${ci.sample_audit_minutes_per_change} min)`);
+  lines.push(`- Net constraint minutes returned: ${ci.net_constraint_minutes_returned} (${ci.net_constraint_hours_returned} h)`);
+  lines.push('');
+  lines.push('## Evidence map');
+  lines.push('');
+  lines.push('| Framework | Control | Covered changes | Claim |');
+  lines.push('| --- | --- | --- | --- |');
+  for (const e of report.evidence_map) lines.push(`| ${e.framework} | ${e.control} | ${e.covered_changes} | ${e.claim.replace(/\|/g, '\\|')} |`);
+  lines.push('');
+  lines.push('### Evidence gaps');
+  lines.push('');
+  const eg = report.evidence_map[0] ? report.evidence_map[0].gaps : [];
+  if (eg.length === 0) lines.push('- none');
+  else for (const g of eg) lines.push(`- ${g}`);
+  lines.push('');
+  lines.push('## Gaps');
+  lines.push('');
+  if (report.gaps.length === 0) lines.push('- none');
+  else for (const g of report.gaps) lines.push(`- [${g.severity}] **${g.code}** — ${g.detail}`);
+  lines.push('');
+  lines.push(`Ledger head: \`${report.ledger_head}\``);
+  return lines.join('\n') + '\n';
+}
+
+function formatExplainText(ex) {
+  const lines = [];
+  lines.push(`EXPLAIN ${ex.change_id} — Tier ${ex.tier}${ex.blocked ? ' (BLOCKED)' : ''}${ex.sampled ? ` — sampled (rank ${ex.sample_rank} of n=${ex.n})` : ' — not sampled'}`);
+  lines.push(`Eligibility: ${ex.eligibility ? (ex.eligibility.eligible ? 'ELIGIBLE' : 'NOT ELIGIBLE') + ' — ' + ex.eligibility.why : 'n/a'}`);
+  lines.push('Rule chain (evaluated in deterministic order):');
+  for (const s of ex.reason_chain) {
+    lines.push(`  ${s.step}. ${s.rule}${s.fired ? ' [FIRED' + (s.code ? ' ' + s.code : '') + ']' : ' [no]'} — ${s.detail}`);
+  }
+  lines.push('Reasons that fixed the tier:');
+  if (ex.reasons.length === 0) lines.push('  (none — no threshold or rule fired; default Tier 0)');
+  else for (const r of ex.reasons) lines.push(`  - ${r.code}: ${r.detail}`);
+  lines.push('Files:');
+  for (const f of ex.files) lines.push(`  - ${f.path} [${f.category}${f.counted_as_effective ? ', effective' : ', excluded from effective lines'}] +${f.additions}/-${f.deletions} (${f.status})`);
+  lines.push(`Checks: ${ex.checks.required.map((c) => `${c.name}=${c.status}`).join(', ') || '(none required)'}`);
+  if (ex.drift && ex.drift.present) lines.push(`Drift: unreviewed_delta_lines=${ex.drift.unreviewed_delta_lines} audit_ref=${ex.drift.audit_ref == null ? 'none' : ex.drift.audit_ref}`);
+  return lines.join('\n') + '\n';
+}
+
+/* ------------------------------------------------------------------ */
+/* Operating-characteristic helper                                     */
+/* ------------------------------------------------------------------ */
+
+function detectionProbability(n, p) {
+  if (!isFiniteNumber(n) || n <= 0) return 0;
+  if (p <= 0) return 0;
+  if (p >= 1) return 1;
+  return 1 - Math.pow(1 - p, n);
+}
+
+// </core>
+</script>
+<script id="app">
+(function () {
+  'use strict';
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function clone(v) { return JSON.parse(JSON.stringify(v)); }
+
+  const state = {
+    changesDoc: clone(SAMPLE.changes),
+    basePolicy: clone(SAMPLE.policy),
+    outcomes: clone(SAMPLE.outcomes),
+    seedCommitTimes: {},
+    laneFilter: 'all',
+    sampleOnly: false,
+    selectedId: null,
+    levers: null,
+    samplingUi: { confidence: 0.90, tolerable: 0.05, maxPerPeriod: 10, seedCommit: '' },
+    ocCompareN: 20,
+    report: null,
+    overlayOpen: false
+  };
+
+  function initFromPolicy() {
+    const p = state.basePolicy;
+    const limits = (p && p.tier_limits) || {};
+    state.levers = {
+      tier0MaxLines: typeof limits.tier0_max_lines === 'number' ? limits.tier0_max_lines : 40,
+      tier0MaxFiles: typeof limits.tier0_max_files === 'number' ? limits.tier0_max_files : 3,
+      areaTier2Threshold: typeof limits.area_tier2_threshold === 'number' ? limits.area_tier2_threshold : 3,
+      globs: ((p && Array.isArray(p.sensitive_globs)) ? p.sensitive_globs : [])
+        .filter((g) => g && g.weight && g.weight !== 'docs')
+        .map((g) => ({ glob: g.glob, weight: g.weight, enabled: true })),
+      driftRule: true
+    };
+    const s = (p && p.sampling) || {};
+    state.samplingUi.confidence = typeof s.confidence === 'number' ? s.confidence : 0.9;
+    state.samplingUi.tolerable = typeof s.tolerable_escape_rate === 'number' ? s.tolerable_escape_rate : 0.05;
+    state.samplingUi.maxPerPeriod = typeof s.max_per_period === 'number' ? s.max_per_period : 10;
+    state.samplingUi.seedCommit = typeof s.seed_commit === 'string' ? s.seed_commit : '';
+  }
+
+  function currentInputs() {
+    const base = state.basePolicy;
+    const policy = clone(base);
+    policy.tier_limits = Object.assign({}, policy.tier_limits, {
+      tier0_max_lines: Number(state.levers.tier0MaxLines),
+      tier0_max_files: Number(state.levers.tier0MaxFiles),
+      area_tier2_threshold: Number(state.levers.areaTier2Threshold)
+    });
+    const baseGlobs = Array.isArray(base.sensitive_globs) ? base.sensitive_globs : [];
+    policy.sensitive_globs = baseGlobs.filter((g) => {
+      if (!g || g.weight === 'docs') return true;
+      const lv = state.levers.globs.find((x) => x.glob === g.glob);
+      return !lv || lv.enabled;
+    });
+    policy.sampling = Object.assign({}, policy.sampling, {
+      confidence: Number(state.samplingUi.confidence),
+      tolerable_escape_rate: Number(state.samplingUi.tolerable),
+      max_per_period: Math.max(0, Math.round(Number(state.samplingUi.maxPerPeriod) || 0)),
+      seed_commit: state.samplingUi.seedCommit ? state.samplingUi.seedCommit.trim() : null
+    });
+    let changesDoc = state.changesDoc;
+    if (!state.levers.driftRule) {
+      changesDoc = Object.assign({}, state.changesDoc, {
+        changes: (state.changesDoc.changes || []).map((ch) => { const c = Object.assign({}, ch); delete c.drift; return c; })
+      });
+    }
+    const seedTimes = Object.assign({}, state.seedCommitTimes);
+    const sc = state.samplingUi.seedCommit ? state.samplingUi.seedCommit.trim() : '';
+    if (sc && !Object.prototype.hasOwnProperty.call(seedTimes, sc)) {
+      const from = (state.changesDoc && state.changesDoc.window && state.changesDoc.window.from) || '2026-01-01T00:00:00Z';
+      seedTimes[sc] = from; // interactive demo: treat a user-entered seed commit as pre-committed at window open
+    }
+    return { changesDoc, policy, outcomes: state.outcomes, seedCommitTimes: seedTimes };
+  }
+
+  function rebuild() {
+    const inputs = currentInputs();
+    state.report = buildReport({
+      changesDoc: inputs.changesDoc,
+      policy: inputs.policy,
+      outcomes: inputs.outcomes,
+      seedCommitTimes: inputs.seedCommitTimes
+    });
+    if (!state.selectedId || !state.report.changes.some((c) => c.id === state.selectedId)) {
+      state.selectedId = state.report.changes.length ? state.report.changes[0].id : null;
+    }
+    renderAll();
+  }
+
+  /* ------------------------- rendering ------------------------- */
+
+  function renderAll() {
+    renderBadges();
+    renderKpis();
+    renderLanes();
+    renderInspector();
+    renderSamplerReadouts();
+    renderOc();
+    renderLeversReadouts();
+    renderEvidence();
+  }
+
+  function renderBadges() {
+    const r = state.report;
+    const from = r.window.from ? r.window.from.slice(0, 10) : 'unknown';
+    const to = r.window.to ? r.window.to.slice(0, 10) : 'unknown';
+    $('#window-badge').textContent = `${from}..${to} · ${r.window.changes} changes`;
+    $('#policy-badge').textContent = `policy ${r.policy.version} · sha256 ${r.policy.digest.slice(0, 10)}…`;
+  }
+
+  function renderKpis() {
+    const r = state.report;
+    const s = r.sampling;
+    const ci = r.constraint_impact;
+    $('#kpi-t2').textContent = String(r.tier_histogram['2']);
+    $('#kpi-t1').textContent = String(r.tier_histogram['1']);
+    $('#kpi-t0').textContent = String(r.tier_histogram['0']);
+    $('#kpi-sample').textContent = `${s.n} of ${s.pool_size}`;
+    $('#kpi-sample-sub').textContent = s.clamped
+      ? `clamped from required n=${s.required_n_unclamped == null ? '∞' : s.required_n_unclamped}`
+      : `required n=${s.required_n_unclamped == null ? '∞' : s.required_n_unclamped} (not clamped)`;
+    $('#kpi-bound').textContent = (s.achieved_upper_bound * 100).toFixed(1) + '%';
+    $('#kpi-bound-sub').textContent = `${s.sampling_status} · target ${(s.tolerable_escape_rate * 100).toFixed(1)}%`;
+    $('#kpi-net').textContent = `${ci.net_constraint_minutes_returned} min`;
+    $('#kpi-net-sub').textContent = `${ci.review_minutes_avoided} avoided − ${ci.sample_audit_minutes} audit = ${ci.net_constraint_hours_returned} h`;
+  }
+
+  function laneMeta(tier) {
+    if (tier === 2) return { title: 'Tier 2 · Human escalation', sub: '2 reviewers · sensitive path, self-protected, large, wide, drift or failing checks' };
+    if (tier === 1) return { title: 'Tier 1 · Domain reviewer', sub: 'single domain reviewer · above Tier-0 size/file ceilings' };
+    return { title: 'Tier 0 · Automated + sample', sub: 'required checks green · auto-merge + seeded retrospective acceptance sample' };
+  }
+
+  function visibleChipIds() {
+    return $$('#lanes .chip')
+      .filter((el) => { const lane = el.closest('.lane'); return lane && !lane.hidden; })
+      .map((el) => el.getAttribute('data-id'));
+  }
+
+  function renderLanes() {
+    const r = state.report;
+    const lanesEl = $('#lanes');
+    const tiers = [2, 1, 0];
+    const parts = [];
+    for (const tier of tiers) {
+      const meta = laneMeta(tier);
+      let list = r.changes.filter((c) => c.tier === tier);
+      if (state.sampleOnly) list = list.filter((c) => c.sampled);
+      const count = r.changes.filter((c) => c.tier === tier).length;
+      const hidden = state.laneFilter !== 'all' && Number(state.laneFilter) !== tier;
+      const selectedTab = state.laneFilter !== 'all' && Number(state.laneFilter) === tier;
+      parts.push(`<section class="lane" data-tier="${tier}" aria-labelledby="lane-h-${tier}" ${hidden ? 'hidden' : ''}>
+        <button class="lane-head" id="lane-h-${tier}" role="tab" aria-selected="${selectedTab}" data-filter="${tier}" type="button" title="Filter to Tier ${tier}">
+          <span class="lane-title">${esc(meta.title)}</span>
+          <span class="lane-count">${count}${state.sampleOnly ? ` · ${list.length} sampled` : ''}</span>
+        </button>
+        <p class="lane-sub">${esc(meta.sub)}</p>
+        <div class="lane-list" role="tabpanel" id="lane-list-${tier}" aria-labelledby="lane-h-${tier}">`);
+      if (list.length === 0) {
+        parts.push(`<span class="lane-empty">${state.sampleOnly ? 'no sampled changes in this lane' : 'no changes in this lane'}</span>`);
+      } else {
+        for (const c of list) {
+          const isSel = c.id === state.selectedId;
+          parts.push(`<button class="chip" type="button" data-id="${esc(c.id)}" data-tier="${tier}" aria-current="${isSel ? 'true' : 'false'}">
+            <span class="tier-tag">T${tier}</span>
+            <span class="cid">${esc(c.id)}</span>
+            <span class="cmeta">${c.files_count}f · ${c.effective_lines}L</span>
+            ${c.sampled ? '<span class="sampled-dot" title="in the seeded sample">◆<span class="sr-only"> sampled</span></span>' : ''}
+            ${c.blocked ? '<span class="tag bad">blocked</span>' : ''}
+          </button>`);
+        }
+      }
+      parts.push(`</div></section>`);
+    }
+    lanesEl.innerHTML = parts.join('');
+    $$('#lanes .chip').forEach((el) => {
+      el.addEventListener('click', () => selectChange(el.getAttribute('data-id')));
+    });
+    $$('#lanes .lane-head').forEach((el) => {
+      el.addEventListener('click', () => setLaneFilter(el.getAttribute('data-filter')));
+    });
+  }
+
+  function selectChange(id, focusChip) {
+    state.selectedId = id;
+    $$('#lanes .chip').forEach((el) => {
+      const on = el.getAttribute('data-id') === id;
+      el.setAttribute('aria-current', on ? 'true' : 'false');
+      if (on && focusChip) el.focus();
+    });
+    renderInspector();
+  }
+
+  function renderInspector() {
+    const el = $('#inspector');
+    const r = state.report;
+    if (!state.selectedId) {
+      el.innerHTML = '<p class="hint">No changes in this window.</p>';
+      $('#insp-eligibility').textContent = '';
+      return;
+    }
+    const rec = r.changes.find((c) => c.id === state.selectedId);
+    if (!rec) { el.innerHTML = '<p class="hint">Select a chip in the gate lanes.</p>'; return; }
+    const inputs = currentInputs();
+    const ex = explainChange({
+      changesDoc: inputs.changesDoc,
+      policy: inputs.policy,
+      changeId: rec.id,
+      outcomes: inputs.outcomes,
+      seedCommitTimes: inputs.seedCommitTimes
+    });
+    $('#insp-eligibility').textContent = rec.sample_eligibility.eligible
+      ? (rec.sampled ? `IN SAMPLE · rank ${rec.sample_rank}` : 'eligible · not drawn')
+      : 'not in sample pool';
+
+    const maxLines = Math.max(1, ...(ex ? ex.files.map((f) => f.lines) : [1]));
+    const reasonsHtml = rec.reasons.length
+      ? `<ul class="reasons">${rec.reasons.map((x) => `<li class="reason"><code>${esc(x.code)}</code><div class="rd">${esc(x.detail)}</div></li>`).join('')}</ul>`
+      : `<p class="hint">No threshold or rule fired — the change stays on the default Tier-0 lane.</p>`;
+
+    const filesHtml = ex ? `<table class="files">
+      <thead><tr><th>path</th><th>category</th><th>+ / −</th><th>lines</th></tr></thead>
+      <tbody>${ex.files.map((f) => {
+        const aw = Math.round((f.additions / maxLines) * 90);
+        const dw = Math.round((f.deletions / maxLines) * 90);
+        const catClass = f.category === 'generated' ? 'warn' : f.category === 'docs' ? 't0' : f.category === 'binary' ? 't1' : 'ok';
+        const counted = f.counted_as_effective ? 'counted in effective lines' : 'excluded from effective lines';
+        return `<tr>
+          <td class="fpath">${esc(f.path)}${f.status !== 'modified' ? ` <span class="tag">${esc(f.status)}</span>` : ''}</td>
+          <td><span class="tag ${catClass}" title="${esc(counted)}">${esc(f.category)}</span></td>
+          <td><span class="bars" title="+${f.additions} / −${f.deletions}"><span class="bar add" style="width:${aw}px"></span><span class="bar del" style="width:${dw}px"></span></span></td>
+          <td class="mono">+${f.additions} −${f.deletions}</td>
+        </tr>`;
+      }).join('')}</tbody></table>` : '';
+
+    const checksHtml = ex ? `<div class="check-grid">${ex.checks.required.length
+      ? ex.checks.required.map((c) => `<span class="tag ${c.status === 'success' ? 'ok' : c.status === 'failed' ? 'bad' : 'warn'}">${esc(c.name)}: ${esc(c.status)}</span>`).join('')
+      : '<span class="hint">no required checks configured in policy</span>'}</div>` : '';
+
+    const driftHtml = rec.drift
+      ? `<p><span class="tag warn">drift</span> unreviewed_delta_lines=${rec.drift.unreviewed_delta_lines} · audit_ref <code>${esc(rec.drift.audit_ref == null ? '(none)' : rec.drift.audit_ref)}</code> — imported verbatim from approval-drift-audit; this tool performs no diffing of its own.</p>`
+      : `<p class="hint">No post-approval drift block attached.</p>`;
+
+    const chainHtml = ex ? `<details><summary class="hint" style="cursor:pointer">Full rule chain (${ex.reason_chain.length} rules evaluated in deterministic order)</summary>
+      <ol class="rulechain">${ex.reason_chain.map((s) => `<li><span class="${s.fired ? 'fired' : 'no'}">${esc(s.rule)}${s.fired ? ` — FIRED${s.code ? ' (' + s.code + ')' : ''}` : ' — no'}</span> — ${esc(s.detail)}</li>`).join('')}</ol></details>` : '';
+
+    el.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px">
+        <span class="insp-id">${esc(rec.id)}</span>
+        <span class="tag t${rec.tier}">T${rec.tier} · ${rec.tier === 2 ? 'human escalation' : rec.tier === 1 ? 'domain reviewer' : 'automated + sample'}</span>
+        ${rec.blocked ? '<span class="tag bad">BLOCKED · required check failed</span>' : ''}
+        ${rec.sampled ? `<span class="tag ok">sampled · rank ${rec.sample_rank}</span>` : ''}
+        <span class="tag">${esc(rec.state)}</span>
+        ${rec.merged_at ? `<span class="tag">${esc(rec.merged_at.slice(0, 16).replace('T', ' '))}Z</span>` : ''}
+      </div>
+      <p class="hint">${esc(rec.sample_eligibility.why)}</p>
+      <div class="readouts">
+        <div class="readout"><div class="rk">effective lines</div><div class="rv">${rec.effective_lines}</div></div>
+        <div class="readout"><div class="rk">docs lines</div><div class="rv">${rec.docs_lines}</div></div>
+        <div class="readout"><div class="rk">generated excluded</div><div class="rv">${rec.generated_lines_excluded}</div></div>
+        <div class="readout"><div class="rk">files / areas</div><div class="rv">${rec.files_count} / ${rec.areas.length}</div></div>
+        <div class="readout"><div class="rk">dependents</div><div class="rv">${rec.dependents_count}</div></div>
+      </div>
+      <h3>Reasons that fixed the tier</h3>
+      ${reasonsHtml}
+      <h3>Files</h3>
+      ${filesHtml}
+      <h3>Required checks</h3>
+      ${checksHtml}
+      <h3>Drift (from approval-drift-audit)</h3>
+      ${driftHtml}
+      ${chainHtml}
+    `;
+  }
+
+  function renderSamplerReadouts() {
+    const r = state.report;
+    const s = r.sampling;
+    $('#ro-req').textContent = s.required_n_unclamped == null ? '∞' : String(s.required_n_unclamped);
+    $('#ro-n').textContent = String(s.n) + (s.clamped ? ' (clamped)' : '');
+    $('#ro-pool').textContent = String(s.pool_size);
+    $('#ro-bound').textContent = (s.achieved_upper_bound * 100).toFixed(1) + '%';
+    $('#sampler-status-badge').textContent = s.sampling_status;
+    const box = $('#control-statement');
+    box.textContent = s.control_confidence_statement;
+    box.className = 'control-box' + (s.control_confidence_statement.startsWith('UNCOMMITTED') ? ' uncommitted' : '') + ' ' + s.sampling_status;
+    $('#seed-readout').textContent = `seed ${s.seed.slice(0, 16)}…`;
+    $('#sample-list').innerHTML = s.sample.length
+      ? s.sample.map((id, i) => `<button class="sample-id" type="button" data-goto="${esc(id)}" title="rank ${i + 1} · inspect">${i + 1}. ${esc(id)}</button>`).join('')
+      : '<span class="hint">no Tier-0 changes drawn</span>';
+    $$('#sample-list [data-goto]').forEach((b) => b.addEventListener('click', () => {
+      selectChange(b.getAttribute('data-goto'));
+      $('#panel-inspector').scrollIntoView({ block: 'nearest' });
+    }));
+    const priorEl = $('#prior-audit');
+    if (s.prior_audit) {
+      const pa = s.prior_audit;
+      priorEl.innerHTML = `<div class="control-box ${pa.status === 'underpowered' ? 'underpowered' : 'powered'}">
+        <strong>Prior-period audit${pa.period ? ' (' + esc(pa.period) + ')' : ''}:</strong>
+        ${pa.escapes} escape(s) in ${pa.audited} audited change(s) → exact Clopper-Pearson one-sided ${Math.round(pa.confidence * 100)}% upper bound
+        <strong>${(pa.one_sided_upper_bound * 100).toFixed(1)}%</strong> (tolerable ${(pa.tolerable_escape_rate * 100).toFixed(1)}%) → <strong>${esc(pa.status)}</strong>.
+        ${pa.recommendation ? `<br>Recommendation: ${esc(pa.recommendation.note)}.` : ''}
+      </div>`;
+    } else priorEl.innerHTML = '';
+    // slider output text
+    $('#conf-out').textContent = Math.round(s.confidence * 100) + '%';
+    $('#tol-out').textContent = (s.tolerable_escape_rate * 100).toFixed(1) + '%';
+    $('#max-out').textContent = `requires ${s.required_n_unclamped == null ? '∞' : s.required_n_unclamped}`;
+  }
+
+  function renderOc() {
+    const W = 720, H = 300, padL = 56, padR = 18, padT = 16, padB = 44;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const pmax = 0.30;
+    const s = state.report.sampling;
+    const ns = [];
+    const addN = (n, label) => {
+      if (!Number.isFinite(n) || n <= 0) return;
+      if (!ns.some((x) => x.n === n)) ns.push({ n, label });
+      else ns.find((x) => x.n === n).label += ' / ' + label;
+    };
+    addN(s.n, 'current n');
+    if (s.required_n_unclamped != null) addN(s.required_n_unclamped, 'required n');
+    addN(Number(state.ocCompareN), 'compare n');
+    ns.sort((a, b) => a.n - b.n);
+    const colors = ['var(--accent)', 'var(--t1)', 'var(--t0)', 'var(--t2)'];
+    const curveFor = (n) => {
+      const pts = [];
+      for (let i = 0; i <= 72; i++) {
+        const p = (i / 72) * pmax;
+        const prob = detectionProbability(n, p);
+        const x = padL + (p / pmax) * plotW;
+        const y = padT + (1 - prob) * plotH;
+        pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      }
+      return pts.join(' ');
+    };
+    const grid = [];
+    for (let k = 0; k <= 4; k++) {
+      const y = padT + (k / 4) * plotH;
+      const v = 1 - k / 4;
+      grid.push(`<line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`);
+      grid.push(`<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${Math.round(v * 100)}%</text>`);
+    }
+    for (let p = 0; p <= 30; p += 5) {
+      const x = padL + (p / 100 / pmax) * plotW;
+      grid.push(`<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 4"/>`);
+      grid.push(`<text x="${x}" y="${padT + plotH + 18}" text-anchor="middle" font-size="11" fill="var(--muted)">${p}%</text>`);
+    }
+    const tolX = padL + (s.tolerable_escape_rate / pmax) * plotW;
+    const curves = ns.map((item, i) => `<polyline fill="none" stroke="${colors[i % colors.length]}" stroke-width="${item.n === s.n ? 3 : 2}" stroke-dasharray="${item.n === s.required_n_unclamped ? '7 4' : item.n === Number(state.ocCompareN) ? '2 4' : 'none'}" points="${curveFor(item.n)}"/>`).join('');
+    const dots = ns.map((item, i) => {
+      const prob = detectionProbability(item.n, s.tolerable_escape_rate);
+      const x = tolX;
+      const y = padT + (1 - prob) * plotH;
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${colors[i % colors.length]}"/>`;
+    }).join('');
+    const svg = `<svg class="oc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Operating characteristic curve: probability of detecting at least one escape versus true escape rate, for candidate sample sizes">
+      <rect x="0" y="0" width="${W}" height="${H}" fill="var(--panel-2)"/>
+      ${grid.join('')}
+      <line x1="${tolX.toFixed(1)}" y1="${padT}" x2="${tolX.toFixed(1)}" y2="${padT + plotH}" stroke="var(--warn)" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="${(tolX + 6).toFixed(1)}" y="${padT + 14}" font-size="11" fill="var(--warn)">tolerable ${(s.tolerable_escape_rate * 100).toFixed(1)}%</text>
+      ${curves}${dots}
+      <text x="${padL + plotW / 2}" y="${H - 6}" text-anchor="middle" font-size="11.5" fill="var(--muted)">true escape rate p among auto-merged Tier-0 changes</text>
+      <text x="${14}" y="${padT + plotH / 2}" text-anchor="middle" font-size="11.5" fill="var(--muted)" transform="rotate(-90 14 ${padT + plotH / 2})">P(detect ≥ 1 escape)</text>
+    </svg>`;
+    $('#oc-chart').innerHTML = svg;
+    const legend = ns.map((item, i) => {
+      const prob = detectionProbability(item.n, s.tolerable_escape_rate);
+      return `<span><span class="sw" style="background:${colors[i % colors.length]}"></span>n=${item.n} (${esc(item.label)}) → ${(prob * 100).toFixed(1)}% at p=${(s.tolerable_escape_rate * 100).toFixed(1)}%</span>`;
+    }).join('');
+    $('#oc-legend').innerHTML = legend;
+    $('#oc-n-out').textContent = String(state.ocCompareN);
+  }
+
+  function buildLeverControls() {
+    const l = state.levers;
+    const lines = $('#lever-lines'); lines.min = '10'; lines.max = String(Math.max(160, l.tier0MaxLines + 20)); lines.step = '5'; lines.value = String(l.tier0MaxLines);
+    $('#lever-files').value = String(l.tier0MaxFiles);
+    $('#lever-areas').value = String(l.areaTier2Threshold);
+    const toggles = [];
+    for (const g of l.globs) {
+      toggles.push(`<label class="toggle"><input type="checkbox" data-glob="${esc(g.glob)}" ${g.enabled ? 'checked' : ''}> ${esc(g.glob)} <span class="tag ${g.weight === 'tier2' ? 't2' : 't1'}">${esc(g.weight)}</span></label>`);
+    }
+    toggles.push(`<label class="toggle"><input type="checkbox" id="lever-drift" ${l.driftRule ? 'checked' : ''}> drift → Tier 2 (unreviewed delta)</label>`);
+    $('#lever-toggles').innerHTML = toggles.join('');
+    $$('#lever-toggles input[data-glob]').forEach((cb) => cb.addEventListener('change', () => {
+      const lv = state.levers.globs.find((x) => x.glob === cb.getAttribute('data-glob'));
+      if (lv) lv.enabled = cb.checked;
+      rebuild();
+    }));
+    const driftCb = $('#lever-drift');
+    if (driftCb) driftCb.addEventListener('change', () => { state.levers.driftRule = driftCb.checked; rebuild(); });
+  }
+
+  function renderLeversReadouts() {
+    const l = state.levers;
+    $('#lever-lines-out').textContent = String(l.tier0MaxLines);
+    $('#lever-files-out').textContent = String(l.tier0MaxFiles);
+    $('#lever-areas-out').textContent = String(l.areaTier2Threshold);
+    const r = state.report;
+    const h = r.tier_histogram;
+    const s = r.sampling;
+    $('#lever-hist').textContent = `${h['0']} / ${h['1']} / ${h['2']}`;
+    $('#lever-net').textContent = `${r.constraint_impact.net_constraint_minutes_returned} min`;
+    $('#lever-pool').textContent = String(s.pool_size);
+    $('#lever-bound').textContent = (s.achieved_upper_bound * 100).toFixed(1) + '%';
+    const saved = h['0'] * r.constraint_impact.median_review_minutes_standard - s.n * r.constraint_impact.sample_audit_minutes_per_change;
+    $('#lever-note').textContent = `Policy digest is live: ${r.policy.digest.slice(0, 12)}…. Tier 0 now holds ${h['0']} change(s); each one moved off the human lane returns ${r.constraint_impact.median_review_minutes_standard} review-minutes, and the sample audit costs ${r.constraint_impact.sample_audit_minutes_per_change} min per audited change — net ${saved} min, at an achieved bound of ${(s.achieved_upper_bound * 100).toFixed(1)}%.`;
+    $('#lever-badge').textContent = s.clamped ? `sample clamped to ${s.n} of ${s.pool_size}` : `sample n=${s.n} of ${s.pool_size}`;
+  }
+
+  function renderEvidence() {
+    const r = state.report;
+    const cards = r.evidence_map.map((e) => `<article class="ev-card">
+      <h3>${esc(e.id)}</h3>
+      <p>${esc(e.claim)}</p>
+      <p class="ev-meta">Covered changes: <strong>${e.covered_changes}</strong> · tiers 0/1/2 = ${e.tier_breakdown['0']}/${e.tier_breakdown['1']}/${e.tier_breakdown['2']} · sample-covered: ${e.sample_covered}</p>
+      <p class="ev-meta">Artifacts relied on: ${e.artifacts.map((a) => `<code>${esc(a)}</code>`).join(', ')}</p>
+      <p class="ev-meta">Explicit gaps:</p>
+      ${e.gaps.length ? `<ul class="ev-gaps">${e.gaps.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : '<p class="ev-meta">none</p>'}
+    </article>`);
+    $('#evidence-cards').innerHTML = cards.join('');
+    const gaps = r.gaps.concat(r.policy_warnings || []);
+    $('#gap-list').innerHTML = gaps.length
+      ? gaps.map((g) => `<li class="gap-item ${esc(g.severity)}"><code>${esc(g.code)}</code> <span class="hint">[${esc(g.severity)}]</span> — ${esc(g.detail)}</li>`).join('')
+      : '<li class="gap-item info">no gaps — seed pre-committed, all required checks green, sample supports the stated bound</li>';
+    const notes = r.notes.map((n) => `<li class="gap-item info">Note: ${esc(n)}</li>`).join('');
+    if (notes) $('#gap-list').innerHTML += notes;
+    $('#ledger-badge').textContent = `ledger head ${String(r.ledger_head).slice(0, 12)}…`;
+  }
+
+  /* ------------------------- controls ------------------------- */
+
+  function setLaneFilter(f) {
+    const next = (f === 'all' || f == null) ? 'all' : String(f);
+    state.laneFilter = (next === state.laneFilter) ? 'all' : next;
+    syncFilterButtons();
+    renderLanes();
+  }
+
+  function syncFilterButtons() {
+    $$('.lane-controls [data-filter]').forEach((b) => {
+      const f = b.getAttribute('data-filter');
+      const on = f === 'all' ? state.laneFilter === 'all' : String(state.laneFilter) === f;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const sBtn = $('#sample-only-toggle');
+    if (sBtn) sBtn.setAttribute('aria-pressed', state.sampleOnly ? 'true' : 'false');
+  }
+
+  function clearFilters() {
+    state.laneFilter = 'all';
+    state.sampleOnly = false;
+    syncFilterButtons();
+    renderLanes();
+  }
+
+  function reseed() {
+    const base = 'reseed:' + Date.now() + ':' + Math.random();
+    const sha = sha256Hex(base).slice(0, 40);
+    state.samplingUi.seedCommit = sha;
+    $('#seed-input').value = sha;
+    rebuild();
+    toast('Reseeded with a fresh pre-committed SHA — same seed replays the same draw.');
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function downloadFile(name, text, type) {
+    const blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function copyText(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast(okMsg || 'Copied to clipboard'), () => fallbackCopy(text, okMsg));
+    } else fallbackCopy(text, okMsg);
+  }
+  function fallbackCopy(text, okMsg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    toast(ok ? (okMsg || 'Copied to clipboard') : 'Copy blocked by browser — select and copy manually');
+  }
+
+  function applyLoadedJson(parsed) {
+    if (Array.isArray(parsed)) parsed = { changes: parsed };
+    if (!parsed || typeof parsed !== 'object') throw new Error('JSON must be an object or array');
+    let loaded = false;
+    if (parsed.changes && typeof parsed.changes === 'object' && !Array.isArray(parsed.changes) && Array.isArray(parsed.changes.changes)) {
+      state.changesDoc = clone(parsed.changes);
+      loaded = true;
+    } else if (Array.isArray(parsed.changes)) {
+      state.changesDoc = { window: parsed.window || state.changesDoc.window || {}, review_time: parsed.review_time || {}, seed_commits: parsed.seed_commits || {}, changes: clone(parsed.changes) };
+      loaded = true;
+    }
+    if (parsed.policy && typeof parsed.policy === 'object' && (parsed.policy.policy_version || parsed.policy.sensitive_globs)) {
+      state.basePolicy = clone(parsed.policy);
+      state.seedCommitTimes = {};
+      initFromPolicy();
+      buildLeverControls();
+      syncSamplerInputs();
+      loaded = true;
+    } else if (parsed.policy_version || Array.isArray(parsed.sensitive_globs)) {
+      state.basePolicy = clone(parsed);
+      state.seedCommitTimes = {};
+      initFromPolicy();
+      buildLeverControls();
+      syncSamplerInputs();
+      loaded = true;
+    }
+    if (parsed.outcomes && typeof parsed.outcomes === 'object') {
+      state.outcomes = clone(parsed.outcomes);
+      loaded = true;
+    }
+    if (!loaded) throw new Error('Unrecognised JSON: expected a changes document, a policy document, or {changes, policy, outcomes}');
+    state.selectedId = null;
+    rebuild();
+    toast('Loaded JSON — report recomputed locally.');
+  }
+
+  function syncSamplerInputs() {
+    $('#conf-slider').value = String(state.samplingUi.confidence);
+    $('#tol-slider').value = String(state.samplingUi.tolerable);
+    $('#max-input').value = String(state.samplingUi.maxPerPeriod);
+    $('#seed-input').value = state.samplingUi.seedCommit || '';
+  }
+
+  function wireControls() {
+    $$('.lane-controls [data-filter]').forEach((b) => b.addEventListener('click', () => setLaneFilter(b.getAttribute('data-filter'))));
+    $('#sample-only-toggle').addEventListener('click', () => {
+      state.sampleOnly = !state.sampleOnly;
+      syncFilterButtons();
+      renderLanes();
+    });
+    $('#conf-slider').addEventListener('input', (e) => { state.samplingUi.confidence = Number(e.target.value); rebuild(); });
+    $('#tol-slider').addEventListener('input', (e) => { state.samplingUi.tolerable = Number(e.target.value); rebuild(); });
+    $('#max-input').addEventListener('input', (e) => { state.samplingUi.maxPerPeriod = Math.max(0, Math.round(Number(e.target.value) || 0)); rebuild(); });
+    $('#seed-input').addEventListener('input', (e) => { state.samplingUi.seedCommit = e.target.value; rebuild(); });
+    $('#reseed-btn').addEventListener('click', reseed);
+
+    $('#oc-n').addEventListener('input', (e) => { state.ocCompareN = Math.max(1, Math.round(Number(e.target.value) || 1)); renderOc(); });
+
+    $('#lever-lines').addEventListener('input', (e) => { state.levers.tier0MaxLines = Number(e.target.value); rebuild(); });
+    $('#lever-files').addEventListener('input', (e) => { state.levers.tier0MaxFiles = Number(e.target.value); rebuild(); });
+    $('#lever-areas').addEventListener('input', (e) => { state.levers.areaTier2Threshold = Number(e.target.value); rebuild(); });
+    $('#lever-reset').addEventListener('click', () => {
+      initFromPolicy();
+      buildLeverControls();
+      syncSamplerInputs();
+      state.seedCommitTimes = {};
+      rebuild();
+      toast('Levers reset to the policy values.');
+    });
+
+    $('#copy-evidence').addEventListener('click', () => {
+      const r = state.report;
+      const payload = {
+        schema: r.schema,
+        policy: r.policy,
+        window: r.window,
+        control_confidence_statement: r.control_confidence_statement,
+        sampling: {
+          confidence: r.sampling.confidence,
+          tolerable_escape_rate: r.sampling.tolerable_escape_rate,
+          required_n_unclamped: r.sampling.required_n_unclamped,
+          n: r.sampling.n,
+          clamped: r.sampling.clamped,
+          achieved_upper_bound: r.sampling.achieved_upper_bound,
+          seed: r.sampling.seed,
+          seed_commit: r.sampling.seed_commit,
+          seed_committed: r.sampling.seed_committed,
+          pool_size: r.sampling.pool_size,
+          sample: r.sampling.sample,
+          sampling_status: r.sampling.sampling_status
+        },
+        constraint_impact: r.constraint_impact,
+        evidence_map: r.evidence_map,
+        gaps: r.gaps,
+        ledger_head: r.ledger_head
+      };
+      copyText(JSON.stringify(payload, null, 2), 'Evidence JSON copied.');
+    });
+    $('#copy-statement').addEventListener('click', () => copyText(state.report.control_confidence_statement, 'Control statement copied.'));
+    $('#download-ledger').addEventListener('click', () => {
+      const records = ledgerRecordsFromReport(state.report);
+      downloadFile('gate-stratifier-ledger.jsonl', ledgerToJsonl(records), 'application/x-ndjson');
+      toast(`Downloaded hash-chained ledger (${records.length} records, head ${String(state.report.ledger_head).slice(0, 12)}…).`);
+    });
+    $('#download-report').addEventListener('click', () => {
+      downloadFile('gate-stratifier-report.json', canonicalJson(state.report) + '\n', 'application/json');
+      toast('Downloaded canonical report JSON.');
+    });
+
+    $('#load-json').addEventListener('click', () => {
+      const txt = $('#json-input').value.trim();
+      if (!txt) { toast('Paste JSON into the box first.'); return; }
+      try { applyLoadedJson(JSON.parse(txt)); } catch (e) { toast('Load failed: ' + e.message); }
+    });
+    $('#file-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { applyLoadedJson(JSON.parse(String(reader.result))); $('#json-input').value = String(reader.result).slice(0, 20000); }
+        catch (err) { toast('Load failed: ' + err.message); }
+      };
+      reader.readAsText(file);
+    });
+    $('#reset-demo').addEventListener('click', () => {
+      state.changesDoc = clone(SAMPLE.changes);
+      state.basePolicy = clone(SAMPLE.policy);
+      state.outcomes = clone(SAMPLE.outcomes);
+      state.seedCommitTimes = {};
+      state.laneFilter = 'all';
+      state.sampleOnly = false;
+      state.selectedId = null;
+      initFromPolicy();
+      buildLeverControls();
+      syncSamplerInputs();
+      syncFilterButtons();
+      rebuild();
+      toast('Reset to the embedded 40-change demo.');
+    });
+
+    $('#theme-toggle').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      $('#theme-toggle').textContent = next === 'dark' ? 'Light theme' : 'Dark theme';
+    });
+    $('#help-toggle').addEventListener('click', toggleOverlay);
+    $('#overlay-close').addEventListener('click', closeOverlay);
+    $('#shortcut-overlay').addEventListener('click', (e) => { if (e.target === $('#shortcut-overlay')) closeOverlay(); });
+  }
+
+  function toggleOverlay() { state.overlayOpen ? closeOverlay() : openOverlay(); }
+  function openOverlay() {
+    state.overlayOpen = true;
+    $('#shortcut-overlay').hidden = false;
+    $('#overlay-close').focus();
+  }
+  function closeOverlay() {
+    state.overlayOpen = false;
+    $('#shortcut-overlay').hidden = true;
+  }
+
+  function moveSelection(delta) {
+    const ids = visibleChipIds();
+    if (!ids.length) return;
+    let idx = ids.indexOf(state.selectedId);
+    if (idx === -1) idx = delta > 0 ? -1 : ids.length;
+    idx = (idx + delta + ids.length) % ids.length;
+    selectChange(ids[idx], true);
+  }
+
+  function wireKeyboard() {
+    document.addEventListener('keydown', (e) => {
+      const t = e.target;
+      const tag = t && t.tagName ? t.tagName : '';
+      const typing = tag === 'TEXTAREA' || tag === 'SELECT' || t && t.isContentEditable ||
+        (tag === 'INPUT' && !['range', 'checkbox', 'radio', 'button', 'submit', 'file'].includes(t.type));
+      if (e.key === 'Escape') {
+        if (state.overlayOpen) { closeOverlay(); e.preventDefault(); return; }
+        if (typing && t.blur) { t.blur(); return; }
+        clearFilters();
+        return;
+      }
+      if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === '?') { e.preventDefault(); toggleOverlay(); return; }
+      if (state.overlayOpen) return;
+      if (e.key === '1') { e.preventDefault(); setLaneFilter('0'); return; }
+      if (e.key === '2') { e.preventDefault(); setLaneFilter('1'); return; }
+      if (e.key === '3') { e.preventDefault(); setLaneFilter('2'); return; }
+      if (e.key === 's' || e.key === 'S') { e.preventDefault(); state.sampleOnly = !state.sampleOnly; syncFilterButtons(); renderLanes(); return; }
+      if (e.key === 'r' || e.key === 'R') { e.preventDefault(); reseed(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); moveSelection(1); return; }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); moveSelection(-1); return; }
+      if (e.key === 'Home') { e.preventDefault(); const ids = visibleChipIds(); if (ids.length) selectChange(ids[0], true); return; }
+      if (e.key === 'End') { e.preventDefault(); const ids = visibleChipIds(); if (ids.length) selectChange(ids[ids.length - 1], true); return; }
+    });
+  }
+
+  function init() {
+    initFromPolicy();
+    buildLeverControls();
+    syncSamplerInputs();
+    wireControls();
+    wireKeyboard();
+    syncFilterButtons();
+    rebuild();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+{
+  "repo": "kesor/islo-hackathon",
+  "window": {
+    "from": "2026-03-01T00:00:00Z",
+    "to": "2026-03-31T23:59:59Z"
+  },
+  "seed_commits": {
+    "9f3c1d2e4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d": "2026-03-15T09:00:00Z"
+  },
+  "review_time": {
+    "median_review_minutes_standard": 45,
+    "median_review_minutes_tier2": 120,
+    "sample_audit_minutes": 45
+  },
+  "changes": [
+    {
+      "id": "PR#501",
+      "merged_at": "2026-03-03T10:00:00Z",
+      "state": "merged",
+      "origin": "human",
+      "files": [
+        {
+          "path": "src/util/trim.js",
+          "additions": 6,
+          "deletions": 2,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#502",
+      "merged_at": "2026-03-05T10:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/search/score.js",
+          "additions": 18,
+          "deletions": 4,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "failure"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#503",
+      "merged_at": "2026-03-09T10:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/orders/tax.js",
+          "additions": 10,
+          "deletions": 2,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "drift": {
+        "approved_sha": "1111111111111111",
+        "merge_sha": "2222222222222222",
+        "unreviewed_delta_lines": 4,
+        "audit_ref": "approval-drift-audit:PR#503"
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#504",
+      "merged_at": "2026-03-12T10:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/ui/footer.js",
+          "additions": 4,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#505",
+      "merged_at": "2026-03-16T10:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "src/ui/header.js",
+          "additions": 5,
+          "deletions": 1,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    },
+    {
+      "id": "PR#506",
+      "merged_at": "2026-03-20T10:00:00Z",
+      "state": "merged",
+      "origin": "agent",
+      "files": [
+        {
+          "path": "lib/text.js",
+          "additions": 7,
+          "deletions": 2,
+          "status": "modified",
+          "binary": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "unit",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint",
+          "conclusion": "pending"
+        }
+      ],
+      "review": {
+        "approvers": 0,
+        "domain_owner_approved": false
+      },
+      "dependents_count": 2
+    }
+  ]
+}
