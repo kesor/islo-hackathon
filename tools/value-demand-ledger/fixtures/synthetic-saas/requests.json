@@ -1,0 +1,58 @@
+[
+  {
+    "id": "req-1001",
+    "source": "customer",
+    "opened_at": "2026-01-03",
+    "title": "Start a trial without talking to sales",
+    "arr_usd": 48000,
+    "account_ref": "acct-01"
+  },
+  {
+    "id": "req-1002",
+    "source": "support",
+    "opened_at": "2026-01-05",
+    "title": "Setup wizard forgets my timezone",
+    "arr_usd": 12000,
+    "account_ref": "acct-02"
+  },
+  {
+    "id": "req-1003",
+    "source": "customer",
+    "opened_at": "2026-01-19",
+    "title": "Bulk import of our 40k rows",
+    "arr_usd": 26000,
+    "account_ref": "acct-03"
+  },
+  {
+    "id": "req-1004",
+    "source": "customer",
+    "opened_at": "2026-01-27",
+    "title": "Alert me before usage overage",
+    "arr_usd": 61000,
+    "account_ref": "acct-04"
+  },
+  {
+    "id": "req-1005",
+    "source": "customer",
+    "opened_at": "2026-01-12",
+    "title": "One-click SSO onboarding",
+    "arr_usd": 19000,
+    "account_ref": "acct-05"
+  },
+  {
+    "id": "req-1006",
+    "source": "support",
+    "opened_at": "2026-02-20",
+    "title": "Export invoices to CSV",
+    "arr_usd": 8000,
+    "account_ref": "acct-06"
+  },
+  {
+    "id": "req-2001",
+    "source": "incident",
+    "opened_at": "2026-03-17",
+    "title": "Invoice rounding drift reported by finance",
+    "arr_usd": 0,
+    "account_ref": "internal"
+  }
+]

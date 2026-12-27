@@ -1,0 +1,8 @@
+{
+  "name": "synthetic-saas",
+  "as_of": "2026-04-15",
+  "settlement_days": 14,
+  "window": "2026-01-01..2026-03-31",
+  "fixture_window": "2026-01-01..2026-03-31",
+  "note": "Synthetic SaaS release ledger: 23 merged entries, 1 open pull request, 7 customer requests, 4 hypotheses, 3 outcome rows."
+}
