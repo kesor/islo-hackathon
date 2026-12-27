@@ -497,8 +497,9 @@ export function detectGuards(fileMap, patterns) {
       }
     } else if (/(?:^|\/)eslint\.config\.[cm]?js$/.test(path)) {
       for (const line of content.split(/\r?\n/)) {
-        const m = /^\s*['"]?([@a-zA-Z0-9/_-]+)['"]?\s*:\s*['"]?(error|warn|2|1)['"]?/.exec(line);
-        if (m) addRule(m[1], path);
+        const re = /(['"]?)([@a-zA-Z0-9/_-]+)\1\s*:\s*['"]?(error|warn|2|1)['"]?/g;
+        let m;
+        while ((m = re.exec(line)) !== null) addRule(m[2], path);
       }
     }
   }
@@ -1197,7 +1198,7 @@ export function buildOverlay(input = {}) {
       label: 'Copies caught before review',
       value: quarantined,
       unit: 'quarantined copies',
-      detail: `${quarantined} quarantined · ${gateDoc.counts?.warn || 0} advisory · ${gateDoc.counts?.info || 0} informational in ${gateDoc.diff} · verdict ${gateDoc.verdict}`,
+      detail: `${quarantined} quarantined copies · ${gateDoc.counts?.warn || 0} advisory · ${gateDoc.counts?.info || 0} informational in ${gateDoc.diff} · verdict ${gateDoc.verdict}`,
       source: 'gate',
       captured_at: capturedAt,
     });

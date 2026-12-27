@@ -814,8 +814,9 @@
         } catch (e) { /* malformed */ }
       } else if (/(?:^|\/)eslint\.config\.[cm]?js$/.test(path)) {
         content.split(/\r?\n/).forEach(function (line) {
-          var m = /^\s*['"]?([@a-zA-Z0-9/_-]+)['"]?\s*:\s*['"]?(error|warn|2|1)['"]?/.exec(line);
-          if (m) addRule(m[1], path);
+          var re = /(['"]?)([@a-zA-Z0-9/_-]+)\1\s*:\s*['"]?(error|warn|2|1)['"]?/g;
+          var m;
+          while ((m = re.exec(line)) !== null) addRule(m[2], path);
         });
       }
     });
@@ -1382,7 +1383,7 @@
         label: 'Copies caught before review',
         value: quarantined,
         unit: 'quarantined copies',
-        detail: quarantined + ' quarantined · ' + gateDoc.counts.warn + ' advisory · ' + gateDoc.counts.info + ' informational in ' + gateDoc.diff + ' · verdict ' + gateDoc.verdict,
+        detail: quarantined + ' quarantined copies · ' + gateDoc.counts.warn + ' advisory · ' + gateDoc.counts.info + ' informational in ' + gateDoc.diff + ' · verdict ' + gateDoc.verdict,
         source: 'gate',
         captured_at: capturedAt
       });
