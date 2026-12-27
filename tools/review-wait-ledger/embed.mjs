@@ -82,11 +82,7 @@ function patch(html, embedded, core) {
 }
 
 export async function buildHtml(originalHtml) {
-  const [coreSource, embedded] = await Promise.all([
-    readFile(CORE, 'utf8'),
-    computeEmbedded(),
-    Promise.resolve(),
-  ]);
+  const [coreSource, embedded] = await Promise.all([readFile(CORE, 'utf8'), computeEmbedded()]);
   const html = originalHtml || (await readFile(HTML, 'utf8'));
   return patch(html, embedded, inlineableCore(coreSource));
 }

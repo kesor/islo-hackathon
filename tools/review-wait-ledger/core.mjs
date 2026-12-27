@@ -244,14 +244,6 @@ export function normalizeSnapshot(raw, queueMap = DEFAULT_QUEUE_MAP) {
   else if (raw && typeof raw === 'object' && raw.number !== undefined) list = [raw];
   else throw new InputError('snapshot must be an array of PRs or an object with a "prs" array');
 
-  if (Array.isArray(raw)) {
-    /* bare array accepted */
-  } else if (raw && typeof raw === 'object') {
-    if (typeof raw.repo === 'string' && raw.repo !== '') {
-      /* repo name is not an identity; carried only for context, never emitted as a person key */
-    }
-  }
-
   const seen = new Set();
   const prs = list.map((pr, i) => {
     const n = normalizePr(pr, i, queueMap);
@@ -303,6 +295,7 @@ export function classifyTurns(pr, asOf, config = DEFAULT_CONFIG) {
     .map((e) => ({ ...e, at: typeof e.at === 'number' ? e.at : toMs(e.at, `PR #${number} event timestamp`) }))
     .filter((e) => e.at >= createdMs && e.at <= endMs);
 
+  const realEventCount = events.length;
   const hasReadyEvent = events.some((e) => e.type === 'ready_for_review');
   const startedAsDraft =
     (readyMs !== null && readyMs > createdMs) || hasReadyEvent || (pr.is_draft === true && readyMs === null);
@@ -382,7 +375,7 @@ export function classifyTurns(pr, asOf, config = DEFAULT_CONFIG) {
     }
   }
 
-  if (events.length === 0 && turn === 't1_queue_wait' && pr.state === 'open') {
+  if (realEventCount === 0 && turn === 't1_queue_wait' && pr.state === 'open') {
     warnings.push(
       `PR #${number} has no events after ready_for_review; treated as still in T1 queue wait since ${toIso(readyMs ?? createdMs)}`,
     );
