@@ -1,0 +1,4 @@
+hypothesis_id,metric,target_delta,observed_delta,deadline,measured_at
+hyp-01,activation_rate_pp,5,4.2,2026-02-15,2026-02-20
+hyp-02,import_minutes_saved,30,34,2026-03-01,2026-03-10
+hyp-03,churn_pp_reduction,2,0.4,2026-02-28,2026-03-12

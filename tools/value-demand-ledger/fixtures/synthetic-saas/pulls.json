@@ -1,0 +1,454 @@
+[
+  {
+    "number": 101,
+    "title": "feat(signup): self-serve trial flow",
+    "body": "Hypothesis: hyp-01\nCustomer-Request: req-1001",
+    "labels": [],
+    "created_at": "2026-01-07T04:00:00Z",
+    "merged_at": "2026-01-08T10:00:00Z",
+    "merge_commit_sha": "0b755c6ae2f7d696fff90acbedce439a8cbdaef6",
+    "additions": 120,
+    "deletions": 30,
+    "changed_files": [
+      "web/signup/trial.ts"
+    ],
+    "user": {
+      "login": "engineer-02"
+    }
+  },
+  {
+    "number": 102,
+    "title": "feat(signup): guided setup wizard",
+    "body": "Hypothesis: hyp-01\nCustomer-Request: req-1002",
+    "labels": [],
+    "created_at": "2026-01-14T14:00:00Z",
+    "merged_at": "2026-01-15T10:00:00Z",
+    "merge_commit_sha": "e9cd9c9e7c8b4b902687744a05767eebf605a43f",
+    "additions": 80,
+    "deletions": 10,
+    "changed_files": [
+      "web/signup/wizard.ts"
+    ],
+    "user": {
+      "login": "engineer-03"
+    }
+  },
+  {
+    "number": 103,
+    "title": "feat(sso): one-click SSO onboarding",
+    "body": "Hypothesis: hyp-04\nCustomer-Request: req-1005",
+    "labels": [],
+    "created_at": "2026-01-18T18:00:00Z",
+    "merged_at": "2026-01-20T10:00:00Z",
+    "merge_commit_sha": "f4c6f42f559644c545e0c7a25f0d6e151c1ad9f9",
+    "additions": 200,
+    "deletions": 40,
+    "changed_files": [
+      "auth/sso/onboard.ts"
+    ],
+    "user": {
+      "login": "engineer-04"
+    }
+  },
+  {
+    "number": 104,
+    "title": "chore(deps): refresh lockfile",
+    "body": "",
+    "labels": [
+      {
+        "name": "dependencies"
+      }
+    ],
+    "created_at": "2026-01-22T08:00:00Z",
+    "merged_at": "2026-01-22T10:00:00Z",
+    "merge_commit_sha": "00d65e49f69666e5dcf1fb1f8d08cc5ee1b8e8d5",
+    "additions": 400,
+    "deletions": 200,
+    "changed_files": [
+      "package-lock.json"
+    ],
+    "user": {
+      "login": "engineer-05"
+    }
+  },
+  {
+    "number": 105,
+    "title": "fix(signup): wizard forgets timezone on retry",
+    "body": "Customer-Request: req-1002",
+    "labels": [
+      {
+        "name": "bug"
+      }
+    ],
+    "created_at": "2026-01-27T22:00:00Z",
+    "merged_at": "2026-01-28T10:00:00Z",
+    "merge_commit_sha": "bd4800be7f93fd410fd38405fc4e5f8b56793b04",
+    "additions": 15,
+    "deletions": 5,
+    "changed_files": [
+      "web/signup/wizard.ts"
+    ],
+    "user": {
+      "login": "engineer-01"
+    }
+  },
+  {
+    "number": 106,
+    "title": "refactor(signup): extract state machine",
+    "body": "",
+    "labels": [],
+    "created_at": "2026-01-29T18:00:00Z",
+    "merged_at": "2026-01-30T10:00:00Z",
+    "merge_commit_sha": "f8d5efa252a660df8cfc46cdf8856858cf18bd93",
+    "additions": 60,
+    "deletions": 60,
+    "changed_files": [
+      "web/signup/state.ts"
+    ],
+    "user": {
+      "login": "engineer-02"
+    }
+  },
+  {
+    "number": 107,
+    "title": "feat(import): bulk CSV importer",
+    "body": "Hypothesis: hyp-02\nCustomer-Request: req-1003",
+    "labels": [],
+    "created_at": "2026-02-02T08:00:00Z",
+    "merged_at": "2026-02-03T10:00:00Z",
+    "merge_commit_sha": "0c0d139b14e8d04ecde49de1453e9cecedcbe962",
+    "additions": 180,
+    "deletions": 20,
+    "changed_files": [
+      "import/csv.ts"
+    ],
+    "user": {
+      "login": "engineer-03"
+    }
+  },
+  {
+    "number": 108,
+    "title": "feat(signup): trial progress checklist",
+    "body": "Hypothesis: hyp-01\nCustomer-Request: req-1001",
+    "labels": [],
+    "created_at": "2026-02-05T20:00:00Z",
+    "merged_at": "2026-02-06T10:00:00Z",
+    "merge_commit_sha": "1070c49cb6acd296a13abc1c5c35530018342637",
+    "additions": 40,
+    "deletions": 5,
+    "changed_files": [
+      "web/signup/trial.ts"
+    ],
+    "user": {
+      "login": "engineer-04"
+    }
+  },
+  {
+    "number": 109,
+    "title": "feat(alerts): usage rule engine",
+    "body": "Hypothesis: hyp-03\nCustomer-Request: req-1004",
+    "labels": [],
+    "created_at": "2026-02-09T00:00:00Z",
+    "merged_at": "2026-02-10T10:00:00Z",
+    "merge_commit_sha": "12f9a28aa3b54fb238a7b4645092e3332cd5be2d",
+    "additions": 140,
+    "deletions": 30,
+    "changed_files": [
+      "alerts/rules.ts"
+    ],
+    "user": {
+      "login": "engineer-05"
+    }
+  },
+  {
+    "number": 110,
+    "title": "fix(signup): trial checklist loses progress",
+    "body": "",
+    "labels": [
+      {
+        "name": "bug"
+      }
+    ],
+    "created_at": "2026-02-13T01:00:00Z",
+    "merged_at": "2026-02-13T10:00:00Z",
+    "merge_commit_sha": "5161941a6f10cb50d34f64a1668241b94aee8960",
+    "additions": 25,
+    "deletions": 12,
+    "changed_files": [
+      "web/signup/trial.ts"
+    ],
+    "user": {
+      "login": "engineer-01"
+    }
+  },
+  {
+    "number": 111,
+    "title": "fix(import): csv parser rejects quoted newlines",
+    "body": "",
+    "labels": [
+      {
+        "name": "bug"
+      }
+    ],
+    "created_at": "2026-02-15T12:00:00Z",
+    "merged_at": "2026-02-16T10:00:00Z",
+    "merge_commit_sha": "477152e6f3826c99ae71d0493365f839904df05c",
+    "additions": 30,
+    "deletions": 15,
+    "changed_files": [
+      "import/csv.ts"
+    ],
+    "user": {
+      "login": "engineer-02"
+    }
+  },
+  {
+    "number": 112,
+    "title": "feat(alerts): daily digest email",
+    "body": "Hypothesis: hyp-03\nCustomer-Request: req-1004",
+    "labels": [],
+    "created_at": "2026-02-18T16:00:00Z",
+    "merged_at": "2026-02-19T10:00:00Z",
+    "merge_commit_sha": "ca2be9eec735ce017ef598607de14afea259146e",
+    "additions": 90,
+    "deletions": 10,
+    "changed_files": [
+      "alerts/digest.ts"
+    ],
+    "user": {
+      "login": "engineer-03"
+    }
+  },
+  {
+    "number": 113,
+    "title": "docs(onboarding): quickstart guide",
+    "body": "",
+    "labels": [],
+    "created_at": "2026-02-24T04:00:00Z",
+    "merged_at": "2026-02-24T10:00:00Z",
+    "merge_commit_sha": "bc99b358546dc7b751ddf5a7a3f7f8c033b9af19",
+    "additions": 50,
+    "deletions": 10,
+    "changed_files": [
+      "docs/onboarding.md"
+    ],
+    "user": {
+      "login": "engineer-04"
+    }
+  },
+  {
+    "number": 114,
+    "title": "fix(import): csv parser off-by-one row",
+    "body": "",
+    "labels": [
+      {
+        "name": "bug"
+      }
+    ],
+    "created_at": "2026-02-25T19:00:00Z",
+    "merged_at": "2026-02-26T10:00:00Z",
+    "merge_commit_sha": "5050f978fef1b79d6fe7afbe8955c55600d6d041",
+    "additions": 18,
+    "deletions": 9,
+    "changed_files": [
+      "import/csv.ts"
+    ],
+    "user": {
+      "login": "engineer-05"
+    }
+  },
+  {
+    "number": 115,
+    "title": "chore(security): bump crypto deps",
+    "body": "",
+    "labels": [
+      {
+        "name": "security"
+      }
+    ],
+    "created_at": "2026-02-27T07:00:00Z",
+    "merged_at": "2026-02-27T10:00:00Z",
+    "merge_commit_sha": "ff37372ea3d5fb57590d5deac54221fa7bb00d7b",
+    "additions": 210,
+    "deletions": 90,
+    "changed_files": [
+      "package-lock.json"
+    ],
+    "user": {
+      "login": "engineer-01"
+    }
+  },
+  {
+    "number": 116,
+    "title": "feat(import): column mapping UI",
+    "body": "Hypothesis: hyp-02\nCustomer-Request: req-1003",
+    "labels": [],
+    "created_at": "2026-03-03T10:00:00Z",
+    "merged_at": "2026-03-04T10:00:00Z",
+    "merge_commit_sha": "25cbf21f743b7aad896b7dfc25e0abb7099f88f5",
+    "additions": 110,
+    "deletions": 25,
+    "changed_files": [
+      "import/mapping.ts"
+    ],
+    "user": {
+      "login": "engineer-02"
+    }
+  },
+  {
+    "number": 117,
+    "title": "feat(alerts): per-account thresholds",
+    "body": "Hypothesis: hyp-03\nCustomer-Request: req-1004",
+    "labels": [],
+    "created_at": "2026-03-08T22:00:00Z",
+    "merged_at": "2026-03-09T10:00:00Z",
+    "merge_commit_sha": "eb757208e4f5a2879e420d798ecf10a9feb1812b",
+    "additions": 60,
+    "deletions": 8,
+    "changed_files": [
+      "alerts/thresholds.ts"
+    ],
+    "user": {
+      "login": "engineer-03"
+    }
+  },
+  {
+    "number": 118,
+    "title": "fix(import): mapping UI drops header",
+    "body": "",
+    "labels": [
+      {
+        "name": "bug"
+      }
+    ],
+    "created_at": "2026-03-15T23:00:00Z",
+    "merged_at": "2026-03-16T10:00:00Z",
+    "merge_commit_sha": "573744b48f34d4058002bb825fce58a2db22db03",
+    "additions": 14,
+    "deletions": 6,
+    "changed_files": [
+      "import/mapping.ts"
+    ],
+    "user": {
+      "login": "engineer-04"
+    }
+  },
+  {
+    "number": 119,
+    "title": "fix(billing): invoice rounding drift",
+    "body": "Customer-Request: req-2001",
+    "labels": [
+      {
+        "name": "bug"
+      }
+    ],
+    "created_at": "2026-03-18T02:00:00Z",
+    "merged_at": "2026-03-18T10:00:00Z",
+    "merge_commit_sha": "daa2655b49fa813203d9864c795f12afd0d7649b",
+    "additions": 20,
+    "deletions": 10,
+    "changed_files": [
+      "billing/invoice.ts"
+    ],
+    "user": {
+      "login": "engineer-05"
+    }
+  },
+  {
+    "number": 120,
+    "title": "feat(signup): store customer timezone",
+    "body": "Hypothesis: hyp-01\nCustomer-Request: req-1002",
+    "labels": [],
+    "created_at": "2026-03-19T15:00:00Z",
+    "merged_at": "2026-03-20T10:00:00Z",
+    "merge_commit_sha": "96d55c0902bc097e947415e05ddb10c947a958e8",
+    "additions": 70,
+    "deletions": 20,
+    "changed_files": [
+      "web/signup/timezone.ts"
+    ],
+    "user": {
+      "login": "engineer-01"
+    }
+  },
+  {
+    "number": 121,
+    "title": "refactor(legacy): remove dead signup cleanup",
+    "body": "",
+    "labels": [],
+    "created_at": "2026-03-23T06:00:00Z",
+    "merged_at": "2026-03-24T10:00:00Z",
+    "merge_commit_sha": "17a9b3e838266618fcaa10b8de056630a1a14dae",
+    "additions": 300,
+    "deletions": 260,
+    "changed_files": [
+      "web/legacy/cleanup.ts"
+    ],
+    "user": {
+      "login": "engineer-02"
+    }
+  },
+  {
+    "number": 122,
+    "title": "chore(deps): trim unused packages",
+    "body": "",
+    "labels": [
+      {
+        "name": "dependencies"
+      }
+    ],
+    "created_at": "2026-03-27T08:00:00Z",
+    "merged_at": "2026-03-27T10:00:00Z",
+    "merge_commit_sha": "5ce595ea0ae16e2bc3f61308de27ab0c4fd537da",
+    "additions": 80,
+    "deletions": 60,
+    "changed_files": [
+      "package-lock.json"
+    ],
+    "user": {
+      "login": "engineer-03"
+    }
+  },
+  {
+    "number": 123,
+    "title": "Revert \"feat(alerts): daily digest email\"",
+    "body": "Reverts: #112",
+    "labels": [
+      {
+        "name": "revert"
+      }
+    ],
+    "created_at": "2026-03-30T04:00:00Z",
+    "merged_at": "2026-03-30T10:00:00Z",
+    "merge_commit_sha": "3cf630fd7b1dd712a14d82578ee69aa3b6b19568",
+    "additions": 100,
+    "deletions": 100,
+    "changed_files": [
+      "alerts/digest.ts"
+    ],
+    "user": {
+      "login": "engineer-04"
+    }
+  },
+  {
+    "number": 124,
+    "title": "feat(alerts): slack notifications",
+    "body": "Hypothesis: hyp-03",
+    "labels": [
+      {
+        "name": "feature"
+      }
+    ],
+    "created_at": "2026-03-28T09:00:00Z",
+    "merged_at": null,
+    "merge_commit_sha": null,
+    "additions": 120,
+    "deletions": 10,
+    "changed_files": [
+      "integrations/slack/notify.ts"
+    ],
+    "user": {
+      "login": "engineer-01"
+    }
+  }
+]

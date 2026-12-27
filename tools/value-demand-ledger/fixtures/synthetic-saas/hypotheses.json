@@ -1,0 +1,47 @@
+[
+  {
+    "id": "hyp-01",
+    "statement": "Self-serve trial shortens time-to-first-value",
+    "area": "signup",
+    "request_ids": [
+      "req-1001",
+      "req-1002"
+    ],
+    "metric": "activation_rate_pp",
+    "target_delta": 5,
+    "deadline": "2026-02-15"
+  },
+  {
+    "id": "hyp-02",
+    "statement": "Bulk CSV import removes manual data entry",
+    "area": "import",
+    "request_ids": [
+      "req-1003"
+    ],
+    "metric": "import_minutes_saved",
+    "target_delta": 30,
+    "deadline": "2026-03-01"
+  },
+  {
+    "id": "hyp-03",
+    "statement": "Usage-based alerts reduce churn",
+    "area": "alerts",
+    "request_ids": [
+      "req-1004"
+    ],
+    "metric": "churn_pp_reduction",
+    "target_delta": 2,
+    "deadline": "2026-02-28"
+  },
+  {
+    "id": "hyp-04",
+    "statement": "One-click SSO onboarding",
+    "area": "sso",
+    "request_ids": [
+      "req-1005"
+    ],
+    "metric": "sso_completion_rate_pp",
+    "target_delta": 8,
+    "deadline": "2026-01-31"
+  }
+]
