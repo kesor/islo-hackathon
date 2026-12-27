@@ -1,0 +1,1211 @@
+{
+  "repo": "kesor/islo-hackathon",
+  "snapshot_note": "AFTER state: the same repository after the public stale board, wip_cap rope and full-kit pre-review took effect. First human touch arrives in hours, nothing is stale at as_of, and rework rounds are fewer. Compare against repo-snapshot.json (BEFORE).",
+  "prs": [
+    {
+      "number": 4700,
+      "title": "payments: add idempotency key to refund webhook",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-02T09:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-02T12:30:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/payments"
+      ],
+      "files": [
+        "src/payments/refund.ts",
+        "src/payments/ledger.ts"
+      ],
+      "author": "dana.k",
+      "events": [
+        {
+          "type": "review",
+          "at": "2026-03-02T12:00:00Z",
+          "actor": "ravi.p",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-02T12:30:00Z",
+          "actor": "dana.k"
+        }
+      ]
+    },
+    {
+      "number": 4701,
+      "title": "payments: retry backoff for settlement batch exporter",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-02T14:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-02T20:00:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/payments"
+      ],
+      "files": [
+        "src/payments/refund.ts",
+        "src/payments/ledger.ts"
+      ],
+      "author": "ravi.p",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-02T15:00:00Z",
+          "actor": "ravi.p"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-02T19:00:00Z",
+          "actor": "dana.k",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-02T20:00:00Z",
+          "actor": "ravi.p"
+        }
+      ]
+    },
+    {
+      "number": 4702,
+      "title": "payments: split ledger reconciliation job out of cron",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-02T19:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-03T04:00:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/payments"
+      ],
+      "files": [
+        "src/payments/refund.ts",
+        "src/payments/ledger.ts"
+      ],
+      "author": "mina.s",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-02T20:30:00Z",
+          "actor": "mina.s"
+        },
+        {
+          "type": "check_run",
+          "at": "2026-03-03T00:18:00Z",
+          "actor": "ci-bot[bot]",
+          "conclusion": "success"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-03T02:30:00Z",
+          "actor": "ravi.p",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-03T04:00:00Z",
+          "actor": "mina.s"
+        }
+      ]
+    },
+    {
+      "number": 4703,
+      "title": "payments: emit balance metric per settlement batch",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-03T00:00:00Z",
+      "ready_for_review_at": "2026-03-06T00:00:00Z",
+      "merged_at": "2026-03-06T10:00:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/payments"
+      ],
+      "files": [
+        "src/payments/refund.ts",
+        "src/payments/ledger.ts"
+      ],
+      "author": "dana.k",
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-06T00:00:00Z",
+          "actor": "dana.k"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-06T01:48:00Z",
+          "actor": "dana.k"
+        },
+        {
+          "type": "check_run",
+          "at": "2026-03-06T06:18:00Z",
+          "actor": "ci-bot[bot]",
+          "conclusion": "success"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-06T09:00:00Z",
+          "actor": "mina.s",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-06T10:00:00Z",
+          "actor": "dana.k"
+        }
+      ]
+    },
+    {
+      "number": 4704,
+      "title": "payments: guard against duplicate capture events",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-03T05:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-03T08:00:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/payments"
+      ],
+      "files": [
+        "src/payments/refund.ts",
+        "src/payments/ledger.ts"
+      ],
+      "author": "ravi.p",
+      "events": [
+        {
+          "type": "review",
+          "at": "2026-03-03T07:30:00Z",
+          "actor": "mina.s",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-03T08:00:00Z",
+          "actor": "ravi.p"
+        }
+      ]
+    },
+    {
+      "number": 4705,
+      "title": "payments: backfill payout status for March refunds",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-03T10:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-03T16:30:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/payments"
+      ],
+      "files": [
+        "src/payments/refund.ts",
+        "src/payments/ledger.ts"
+      ],
+      "author": "mina.s",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-03T11:06:00Z",
+          "actor": "mina.s"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-03T15:30:00Z",
+          "actor": "dana.k",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-03T16:30:00Z",
+          "actor": "mina.s"
+        }
+      ]
+    },
+    {
+      "number": 4706,
+      "title": "payments: cache exchange rate lookups for 60s",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-03T15:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-05T05:30:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/payments"
+      ],
+      "files": [
+        "src/payments/refund.ts",
+        "src/payments/ledger.ts"
+      ],
+      "author": "dana.k",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-03T16:42:00Z",
+          "actor": "dana.k"
+        },
+        {
+          "type": "check_run",
+          "at": "2026-03-03T20:54:00Z",
+          "actor": "ci-bot[bot]",
+          "conclusion": "success"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-03T23:30:00Z",
+          "actor": "ravi.p",
+          "review_state": "changes_requested"
+        },
+        {
+          "type": "commit",
+          "at": "2026-03-04T09:30:00Z",
+          "actor": "dana.k"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-04T17:30:00Z",
+          "actor": "mina.s",
+          "review_state": "changes_requested"
+        },
+        {
+          "type": "commit",
+          "at": "2026-03-04T23:30:00Z",
+          "actor": "dana.k"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-05T03:30:00Z",
+          "actor": "ravi.p",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-05T05:30:00Z",
+          "actor": "dana.k"
+        }
+      ]
+    },
+    {
+      "number": 4707,
+      "title": "payments: reject zero-amount refund requests",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-03T20:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-03T22:30:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/payments"
+      ],
+      "files": [
+        "src/payments/refund.ts",
+        "src/payments/ledger.ts"
+      ],
+      "author": "ravi.p",
+      "events": [
+        {
+          "type": "review",
+          "at": "2026-03-03T22:00:00Z",
+          "actor": "dana.k",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-03T22:30:00Z",
+          "actor": "ravi.p"
+        }
+      ]
+    },
+    {
+      "number": 4708,
+      "title": "growth: add funnel drop-off dashboard query",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-04T01:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-04T06:30:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/growth"
+      ],
+      "files": [
+        "src/growth/funnel.ts",
+        "src/growth/experiment.ts"
+      ],
+      "author": "mina.s",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-04T01:54:00Z",
+          "actor": "mina.s"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-04T05:30:00Z",
+          "actor": "ravi.p",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-04T06:30:00Z",
+          "actor": "mina.s"
+        }
+      ]
+    },
+    {
+      "number": 4709,
+      "title": "growth: persist experiment assignment server-side",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-04T06:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-05T09:30:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/growth"
+      ],
+      "files": [
+        "src/growth/funnel.ts",
+        "src/growth/experiment.ts"
+      ],
+      "author": "dana.k",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-04T07:36:00Z",
+          "actor": "dana.k"
+        },
+        {
+          "type": "check_run",
+          "at": "2026-03-04T11:36:00Z",
+          "actor": "ci-bot[bot]",
+          "conclusion": "success"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-04T14:00:00Z",
+          "actor": "mina.s",
+          "review_state": "changes_requested"
+        },
+        {
+          "type": "commit",
+          "at": "2026-03-05T02:00:00Z",
+          "actor": "dana.k"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-05T08:00:00Z",
+          "actor": "ravi.p",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-05T09:30:00Z",
+          "actor": "dana.k"
+        }
+      ]
+    },
+    {
+      "number": 4710,
+      "title": "growth: add weekly cohort rollup to growth etl",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-04T11:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-04T19:00:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/growth"
+      ],
+      "files": [
+        "src/growth/funnel.ts",
+        "src/growth/experiment.ts"
+      ],
+      "author": "ravi.p",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-04T12:18:00Z",
+          "actor": "ravi.p"
+        },
+        {
+          "type": "check_run",
+          "at": "2026-03-04T15:36:00Z",
+          "actor": "ci-bot[bot]",
+          "conclusion": "success"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-04T17:30:00Z",
+          "actor": "dana.k",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-04T19:00:00Z",
+          "actor": "ravi.p"
+        }
+      ]
+    },
+    {
+      "number": 4711,
+      "title": "growth: fix sticky assignment on re-login",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-04T16:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-04T18:30:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/growth"
+      ],
+      "files": [
+        "src/growth/funnel.ts",
+        "src/growth/experiment.ts"
+      ],
+      "author": "mina.s",
+      "events": [
+        {
+          "type": "review",
+          "at": "2026-03-04T18:00:00Z",
+          "actor": "ravi.p",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-04T18:30:00Z",
+          "actor": "mina.s"
+        }
+      ]
+    },
+    {
+      "number": 4712,
+      "title": "growth: track pricing page variant exposure",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-04T21:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-06T09:00:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/growth"
+      ],
+      "files": [
+        "src/growth/funnel.ts",
+        "src/growth/experiment.ts"
+      ],
+      "author": "dana.k",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-04T22:54:00Z",
+          "actor": "dana.k"
+        },
+        {
+          "type": "check_run",
+          "at": "2026-03-05T03:42:00Z",
+          "actor": "ci-bot[bot]",
+          "conclusion": "success"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-05T06:30:00Z",
+          "actor": "mina.s",
+          "review_state": "changes_requested"
+        },
+        {
+          "type": "commit",
+          "at": "2026-03-05T20:30:00Z",
+          "actor": "dana.k"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-06T06:30:00Z",
+          "actor": "ravi.p",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-06T09:00:00Z",
+          "actor": "dana.k"
+        }
+      ]
+    },
+    {
+      "number": 4713,
+      "title": "growth: add referral link attribution column",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-05T02:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-05T06:30:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/growth"
+      ],
+      "files": [
+        "src/growth/funnel.ts",
+        "src/growth/experiment.ts"
+      ],
+      "author": "ravi.p",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-05T02:48:00Z",
+          "actor": "ravi.p"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-05T06:00:00Z",
+          "actor": "dana.k",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-05T06:30:00Z",
+          "actor": "ravi.p"
+        }
+      ]
+    },
+    {
+      "number": 4714,
+      "title": "growth: backfill utm source on legacy signups",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-05T07:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-05T18:30:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/growth"
+      ],
+      "files": [
+        "src/growth/funnel.ts",
+        "src/growth/experiment.ts"
+      ],
+      "author": "mina.s",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-05T09:00:00Z",
+          "actor": "mina.s"
+        },
+        {
+          "type": "check_run",
+          "at": "2026-03-05T14:00:00Z",
+          "actor": "ci-bot[bot]",
+          "conclusion": "success"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-05T17:00:00Z",
+          "actor": "ravi.p",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-05T18:30:00Z",
+          "actor": "mina.s"
+        }
+      ]
+    },
+    {
+      "number": 4715,
+      "title": "platform: add gateway signing key rotation",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-05T12:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-05T16:00:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/growth"
+      ],
+      "files": [
+        "src/growth/funnel.ts",
+        "src/growth/experiment.ts"
+      ],
+      "author": "dana.k",
+      "events": [
+        {
+          "type": "review",
+          "at": "2026-03-05T15:30:00Z",
+          "actor": "mina.s",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-05T16:00:00Z",
+          "actor": "dana.k"
+        }
+      ]
+    },
+    {
+      "number": 4716,
+      "title": "platform: rate limit token refresh per device",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-05T17:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-06T00:00:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/platform"
+      ],
+      "files": [
+        "src/platform/gateway.ts",
+        "src/platform/auth.ts"
+      ],
+      "author": "ravi.p",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-05T18:12:00Z",
+          "actor": "ravi.p"
+        },
+        {
+          "type": "check_run",
+          "at": "2026-03-05T21:12:00Z",
+          "actor": "ci-bot[bot]",
+          "conclusion": "success"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-05T23:00:00Z",
+          "actor": "mina.s",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-06T00:00:00Z",
+          "actor": "ravi.p"
+        }
+      ]
+    },
+    {
+      "number": 4717,
+      "title": "platform: fix session eviction under cache pressure",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-05T22:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-06T07:30:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/platform"
+      ],
+      "files": [
+        "src/platform/gateway.ts",
+        "src/platform/auth.ts"
+      ],
+      "author": "mina.s",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-05T23:36:00Z",
+          "actor": "mina.s"
+        },
+        {
+          "type": "check_run",
+          "at": "2026-03-06T03:36:00Z",
+          "actor": "ci-bot[bot]",
+          "conclusion": "success"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-06T06:00:00Z",
+          "actor": "dana.k",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-06T07:30:00Z",
+          "actor": "mina.s"
+        }
+      ]
+    },
+    {
+      "number": 4718,
+      "title": "platform: add audit log for role grants",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-06T03:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-06T08:30:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/platform"
+      ],
+      "files": [
+        "src/platform/gateway.ts",
+        "src/platform/auth.ts"
+      ],
+      "author": "dana.k",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-06T03:54:00Z",
+          "actor": "dana.k"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-06T07:30:00Z",
+          "actor": "ravi.p",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-06T08:30:00Z",
+          "actor": "dana.k"
+        }
+      ]
+    },
+    {
+      "number": 4719,
+      "title": "platform: move webhook fanout onto a queue",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-06T08:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-07T23:00:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/platform"
+      ],
+      "files": [
+        "src/platform/gateway.ts",
+        "src/platform/auth.ts"
+      ],
+      "author": "ravi.p",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-06T10:00:00Z",
+          "actor": "ravi.p"
+        },
+        {
+          "type": "check_run",
+          "at": "2026-03-06T15:00:00Z",
+          "actor": "ci-bot[bot]",
+          "conclusion": "success"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-06T18:00:00Z",
+          "actor": "dana.k",
+          "review_state": "changes_requested"
+        },
+        {
+          "type": "commit",
+          "at": "2026-03-07T10:00:00Z",
+          "actor": "ravi.p"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-07T21:00:00Z",
+          "actor": "mina.s",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-07T23:00:00Z",
+          "actor": "ravi.p"
+        }
+      ]
+    },
+    {
+      "number": 4720,
+      "title": "platform: add health probe to the edge service",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-06T13:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-06T16:00:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/platform"
+      ],
+      "files": [
+        "src/platform/gateway.ts",
+        "src/platform/auth.ts"
+      ],
+      "author": "mina.s",
+      "events": [
+        {
+          "type": "review",
+          "at": "2026-03-06T15:30:00Z",
+          "actor": "dana.k",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-06T16:00:00Z",
+          "actor": "mina.s"
+        }
+      ]
+    },
+    {
+      "number": 4721,
+      "title": "platform: add release note generator for changelog",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-06T18:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-07T01:30:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/platform"
+      ],
+      "files": [
+        "src/platform/gateway.ts",
+        "src/platform/auth.ts"
+      ],
+      "author": "dana.k",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-06T19:18:00Z",
+          "actor": "dana.k"
+        },
+        {
+          "type": "check_run",
+          "at": "2026-03-06T22:36:00Z",
+          "actor": "ci-bot[bot]",
+          "conclusion": "success"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-07T00:30:00Z",
+          "actor": "ravi.p",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-07T01:30:00Z",
+          "actor": "dana.k"
+        }
+      ]
+    },
+    {
+      "number": 4722,
+      "title": "platform: cache team membership lookups for 30s",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-06T23:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-07T10:00:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/platform"
+      ],
+      "files": [
+        "src/platform/gateway.ts",
+        "src/platform/auth.ts"
+      ],
+      "author": "ravi.p",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-07T00:48:00Z",
+          "actor": "ravi.p"
+        },
+        {
+          "type": "check_run",
+          "at": "2026-03-07T05:18:00Z",
+          "actor": "ci-bot[bot]",
+          "conclusion": "success"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-07T08:00:00Z",
+          "actor": "dana.k",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-07T10:00:00Z",
+          "actor": "ravi.p"
+        }
+      ]
+    },
+    {
+      "number": 4723,
+      "title": "platform: add structured error codes to gateway",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-07T04:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-07T08:00:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/platform"
+      ],
+      "files": [
+        "src/platform/gateway.ts",
+        "src/platform/auth.ts"
+      ],
+      "author": "mina.s",
+      "events": [
+        {
+          "type": "review",
+          "at": "2026-03-07T07:30:00Z",
+          "actor": "ravi.p",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-07T08:00:00Z",
+          "actor": "mina.s"
+        }
+      ]
+    },
+    {
+      "number": 4724,
+      "title": "platform: drop unused feature flag table columns",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-07T09:00:00Z",
+      "ready_for_review_at": "2026-03-10T09:00:00Z",
+      "merged_at": "2026-03-10T15:00:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/payments"
+      ],
+      "files": [
+        "src/payments/refund.ts",
+        "src/payments/ledger.ts"
+      ],
+      "author": "dana.k",
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-10T09:00:00Z",
+          "actor": "dana.k"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-10T10:00:00Z",
+          "actor": "dana.k"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-10T14:00:00Z",
+          "actor": "mina.s",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-10T15:00:00Z",
+          "actor": "dana.k"
+        }
+      ]
+    },
+    {
+      "number": 4725,
+      "title": "platform: add metrics for queue lag per consumer",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-07T14:00:00Z",
+      "ready_for_review_at": "2026-03-08T14:00:00Z",
+      "merged_at": "2026-03-08T22:30:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/growth"
+      ],
+      "files": [
+        "src/growth/funnel.ts",
+        "src/growth/experiment.ts"
+      ],
+      "author": "ravi.p",
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-08T14:00:00Z",
+          "actor": "ravi.p"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-08T15:24:00Z",
+          "actor": "ravi.p"
+        },
+        {
+          "type": "check_run",
+          "at": "2026-03-08T18:54:00Z",
+          "actor": "ci-bot[bot]",
+          "conclusion": "success"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-08T21:00:00Z",
+          "actor": "mina.s",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-08T22:30:00Z",
+          "actor": "ravi.p"
+        }
+      ]
+    },
+    {
+      "number": 4726,
+      "title": "platform: add schema check to the migration runner",
+      "state": "merged",
+      "is_draft": false,
+      "created_at": "2026-03-07T19:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": "2026-03-08T00:00:00Z",
+      "closed_at": null,
+      "labels": [
+        "area/platform"
+      ],
+      "files": [
+        "src/platform/gateway.ts",
+        "src/platform/auth.ts"
+      ],
+      "author": "mina.s",
+      "events": [
+        {
+          "type": "review_requested",
+          "at": "2026-03-07T19:48:00Z",
+          "actor": "mina.s"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-07T23:00:00Z",
+          "actor": "dana.k",
+          "review_state": "approved"
+        },
+        {
+          "type": "merge",
+          "at": "2026-03-08T00:00:00Z",
+          "actor": "mina.s"
+        }
+      ]
+    },
+    {
+      "number": 4799,
+      "title": "Revert: experimental funnel cache (abandoned)",
+      "state": "closed",
+      "is_draft": false,
+      "created_at": "2026-03-05T10:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": null,
+      "closed_at": "2026-03-07T16:00:00Z",
+      "labels": [
+        "area/growth"
+      ],
+      "files": [
+        "src/growth/funnel.ts"
+      ],
+      "author": "ravi.p",
+      "events": [
+        {
+          "type": "review",
+          "at": "2026-03-06T02:00:00Z",
+          "actor": "mina.s",
+          "review_state": "changes_requested"
+        },
+        {
+          "type": "comment",
+          "at": "2026-03-07T15:00:00Z",
+          "actor": "ravi.p"
+        }
+      ]
+    },
+    {
+      "number": 4823,
+      "title": "Spike: move invoice numbering onto a sequence table",
+      "state": "open",
+      "is_draft": false,
+      "created_at": "2026-03-13T05:00:00Z",
+      "ready_for_review_at": "2026-03-13T10:30:00Z",
+      "merged_at": null,
+      "closed_at": null,
+      "labels": [
+        "needs-triage"
+      ],
+      "files": [
+        "scripts/oneoff/invoice-renumber.sql"
+      ],
+      "author": "mina.s",
+      "events": [
+        {
+          "type": "ready_for_review",
+          "at": "2026-03-13T10:30:00Z",
+          "actor": "mina.s"
+        },
+        {
+          "type": "review_requested",
+          "at": "2026-03-13T13:00:00Z",
+          "actor": "mina.s"
+        }
+      ]
+    },
+    {
+      "number": 4826,
+      "title": "platform: harden auth token cache eviction",
+      "state": "open",
+      "is_draft": false,
+      "created_at": "2026-03-12T23:00:00Z",
+      "ready_for_review_at": "2026-03-12T23:00:00Z",
+      "merged_at": null,
+      "closed_at": null,
+      "labels": [
+        "area/platform"
+      ],
+      "files": [
+        "src/platform/auth.ts"
+      ],
+      "author": "mina.s",
+      "events": [
+        {
+          "type": "review",
+          "at": "2026-03-13T11:00:00Z",
+          "actor": "ravi.p",
+          "review_state": "commented"
+        },
+        {
+          "type": "review",
+          "at": "2026-03-13T15:00:00Z",
+          "actor": "ravi.p",
+          "review_state": "approved"
+        },
+        {
+          "type": "check_run",
+          "at": "2026-03-13T16:00:00Z",
+          "actor": "ci-bot[bot]",
+          "conclusion": "failure"
+        }
+      ]
+    },
+    {
+      "number": 4829,
+      "title": "WIP: experiment assignment cache (draft)",
+      "state": "open",
+      "is_draft": true,
+      "created_at": "2026-03-12T21:00:00Z",
+      "ready_for_review_at": null,
+      "merged_at": null,
+      "closed_at": null,
+      "labels": [
+        "area/growth"
+      ],
+      "files": [
+        "src/growth/experiment.ts"
+      ],
+      "author": "dana.k",
+      "events": [
+        {
+          "type": "convert_to_draft",
+          "at": "2026-03-12T21:00:00Z",
+          "actor": "dana.k"
+        }
+      ]
+    }
+  ]
+}
