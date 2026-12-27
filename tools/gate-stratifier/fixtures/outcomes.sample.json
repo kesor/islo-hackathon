@@ -1,0 +1,48 @@
+{
+  "period": "2026-01",
+  "audited": 10,
+  "confidence": 0.9,
+  "results": [
+    {
+      "id": "PR#301",
+      "outcome": "none"
+    },
+    {
+      "id": "PR#302",
+      "outcome": "none"
+    },
+    {
+      "id": "PR#303",
+      "outcome": "none"
+    },
+    {
+      "id": "PR#304",
+      "outcome": "none"
+    },
+    {
+      "id": "PR#305",
+      "outcome": "none"
+    },
+    {
+      "id": "PR#306",
+      "outcome": "none"
+    },
+    {
+      "id": "PR#307",
+      "outcome": "none"
+    },
+    {
+      "id": "PR#308",
+      "outcome": "none"
+    },
+    {
+      "id": "PR#309",
+      "outcome": "none"
+    },
+    {
+      "id": "PR#310",
+      "outcome": "revert",
+      "linked_change": "PR#350"
+    }
+  ]
+}
