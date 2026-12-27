@@ -510,8 +510,10 @@ nothing is uploaded anywhere.
 verbatim (minus the `export` keywords) and inlines the de-identified fixture into
 `<script id="embedded-data" type="application/json">`. `T14` evaluates that inlined block and
 asserts that the numbers it computes — median T1, median T2, `stale_total`, the whole ledger
-object and the digest text — are identical to the CLI's JSON output. There is no second copy of
-the logic to drift.
+object and the digest text — are identical to the CLI's JSON output. `T16` goes one step further
+and runs the page's own app script against a zero-dependency DOM stub, so the markup, the tab
+switching, the sliders, the digest copy and the paste/upload loader are executed by
+`node --test` without a browser. There is no second copy of the logic to drift.
 
 ```bash
 node tools/review-wait-ledger/embed.mjs            # re-patch index.html after editing core.mjs or fixtures
@@ -524,7 +526,7 @@ node tools/review-wait-ledger/embed.mjs --check    # exit 1 if index.html is sta
 node --test tools/review-wait-ledger/test.mjs
 ```
 
-30 tests covering the acceptance matrix `T01`–`T15`:
+33 tests covering the acceptance matrix `T01`–`T16`:
 
 | id | what it locks down |
 | --- | --- |
@@ -544,6 +546,9 @@ node --test tools/review-wait-ledger/test.mjs
 | `T13` | PR with no events stays in T1 with a warning; closed-unmerged never enters the board; missing `merged_at` is a hard error |
 | `T14` | `index.html` self-containment, embedded mirror parity with the CLI, `data-embedded-*` values, keyboard and a11y hooks |
 | `T15` | the AFTER fixture demonstrates the TOC transformation (T1 halved+, zero stale, fewer rework rounds, rope respected) |
+| `T16` | the real `index.html` app script boots on a hand-rolled DOM stub and renders the CLI's numbers (five KPI cards, four lanes, per-queue rows, lever read-outs, digest text identical to the CLI digest) |
+| `T16b` | page interaction: the Little's Law sliders move predicted WIP monotonically, `1`–`4` switch tabs and hide the inactive panels, `d` copies the public digest (with no names in it), `?`/`Esc` toggle the shortcut overlay |
+| `T16c` | pasting / uploading a snapshot re-renders the page, a payload's own queue map is honoured, malformed JSON is reported inline instead of throwing, and reset restores the embedded 38-PR demo |
 
 Plus CLI rendering tests (`--json` alias, `--format md`, `--section`, directory input with
 sibling `queue-map.json`/`config.json` detection, `--queues`/`--config` overrides) and unit tests
@@ -604,7 +609,7 @@ Law prediction, and multi-round share as a failure-demand signal.
 | `cli.mjs` | argument parsing, file/dir loading, sibling config discovery, section selection, rendering, gate exit codes |
 | `index.html` | self-contained 4-tab visualiser with the inlined core and the embedded de-identified sample |
 | `embed.mjs` | keeps `index.html` in sync with `core.mjs` and `fixtures/` (`--check` for CI) |
-| `test.mjs` | `node --test` suite (`T01`–`T15` + CLI contract) |
+| `test.mjs` | `node --test` suite (`T01`–`T16` + CLI contract + page runtime on a DOM stub) |
 | `fixtures/repo-snapshot.json` | BEFORE snapshot: 38 PRs |
 | `fixtures/repo-snapshot-after.json` | AFTER snapshot: 31 PRs showing the transformation |
 | `fixtures/queue-map.json` | team queue map (labels + path globs) |

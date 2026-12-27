@@ -827,6 +827,252 @@ test('T14b · embed.mjs --check reports the page as in sync', () => {
   assert.equal(res.status, 0, res.stderr + res.stdout);
 });
 
+/* ==================================== T16 page runtime on a stub DOM */
+
+/**
+ * Boots the real index.html script against a hand-rolled DOM stub so the app
+ * script itself is executed (T14 only evaluates the inlined core). No jsdom,
+ * no browser, zero dependencies: the stub implements exactly the surface the
+ * page uses.
+ */
+function bootPage() {
+  const blocks = [...htmlText.matchAll(/<script(?![^>]*application\/json)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  assert.equal(blocks.length, 2, 'index.html has exactly two scripts: the inlined core and the app');
+  const mirror = blocks[0];
+  const app = blocks[1];
+
+  const makeEl = (tag, id) => {
+    let text = '';
+    const e = {
+      tagName: String(tag).toUpperCase(),
+      id: id || '',
+      className: '',
+      children: [],
+      style: {},
+      hidden: false,
+      value: '',
+      tabIndex: 0,
+      _attrs: {},
+      _listeners: {},
+      appendChild(c) {
+        this.children.push(c);
+        return c;
+      },
+      removeChild(c) {
+        this.children = this.children.filter((x) => x !== c);
+        return c;
+      },
+      setAttribute(k, v) {
+        this._attrs[k] = String(v);
+      },
+      getAttribute(k) {
+        return this._attrs[k] ?? null;
+      },
+      addEventListener(t, fn) {
+        (this._listeners[t] || (this._listeners[t] = [])).push(fn);
+      },
+      dispatch(t, ev) {
+        (this._listeners[t] || []).forEach((fn) => fn(ev || {}));
+      },
+      focus() {
+        this._focused = true;
+      },
+      select() {},
+      get textContent() {
+        return text;
+      },
+      set textContent(v) {
+        text = String(v);
+        this.children = [];
+      },
+    };
+    return e;
+  };
+
+  const byId = new Map();
+  for (const id of [...htmlText.matchAll(/id="([^"]+)"/g)].map((m) => m[1])) {
+    const el = makeEl('div', id);
+    const tag = htmlText.match(new RegExp(`<[^>]*id="${id}"[^>]*>`));
+    if (tag) {
+      // mirror the markup's attributes (data-tab, hidden, aria-*, ...) onto the stub
+      for (const a of tag[0].matchAll(/([A-Za-z_:][-A-Za-z0-9_:.]*)="([^"]*)"/g)) el._attrs[a[1]] = a[2];
+      if (/\shidden(\s|>|=)/.test(tag[0])) el.hidden = true;
+    }
+    byId.set(id, el);
+  }
+  // embedded demo payload
+  byId.get('embedded-data').textContent = htmlText.match(
+    /<script id="embedded-data" type="application\/json">([\s\S]*?)<\/script>/,
+  )[1];
+  // sliders carry their markup defaults
+  for (const id of ['sl-t1', 'sl-arr', 'sl-thr']) {
+    const m = htmlText.match(new RegExp(`id="${id}"[^>]*value="([^"]+)"`));
+    assert.ok(m, `slider ${id} has a default value in the markup`);
+    byId.get(id).value = m[1];
+  }
+  const tabs = ['1', '2', '3', '4'].map((n) => byId.get('tab-' + n));
+  assert.ok(tabs.every(Boolean), 'all four tab buttons exist');
+  const queueBody = makeEl('tbody', 'queue-tbody');
+  byId.set('queue-tbody', queueBody);
+
+  const docListeners = {};
+  const document = {
+    getElementById: (id) => byId.get(id) || null,
+    querySelectorAll: (sel) => (sel === '.tab' ? tabs : []),
+    querySelector: (sel) => (sel === '#queue-table tbody' ? queueBody : null),
+    createElement: (tag) => makeEl(tag),
+    addEventListener: (t, fn) => {
+      (docListeners[t] || (docListeners[t] = [])).push(fn);
+    },
+    body: makeEl('body'),
+  };
+  const key = (k) => (docListeners.keydown || []).forEach((fn) => fn({ key: k, preventDefault() {} }));
+
+  const copied = [];
+  const navigator = { clipboard: { writeText: (t) => (copied.push(t), Promise.resolve()) } };
+  const window = { setTimeout: (fn) => fn() };
+  class FileReader {
+    readAsText(file) {
+      this.result = file._text;
+      if (this.onload) this.onload();
+    }
+  }
+
+  // one scope: inlined core first, then the app IIFE that calls into it
+  const run = new Function('document', 'window', 'navigator', 'FileReader', mirror + '\n' + app);
+  run(document, window, navigator, FileReader);
+
+  return { byId, key, copied, tabs, queueBody, document };
+}
+
+const page = bootPage();
+
+test('T16 · the real page script boots and renders the CLI numbers on a stub DOM', () => {
+  const { byId, queueBody } = page;
+  // tab 1: KPI strip
+  const kpis = byId.get('kpis').children;
+  assert.equal(kpis.length, 5, 'five KPI cards');
+  const kpiText = (i) => kpis[i].children.map((c) => c.textContent);
+  assert.equal(kpiText(0)[1], '20h', 'median T1 card equals the CLI median T1');
+  assert.equal(kpiText(2)[1], '56.6%', 'T1 share card equals the CLI wait share');
+  assert.equal(kpiText(3)[1], String(fixtureReport.board.stale_total), 'stale card equals the CLI stale total');
+  assert.match(byId.get('headline').textContent, /^READ THIS FIRST — /);
+  assert.equal(byId.get('headline').textContent, 'READ THIS FIRST — ' + headlineSentence(fixtureReport));
+  // per-queue table rows = queues in the ledger
+  assert.equal(queueBody.children.length, fixtureReport.ledger.by_queue.length);
+  assert.equal(queueBody.children[0].children.length, 9, 'nine numeric columns per queue row');
+  // tab 2: four lanes in CRT order, digest text identical to the CLI digest
+  const lanes = byId.get('lanes').children;
+  assert.equal(lanes.length, 4);
+  assert.equal(byId.get('digest').textContent, fixtureReport.board.digest_text);
+  assert.match(byId.get('board-summary').textContent, /^6 stale of 9 open non-draft PRs/);
+  // tab 3: lever read-outs rendered from the real Little's Law numbers
+  const readouts = byId.get('lever-readouts').children;
+  assert.equal(readouts.length, 6);
+  const sim50 = simulateT1Cut(fixtureReport.ledger, { reduceT1Fraction: 0.5, arrivalMultiplier: 1, t1ThresholdH: 8 });
+  assert.equal(
+    readouts[0].children[1].textContent,
+    sim50.predictedWip.toFixed(2),
+    'lever predicted WIP matches simulateT1Cut() at the default 50% cut',
+  );
+  assert.equal(
+    readouts[1].children[1].textContent,
+    sim50.wipAvoided.toFixed(2),
+    'ΔWIP = λ·ΔT1 at a 50% T1 cut',
+  );
+  assert.match(byId.get('lever-formula').textContent, /WIP = λ × sojourn \/ 24/);
+  assert.equal(byId.get('as-of').textContent, AS_OF);
+});
+
+test('T16b · the lever slider, tab keys and the digest hotkey drive the page', async () => {
+  const { byId, key, copied, tabs } = page;
+  const readouts = byId.get('lever-readouts');
+  const predicted = () => readouts.children[0].children[1].textContent;
+  const before = predicted();
+
+  byId.get('sl-t1').value = '90';
+  byId.get('sl-t1').dispatch('input');
+  const after = predicted();
+  assert.ok(Number(after) < Number(before), `cutting T1 further lowers predicted WIP (${before} -> ${after})`);
+  assert.equal(byId.get('sl-t1-val').textContent, '90%');
+
+  byId.get('sl-arr').value = '2';
+  byId.get('sl-arr').dispatch('input');
+  assert.ok(Number(predicted()) > Number(after), 'a higher arrival rate raises predicted WIP');
+  assert.equal(byId.get('sl-arr-val').textContent, '2.0×');
+
+  byId.get('sl-t1').value = '50';
+  byId.get('sl-arr').value = '1';
+  byId.get('sl-t1').dispatch('input');
+  byId.get('sl-arr').dispatch('input');
+  assert.equal(predicted(), before, 'the lever returns to its starting read-out');
+
+  // keyboard: 1-4 switch tabs, the inactive panels are hidden
+  key('2');
+  assert.equal(tabs[1].getAttribute('aria-selected'), 'true');
+  assert.equal(byId.get('panel-2').hidden, false);
+  assert.equal(byId.get('panel-1').hidden, true);
+  key('1');
+  assert.equal(byId.get('panel-1').hidden, false);
+
+  // 'd' copies the public digest — the same text the CLI prints
+  key('d');
+  await Promise.resolve();
+  assert.equal(copied.length, 1);
+  assert.equal(copied[0], fixtureReport.board.digest_text);
+  assert.equal(copied[0].includes('dana.k'), false);
+
+  // '?' opens the shortcut overlay, Escape closes it
+  key('?');
+  assert.equal(byId.get('overlay').hidden, false);
+  key('Escape');
+  assert.equal(byId.get('overlay').hidden, true);
+});
+
+test('T16c · pasting or uploading a snapshot re-renders the page and reports errors inline', () => {
+  const { byId, queueBody } = page;
+  const status = byId.get('load-status');
+
+  // paste the AFTER fixture: the board must drain and the stale count go to zero
+  const afterRaw = JSON.parse(readFileSync(path.join(FIX, 'repo-snapshot-after.json'), 'utf8'));
+  byId.get('load-text').value = JSON.stringify(afterRaw);
+  byId.get('load-apply').dispatch('click');
+  assert.match(status.textContent, /^Analyzed \d+ PRs · 0 stale · 2 open non-draft/);
+  assert.match(status.className, /\bok\b/);
+  assert.equal(byId.get('kpis').children[3].children[1].textContent, '0', 'stale KPI card follows the pasted snapshot');
+  assert.ok(queueBody.children.length >= 1);
+
+  // malformed JSON is reported in place, never thrown
+  byId.get('load-text').value = '{ not json';
+  byId.get('load-apply').dispatch('click');
+  assert.match(status.textContent, /^Could not analyze that JSON/);
+  assert.match(status.className, /\berr\b/);
+
+  // a payload with its own queue map re-resolves every PR against it
+  byId.get('load-text').value = JSON.stringify({
+    as_of: AS_OF,
+    queues: { queues: [{ id: 'everything-team', labels: ['area/payments'], paths: ['src/**'] }], fallback: 'unowned-queue' },
+    prs: afterRaw.prs.map((p) => ({ ...p, queue: undefined })),
+  });
+  byId.get('load-apply').dispatch('click');
+  assert.match(status.className, /\bok\b/);
+  const queueNames = queueBody.children.map((tr) => tr.children[0].textContent);
+  assert.ok(queueNames.some((n) => n.includes('everything-team')), `payload queue map is honoured (${queueNames})`);
+  assert.equal(queueNames.some((n) => n.includes('payments-team')), false);
+
+  // file upload takes the same path
+  const after = JSON.parse(readFileSync(path.join(FIX, 'repo-snapshot-after.json'), 'utf8'));
+  byId.get('load-file').dispatch('change', {
+    target: { files: [{ name: 'after.json', _text: JSON.stringify(after) }] },
+  });
+  assert.match(status.textContent, /^Analyzed /);
+
+  // reset restores the embedded 38-PR demo
+  byId.get('load-reset').dispatch('click');
+  assert.match(status.textContent, /^Restored the embedded demo snapshot \(38 PRs\)/);
+  assert.equal(byId.get('kpis').children[3].children[1].textContent, '6');
+});
+
 /* ============================== before/after TOC transformation fixture */
 
 test('T15 · the AFTER fixture shows the Theory-of-Constraints transformation, not more output', () => {
