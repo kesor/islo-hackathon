@@ -1,0 +1,14 @@
+{
+  "signatures": [
+    {"id":"sleep-retry","label":"Sleep before retry","pattern":"sleep\\(1000\\)"},
+    {"id":"any-cast","label":"Unsafe any cast","pattern":"as any"},
+    {"id":"unused","label":"Unseen pattern","pattern":"never-present"}
+  ],
+  "commits": [
+    {"sha":"a1","date":"2026-01-01T09:00:00Z","message":"Work around timing","added_lines":[{"text":"await sleep(1000)"}]},
+    {"sha":"b2","date":"2026-01-02T09:00:00Z","message":"Bypass type check","added_lines":[{"text":"value as any"}]},
+    {"sha":"c3","date":"2026-01-03T09:00:00Z","message":"Retry\n\nCo-Authored-By: Claude <noreply@example.com>","added_lines":[{"text":"await sleep(1000)"},{"text":"item as any"}]},
+    {"sha":"d4","date":"2026-01-04T09:00:00Z","message":"Port workaround","author_kind":"human","added_lines":[{"text":"result as any"}]}
+  ],
+  "corrections": [{"signature_id":"sleep-retry","sha":"c3"},{"signature_id":"any-cast","sha":"c3"}]
+}
