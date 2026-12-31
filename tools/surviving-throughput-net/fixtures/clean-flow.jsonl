@@ -1,0 +1,2 @@
+{"sha":"aaaaaaa","date":"2025-01-06T12:00:00Z","subject":"Add customer export (#12)","body":"","files":[{"path":"export.js","added":80,"deleted":20}]}
+{"sha":"bbbbbbb","date":"2025-01-13T12:00:00Z","subject":"Add search (#13)","body":"","files":[{"path":"search.js","added":50,"deleted":0}]}
