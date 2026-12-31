@@ -1,0 +1,1 @@
+{"rules":[{"id":"docs","sources":["src/**/*.md"],"artifact":"dist/**/*.html"}]}
