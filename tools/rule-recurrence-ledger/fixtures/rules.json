@@ -1,0 +1,5 @@
+[
+  {"id":"contained","title":"Contained pattern","pattern":"BAD_CONTAINED","introduced_by":"intro","enforcement_path":"checks/contained.js","ci_config":"ci/config.yml"},
+  {"id":"leaking","title":"Persistent pattern","pattern":"BAD_LEAKING","introduced_by":"intro","enforcement_path":"checks/leaking.js","ci_config":"ci/config.yml"},
+  {"id":"unenforced","title":"Unwired check","pattern":"BAD_UNENFORCED","introduced_by":"intro","enforcement_path":"checks/unenforced.js","ci_config":"ci/config.yml"}
+]

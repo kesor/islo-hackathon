@@ -1,0 +1,41 @@
+{"sha":"pre0","date":"2026-01-01T00:00:00Z","subject":"feat: value","added":["BAD_CONTAINED","BAD_UNENFORCED","BAD_LEAKING"]}
+{"sha":"pre1","date":"2026-01-01T00:00:00Z","subject":"change","added":["BAD_CONTAINED","BAD_UNENFORCED","BAD_LEAKING"]}
+{"sha":"pre2","date":"2026-01-01T00:00:00Z","subject":"change","added":["BAD_CONTAINED","BAD_UNENFORCED","BAD_LEAKING"]}
+{"sha":"pre3","date":"2026-01-01T00:00:00Z","subject":"change","added":["BAD_CONTAINED","BAD_UNENFORCED","BAD_LEAKING"]}
+{"sha":"pre4","date":"2026-01-01T00:00:00Z","subject":"change","added":["BAD_CONTAINED","BAD_UNENFORCED","BAD_LEAKING"]}
+{"sha":"pre5","date":"2026-01-01T00:00:00Z","subject":"change","added":["BAD_CONTAINED","BAD_UNENFORCED"]}
+{"sha":"pre6","date":"2026-01-01T00:00:00Z","subject":"change","added":["BAD_CONTAINED","BAD_UNENFORCED"]}
+{"sha":"pre7","date":"2026-01-01T00:00:00Z","subject":"change","added":["BAD_CONTAINED","BAD_UNENFORCED"]}
+{"sha":"pre8","date":"2026-01-01T00:00:00Z","subject":"change","added":["BAD_CONTAINED","BAD_UNENFORCED"]}
+{"sha":"pre9","date":"2026-01-01T00:00:00Z","subject":"change","added":["BAD_CONTAINED","BAD_UNENFORCED"]}
+{"sha":"pre10","date":"2026-01-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"pre11","date":"2026-01-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"pre12","date":"2026-01-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"pre13","date":"2026-01-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"pre14","date":"2026-01-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"pre15","date":"2026-01-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"pre16","date":"2026-01-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"pre17","date":"2026-01-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"pre18","date":"2026-01-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"pre19","date":"2026-01-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"intro","date":"2026-02-01T00:00:00Z","subject":"add checks","added":[]}
+{"sha":"post0","date":"2026-03-01T00:00:00Z","subject":"release: value","added":["BAD_CONTAINED","BAD_LEAKING"]}
+{"sha":"post1","date":"2026-03-01T00:00:00Z","subject":"change","added":["BAD_CONTAINED","BAD_LEAKING"]}
+{"sha":"post2","date":"2026-03-01T00:00:00Z","subject":"change","added":["BAD_LEAKING"]}
+{"sha":"post3","date":"2026-03-01T00:00:00Z","subject":"change","added":["BAD_LEAKING"]}
+{"sha":"post4","date":"2026-03-01T00:00:00Z","subject":"change","added":["BAD_LEAKING"]}
+{"sha":"post5","date":"2026-03-01T00:00:00Z","subject":"change","added":["BAD_LEAKING"]}
+{"sha":"post6","date":"2026-03-01T00:00:00Z","subject":"change","added":["BAD_LEAKING"]}
+{"sha":"post7","date":"2026-03-01T00:00:00Z","subject":"change","added":["BAD_LEAKING"]}
+{"sha":"post8","date":"2026-03-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"post9","date":"2026-03-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"post10","date":"2026-03-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"post11","date":"2026-03-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"post12","date":"2026-03-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"post13","date":"2026-03-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"post14","date":"2026-03-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"post15","date":"2026-03-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"post16","date":"2026-03-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"post17","date":"2026-03-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"post18","date":"2026-03-01T00:00:00Z","subject":"change","added":[]}
+{"sha":"post19","date":"2026-03-01T00:00:00Z","subject":"change","added":[]}
