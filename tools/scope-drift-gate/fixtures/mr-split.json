@@ -1,0 +1,1 @@
+{"iid":2,"title":"Improve checkout flow","linked_issues":[{"id":12,"title":"Checkout order"}],"commits":[{"sha":"def","subject":"Checkout totals"}],"files":[{"path":"checkout/cart.js","added":8,"deleted":2},{"path":"billing/invoice.js","added":3,"deleted":2},{"path":"billing/tax.js","added":1,"deleted":0}]}
