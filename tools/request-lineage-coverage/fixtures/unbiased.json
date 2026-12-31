@@ -1,0 +1,802 @@
+[
+  {
+    "id": "change-1",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-1"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-2",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-2"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-3",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-3"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-4",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-4"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-5",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-5"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-6",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-6"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-7",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-7"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-8",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-8"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-9",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-9"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-10",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-10"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-11",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-11"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-12",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-12"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-13",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-13"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-14",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-14"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-15",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-15"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-16",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-16"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-17",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-17"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-18",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-18"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-19",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-19"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-20",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-20"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-21",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-21"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-22",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-22"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-23",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-23"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-24",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-24"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-25",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-25"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-26",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-26"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-27",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-27"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-28",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-28"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-29",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-29"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-30",
+    "repo": "example",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "first_ready_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-30"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v1"
+  },
+  {
+    "id": "change-31",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-31"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-32",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-32"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-33",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-33"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-34",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-34"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-35",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-35"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-36",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-36"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-37",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-37"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-38",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-38"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-39",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-39"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-40",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [
+      "REQ-40"
+    ],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-41",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-42",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-43",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-44",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-45",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-46",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-47",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-48",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-49",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-50",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-51",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-52",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-53",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-54",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-55",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-56",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-57",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-58",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-59",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  },
+  {
+    "id": "change-60",
+    "repo": "example",
+    "merged_at": "2026-02-20T00:00:00Z",
+    "first_ready_at": "2026-02-19T00:00:00Z",
+    "lines_changed": 10,
+    "files_changed": 1,
+    "request_refs": [],
+    "fix_of": null,
+    "reverts": null,
+    "release_tag": "v2"
+  }
+]
