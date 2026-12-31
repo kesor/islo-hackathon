@@ -37,7 +37,7 @@ export function analyze(timeline, checks, owners, links=[], windowDays=null) {
       const head=pushes.at(-1).sha;
       const eligible=checks.filter(c=>Date.parse(c.completed_at)<e._t && pushes.some(q=>q.sha===c.head_sha));
       eligible.sort((a,b)=>Date.parse(b.completed_at)-Date.parse(a.completed_at)||a.head_sha.localeCompare(b.head_sha)||a.name.localeCompare(b.name));
-      const evidence=eligible[0]; const cls=!evidence?'unbound':evidence.head_sha===head?'bound':'stale';
+      const evidence=eligible.find(c=>c.head_sha===head) ?? eligible[0]; const cls=!evidence?'unbound':evidence.head_sha===head?'bound':'stale';
       const diff=cls==='stale'?(p.diffs??[]).find(d=>d.from===evidence.head_sha&&d.to===head):null;
       const lines=cls==='bound'?0:cls==='stale'?(diff?.lines ?? null):null;
       const next=ev.slice(i+1).find(x=>x.type==='review'||x.type==='review_request');
@@ -47,11 +47,11 @@ export function analyze(timeline, checks, owners, links=[], windowDays=null) {
       // Customer and failure flags overlap; the exclusive demand bucket gives failure priority.
       const bucket=failure?'failure_demand':customer?'customer_linked':'other';
       const r={class:cls,lines,approved};
-      if(!grouped.has(e.area))grouped.set(e.area,{all:empty(),customer_linked:empty(),failure_demand:empty(),other:empty(),customer_all:empty(),classes:Object.fromEntries(['bound','stale','unbound'].map(k=>[k,empty()])),customer_classes:Object.fromEntries(['bound','stale','unbound'].map(k=>[k,empty()]))});
-      const g=grouped.get(e.area);add(g.all,r);add(g[bucket],r);add(g.classes[cls],r);if(customer){add(g.customer_all,r);add(g.customer_classes[cls],r);}
+      if(!grouped.has(e.area))grouped.set(e.area,{all:empty(),customer_linked:empty(),failure_demand:empty(),other:empty(),customer_all:empty(),classes:Object.fromEntries(['bound','stale','unbound'].map(k=>[k,empty()])),customer_classes:Object.fromEntries(['bound','stale','unbound'].map(k=>[k,empty()])),demand_classes:Object.fromEntries(['customer_linked','failure_demand','other'].map(d=>[d,Object.fromEntries(['bound','stale','unbound'].map(k=>[k,empty()]))]))});
+      const g=grouped.get(e.area);add(g.all,r);add(g[bucket],r);add(g.demand_classes[bucket][cls],r);add(g.classes[cls],r);if(customer){add(g.customer_all,r);add(g.customer_classes[cls],r);}
     }
   }
-  return {areas:[...grouped].sort(([a],[b])=>a.localeCompare(b)).map(([area,g])=>({area,all:finish(g.all),customer_linked:finish(g.customer_linked),failure_demand:finish(g.failure_demand),other:finish(g.other),customer_all:finish(g.customer_all),classes:Object.fromEntries(Object.entries(g.classes).map(([k,v])=>[k,finish(v)])),customer_classes:Object.fromEntries(Object.entries(g.customer_classes).map(([k,v])=>[k,finish(v)]))}))};
+  return {areas:[...grouped].sort(([a],[b])=>a.localeCompare(b)).map(([area,g])=>({area,all:finish(g.all),customer_linked:finish(g.customer_linked),failure_demand:finish(g.failure_demand),other:finish(g.other),customer_all:finish(g.customer_all),classes:Object.fromEntries(Object.entries(g.classes).map(([k,v])=>[k,finish(v)])),customer_classes:Object.fromEntries(Object.entries(g.customer_classes).map(([k,v])=>[k,finish(v)])),demand_classes:Object.fromEntries(Object.entries(g.demand_classes).map(([d,classes])=>[d,Object.fromEntries(Object.entries(classes).map(([k,v])=>[k,finish(v)]))]))}))};
 }
 export function main(args){
  const opts={}; for(let i=0;i<args.length;i++){let a=args[i];if(['--help','--demo','--json'].includes(a)){opts[a]=true;continue;}if(!['--timeline','--checks','--codeowners','--links','--window-days','--format','--out'].includes(a)||!args[i+1]||args[i+1].startsWith('--'))fail(`invalid argument: ${a}`);opts[a]=args[++i];}
@@ -64,7 +64,7 @@ export function main(args){
  const result=analyze(json(opts['--timeline']),json(opts['--checks']),read(opts['--codeowners']),opts['--links']?json(opts['--links']):[],days);
  const format=opts['--json']?'json':opts['--format']||'json';let output;
  if(format==='json') output=JSON.stringify(result,null,2)+'\n';
- else if(format==='text') output=result.areas.map(a=>`${a.area}: ${a.all.requests} requests; bound ${a.all.bound}, stale ${a.all.stale}, unbound ${a.all.unbound}; unverified lines ${a.all.unverified_lines} (${a.all.unknown_line_requests} unknown)`).join('\n')+'\n';
+ else if(format==='text') output=result.areas.map(a=>{const row=(label,s)=>`  ${label}: ${s.requests} requests; bound ${s.bound}, stale ${s.stale}, unbound ${s.unbound}; unverified lines ${s.unverified_lines} (${s.unknown_line_requests} unknown); approval ${s.approved}/${s.decided}`;return [a.area,row('all',a.all),...['bound','stale','unbound'].map(k=>row(k,a.classes[k])),...['customer_linked','failure_demand','other'].flatMap(d=>[row(d,a[d]),...['bound','stale','unbound'].map(k=>row(`${d} ${k}`,a.demand_classes[d][k]))])].join('\n');}).join('\n')+'\n';
  else if(format==='html'){const data=JSON.stringify(result).replace(/</g,'\\u003c');output=read(path.join(dir,'index.html')).replace('/* EMBEDDED_REPORT */',`window.embeddedReport=${data};`);}
  else fail('format must be json, text or html');
  if(opts['--out']){fs.writeFileSync(opts['--out'],output);return '';}return output;

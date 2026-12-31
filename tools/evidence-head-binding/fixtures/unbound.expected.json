@@ -1,0 +1,339 @@
+{
+  "areas": [
+    {
+      "area": "Product",
+      "all": {
+        "requests": 1,
+        "bound": 0,
+        "stale": 0,
+        "unbound": 1,
+        "approved": 0,
+        "decided": 0,
+        "unverified_lines": 0,
+        "unknown_line_requests": 1,
+        "shares": {
+          "bound": 0,
+          "stale": 0,
+          "unbound": 1
+        },
+        "first_pass_approval": null
+      },
+      "customer_linked": {
+        "requests": 1,
+        "bound": 0,
+        "stale": 0,
+        "unbound": 1,
+        "approved": 0,
+        "decided": 0,
+        "unverified_lines": 0,
+        "unknown_line_requests": 1,
+        "shares": {
+          "bound": 0,
+          "stale": 0,
+          "unbound": 1
+        },
+        "first_pass_approval": null
+      },
+      "failure_demand": {
+        "requests": 0,
+        "bound": 0,
+        "stale": 0,
+        "unbound": 0,
+        "approved": 0,
+        "decided": 0,
+        "unverified_lines": 0,
+        "unknown_line_requests": 0,
+        "shares": {
+          "bound": 0,
+          "stale": 0,
+          "unbound": 0
+        },
+        "first_pass_approval": null
+      },
+      "other": {
+        "requests": 0,
+        "bound": 0,
+        "stale": 0,
+        "unbound": 0,
+        "approved": 0,
+        "decided": 0,
+        "unverified_lines": 0,
+        "unknown_line_requests": 0,
+        "shares": {
+          "bound": 0,
+          "stale": 0,
+          "unbound": 0
+        },
+        "first_pass_approval": null
+      },
+      "customer_all": {
+        "requests": 1,
+        "bound": 0,
+        "stale": 0,
+        "unbound": 1,
+        "approved": 0,
+        "decided": 0,
+        "unverified_lines": 0,
+        "unknown_line_requests": 1,
+        "shares": {
+          "bound": 0,
+          "stale": 0,
+          "unbound": 1
+        },
+        "first_pass_approval": null
+      },
+      "classes": {
+        "bound": {
+          "requests": 0,
+          "bound": 0,
+          "stale": 0,
+          "unbound": 0,
+          "approved": 0,
+          "decided": 0,
+          "unverified_lines": 0,
+          "unknown_line_requests": 0,
+          "shares": {
+            "bound": 0,
+            "stale": 0,
+            "unbound": 0
+          },
+          "first_pass_approval": null
+        },
+        "stale": {
+          "requests": 0,
+          "bound": 0,
+          "stale": 0,
+          "unbound": 0,
+          "approved": 0,
+          "decided": 0,
+          "unverified_lines": 0,
+          "unknown_line_requests": 0,
+          "shares": {
+            "bound": 0,
+            "stale": 0,
+            "unbound": 0
+          },
+          "first_pass_approval": null
+        },
+        "unbound": {
+          "requests": 1,
+          "bound": 0,
+          "stale": 0,
+          "unbound": 1,
+          "approved": 0,
+          "decided": 0,
+          "unverified_lines": 0,
+          "unknown_line_requests": 1,
+          "shares": {
+            "bound": 0,
+            "stale": 0,
+            "unbound": 1
+          },
+          "first_pass_approval": null
+        }
+      },
+      "customer_classes": {
+        "bound": {
+          "requests": 0,
+          "bound": 0,
+          "stale": 0,
+          "unbound": 0,
+          "approved": 0,
+          "decided": 0,
+          "unverified_lines": 0,
+          "unknown_line_requests": 0,
+          "shares": {
+            "bound": 0,
+            "stale": 0,
+            "unbound": 0
+          },
+          "first_pass_approval": null
+        },
+        "stale": {
+          "requests": 0,
+          "bound": 0,
+          "stale": 0,
+          "unbound": 0,
+          "approved": 0,
+          "decided": 0,
+          "unverified_lines": 0,
+          "unknown_line_requests": 0,
+          "shares": {
+            "bound": 0,
+            "stale": 0,
+            "unbound": 0
+          },
+          "first_pass_approval": null
+        },
+        "unbound": {
+          "requests": 1,
+          "bound": 0,
+          "stale": 0,
+          "unbound": 1,
+          "approved": 0,
+          "decided": 0,
+          "unverified_lines": 0,
+          "unknown_line_requests": 1,
+          "shares": {
+            "bound": 0,
+            "stale": 0,
+            "unbound": 1
+          },
+          "first_pass_approval": null
+        }
+      },
+      "demand_classes": {
+        "customer_linked": {
+          "bound": {
+            "requests": 0,
+            "bound": 0,
+            "stale": 0,
+            "unbound": 0,
+            "approved": 0,
+            "decided": 0,
+            "unverified_lines": 0,
+            "unknown_line_requests": 0,
+            "shares": {
+              "bound": 0,
+              "stale": 0,
+              "unbound": 0
+            },
+            "first_pass_approval": null
+          },
+          "stale": {
+            "requests": 0,
+            "bound": 0,
+            "stale": 0,
+            "unbound": 0,
+            "approved": 0,
+            "decided": 0,
+            "unverified_lines": 0,
+            "unknown_line_requests": 0,
+            "shares": {
+              "bound": 0,
+              "stale": 0,
+              "unbound": 0
+            },
+            "first_pass_approval": null
+          },
+          "unbound": {
+            "requests": 1,
+            "bound": 0,
+            "stale": 0,
+            "unbound": 1,
+            "approved": 0,
+            "decided": 0,
+            "unverified_lines": 0,
+            "unknown_line_requests": 1,
+            "shares": {
+              "bound": 0,
+              "stale": 0,
+              "unbound": 1
+            },
+            "first_pass_approval": null
+          }
+        },
+        "failure_demand": {
+          "bound": {
+            "requests": 0,
+            "bound": 0,
+            "stale": 0,
+            "unbound": 0,
+            "approved": 0,
+            "decided": 0,
+            "unverified_lines": 0,
+            "unknown_line_requests": 0,
+            "shares": {
+              "bound": 0,
+              "stale": 0,
+              "unbound": 0
+            },
+            "first_pass_approval": null
+          },
+          "stale": {
+            "requests": 0,
+            "bound": 0,
+            "stale": 0,
+            "unbound": 0,
+            "approved": 0,
+            "decided": 0,
+            "unverified_lines": 0,
+            "unknown_line_requests": 0,
+            "shares": {
+              "bound": 0,
+              "stale": 0,
+              "unbound": 0
+            },
+            "first_pass_approval": null
+          },
+          "unbound": {
+            "requests": 0,
+            "bound": 0,
+            "stale": 0,
+            "unbound": 0,
+            "approved": 0,
+            "decided": 0,
+            "unverified_lines": 0,
+            "unknown_line_requests": 0,
+            "shares": {
+              "bound": 0,
+              "stale": 0,
+              "unbound": 0
+            },
+            "first_pass_approval": null
+          }
+        },
+        "other": {
+          "bound": {
+            "requests": 0,
+            "bound": 0,
+            "stale": 0,
+            "unbound": 0,
+            "approved": 0,
+            "decided": 0,
+            "unverified_lines": 0,
+            "unknown_line_requests": 0,
+            "shares": {
+              "bound": 0,
+              "stale": 0,
+              "unbound": 0
+            },
+            "first_pass_approval": null
+          },
+          "stale": {
+            "requests": 0,
+            "bound": 0,
+            "stale": 0,
+            "unbound": 0,
+            "approved": 0,
+            "decided": 0,
+            "unverified_lines": 0,
+            "unknown_line_requests": 0,
+            "shares": {
+              "bound": 0,
+              "stale": 0,
+              "unbound": 0
+            },
+            "first_pass_approval": null
+          },
+          "unbound": {
+            "requests": 0,
+            "bound": 0,
+            "stale": 0,
+            "unbound": 0,
+            "approved": 0,
+            "decided": 0,
+            "unverified_lines": 0,
+            "unknown_line_requests": 0,
+            "shares": {
+              "bound": 0,
+              "stale": 0,
+              "unbound": 0
+            },
+            "first_pass_approval": null
+          }
+        }
+      }
+    }
+  ]
+}
