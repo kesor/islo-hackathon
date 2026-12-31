@@ -17,7 +17,7 @@ export function lineSignals(line, file = '') {
   const s = line.trim();
   if (!s || /^\s*(?:\/\/\s*(?:no|not|never|do not)|#\s*(?:no|not|never|do not))/i.test(s)) return [];
   const found = [];
-  if (testFile(file) && !/\b(?:unskip|not\.skip)\b/i.test(s) && /(?:\b(?:it|test|describe|suite)\s*\.\s*(?:skip|todo)\s*\(|\b(?:xit|xdescribe|xtest)\s*\(|@(?:unittest\.)?skip(?:If|Unless)?\s*\(|\bpytest\.mark\.skip(?:if)?\b)/i.test(s)) found.push('skip-marker');
+  if (testFile(file) && !/^(?:\/\/|#|\*)/.test(s) && !/\b(?:ununskip|unskip|not\.skip)\b/i.test(s) && /(?:\b(?:it|test|describe|suite)\s*\.\s*(?:skip|todo)\s*\(|\b(?:xit|xdescribe|xtest)\s*\(|@(?:unittest\.)?skip(?:If|Unless)?\s*\(|\bpytest\.mark\.skip(?:if)?\b)/i.test(s)) found.push('skip-marker');
   if (/(?:eslint-disable(?:-next-line|-line)?\b|\b(?:noqa|nosec)\b|@SuppressWarnings\s*\(|\btype:\s*ignore\b|\bistanbul ignore\b)/i.test(s) && !/\b(?:eslint-enable|no[- ]eslint-disable)\b/i.test(s)) found.push('suppression');
   return found;
 }
@@ -64,7 +64,7 @@ function commits(repo) {
 }
 export function analyze(repo, ci, since, days = 14) {
   let history;
-  try { git(repo, 'rev-parse', '--is-inside-work-tree'); } catch { const e = new Error('not a git work tree'); e.exitCode = 3; throw e; }
+  try { if (git(repo, 'rev-parse', '--is-inside-work-tree').trim() !== 'true') throw new Error('not a work tree'); } catch { const e = new Error('not a git work tree'); e.exitCode = 3; throw e; }
   try { history = commits(repo); } catch (e) {
     try { git(repo, 'rev-parse', '--verify', 'HEAD'); } catch { history = []; }
     if (!history) throw e;
@@ -91,9 +91,11 @@ export function analyze(repo, ci, since, days = 14) {
   const signalCounts = {};
   for (const e of entries) { counts[e.class]++; for (const s of e.signals) signalCounts[s] = (signalCounts[s] || 0) + 1; }
   const mergeCounts = { total: selected.length, value: assessed ? 0 : null, green_washed: assessed ? 0 : null, green_washed_with_followup: assessed ? 0 : null };
+  let missingStatus = false;
   for (let n = 0; n < selected.length; n++) {
     const c = selected[n], entry = entries[n];
     const matching = [...statuses].filter(([sha]) => c.sha.startsWith(sha));
+    if (assessed && matching.length !== 1) missingStatus = true;
     const green = assessed && matching.length === 1 && /^(?:success|passed|pass|green)$/i.test(matching[0][1]);
     const washed = green && entry.signals.length > 0;
     const paths = new Set(c.files.filter(f => sourceFile(f.path)).map(f => f.path));
@@ -109,7 +111,8 @@ export function analyze(repo, ci, since, days = 14) {
     if (washed) { mergeCounts.green_washed++; if (followup) mergeCounts.green_washed_with_followup++; }
     if (assessed && !washed && !followup) mergeCounts.value++;
   }
-  return sortKeys({ window: { since: since || null, days }, counts, signals: signalCounts, merges: mergeCounts, realized_value_rate: selected.length ? (assessed ? mergeCounts.value / selected.length : null) : (assessed ? 0 : null), ci_assessed: assessed, turning: entries });
+  if (missingStatus) mergeCounts.value = null;
+  return sortKeys({ window: { since: since || null, days }, counts, signals: signalCounts, merges: mergeCounts, realized_value_rate: selected.length ? (assessed && !missingStatus ? mergeCounts.value / selected.length : null) : (assessed ? 0 : null), ci_assessed: assessed, turning: entries });
 }
 function sortKeys(value) {
   if (Array.isArray(value)) return value.map(sortKeys);
