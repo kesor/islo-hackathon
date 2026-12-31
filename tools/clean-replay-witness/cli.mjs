@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+import { execFileSync, spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+const here = dirname(fileURLToPath(import.meta.url));
+const help = `Usage: node cli.mjs --repo PATH --target BRANCH --since DATE --reviews FILE --tiers FILE [--json] [--html FILE]\n       node cli.mjs --demo [--json]\n`;
+class GitError extends Error {}
+function git(repo,...args) { try { return execFileSync('git',['-C',repo,...args],{encoding:'utf8',maxBuffer:64*1024*1024,stdio:['ignore','pipe','pipe']}); } catch(e) { throw new GitError(e.stderr?.toString().trim() || e.message); } }
+function glob(pattern,path) { let s='^'; for(let i=0;i<pattern.length;i++){let c=pattern[i]; if(c==='*'){if(pattern[i+1]==='*'){s+='.*';i++;} else s+='[^/]*';} else if(c==='?') s+='[^/]'; else s+=c.replace(/[\\^$.*+?()[\]{}|]/g,'\\$&');} return new RegExp(s+'$').test(path); }
+function tierFor(path,tiers){for(const t of ['high','standard','low']) if((tiers[t]||[]).some(p=>glob(p,path))) return t; return 'high';}
+function paths(repo,a,b){return git(repo,'diff','--no-renames','--name-only','-z',a,b,'--').split('\0').filter(Boolean);}
+function additions(repo,a,b,path){const diff=git(repo,'diff','--no-ext-diff','--no-renames','--unified=0',a,b,'--',path); let old=0, current=null, out=[]; for(const line of diff.split('\n')){const h=line.match(/^@@ -(\d+)(?:,\d+)? \+\d+(?:,\d+)? @@/); if(h){old=+h[1];current=old;continue;} if(current===null)continue; if(line.startsWith('+')&&!line.startsWith('+++'))out.push({text:line.slice(1),old:current}); else if(line.startsWith('-')&&!line.startsWith('---'))current++; else if(line.startsWith(' '))current++;}return out;}
+function blob(repo,rev,path){const p=spawnSync('git',['-C',repo,'show',`${rev}:${path}`],{encoding:'utf8',maxBuffer:64*1024*1024});return p.status===0?p.stdout:null;}
+function conflictRanges(content){const lines=(content||'').split('\n'), ranges=[];let start=null; lines.forEach((l,i)=>{if(l.startsWith('<<<<<<< '))start=i+1; if(start!==null&&l.startsWith('>>>>>>> ')){ranges.push([start,i+1]);start=null;}});return ranges;}
+export function analyze({repo,target,since,reviews,tiers}) {
+ const targetSha=git(repo,'rev-parse','--verify',`${target}^{commit}`).trim(); const to=git(repo,'show','-s','--format=%cI',targetSha).trim();
+ const mergeIds=git(repo,'log','--first-parent','--merges',`--since=${since}`,'--format=%H',targetSha).trim().split('\n').filter(Boolean).sort();
+ const counts={lines_total:0,lines_in_conflict_regions:0,lines_in_non_conflict_hand_edits:0,lines_covered_by_an_approved_revision:0,lines_uncovered:0};
+ const by_tier=['high','standard','low'].map(tier=>({tier,merged_lines:0,residue_uncovered_lines:0,uncovered_share:0,conflict_residue_lines:0,conflict_residue_uncovered_lines:0})); const merges=[];
+ const salt=String(reviews.salt||'clean-replay-witness'); const tags=git(repo,'tag','--list').trim().split('\n').filter(Boolean);
+ for(const sha of mergeIds){const parents=git(repo,'show','-s','--format=%P',sha).trim().split(' '); if(parents.length!==2)continue; const [t,h]=parents;
+  const replay=spawnSync('git',['-C',repo,'merge-tree','--write-tree','--name-only',t,h],{encoding:'utf8',maxBuffer:64*1024*1024}); if(![0,1].includes(replay.status)) throw new GitError(replay.stderr||'git merge-tree failed'); const parts=replay.stdout.split('\n'); const tree=parts.shift(); if(!/^[a-f0-9]{40,64}$/.test(tree))throw new GitError('merge-tree did not return a tree'); const conflictPaths=[]; if(replay.status===1){for(const p of parts){if(!p)break;conflictPaths.push(p);}}
+  const relevant=(reviews.reviews||[]).filter(r=>{try{return git(repo,'rev-parse','--verify',`${r.merge}^{commit}`).trim()===sha;}catch{return false;}}).map(r=>{try{const rev=git(repo,'rev-parse','--verify',`${r.revision}^{commit}`).trim(); if(spawnSync('git',['-C',repo,'merge-base','--is-ancestor',rev,h]).status!==0)return null; return {...r,rev};}catch{return null;}}).filter(Boolean);
+  for(const path of paths(repo,t,sha)){const item=by_tier.find(x=>x.tier===tierFor(path,tiers));item.merged_lines+=additions(repo,t,sha,path).length;}
+  const hunks=[]; let uncovered=0;
+  for(const path of paths(repo,tree,sha)){const tier=tierFor(path,tiers), bucket=by_tier.find(x=>x.tier===tier), ranges=conflictRanges(blob(repo,tree,path)); const approved=new Set();for(const r of relevant){const b=blob(repo,r.rev,path);if(b!==null)for(const l of b.split('\n'))approved.add(l);}
+   for(const line of additions(repo,tree,sha,path)){const conflict=conflictPaths.includes(path)&&ranges.some(([a,b])=>line.old>=a-3&&line.old<=b+3);const covered=approved.has(line.text);counts.lines_total++;counts[conflict?'lines_in_conflict_regions':'lines_in_non_conflict_hand_edits']++;counts[covered?'lines_covered_by_an_approved_revision':'lines_uncovered']++;if(conflict){bucket.conflict_residue_lines++;if(!covered)bucket.conflict_residue_uncovered_lines++;}if(!covered){uncovered++;bucket.residue_uncovered_lines++;}hunks.push({path,tier,text:line.text,conflict_region:conflict,covered});}
+  }
+  const reached_release=tags.some(tag=>spawnSync('git',['-C',repo,'merge-base','--is-ancestor',sha,tag]).status===0);
+  merges.push({merge_sha:sha,conflict_files:conflictPaths.length,residue_uncovered_lines:uncovered,approved_revision_sha:relevant.at(-1)?.rev||null,reached_release,reviewer_hashes:[...new Set(relevant.filter(r=>r.reviewer).map(r=>createHash('sha256').update(salt+'\0'+r.reviewer).digest('hex')))].sort(),hunks});
+ }
+ for(const b of by_tier)b.uncovered_share=b.merged_lines?b.residue_uncovered_lines/b.merged_lines:0;
+ return {window:{from:since,to},merges_examined:merges.length,merges_with_conflict:merges.filter(x=>x.conflict_files).length,residue:counts,by_tier,merges,out_of_scope:['squash merges (single parent)','octopus merges (more than two parents)','binary changes and deleted lines'],reviewer_hash_salt:salt};
+}
+function main(){let opt={};const args=process.argv.slice(2);for(let i=0;i<args.length;i++){let key=args[i];if(['--help','--demo','--json'].includes(key))opt[key.slice(2)]=true;else if(['--repo','--target','--since','--reviews','--tiers','--html'].includes(key)&&args[i+1]&&!args[i+1].startsWith('--'))opt[key.slice(2)]=args[++i];else throw new Error(`Invalid argument: ${key}`);}if(opt.help){process.stdout.write(help);return;}let temp;try{if(opt.demo){temp=mkdtempSync(join(tmpdir(),'crw-'));execFileSync('bash',[join(here,'fixtures/repo-build.sh'),temp],{stdio:'ignore'});Object.assign(opt,{repo:temp,target:'main',since:'2023-01-01',reviews:join(here,'fixtures/reviews.json'),tiers:join(here,'fixtures/tiers.json')});}for(const k of ['repo','target','since','reviews','tiers'])if(!opt[k])throw new Error(`Missing --${k}`);if(!/^\d{4}-\d\d-\d\d(?:T.*)?$/.test(opt.since)||Number.isNaN(Date.parse(opt.since)))throw new Error('Invalid --since date');const reviews=JSON.parse(readFileSync(opt.reviews,'utf8')),tiers=JSON.parse(readFileSync(opt.tiers,'utf8'));if(!Array.isArray(reviews.reviews)||!tiers||typeof tiers!=='object')throw new Error('Invalid reviews or tiers format');const result=analyze({...opt,reviews,tiers});const json=JSON.stringify(result,null,2)+'\n';if(opt.html){const page=readFileSync(join(here,'index.html'),'utf8');writeFileSync(opt.html,page.replace('/* EMBEDDED_DATA */',`loadData(${JSON.stringify(result).replace(/</g,'\\u003c')});`));}process.stdout.write(json);}finally{if(temp)rmSync(temp,{recursive:true,force:true});}}
+if(process.argv[1] && fileURLToPath(import.meta.url)===process.argv[1])try{main();}catch(e){process.stderr.write(`${e.message}\n${e instanceof GitError?'':help}`);process.exitCode=e instanceof GitError?2:1;}

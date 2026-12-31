@@ -1,0 +1,122 @@
+{
+  "window": {
+    "from": "2023-01-01",
+    "to": "2024-01-01T00:00:00+00:00"
+  },
+  "merges_examined": 4,
+  "merges_with_conflict": 3,
+  "residue": {
+    "lines_total": 4,
+    "lines_in_conflict_regions": 3,
+    "lines_in_non_conflict_hand_edits": 1,
+    "lines_covered_by_an_approved_revision": 1,
+    "lines_uncovered": 3
+  },
+  "by_tier": [
+    {
+      "tier": "high",
+      "merged_lines": 4,
+      "residue_uncovered_lines": 2,
+      "uncovered_share": 0.5,
+      "conflict_residue_lines": 3,
+      "conflict_residue_uncovered_lines": 2
+    },
+    {
+      "tier": "standard",
+      "merged_lines": 0,
+      "residue_uncovered_lines": 0,
+      "uncovered_share": 0,
+      "conflict_residue_lines": 0,
+      "conflict_residue_uncovered_lines": 0
+    },
+    {
+      "tier": "low",
+      "merged_lines": 2,
+      "residue_uncovered_lines": 1,
+      "uncovered_share": 0.5,
+      "conflict_residue_lines": 0,
+      "conflict_residue_uncovered_lines": 0
+    }
+  ],
+  "merges": [
+    {
+      "merge_sha": "04f7226735a064717a0c9c1b57eafeb0d94fa5d5",
+      "conflict_files": 0,
+      "residue_uncovered_lines": 0,
+      "approved_revision_sha": null,
+      "reached_release": true,
+      "reviewer_hashes": [],
+      "hunks": []
+    },
+    {
+      "merge_sha": "a2ad456c0eea420163715134158142d65d8b787d",
+      "conflict_files": 1,
+      "residue_uncovered_lines": 0,
+      "approved_revision_sha": "782f8280026bdef21222b75bf973097c6822c805",
+      "reached_release": true,
+      "reviewer_hashes": [
+        "60a122eb18ed963b44872e0b9b48cd751bde14775b44d155e00f6fe3688d446e"
+      ],
+      "hunks": [
+        {
+          "path": "high/data.txt",
+          "tier": "high",
+          "text": "feature2",
+          "conflict_region": true,
+          "covered": true
+        }
+      ]
+    },
+    {
+      "merge_sha": "ecb55fe52c425dcec5410fbf3588c9043e6f517a",
+      "conflict_files": 1,
+      "residue_uncovered_lines": 2,
+      "approved_revision_sha": "995bd85b532923b9becb2e89e0ed4f8cbbd8fc1d",
+      "reached_release": true,
+      "reviewer_hashes": [
+        "60a122eb18ed963b44872e0b9b48cd751bde14775b44d155e00f6fe3688d446e"
+      ],
+      "hunks": [
+        {
+          "path": "high/data.txt",
+          "tier": "high",
+          "text": "resolution1",
+          "conflict_region": true,
+          "covered": false
+        },
+        {
+          "path": "low/data.txt",
+          "tier": "low",
+          "text": "extra hand edit",
+          "conflict_region": false,
+          "covered": false
+        }
+      ]
+    },
+    {
+      "merge_sha": "f40e9e4466732b740216745dc715c749a5a0914e",
+      "conflict_files": 1,
+      "residue_uncovered_lines": 1,
+      "approved_revision_sha": "cd5d12359999aa38bbda197099f0701d9a9f09ca",
+      "reached_release": true,
+      "reviewer_hashes": [
+        "60a122eb18ed963b44872e0b9b48cd751bde14775b44d155e00f6fe3688d446e"
+      ],
+      "hunks": [
+        {
+          "path": "high/data.txt",
+          "tier": "high",
+          "text": "resolution3",
+          "conflict_region": true,
+          "covered": false
+        }
+      ]
+    }
+  ],
+  "out_of_scope": [
+    "squash merges (single parent)",
+    "octopus merges (more than two parents)",
+    "binary changes and deleted lines"
+  ],
+  "reviewer_hash_salt": "fixture-salt"
+}
