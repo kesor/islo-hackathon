@@ -1,0 +1,31 @@
+{
+  "kit_first_pass_yield": 0.6666666666666666,
+  "late_element_share": 0.0625,
+  "late_elements_ranked": [
+    {
+      "element": "intent",
+      "count": 1
+    },
+    {
+      "element": "test_delta",
+      "count": 1
+    },
+    {
+      "element": "verification",
+      "count": 1
+    },
+    {
+      "element": "blast_radius",
+      "count": 0
+    }
+  ],
+  "median_hours_first_touch_to_kit_complete": 2,
+  "touches_before_kit_complete": 5,
+  "customer_linked_landings": 9,
+  "untraced_landings": [
+    "PR-06",
+    "PR-07"
+  ],
+  "customer_linked_kit_complete_at_request_share": 0.5555555555555556,
+  "touches_per_customer_linked_landing": 1.1111111111111112
+}

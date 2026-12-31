@@ -1,0 +1,4 @@
+{
+  "test_path_patterns": ["(^|/)(test|tests|__tests__)/", "\\.(test|spec)\\."],
+  "tier_map": [{"pattern": "^src/", "tier": "application"}, {"pattern": "^lib/", "tier": "library"}]
+}

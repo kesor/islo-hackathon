@@ -1,0 +1,627 @@
+[
+  {
+    "pr_id": "PR-01",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "landed_at": "2026-01-01T06:00:00Z",
+    "customer_request_id": "REQ-1",
+    "events": [
+      {
+        "at": "2026-01-01T00:00:00Z",
+        "type": "opened",
+        "is_author": true,
+        "is_human": true,
+        "pr_body_sections": {
+          "Intent": "Deliver change",
+          "Blast radius": "Application"
+        },
+        "paths_changed": [
+          "src/app.js",
+          "tests/app.test.js"
+        ]
+      },
+      {
+        "at": "2026-01-01T01:00:00Z",
+        "type": "check_completed",
+        "is_author": true,
+        "is_human": true,
+        "check_status": "success",
+        "artifact_ref": "run-1",
+        "check_name": "build"
+      },
+      {
+        "at": "2026-01-01T02:00:00Z",
+        "type": "review_requested",
+        "is_author": true,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-01T03:00:00Z",
+        "type": "human_touch",
+        "is_author": false,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-01T06:00:00Z",
+        "type": "merged",
+        "is_author": true,
+        "is_human": true
+      }
+    ]
+  },
+  {
+    "pr_id": "PR-02",
+    "opened_at": "2026-01-02T00:00:00Z",
+    "landed_at": "2026-01-02T06:00:00Z",
+    "customer_request_id": "REQ-2",
+    "events": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "type": "opened",
+        "is_author": true,
+        "is_human": true,
+        "pr_body_sections": {
+          "Blast radius": "Application"
+        },
+        "paths_changed": [
+          "src/app.js",
+          "tests/app.test.js"
+        ]
+      },
+      {
+        "at": "2026-01-02T01:00:00Z",
+        "type": "check_completed",
+        "is_author": true,
+        "is_human": true,
+        "check_status": "success",
+        "artifact_ref": "run-1",
+        "check_name": "build"
+      },
+      {
+        "at": "2026-01-02T02:00:00Z",
+        "type": "review_requested",
+        "is_author": true,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-02T03:00:00Z",
+        "type": "human_touch",
+        "is_author": false,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-02T04:00:00Z",
+        "type": "body_edited",
+        "is_author": true,
+        "is_human": true,
+        "pr_body_sections": {
+          "Intent": "Added intent"
+        }
+      },
+      {
+        "at": "2026-01-02T06:00:00Z",
+        "type": "merged",
+        "is_author": true,
+        "is_human": true
+      }
+    ]
+  },
+  {
+    "pr_id": "PR-03",
+    "opened_at": "2026-01-03T00:00:00Z",
+    "landed_at": "2026-01-03T06:00:00Z",
+    "customer_request_id": "REQ-3",
+    "events": [
+      {
+        "at": "2026-01-03T00:00:00Z",
+        "type": "opened",
+        "is_author": true,
+        "is_human": true,
+        "pr_body_sections": {
+          "Intent": "Deliver change",
+          "Blast radius": "Application"
+        },
+        "paths_changed": [
+          "src/app.js"
+        ]
+      },
+      {
+        "at": "2026-01-03T01:00:00Z",
+        "type": "check_completed",
+        "is_author": true,
+        "is_human": true,
+        "check_status": "success",
+        "artifact_ref": "run-1",
+        "check_name": "build"
+      },
+      {
+        "at": "2026-01-03T02:00:00Z",
+        "type": "review_requested",
+        "is_author": true,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-03T03:00:00Z",
+        "type": "human_touch",
+        "is_author": false,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-03T04:00:00Z",
+        "type": "pushed",
+        "is_author": true,
+        "is_human": true,
+        "paths_changed": [
+          "src/app.js",
+          "tests/app.test.js"
+        ]
+      },
+      {
+        "at": "2026-01-03T05:00:00Z",
+        "type": "check_completed",
+        "is_author": true,
+        "is_human": true,
+        "check_status": "success",
+        "artifact_ref": "run-2"
+      },
+      {
+        "at": "2026-01-03T06:00:00Z",
+        "type": "merged",
+        "is_author": true,
+        "is_human": true
+      }
+    ]
+  },
+  {
+    "pr_id": "PR-04",
+    "opened_at": "2026-01-04T00:00:00Z",
+    "landed_at": "2026-01-04T06:00:00Z",
+    "customer_request_id": "REQ-4",
+    "events": [
+      {
+        "at": "2026-01-04T00:00:00Z",
+        "type": "opened",
+        "is_author": true,
+        "is_human": true,
+        "pr_body_sections": {
+          "Intent": "Deliver change",
+          "Blast radius": "Application"
+        },
+        "paths_changed": [
+          "src/app.js",
+          "tests/app.test.js"
+        ]
+      },
+      {
+        "at": "2026-01-04T01:00:00Z",
+        "type": "check_completed",
+        "is_author": true,
+        "is_human": true,
+        "check_status": "success",
+        "check_name": "build"
+      },
+      {
+        "at": "2026-01-04T02:00:00Z",
+        "type": "review_requested",
+        "is_author": true,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-04T03:00:00Z",
+        "type": "human_touch",
+        "is_author": false,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-04T04:00:00Z",
+        "type": "approved",
+        "is_author": false,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-04T05:00:00Z",
+        "type": "check_completed",
+        "is_author": true,
+        "is_human": true,
+        "check_status": "success",
+        "artifact_ref": "run-2"
+      },
+      {
+        "at": "2026-01-04T06:00:00Z",
+        "type": "merged",
+        "is_author": true,
+        "is_human": true
+      }
+    ]
+  },
+  {
+    "pr_id": "PR-05",
+    "opened_at": "2026-01-05T00:00:00Z",
+    "landed_at": "2026-01-05T06:00:00Z",
+    "customer_request_id": "REQ-5",
+    "events": [
+      {
+        "at": "2026-01-05T00:00:00Z",
+        "type": "opened",
+        "is_author": true,
+        "is_human": true,
+        "pr_body_sections": {
+          "Intent": "Deliver change"
+        },
+        "paths_changed": [
+          "docs/readme.md",
+          "tests/app.test.js"
+        ]
+      },
+      {
+        "at": "2026-01-05T01:00:00Z",
+        "type": "check_completed",
+        "is_author": true,
+        "is_human": true,
+        "check_status": "success",
+        "artifact_ref": "run-1",
+        "check_name": "build"
+      },
+      {
+        "at": "2026-01-05T02:00:00Z",
+        "type": "review_requested",
+        "is_author": true,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-05T03:00:00Z",
+        "type": "human_touch",
+        "is_author": false,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-05T06:00:00Z",
+        "type": "merged",
+        "is_author": true,
+        "is_human": true
+      }
+    ]
+  },
+  {
+    "pr_id": "PR-06",
+    "opened_at": "2026-01-06T00:00:00Z",
+    "landed_at": "2026-01-06T06:00:00Z",
+    "customer_request_id": null,
+    "events": [
+      {
+        "at": "2026-01-06T00:00:00Z",
+        "type": "opened",
+        "is_author": true,
+        "is_human": true,
+        "pr_body_sections": {
+          "Intent": "Deliver change",
+          "Blast radius": "Application"
+        },
+        "paths_changed": [
+          "src/app.js",
+          "tests/app.test.js"
+        ]
+      },
+      {
+        "at": "2026-01-06T01:00:00Z",
+        "type": "check_completed",
+        "is_author": true,
+        "is_human": true,
+        "check_status": "success",
+        "artifact_ref": "run-1",
+        "check_name": "build"
+      },
+      {
+        "at": "2026-01-06T02:00:00Z",
+        "type": "review_requested",
+        "is_author": true,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-06T03:00:00Z",
+        "type": "human_touch",
+        "is_author": false,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-06T06:00:00Z",
+        "type": "merged",
+        "is_author": true,
+        "is_human": true
+      }
+    ]
+  },
+  {
+    "pr_id": "PR-07",
+    "opened_at": "2026-01-07T00:00:00Z",
+    "landed_at": "2026-01-07T06:00:00Z",
+    "customer_request_id": null,
+    "events": [
+      {
+        "at": "2026-01-07T00:00:00Z",
+        "type": "opened",
+        "is_author": true,
+        "is_human": true,
+        "pr_body_sections": {
+          "Intent": "Deliver change",
+          "Blast radius": "Application"
+        },
+        "paths_changed": [
+          "src/app.js",
+          "tests/app.test.js"
+        ]
+      },
+      {
+        "at": "2026-01-07T01:00:00Z",
+        "type": "check_completed",
+        "is_author": true,
+        "is_human": true,
+        "check_status": "success",
+        "artifact_ref": "run-1",
+        "check_name": "build"
+      },
+      {
+        "at": "2026-01-07T02:00:00Z",
+        "type": "review_requested",
+        "is_author": true,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-07T03:00:00Z",
+        "type": "human_touch",
+        "is_author": false,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-07T06:00:00Z",
+        "type": "merged",
+        "is_author": true,
+        "is_human": true
+      }
+    ]
+  },
+  {
+    "pr_id": "PR-08",
+    "opened_at": "2026-01-08T00:00:00Z",
+    "landed_at": "2026-01-08T06:00:00Z",
+    "customer_request_id": "REQ-8",
+    "events": [
+      {
+        "at": "2026-01-08T00:00:00Z",
+        "type": "opened",
+        "is_author": true,
+        "is_human": true,
+        "pr_body_sections": {
+          "Intent": "Deliver change",
+          "Blast radius": "Application"
+        },
+        "paths_changed": [
+          "src/app.js",
+          "tests/app.test.js"
+        ]
+      },
+      {
+        "at": "2026-01-08T01:00:00Z",
+        "type": "check_completed",
+        "is_author": true,
+        "is_human": true,
+        "check_status": "success",
+        "artifact_ref": "run-1",
+        "check_name": "build"
+      },
+      {
+        "at": "2026-01-08T02:00:00Z",
+        "type": "review_requested",
+        "is_author": true,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-08T03:00:00Z",
+        "type": "human_touch",
+        "is_author": false,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-08T06:00:00Z",
+        "type": "merged",
+        "is_author": true,
+        "is_human": true
+      }
+    ]
+  },
+  {
+    "pr_id": "PR-09",
+    "opened_at": "2026-01-09T00:00:00Z",
+    "landed_at": "2026-01-09T06:00:00Z",
+    "customer_request_id": "REQ-9",
+    "events": [
+      {
+        "at": "2026-01-09T00:00:00Z",
+        "type": "opened",
+        "is_author": true,
+        "is_human": true,
+        "pr_body_sections": {
+          "Intent": "Deliver change",
+          "Blast radius": "Application"
+        },
+        "paths_changed": [
+          "src/app.js",
+          "tests/app.test.js"
+        ]
+      },
+      {
+        "at": "2026-01-09T01:00:00Z",
+        "type": "check_completed",
+        "is_author": true,
+        "is_human": true,
+        "check_status": "success",
+        "artifact_ref": "run-1",
+        "check_name": "build"
+      },
+      {
+        "at": "2026-01-09T02:00:00Z",
+        "type": "review_requested",
+        "is_author": true,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-09T03:00:00Z",
+        "type": "human_touch",
+        "is_author": false,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-09T06:00:00Z",
+        "type": "merged",
+        "is_author": true,
+        "is_human": true
+      }
+    ]
+  },
+  {
+    "pr_id": "PR-10",
+    "opened_at": "2026-01-10T00:00:00Z",
+    "landed_at": "2026-01-10T06:00:00Z",
+    "customer_request_id": "REQ-10",
+    "events": [
+      {
+        "at": "2026-01-10T00:00:00Z",
+        "type": "opened",
+        "is_author": true,
+        "is_human": true,
+        "pr_body_sections": {
+          "Intent": "Deliver change",
+          "Blast radius": "Application"
+        },
+        "paths_changed": [
+          "src/app.js",
+          "tests/app.test.js"
+        ]
+      },
+      {
+        "at": "2026-01-10T01:00:00Z",
+        "type": "check_completed",
+        "is_author": true,
+        "is_human": true,
+        "check_status": "success",
+        "artifact_ref": "run-1",
+        "check_name": "build"
+      },
+      {
+        "at": "2026-01-10T02:00:00Z",
+        "type": "review_requested",
+        "is_author": true,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-10T03:00:00Z",
+        "type": "human_touch",
+        "is_author": false,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-10T06:00:00Z",
+        "type": "merged",
+        "is_author": true,
+        "is_human": true
+      }
+    ]
+  },
+  {
+    "pr_id": "PR-11",
+    "opened_at": "2026-01-11T00:00:00Z",
+    "landed_at": "2026-01-11T06:00:00Z",
+    "customer_request_id": "REQ-11",
+    "events": [
+      {
+        "at": "2026-01-11T00:00:00Z",
+        "type": "opened",
+        "is_author": true,
+        "is_human": true,
+        "pr_body_sections": {
+          "Intent": "Deliver change",
+          "Blast radius": "Application"
+        },
+        "paths_changed": [
+          "src/app.js",
+          "tests/app.test.js"
+        ]
+      },
+      {
+        "at": "2026-01-11T01:00:00Z",
+        "type": "check_completed",
+        "is_author": true,
+        "is_human": true,
+        "check_status": "success",
+        "artifact_ref": "run-1",
+        "check_name": "build"
+      },
+      {
+        "at": "2026-01-11T02:00:00Z",
+        "type": "review_requested",
+        "is_author": true,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-11T03:00:00Z",
+        "type": "human_touch",
+        "is_author": false,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-11T06:00:00Z",
+        "type": "merged",
+        "is_author": true,
+        "is_human": true
+      }
+    ]
+  },
+  {
+    "pr_id": "PR-12",
+    "opened_at": "2026-01-12T00:00:00Z",
+    "landed_at": null,
+    "customer_request_id": "REQ-12",
+    "events": [
+      {
+        "at": "2026-01-12T00:00:00Z",
+        "type": "opened",
+        "is_author": true,
+        "is_human": true,
+        "pr_body_sections": {
+          "Intent": "Deliver change",
+          "Blast radius": "Application"
+        },
+        "paths_changed": [
+          "src/app.js",
+          "tests/app.test.js"
+        ]
+      },
+      {
+        "at": "2026-01-12T01:00:00Z",
+        "type": "check_completed",
+        "is_author": true,
+        "is_human": true,
+        "check_status": "success",
+        "artifact_ref": "run-1",
+        "check_name": "build"
+      },
+      {
+        "at": "2026-01-12T02:00:00Z",
+        "type": "review_requested",
+        "is_author": true,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-12T03:00:00Z",
+        "type": "human_touch",
+        "is_author": false,
+        "is_human": true
+      },
+      {
+        "at": "2026-01-12T06:00:00Z",
+        "type": "merged",
+        "is_author": true,
+        "is_human": true
+      }
+    ]
+  }
+]
