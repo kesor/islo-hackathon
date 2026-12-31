@@ -1,0 +1,76 @@
+{
+  "as_of": "2026-05-01",
+  "flags": [
+    {
+      "name": "beta",
+      "status": "carried_past_sunset",
+      "introduced_on": "2026-01-02",
+      "sunset_on": "2026-02-01",
+      "days_past_sunset": 89,
+      "areas": [
+        "src"
+      ],
+      "value_commits_total": 1,
+      "value_commits_after_sunset": 0,
+      "rework_commits_after_sunset": 2,
+      "carry_cost": 178
+    },
+    {
+      "name": "alpha",
+      "status": "retired",
+      "introduced_on": "2026-01-01",
+      "sunset_on": "2026-02-01",
+      "days_past_sunset": 89,
+      "areas": [
+        "src"
+      ],
+      "value_commits_total": 2,
+      "value_commits_after_sunset": 1,
+      "rework_commits_after_sunset": 0,
+      "carry_cost": 0
+    },
+    {
+      "name": "delta",
+      "status": "carried_within_sunset",
+      "introduced_on": "2026-01-04",
+      "sunset_on": "2027-01-15",
+      "days_past_sunset": 0,
+      "areas": [
+        "src"
+      ],
+      "value_commits_total": 1,
+      "value_commits_after_sunset": 0,
+      "rework_commits_after_sunset": 0,
+      "carry_cost": 0
+    },
+    {
+      "name": "gamma",
+      "status": "carried_undeclared",
+      "introduced_on": "2026-01-03",
+      "sunset_on": null,
+      "days_past_sunset": 118,
+      "areas": [
+        "src"
+      ],
+      "value_commits_total": 1,
+      "value_commits_after_sunset": 0,
+      "rework_commits_after_sunset": 0,
+      "carry_cost": 0
+    }
+  ],
+  "totals": {
+    "flags": 4,
+    "carry_cost": 178,
+    "statuses": {
+      "carried_past_sunset": 1,
+      "retired": 1,
+      "carried_within_sunset": 1,
+      "carried_undeclared": 1
+    }
+  },
+  "notes": [
+    "Presence is evaluated at HEAD; commits are limited to the as-of date.",
+    "Commit subjects classify failure demand; path overlap is an approximation, not proof of causation or customer value.",
+    "Undeclared flags use introduction as the age and post-sunset counting baseline."
+  ]
+}

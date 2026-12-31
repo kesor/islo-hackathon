@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync,spawnSync} from 'node:child_process';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {join,dirname} from 'node:path';
+import {buildFixture} from '../fixtures/build.mjs';
+import {report} from '../cli.mjs';
+const base=dirname(dirname(fileURLToPath(import.meta.url)));
+const fixture=buildFixture(), config=JSON.parse(readFileSync(fixture.config,'utf8'));
+const run=(...args)=>spawnSync(process.execPath,[join(base,'bin/flag-sunset-carry.mjs'),...args],{encoding:'utf8'});
+const args=['--repo',fixture.repo,'--config',fixture.config,'--as-of','2026-05-01'];
+test('fixture matches the golden report byte for byte',()=>{const p=run(...args);assert.equal(p.status,0,p.stderr);assert.equal(p.stdout,readFileSync(join(base,'fixtures/expected.json'),'utf8'));});
+test('statuses, carry cost, path isolation and tie order',()=>{const data=report(fixture.repo,config,'2026-05-01');const by=Object.fromEntries(data.flags.map(f=>[f.name,f]));assert.equal(by.alpha.status,'retired');assert.equal(by.alpha.carry_cost,0);assert.equal(by.beta.status,'carried_past_sunset');assert.equal(by.beta.days_past_sunset,89);assert.equal(by.beta.rework_commits_after_sunset,2);assert.equal(by.beta.carry_cost,178);assert.equal(by.gamma.status,'carried_undeclared');assert.equal(by.gamma.days_past_sunset,118);assert.equal(by.gamma.rework_commits_after_sunset,0);assert.equal(by.delta.status,'carried_within_sunset');assert.equal(by.delta.carry_cost,0);assert.deepEqual(data.flags.map(f=>f.name),['beta','alpha','delta','gamma']);assert.equal(report(fixture.repo,config,'2027-01-16').flags.find(f=>f.name==='delta').status,'carried_past_sunset');assert.doesNotMatch(JSON.stringify(data),/author|committer|fixture@example/i);});
+test('reject invalid inputs cleanly',()=>{for(const a of [[...args.slice(0,-1),'2026-02-30'],['--repo','/no/such/repo','--config',fixture.config,'--as-of','2026-05-01'],['--repo',fixture.repo,'--config','/missing','--as-of','2026-05-01']]){const p=run(...a);assert.equal(p.status,2);assert.equal(p.stdout,'');assert.match(p.stderr,/^Error:/);assert.doesNotMatch(p.stderr,/\n\s+at /);}const bad=join(fixture.repo,'bad.json');writeFileSync(bad,'{"detect":[]}');assert.equal(run('--repo',fixture.repo,'--config',bad,'--as-of','2026-05-01').status,2);});
+test('formats and output file work',()=>{assert.match(run(...args,'--format','text').stdout,/beta/);assert.match(run(...args,'--format','html').stdout,/embedded-report/);const out=join(fixture.repo,'output.json');const p=run(...args,'--out',out);assert.equal(p.status,0);assert.equal(p.stdout,'');assert.equal(readFileSync(out,'utf8'),readFileSync(join(base,'fixtures/expected.json'),'utf8'));assert.match(execFileSync(process.execPath,[join(base,'cli.mjs'),'--help'],{encoding:'utf8'}),/Usage/);});
