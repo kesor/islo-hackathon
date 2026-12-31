@@ -26,7 +26,7 @@ export function buildLedger(input, options = {}) {
     const item = get(e.key);
     if (e.time >= from) { area += wip * (e.time - last); last = e.time; }
     const start = ['branch_push','opened','reopened','resubmitted'].includes(e.type);
-    if (start) { item.starts++; item.queue.push(e.time); wip++; }
+    if (start) { item.starts++; if (item.starts > item.landings) { item.queue.push(e.time); wip++; } }
     if (e.type === 'merged') {
       item.landings++;
       if (e.customer_linked === true) item.customer_linked_landings++;
