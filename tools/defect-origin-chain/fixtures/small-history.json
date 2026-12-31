@@ -1,0 +1,9 @@
+{
+  "commits": [
+    {"sha":"a111", "mergedAt":"2026-01-01T00:00:00Z", "subject":"Add checkout", "paths":[{"path":"shop/checkout.js","added":10}]},
+    {"sha":"b222", "mergedAt":"2026-01-14T00:00:00Z", "subject":"fix checkout", "paths":[{"path":"shop/checkout.js","added":1}], "removedOrigins":[{"path":"shop/checkout.js","originSha":"a111","originMergeSha":"a111","originAt":"2026-01-01T00:00:00Z"}]},
+    {"sha":"c333", "mergedAt":"2026-01-16T00:00:00Z", "subject":"fix old checkout", "paths":[], "removedOrigins":[{"path":"shop/checkout.js","originSha":"a111","originMergeSha":"a111","originAt":"2026-01-01T00:00:00Z"}]},
+    {"sha":"d444", "mergedAt":"2026-01-17T00:00:00Z", "subject":"Revert experiment", "paths":[]}
+  ],
+  "changelogs":[{"path":"shop/CHANGELOG.md","sha":"a111","at":"2026-01-02T00:00:00Z"}]
+}
