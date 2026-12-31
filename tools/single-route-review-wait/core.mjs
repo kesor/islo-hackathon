@@ -25,8 +25,8 @@ function clean(events) {
     if (!team(e.author_pool) || !Array.isArray(e.changed_files) || e.changed_files.some(x => typeof x !== 'string' || !x || x.startsWith('/')) || !Array.isArray(e.review_requests) || !Array.isArray(e.human_actions) || !(e.request_id == null || typeof e.request_id === 'string')) fail('Invalid PR fields');
     const requests = e.review_requests.map(r => { if (!r || !team(r.pool)) fail('Invalid review request'); const at = timestamp(r.at, 'request time'); if (at < opened || (merged !== null && at > merged)) fail('Request outside PR lifetime'); return {at,pool:r.pool}; }).sort((a,b) => a.at-b.at || a.pool.localeCompare(b.pool));
     const actions = e.human_actions.map(a => { if (!a || !['human','bot'].includes(a.actor_kind) || !team(a.pool) || typeof a.action !== 'string' || (a.is_author != null && typeof a.is_author !== 'boolean')) fail('Invalid action'); const at = timestamp(a.at, 'action time'); if (at < opened || (merged !== null && at > merged)) fail('Action outside PR lifetime'); return {at,kind:a.actor_kind,is_author:a.is_author === true}; }).sort((a,b) => a.at-b.at);
-    return {opened,merged,files:e.changed_files.slice().sort(),requests,actions,request_id:e.request_id};
-  });
+    return {id:String(e.pr_id),opened,merged,files:e.changed_files.slice().sort(),requests,actions,request_id:e.request_id};
+  }).sort((a,b)=>a.id.localeCompare(b.id));
 }
 const median = arr => { if (!arr.length) return 0; const a = [...arr].sort((x,y)=>x-y), m = Math.floor(a.length/2); return a.length % 2 ? a[m] : (a[m-1]+a[m])/2; };
 const blank = () => ({prs:0,t1_hours_total:0,t1_hours_single_route:0,t1_hours_multi_route:0,t1_hours_unroutable:0});
@@ -56,7 +56,7 @@ export function report(events, codeowners, from, to) {
     const single = items.filter(x=>x.route==='single_route').reduce((s,x)=>s+x.hours,0), multi = items.filter(x=>x.route==='multi_route').reduce((s,x)=>s+x.hours,0), unroute = items.filter(x=>x.route==='unroutable').reduce((s,x)=>s+x.hours,0);
     const waits = items.map(x=>x.hours), lambda = items.length/((end-start)/D), W = median(waits), L = items.reduce((s,x)=>s+x.hours,0)/((end-start)/H);
     const levels = items.map(x=>({wip:items.filter(y=>y.start<=x.start && y.stop>x.start).length,wait:x.hours}));
-    let cliff = null; for (const level of [...new Set(levels.map(x=>x.wip))].sort((a,b)=>a-b)) { const low=levels.filter(x=>x.wip<level).map(x=>x.wait), high=levels.filter(x=>x.wip===level).map(x=>x.wait); if (low.length>=2 && high.length>=2 && median(high)>2*median(low) && median(high)>median(low)+1) { cliff=level; break; } }
+    let cliff = null; for (const level of [...new Set(levels.map(x=>x.wip))].sort((a,b)=>a-b)) { const low=levels.filter(x=>x.wip<level).map(x=>x.wait), high=levels.filter(x=>x.wip>=level).map(x=>x.wait); if (low.length>=2 && high.length>=2 && median(high)>2*median(low) && median(high)>median(low)+1) { cliff=level; break; } }
     const by_demand_class = {}; for (const c of Object.keys(demand)) { const subset=items.filter(x=>x.cls===c); by_demand_class[c]={t1_hours_single_route:subset.filter(x=>x.route==='single_route').reduce((s,x)=>s+x.hours,0),t1_hours_multi_route_absorbable:subset.filter(x=>x.route==='multi_route').reduce((s,x)=>s+x.hours,0),t1_hours_unroutable:subset.filter(x=>x.route==='unroutable').reduce((s,x)=>s+x.hours,0)}; }
     return {pool,prs:items.length,lambda_per_day:lambda,W_median_hours:W,L_avg_wip:L,t1_hours_single_route:single,t1_hours_multi_route_absorbable:multi,t1_hours_unroutable:unroute,single_route_share:(single+multi+unroute)?single/(single+multi+unroute):0,breaks_at_wip:cliff,by_demand_class};
   });
