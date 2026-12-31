@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forgotten Companion Sentinel</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#172635;background:#f1f5f5}body{max-width:1050px;margin:auto;padding:1.5rem}h1,h2{line-height:1.15}h1{font-size:2rem;margin-bottom:.4rem}p{max-width:72ch}header{margin-bottom:2rem}.tag{color:#386277;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}section{background:white;border:1px solid #cbd9da;border-radius:.65rem;padding:1.2rem;margin:1rem 0;box-shadow:0 2px 8px #183e3d0a}label{display:block;font-weight:650;margin:.7rem 0 .25rem}input{max-width:100%}input[type=number]{width:6rem;padding:.4rem}button{background:#075e59;color:white;border:0;border-radius:.3rem;padding:.65rem 1rem;margin:.8rem .4rem 0 0;cursor:pointer;font:inherit}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #d78317;outline-offset:3px}.status{border-left:5px solid #617c85;padding:.8rem;background:#eef4f4}.warning{border-color:#a94724;background:#fff3eb}.good{border-color:#087467;background:#e8f7f2}li{margin:.4rem 0;overflow-wrap:anywhere}progress{width:100%;height:1.1rem;accent-color:#087467}small{color:#40575e}a{color:#075e59}code{overflow-wrap:anywhere}
+</style></head><body>
+<header><div class="tag">Review capacity · E15 → U13</div><h1>Forgotten Companion Sentinel</h1><p>Spot files that usually change together before review. Historical associations are prompts to investigate, not proof that a file must change.</p></header>
+<section><h2>Load existing artifacts</h2><div class="grid"><div><label for="history">History JSON</label><input type="file" id="history" accept=".json,application/json"><small>Array of commits: sha, date, subject, files.</small></div><div><label for="pr">Pull request JSON</label><input type="file" id="pr" accept=".json,application/json"><small>id and changed_files; no author information needed.</small></div><div><label for="support">Minimum support</label><input id="support" type="number" min="1" step="1" value="3"><label for="confidence">Minimum confidence (0–1)</label><input id="confidence" type="number" min="0" max="1" step="0.05" value="0.5"></div></div><button id="run">Analyze files</button><button id="demo">Load sample</button><p id="message" role="status" aria-live="polite">Choose both JSON files or load the sample.</p></section>
+<section aria-labelledby="gate-title"><h2 id="gate-title">Review gate</h2><div id="gate" class="status">No analysis yet.</div><ul id="omissions"></ul></section>
+<section><h2>Calibration</h2><p id="cal-text">No analysis yet.</p><progress id="bar" max="1" value="0" aria-label="Leave-one-out catch rate"></progress><p id="never"></p></section>
+<section><h2>Escaped omission demand</h2><p id="escaped">No analysis yet.</p><ul id="links"></ul><div id="details"></div><small>Attributions are historical signals, not proof of causation. Rules use only commits preceding each producing change.</small></section>
+<script>(function (root) {
+  'use strict';
+  const defaults = { minSupport: 3, minConfidence: 0.5, maxPartners: 5, fixWindowDays: 14 };
+  const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+  function files(value, name) {
+    if (!Array.isArray(value) || value.some(x => typeof x !== 'string' || !x)) throw new Error(`${name} must be an array of nonempty file paths`);
+    return [...new Set(value)].sort(cmp);
+  }
+  function history(input) {
+    if (!Array.isArray(input)) throw new Error('History must be an array');
+    return input.map((c, i) => {
+      if (!c || typeof c.sha !== 'string' || !c.sha || typeof c.date !== 'string' || !Number.isFinite(Date.parse(c.date)) || typeof c.subject !== 'string') throw new Error(`Invalid history commit at index ${i}`);
+      return { sha: c.sha, date: c.date, subject: c.subject, files: files(c.files, `Commit ${i} files`) };
+    }).filter(c => c.files.length <= 40).sort((a, b) => Date.parse(a.date) - Date.parse(b.date) || cmp(a.sha, b.sha));
+  }
+  function pr(input) {
+    if (!input || (typeof input.id !== 'string' && typeof input.id !== 'number')) throw new Error('PR must have an id');
+    return { id: input.id, changed_files: files(input.changed_files, 'PR changed_files') };
+  }
+  function rules(commits, opts) {
+    const totals = new Map(), pairs = new Map();
+    for (const c of commits) for (const f of c.files) {
+      totals.set(f, (totals.get(f) || 0) + 1);
+      if (!pairs.has(f)) pairs.set(f, new Map());
+      for (const p of c.files) if (f !== p) pairs.get(f).set(p, (pairs.get(f).get(p) || 0) + 1);
+    }
+    const result = new Map();
+    for (const f of [...totals.keys()].sort(cmp)) {
+      const candidates = [...pairs.get(f)].map(([partner, support]) => ({partner, support, confidence: support / totals.get(f)}))
+        .filter(x => x.support >= opts.minSupport && x.confidence >= opts.minConfidence)
+        .sort((a,b) => b.confidence - a.confidence || b.support - a.support || cmp(a.partner,b.partner)).slice(0, opts.maxPartners);
+      result.set(f, candidates);
+    }
+    return result;
+  }
+  function omissions(changed, model) {
+    const touched = new Set(changed), byPartner = new Map();
+    for (const f of changed) for (const rule of model.get(f) || []) if (!touched.has(rule.partner)) {
+      if (!byPartner.has(rule.partner)) byPartner.set(rule.partner, []);
+      byPartner.get(rule.partner).push({file:f, ...rule});
+    }
+    return [...byPartner].sort((a,b) => cmp(a[0],b[0])).map(([partner, entries]) => {
+      entries.sort((a,b) => b.confidence-a.confidence || b.support-a.support || cmp(a.file,b.file));
+      return {partner, touched_by: entries.map(x => x.file).sort(cmp), confidence: entries[0].confidence, support: entries[0].support};
+    });
+  }
+  function calibration(commits, opts, fullRules) {
+    let cases = 0, caught = 0;
+    const fired = new Set();
+    for (let i=0; i<commits.length; i++) {
+      const c = commits[i]; if (c.files.length < 2) continue;
+      const model = rules(commits.filter((_, j) => i !== j), opts);
+      for (const withheld of c.files) {
+        cases++;
+        const visible = c.files.filter(f => f !== withheld);
+        const found = omissions(visible, model).some(x => x.partner === withheld);
+        if (found) caught++;
+        for (const f of visible) if ((model.get(f) || []).some(x => x.partner === withheld)) fired.add(JSON.stringify([f,withheld]));
+      }
+    }
+    const never = [];
+    for (const [f, partners] of fullRules) for (const p of partners) if (!fired.has(JSON.stringify([f,p.partner]))) never.push({file:f, partner:p.partner, confidence:p.confidence, support:p.support});
+    return {catch_rate: cases ? caught / cases : 0, caught, cases, rules_never_fired: never};
+  }
+  function escapes(commits, opts) {
+    const attributions = [];
+    for (let i=0; i<commits.length; i++) {
+      const c = commits[i];
+      if (/\b(?:fix|hotfix|revert)\b/i.test(c.subject)) continue;
+      const model = rules(commits.slice(0,i), opts), predicted = omissions(c.files, model);
+      const present = new Set(c.files);
+      for (let j=i+1; j<commits.length; j++) {
+        const fix = commits[j], delta = Date.parse(fix.date)-Date.parse(c.date);
+        if (delta > opts.fixWindowDays * 86400000) break;
+        if (delta <= 0 || !/\b(?:fix|hotfix|revert)\b/i.test(fix.subject)) continue;
+        const ff = new Set(fix.files);
+        for (const o of predicted) if (!present.has(o.partner) && ff.has(o.partner) && o.touched_by.some(f => ff.has(f))) {
+          attributions.push({commit:c.sha, fix_commit:fix.sha, partner:o.partner, touched_by:o.touched_by.filter(f => ff.has(f))});
+        }
+      }
+    }
+    const merged = commits.filter(c => !/\b(?:fix|hotfix|revert)\b/i.test(c.subject)).length;
+    const count = new Set(attributions.map(x => x.commit)).size;
+    return {count, merged_changes:merged, share:merged ? count/merged : 0, attributions};
+  }
+  function analyze(rawHistory, rawPr, options = {}) {
+    const opts = {...defaults, ...options};
+    if (!Number.isInteger(opts.minSupport) || opts.minSupport < 1 || !Number.isFinite(opts.minConfidence) || opts.minConfidence < 0 || opts.minConfidence > 1 || !Number.isInteger(opts.maxPartners) || opts.maxPartners < 1 || !Number.isFinite(opts.fixWindowDays) || opts.fixWindowDays < 0) throw new Error('Invalid thresholds');
+    const commits = history(rawHistory), model = rules(commits, opts), p = rawPr == null ? null : pr(rawPr);
+    const found = p ? omissions(p.changed_files, model) : [];
+    return {schema:'co-change-sentinel/v1', pr_id:p ? p.id : null, touched:p ? p.changed_files : [], omissions:found, rolled_yield_receipt:p ? {complete:found.length === 0, omitted_count:found.length} : null, calibration:calibration(commits,opts,model), escaped_demand:escapes(commits,opts)};
+  }
+  root.CoChangeSentinel = {analyze};
+})(typeof globalThis === 'object' ? globalThis : this);
+</script>
+<script>
+'use strict';
+const sampleHistory = [
+  {
+    "sha": "pair-01",
+    "date": "2026-01-01T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/widget.js",
+      "test/widget.test.js"
+    ]
+  },
+  {
+    "sha": "pair-02",
+    "date": "2026-01-02T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/widget.js",
+      "test/widget.test.js"
+    ]
+  },
+  {
+    "sha": "pair-03",
+    "date": "2026-01-03T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/widget.js",
+      "test/widget.test.js"
+    ]
+  },
+  {
+    "sha": "pair-04",
+    "date": "2026-01-04T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/widget.js",
+      "test/widget.test.js"
+    ]
+  },
+  {
+    "sha": "pair-05",
+    "date": "2026-01-05T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/widget.js",
+      "test/widget.test.js"
+    ]
+  },
+  {
+    "sha": "pair-06",
+    "date": "2026-01-06T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/widget.js",
+      "test/widget.test.js"
+    ]
+  },
+  {
+    "sha": "pair-07",
+    "date": "2026-01-07T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/widget.js",
+      "test/widget.test.js"
+    ]
+  },
+  {
+    "sha": "pair-08",
+    "date": "2026-01-08T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/widget.js",
+      "test/widget.test.js"
+    ]
+  },
+  {
+    "sha": "pair-09",
+    "date": "2026-01-09T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/widget.js",
+      "test/widget.test.js"
+    ]
+  },
+  {
+    "sha": "single",
+    "date": "2026-01-10T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/widget.js"
+    ]
+  },
+  {
+    "sha": "train-1-0",
+    "date": "2026-02-01T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/item1.js",
+      "test/item1.js"
+    ]
+  },
+  {
+    "sha": "train-1-1",
+    "date": "2026-02-02T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/item1.js",
+      "test/item1.js"
+    ]
+  },
+  {
+    "sha": "train-1-2",
+    "date": "2026-02-03T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/item1.js",
+      "test/item1.js"
+    ]
+  },
+  {
+    "sha": "producer-1",
+    "date": "2026-03-01T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/item1.js"
+    ]
+  },
+  {
+    "sha": "fix-1",
+    "date": "2026-03-02T00:00:00Z",
+    "subject": "fix missing companion",
+    "files": [
+      "src/item1.js",
+      "test/item1.js"
+    ]
+  },
+  {
+    "sha": "train-2-0",
+    "date": "2026-02-01T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/item2.js",
+      "test/item2.js"
+    ]
+  },
+  {
+    "sha": "train-2-1",
+    "date": "2026-02-02T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/item2.js",
+      "test/item2.js"
+    ]
+  },
+  {
+    "sha": "train-2-2",
+    "date": "2026-02-03T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/item2.js",
+      "test/item2.js"
+    ]
+  },
+  {
+    "sha": "producer-2",
+    "date": "2026-03-01T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/item2.js"
+    ]
+  },
+  {
+    "sha": "fix-2",
+    "date": "2026-03-02T00:00:00Z",
+    "subject": "fix missing companion",
+    "files": [
+      "src/item2.js",
+      "test/item2.js"
+    ]
+  },
+  {
+    "sha": "train-3-0",
+    "date": "2026-02-01T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/item3.js",
+      "test/item3.js"
+    ]
+  },
+  {
+    "sha": "train-3-1",
+    "date": "2026-02-02T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/item3.js",
+      "test/item3.js"
+    ]
+  },
+  {
+    "sha": "train-3-2",
+    "date": "2026-02-03T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/item3.js",
+      "test/item3.js"
+    ]
+  },
+  {
+    "sha": "producer-3",
+    "date": "2026-03-01T00:00:00Z",
+    "subject": "Feature",
+    "files": [
+      "src/item3.js"
+    ]
+  },
+  {
+    "sha": "fix-3",
+    "date": "2026-03-02T00:00:00Z",
+    "subject": "fix missing companion",
+    "files": [
+      "src/item3.js",
+      "test/item3.js"
+    ]
+  }
+]
+;
+const samplePr = {
+  "id": "omitted",
+  "changed_files": [
+    "src/widget.js"
+  ]
+}
+;
+const $ = id => document.getElementById(id);
+function clear(id){$(id).replaceChildren()}
+function item(parent, text){const li=document.createElement('li');li.textContent=text;parent.append(li);return li}
+function show(history,pr){
+ try{
+  const options={minSupport:Number($('support').value),minConfidence:Number($('confidence').value)};
+  const r=CoChangeSentinel.analyze(history,pr,options);
+  $('message').textContent='Analysis complete.';
+  $('gate').textContent=r.rolled_yield_receipt.complete?'Complete: no omitted partners detected.':`Incomplete: ${r.omissions.length} omitted partner(s) detected.`;
+  $('gate').className='status '+(r.rolled_yield_receipt.complete?'good':'warning');
+  clear('omissions'); for(const o of r.omissions)item($('omissions'),`${o.partner} — touched by ${o.touched_by.join(', ')}; confidence ${(100*o.confidence).toFixed(1)}%, support ${o.support}`);
+  $('cal-text').textContent=`Leave-one-out catch rate: ${(100*r.calibration.catch_rate).toFixed(1)}% (${r.calibration.caught}/${r.calibration.cases} withheld files); confidence threshold ${(100*options.minConfidence).toFixed(1)}%, minimum support ${options.minSupport}.`;
+  $('bar').value=r.calibration.catch_rate;
+  $('never').textContent=`Rules never fired: ${r.calibration.rules_never_fired.length}`;
+  $('escaped').textContent=`${r.escaped_demand.count} of ${r.escaped_demand.merged_changes} merged changes (${(100*r.escaped_demand.share).toFixed(1)}%) had a later attributed fix, hotfix, or revert.`;
+  clear('links');clear('details');
+  r.escaped_demand.attributions.forEach((a,i)=>{const li=item($('links'),'');const link=document.createElement('a');link.href='#producer-'+i;link.textContent=`Producing commit ${a.commit}`;li.append(link,document.createTextNode(` → ${a.fix_commit}: ${a.partner}`));const detail=document.createElement('p');detail.id='producer-'+i;detail.textContent=`${a.commit}: ${a.touched_by.join(', ')}; later ${a.fix_commit} included ${a.partner}.`; $('details').append(detail)});
+ }catch(e){$('message').textContent='Error: '+e.message}
+}
+$('demo').addEventListener('click',()=>show(sampleHistory,samplePr));
+$('run').addEventListener('click',async()=>{try{if(!$('history').files[0]||!$('pr').files[0])throw new Error('Choose both history and PR JSON files.');const [h,p]=await Promise.all([$('history').files[0].text(),$('pr').files[0].text()]);show(JSON.parse(h),JSON.parse(p))}catch(e){$('message').textContent='Error: '+e.message}});
+</script></body></html>

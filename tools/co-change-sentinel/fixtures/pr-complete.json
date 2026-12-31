@@ -1,0 +1,7 @@
+{
+  "id": "complete",
+  "changed_files": [
+    "src/widget.js",
+    "test/widget.test.js"
+  ]
+}
