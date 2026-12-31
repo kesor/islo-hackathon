@@ -13,7 +13,8 @@ export function minimumRate(N,p,c) {
   while(hi-lo>1e-7) {const mid=(lo+hi)/2; if(power(N,d,Math.round(N*mid))>=c) hi=mid; else lo=mid;}
   return hi;
 }
-export const sampled = (sha,seed,r) => parseInt(createHash('sha256').update(sha+String(seed)).digest('hex').slice(0,8),16)/0xffffffff < r;
+export const sampleScore = (sha,seed) => parseInt(createHash('sha256').update(sha+String(seed)).digest('hex').slice(0,8),16)/0xffffffff;
+export const sampled = (sha,seed,r) => sampleScore(sha,seed) < r;
 export function verdict(N,m,k,hours,freed,share) {return !N?'n/a':m<k?'under-powered':hours>freed*share?'over-budget':'adequate';}
 export function week(date) {const x=new Date(date); x.setUTCHours(0,0,0,0); x.setUTCDate(x.getUTCDate()-(x.getUTCDay()+6)%7); return x.toISOString().slice(0,10);}
 function glob(pattern) {let s='^'; for(let i=0;i<pattern.length;i++){let c=pattern[i]; if(c==='*'){if(pattern[i+1]==='*'){i++; if(pattern[i+1]==='/'){i++;s+='(?:.*/)?';} else s+='.*';} else s+='[^/]*';} else if(c==='?') s+='[^/]'; else s+=c.replace(/[\\^$+?.()|{}\[\]]/g,'\\$&');} return new RegExp(s+'$');}
@@ -35,7 +36,7 @@ export function analyze(history,rules,plan,approvals=[],releaseShas=null,meta={}
  const inRange=h=>(!meta.since || h.date.slice(0,10)>=meta.since)&&(!meta.until || h.date.slice(0,10)<=meta.until);
  const relevant=merges.filter(inRange); const weeks=[...new Set(relevant.map(h=>week(h.date)))].sort(); const rows=[],suppressed=[],ledger=[]; const k=required(p.p_target,p.c);
  for(const w of weeks) for(const tier of levels){const group=relevant.filter(h=>week(h.date)===w && h.tier===tier && h.auto), N=group.length; if(N>0 && N<5){suppressed.push({week:w,tier,suppressed:'small-group'});continue;} const selected=group.filter(h=>sampled(h.sha,p.seed,p.r)); const m=selected.length,d=group.filter(h=>h.escape).length, hours=m*p.review_minutes/60,freed=N*p.review_minutes/60; const released=releaseSet===null?null:group.filter(h=>h.released).length;
- rows.push({week:w,tier,auto_lane_merges:N,sampled_merges:m,sampled_shas:selected.map(h=>h.sha),sample_rate:p.r,required_sample_size:k,powered:N?m>=k:null,detection_probability_at_observed_escapes:power(N,d,Math.round(N*p.r)),minimum_rate_for_power:minimumRate(N,p.p_target,p.c),escapes_observed:d,escapes_reached_release:releaseSet===null?null:group.filter(h=>h.escape&&h.released).length,sample_review_hours:hours,constraint_hours_freed_by_auto_lane:freed,released_auto_lane_changes:released,released_per_constraint_hour:released===null||!hours?null:released/hours,verdict:verdict(N,m,k,hours,freed,p.max_sample_share)});
+ rows.push({week:w,tier,auto_lane_merges:N,sampled_merges:m,sampled_shas:selected.map(h=>h.sha),sample_scores:group.map(h=>sampleScore(h.sha,p.seed)),sample_rate:p.r,required_sample_size:k,powered:N?m>=k:null,detection_probability_at_observed_escapes:power(N,d,Math.round(N*p.r)),minimum_rate_for_power:minimumRate(N,p.p_target,p.c),escapes_observed:d,escapes_reached_release:releaseSet===null?null:group.filter(h=>h.escape&&h.released).length,sample_review_hours:hours,constraint_hours_freed_by_auto_lane:freed,released_auto_lane_changes:released,released_per_constraint_hour:released===null||!hours?null:released/hours,verdict:verdict(N,m,k,hours,freed,p.max_sample_share)});
  for(const h of group.filter(h=>h.escape)) ledger.push({sha:h.sha,date:h.date,tier,reached_release:h.released}); }
  return {repo:meta.repo||'fixture',window:{since:meta.since||null,until:meta.until||null},plan:p,rows,suppressed,escape_ledger:ledger};
 }
