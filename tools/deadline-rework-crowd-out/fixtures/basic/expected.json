@@ -1,0 +1,29 @@
+{
+  "commitments": [
+    {
+      "id": "checkout",
+      "window_days": 5,
+      "value_lines": 40,
+      "failure_lines": 20,
+      "crowd_out_share": 0.333333,
+      "window_consumed_share": 0.2,
+      "shipped_by_deadline": true,
+      "at_risk": true
+    },
+    {
+      "id": "empty",
+      "window_days": 5,
+      "value_lines": 0,
+      "failure_lines": 0,
+      "crowd_out_share": 0,
+      "window_consumed_share": 0,
+      "shipped_by_deadline": null,
+      "at_risk": false
+    }
+  ],
+  "summary": {
+    "count": 2,
+    "at_risk": 1,
+    "median_share": 0.166667
+  }
+}
