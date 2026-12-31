@@ -21,8 +21,9 @@ export function receipt({ repo, base, since, approvals, classifier }) {
   for (const e of approvals.events) {
     if (!e || typeof e.merge !== 'string' || !/^[0-9a-f]{40}$/.test(e.merge) || typeof e.tier !== 'string' || !tiers.includes(e.tier) || typeof e.at !== 'string' || Number.isNaN(Date.parse(e.at)) || (e.outcomes !== undefined && (!Array.isArray(e.outcomes) || e.outcomes.some(x => typeof x !== 'string'))) || (e.gate_minutes !== undefined && (!Number.isFinite(e.gate_minutes) || e.gate_minutes < 0))) throw Error('invalid approval event');
   }
-  git(repo, 'rev-parse', '--verify', `${base}^{commit}`);
-  const log = git(repo, 'log', '--first-parent', '--merges', '--format=%H %P %cI', `--since=${since}`, `${base}..HEAD`);
+  const baseSha = git(repo, 'rev-parse', '--verify', '--end-of-options', `${base}^{commit}`);
+  git(repo, 'merge-base', '--is-ancestor', baseSha, 'HEAD');
+  const log = git(repo, 'log', '--first-parent', '--merges', '--format=%H %P %cI', `--since=${since}`, `${baseSha}..HEAD`);
   const merges = log ? log.split('\n').map(line => {
     const parts = line.split(' '); const sha = parts[0]; const parent = parts[1]; const mergedAt = parts.at(-1);
     const paths = git(repo, 'diff', '--no-renames', '--name-only', '-z', `${parent}...${sha}`, '--').split('\0').filter(Boolean);
