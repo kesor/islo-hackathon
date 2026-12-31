@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const types = new Set(['opened', 'review_requested', 'body_edited', 'comment', 'approved', 'merged']);
 const hash = value => createHash('sha256').update(String(value)).digest('hex');
 const pct = (n, d) => d ? Math.round(n / d * 1000) / 10 : null;
-const kit = body => ['intent', 'blast radius', 'verification'].every(h => new RegExp(`^#{1,6}\\s*${h}\\s*\\n\\s*\\S`, 'im').test(body || ''));
+const kit = body => ['intent', 'blast radius', 'verification'].every(h => new RegExp(`^#{1,6}[ \\t]*${h}[ \\t]*\\r?\\n(?![ \\t]*#)[ \\t]*\\S`, 'im').test(body || ''));
 
 // Identity is discarded as soon as input is decoded; reports never contain identities or PR ids.
 export function parseEvents(text) {

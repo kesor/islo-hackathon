@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { analyze, parseEvents } from './src/kit-rebuild-tax.mjs';
 const root = new URL('.', import.meta.url);
@@ -27,7 +29,7 @@ test('kitted PR with no context seeks has zero rebuild minutes',()=>{
 });
 test('small sample produces exit 2',()=>{
  assert.equal(analyze(parse(raw())).verdict,'insufficient-sample');
- const run=spawnSync(process.execPath,[cli,'--events','/dev/stdin','--json'],{input:raw().map(JSON.stringify).join('\n'),encoding:'utf8'});assert.equal(run.status,2);
+ const dir=mkdtempSync(join(tmpdir(),'kit-tax-')); try { const file=join(dir,'events.jsonl'); writeFileSync(file,raw().map(e=>JSON.stringify(e)).join('\n')); const run=spawnSync(process.execPath,[cli,'--events',file,'--json'],{encoding:'utf8'});assert.equal(run.status,2); } finally { rmSync(dir,{recursive:true,force:true}); }
 });
 test('identities are hashed at load and absent from report',()=>{
  const events=parse(raw());assert.notEqual(events[0].author,'secret-author'); assert.notEqual(events[1].reviewer,'secret-reviewer');
@@ -44,3 +46,5 @@ test('invalid data and options fail with exit 1',()=>{
 test('window uses latest event as reference',()=>{
  const r=analyze(parseEvents(fixture),{windowDays:1});assert.ok(r.overall.prs<40);assert.ok(r.overall.prs>0);
 });
+
+test('empty kit sections do not count as complete',()=>{ assert.equal(analyze(parse(raw('# Intent\n# Blast radius\nB\n# Verification\nC'))).overall.kit_coverage,0); });
