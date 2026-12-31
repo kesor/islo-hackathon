@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Kit Gate Yield Replay</title><style>body{font:16px system-ui;max-width:1000px;margin:auto;padding:1.5rem;line-height:1.5;color:#183044}h1,h2{line-height:1.2}fieldset{margin:1rem 0;border:1px solid #9aabb7}label{display:block;margin:.5rem 0}textarea{width:min(100%,35rem);height:7rem}table{border-collapse:collapse}th,td{border:1px solid #9aabb7;padding:.5rem;text-align:left}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef3f6;padding:1rem}svg{max-width:100%;height:auto}#error{color:#a11}</style></head><body><h1>Kit Gate Yield Replay</h1><p>Replay a release window to compare review yield and estimate gate trade-offs. Data stays in this browser.</p><label>Load JSON export <input id="file" type="file" accept=".json,application/json"></label><fieldset><legend>Gate policy</legend><label><input type="checkbox" id="require_intent" checked> Require intent</label><label><input type="checkbox" id="require_blast_radius" checked> Require blast radius</label><label><input type="checkbox" id="require_verification" checked> Require current-head passing verification before review request</label><label><input type="checkbox" id="require_test_delta" checked> Require test delta for non-test changes</label><label>Test path patterns (one literal substring per line)<br><textarea id="patterns"></textarea></label></fieldset><p id="error" role="alert"></p><main id="output" aria-live="polite"></main><script>
+const defaultPolicy = {require_intent:true, require_blast_radius:true, require_verification:true, require_test_delta:true, test_patterns:['/test/','/tests/','_test.','.test.','_spec.','.spec.']};
+const fail=(id,field)=>{throw new Error(`PR ${id}: invalid ${field}`)};
+const date=(v,id,f)=>{if(typeof v!=='string'||!Number.isFinite(Date.parse(v))) fail(id,f); return Date.parse(v)};
+const present=v=>v===true || (typeof v==='string' && v.trim().length>0);
+function replay(input, supplied={}) {
+ if(!input || typeof input!=='object'||!input.window||!Array.isArray(input.prs)) throw Error('input: invalid window or prs');
+ const from=date(input.window.from,'input','window.from'), to=date(input.window.to,'input','window.to'); if(from>to) throw Error('input: invalid window');
+ if(!supplied || typeof supplied!=='object'||Array.isArray(supplied)) throw Error('policy: invalid object');
+ for(const [k,v] of Object.entries(supplied)) {if(!(k in defaultPolicy)) throw Error(`policy: invalid ${k}`); if(k==='test_patterns' ? !Array.isArray(v)||v.some(x=>typeof x!=='string'||!x) : typeof v!=='boolean') throw Error(`policy: invalid ${k}`)}
+ const policy={...defaultPolicy,...supplied}, rows=[], durations=[], ids=new Set();
+ for(const p of input.prs) {
+  const id=p?.id; if(!['string','number'].includes(typeof id)||String(id)===''||ids.has(String(id))) fail(id??'?','id'); ids.add(String(id));
+  const opened=date(p.opened_at,id,'opened_at'), merged=date(p.merged_at,id,'merged_at'); if(merged<opened) fail(id,'merged_at');
+  if(merged<from||merged>to) continue;
+  if(p.first_review_requested_at!==null) date(p.first_review_requested_at,id,'first_review_requested_at');
+  if(!p.body_sections||typeof p.body_sections!=='object'||Array.isArray(p.body_sections)) fail(id,'body_sections');
+  for(const k of ['intent','blast_radius']) if(p.body_sections[k]!==undefined && typeof p.body_sections[k]!=='boolean' && typeof p.body_sections[k]!=='string') fail(id,`body_sections.${k}`);
+  if(!Array.isArray(p.declared_verification_checks)||p.declared_verification_checks.some(x=>typeof x!=='string')) fail(id,'declared_verification_checks');
+  if(typeof p.head_sha!=='string'||!p.head_sha) fail(id,'head_sha');
+  if(!Array.isArray(p.files)) fail(id,'files');
+  for(const f of p.files) if(!f||typeof f.path!=='string'||!f.path||!Number.isInteger(f.additions)||f.additions<0||!Number.isInteger(f.deletions)||f.deletions<0) fail(id,'files');
+  if(!Array.isArray(p.check_runs)) fail(id,'check_runs');
+  for(const c of p.check_runs) {if(!c||typeof c.name!=='string'||typeof c.head_sha!=='string'||typeof c.conclusion!=='string') fail(id,'check_runs'); date(c.completed_at,id,'check_runs.completed_at')}
+  if(!Array.isArray(p.reviews)) fail(id,'reviews');
+  for(const r of p.reviews) {if(!r||!['APPROVED','CHANGES_REQUESTED','COMMENTED','DISMISSED'].includes(r.state)||typeof r.commit_id!=='string'||typeof r.is_bot!=='boolean') fail(id,'reviews'); date(r.submitted_at,id,'reviews.submitted_at')}
+  if(p.tracker_link!==null && typeof p.tracker_link!=='string') fail(id,'tracker_link');
+  const test=f=>policy.test_patterns.some(pattern=>f.path.toLowerCase().includes(pattern.toLowerCase()));
+  const changed=f=>f.additions+f.deletions>0;
+  const flags={intent:present(p.body_sections.intent),blast_radius:present(p.body_sections.blast_radius),verification:p.declared_verification_checks.some(name=>p.check_runs.some(c=>c.name===name&&c.head_sha===p.head_sha&&c.conclusion.toLowerCase()==='success'&&Date.parse(c.completed_at)<=Date.parse(p.first_review_requested_at))),test_delta:!p.files.some(f=>changed(f)&&!test(f))||p.files.some(f=>changed(f)&&test(f))};
+  const pass=(!policy.require_intent||flags.intent)&&(!policy.require_blast_radius||flags.blast_radius)&&(!policy.require_verification||flags.verification)&&(!policy.require_test_delta||flags.test_delta);
+  const human=p.reviews.filter(r=>!r.is_bot && ['APPROVED','CHANGES_REQUESTED'].includes(r.state)).sort((a,b)=>Date.parse(a.submitted_at)-Date.parse(b.submitted_at)||a.state.localeCompare(b.state));
+  const requested=p.first_review_requested_at===null?null:Date.parse(p.first_review_requested_at);
+  if(requested!==null && (requested<opened||requested>merged)) fail(id,'first_review_requested_at');
+  if(human.some(r=>requested!==null&&(Date.parse(r.submitted_at)<requested||Date.parse(r.submitted_at)>merged))) fail(id,'reviews.submitted_at');
+  let previous=requested; if(requested!==null) for(const r of human) {const at=Date.parse(r.submitted_at); durations.push((at-previous)/60000); previous=at}
+  const exclusion=requested===null?'no_review_request':human.length===0?(p.reviews.length&&p.reviews.every(r=>r.is_bot)?'bot_only':'missing_fields'):null;
+  const outcome=exclusion?'not_reviewed':human[0].state==='APPROVED'?'first_round_approved':'bounced';
+  rows.push({id,gate:pass?'pass':'block',outcome,sections:{intent:flags.intent,blast_radius:flags.blast_radius},rounds:exclusion?0:human.length,linked:p.tracker_link!==null,exclusion});
+ }
+ rows.sort((a,b)=>String(a.id)<String(b.id)?-1:String(a.id)>String(b.id)?1:0); durations.sort((a,b)=>a-b);
+ const median=durations.length?(durations[Math.floor((durations.length-1)/2)]+durations[Math.floor(durations.length/2)])/2:null;
+ const matrix={TP:0,FP:0,FN:0,TN:0}, exclusions={no_review_request:0,bot_only:0,missing_fields:0}, yields={overall:{approved:0,reviewed:0},kitted:{approved:0,reviewed:0},unkitted:{approved:0,reviewed:0}}; let protectedRounds=0, linked=0;
+ for(const r of rows) {if(r.exclusion){exclusions[r.exclusion]++;continue} const approved=r.outcome==='first_round_approved'; const key=r.gate==='block'?(approved?'FP':'TP'):(approved?'TN':'FN'); matrix[key]++; for(const g of [yields.overall,yields[r.gate==='pass'?'kitted':'unkitted']]) {g.reviewed++;if(approved)g.approved++} if(key==='TP'){protectedRounds+=r.rounds;if(r.linked)linked++}}
+ for(const y of Object.values(yields)) y.yield=y.reviewed?y.approved/y.reviewed:null;
+ const interval=(success,n)=>{if(!n)return {value:null,lower:null,upper:null,n,status:'insufficient_evidence'};const z=1.959963984540054,p=success/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return {value:p,lower:Math.max(0,c-h),upper:Math.min(1,c+h),n,status:n<10?'insufficient_evidence':'ok'}};
+ return {window:{from:input.window.from,to:input.window.to},policy,yields,matrix,precision:interval(matrix.TP,matrix.TP+matrix.FP),recall:interval(matrix.TP,matrix.TP+matrix.FN),protected:{prs:matrix.TP,rounds:protectedRounds,median_round_minutes:median,minutes:median===null?null:protectedRounds*median,customer_linked:linked,customer_linked_share:matrix.TP?linked/matrix.TP:null},exclusions,prs:rows.map(({linked,...r})=>r)};
+}
+
+/* EMBEDDED_REPORT */
+const $=id=>document.getElementById(id), output=$('output'); let data=null;
+$('patterns').value=defaultPolicy.test_patterns.join('\n');
+const pct=v=>v===null?'n/a':(100*v).toFixed(1)+'%';
+function show(r){output.replaceChildren();function el(tag,text){const x=document.createElement(tag);x.textContent=text;output.append(x);return x} el('h2','Review yield'); const chart=document.createElementNS('http://www.w3.org/2000/svg','svg');chart.setAttribute('viewBox','0 0 600 100');chart.setAttribute('role','img');chart.setAttribute('aria-label','First-round approval yields for kitted and unkitted PRs');['kitted','unkitted'].forEach((key,i)=>{const y=r.yields[key], rect=document.createElementNS(chart.namespaceURI,'rect'), text=document.createElementNS(chart.namespaceURI,'text');rect.setAttribute('x','150');rect.setAttribute('y',String(10+i*45));rect.setAttribute('width',String((y.yield||0)*300));rect.setAttribute('height','25');rect.setAttribute('fill','#26717c');text.setAttribute('x','0');text.setAttribute('y',String(28+i*45));text.textContent=key;const value=document.createElementNS(chart.namespaceURI,'text');value.setAttribute('x','460');value.setAttribute('y',String(28+i*45));value.textContent=`${pct(y.yield)} (n=${y.reviewed})`;chart.append(rect,text,value)});output.append(chart);el('p',`Overall: ${pct(r.yields.overall.yield)} (n=${r.yields.overall.reviewed}). Protected: ${r.protected.rounds} rounds, ${r.protected.minutes??'n/a'} estimated minutes; customer-linked ${pct(r.protected.customer_linked_share)}.`);el('h2','Gate compared with first review');const table=el('table','');const cap=document.createElement('caption');cap.textContent='Confusion matrix';table.append(cap);for(const values of [['','Bounced','Approved'],['Blocked',`TP ${r.matrix.TP}`,`FP ${r.matrix.FP}`],['Passed',`FN ${r.matrix.FN}`,`TN ${r.matrix.TN}`]]){const tr=document.createElement('tr');values.forEach((v,i)=>{const cell=document.createElement(i===0?'th':'td');cell.textContent=v;tr.append(cell)});table.append(tr)}for(const name of ['precision','recall']){const a=r[name];el('p',`${name}: ${pct(a.value)}; Wilson 95% ${pct(a.lower)}–${pct(a.upper)}; n=${a.n}; ${a.status}`)}el('h2','Report');el('pre',JSON.stringify(r,null,2))}
+function update(){if(!data)return;try{const policy={test_patterns:$('patterns').value.split('\n').map(x=>x.trim()).filter(Boolean)};for(const k of ['require_intent','require_blast_radius','require_verification','require_test_delta'])policy[k]=$(k).checked;show(replay(data,policy));$('error').textContent=''}catch(e){$('error').textContent=e.message;output.replaceChildren()}}
+$('file').addEventListener('change',async e=>{try{data=JSON.parse(await e.target.files[0].text());update()}catch(err){$('error').textContent=err.message;output.replaceChildren()}});document.querySelector('fieldset').addEventListener('input',update);if(window.embeddedReport)show(window.embeddedReport);
+</script></body></html>
