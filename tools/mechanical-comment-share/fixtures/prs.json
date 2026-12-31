@@ -1,0 +1,86 @@
+[
+  {
+    "iid": 1,
+    "merged_at": "2026-12-01T00:00:00Z",
+    "body": "Maintenance",
+    "labels": []
+  },
+  {
+    "iid": 2,
+    "merged_at": "2026-12-02T00:00:00Z",
+    "body": "Customer request #123",
+    "labels": []
+  },
+  {
+    "iid": 3,
+    "merged_at": "2026-12-03T00:00:00Z",
+    "body": "Maintenance",
+    "labels": []
+  },
+  {
+    "iid": 4,
+    "merged_at": "2026-12-04T00:00:00Z",
+    "body": "Customer request #123",
+    "labels": []
+  },
+  {
+    "iid": 5,
+    "merged_at": "2026-12-05T00:00:00Z",
+    "body": "Maintenance",
+    "labels": []
+  },
+  {
+    "iid": 6,
+    "merged_at": "2026-12-06T00:00:00Z",
+    "body": "Customer request #123",
+    "labels": []
+  },
+  {
+    "iid": 7,
+    "merged_at": "2026-12-07T00:00:00Z",
+    "body": "Maintenance",
+    "labels": []
+  },
+  {
+    "iid": 8,
+    "merged_at": "2026-12-08T00:00:00Z",
+    "body": "Customer request #123",
+    "labels": []
+  },
+  {
+    "iid": 9,
+    "merged_at": "2026-12-09T00:00:00Z",
+    "body": "Maintenance",
+    "labels": []
+  },
+  {
+    "iid": 10,
+    "merged_at": "2026-12-10T00:00:00Z",
+    "body": "Customer request #123",
+    "labels": []
+  },
+  {
+    "iid": 11,
+    "merged_at": "2026-12-11T00:00:00Z",
+    "body": "Maintenance",
+    "labels": []
+  },
+  {
+    "iid": 12,
+    "merged_at": "2026-12-12T00:00:00Z",
+    "body": "Customer request #123",
+    "labels": []
+  },
+  {
+    "iid": 13,
+    "merged_at": "2026-12-13T00:00:00Z",
+    "body": "Maintenance",
+    "labels": []
+  },
+  {
+    "iid": 14,
+    "merged_at": "2026-12-14T00:00:00Z",
+    "body": "Customer request #123",
+    "labels": []
+  }
+]

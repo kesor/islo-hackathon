@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "categories": [
+    {"name":"mechanical.format","pattern":"\\b(format|formatting|indent|whitespace|prettier|black)\\b","coverage":["format"]},
+    {"name":"mechanical.naming","pattern":"\\b(rename|naming|variable name)\\b","coverage":["naming"]},
+    {"name":"mechanical.style","pattern":"\\b(style|lint|semicolon|unused import)\\b","coverage":["style"]},
+    {"name":"design","pattern":"\\b(design|architecture|coupling|abstraction)\\b","coverage":[]},
+    {"name":"correctness","pattern":"\\b(bug|incorrect|correctness|race condition|wrong)\\b","coverage":[]},
+    {"name":"test","pattern":"\\b(test|coverage|assertion)\\b","coverage":[]},
+    {"name":"docs","pattern":"\\b(docs|documentation|readme)\\b","coverage":[]}
+  ]
+}
