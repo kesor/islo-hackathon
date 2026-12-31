@@ -1,0 +1,22 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync, mkdtempSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+import {report,percentile} from './src/report.mjs';
+const root=dirname(fileURLToPath(import.meta.url)), cli=join(root,'cli.mjs'), fixture=n=>join(root,'fixtures',n);
+const run=(...args)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8'});
+const as='2026-12-31T00:00:00Z', m=(sha,pr,date,ref='REQ')=>({sha,pr,merged_at:date,customer_ref:ref});
+test('demo exactly matches expected and is deterministic',()=>{const a=run('--demo'),b=run('--demo','--json');assert.equal(a.status,0);assert.equal(a.stdout,readFileSync(fixture('expected-report.json'),'utf8'));assert.equal(a.stdout,b.stdout)});
+test('shipment, tracing, old inventory, unknown PR and duplicates',()=>{
+ const data=[m('a',1,'2026-12-01T02:00:00+02:00'),m('b',2,'2026-11-01T00:00:00Z',null),m('c',3,'2026-01-01T00:00:00Z'),m('a',1,'2026-12-01T02:00:00+02:00')];
+ const r=report(data,[{name:'v1',released_at:'2026-12-15T00:00:00Z',prs:[1,2,99]}],as);
+ assert.equal(r.current.merged,2);assert.equal(r.current.shipped_customer_visible,1);assert.equal(r.current.realization_ratio,.5);assert.equal(r.current.untracedShare,.5);assert.equal(r.unshipped[0].pr,3);assert.equal(r.unshipped[0].age_days,364);assert.equal(r.warnings.length,1);assert.equal(r.release_batches[0].size,2);assert.equal(r.release_batches[0].lag.p50,14);
+ assert.doesNotMatch(JSON.stringify(r),/"(?:author|email|login)"/);
+});
+test('empty input and nearest rank percentiles',()=>{const r=report([],[],as);assert.equal(r.current.realization_ratio,null);assert.deepEqual(r.unshipped,[]);assert.equal(percentile([7],.85),7);assert.equal(percentile([7,3],.5),3);assert.equal(percentile([7,3],.85),7)});
+test('constraint comparison uses the inventory at each window end',()=>{const r=report([m('a',1,'2026-06-01T00:00:00Z'),m('b',2,'2026-09-01T00:00:00Z'),m('c',3,'2026-12-01T00:00:00Z')],[{name:'r',released_at:'2026-09-10T00:00:00Z',prs:[2]}],as);assert.equal(r.release_batch_constraint,true)});
+test('invalid input has exit 2 without partial output',()=>{for(const args of [['--demo','--window-days','0'],['--demo','--as-of','bad'],['--merges','missing','--releases','missing','--as-of',as]]){const r=run(...args);assert.equal(r.status,2);assert.equal(r.stdout,'');assert.match(r.stderr,/Error:/)}});
+test('HTML is self-contained and generated deterministically',()=>{const dir=mkdtempSync(join(tmpdir(),'gauge-'));try{const a=join(dir,'a.html'),b=join(dir,'b.html');assert.equal(run('--demo','--html',a).status,0);assert.equal(run('--demo','--html',b).status,0);const html=readFileSync(a,'utf8');assert.equal(html,readFileSync(b,'utf8'));assert.doesNotMatch(html,/https?:\/\/|<script\s+src=/i);assert.match(html,/REPORT_DATA/)}finally{rmSync(dir,{recursive:true,force:true})}});
