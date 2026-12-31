@@ -1,0 +1,50 @@
+[
+  {
+    "release": "v2",
+    "value_items": 4,
+    "linked_value_items": 3,
+    "failure_items": 2,
+    "displaced_value_items": 3,
+    "displacement_ratio": 1,
+    "displaced_customer_hours": 140,
+    "verdict": "rework-constrained",
+    "prs": {
+      "clear": [
+        "#4"
+      ],
+      "displaced": [
+        "#1",
+        "#3",
+        "#6"
+      ],
+      "failure": [
+        "#2",
+        "#5"
+      ]
+    }
+  },
+  {
+    "release": "v3",
+    "value_items": 5,
+    "linked_value_items": 4,
+    "failure_items": 1,
+    "displaced_value_items": 2,
+    "displacement_ratio": 0.5,
+    "displaced_customer_hours": 166,
+    "verdict": "rework-constrained",
+    "prs": {
+      "clear": [
+        "#8",
+        "#11",
+        "#12"
+      ],
+      "displaced": [
+        "#7",
+        "#10"
+      ],
+      "failure": [
+        "#9"
+      ]
+    }
+  }
+]
