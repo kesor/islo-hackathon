@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Freeze Set Robustness</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#172d38;background:#f3f6f5}body{max-width:900px;margin:auto;padding:2rem}h1{margin-bottom:.2rem}p{color:#425965}main,section{background:white;border:1px solid #c8d5d4;border-radius:.6rem;padding:1rem;margin:1rem 0}label{display:block;font-weight:600;margin:.8rem 0}input[type=range]{width:min(100%,30rem)}.badge{display:inline-block;background:#e7f2ed;padding:.3rem .7rem;border-radius:1rem}.amber{background:#ffdc8b;color:#5d3800}details{border-top:1px solid #d6e0dd;padding:.6rem 0}summary{cursor:pointer}summary:focus-visible,input:focus-visible{outline:3px solid #246eaa;outline-offset:3px}.muted{color:#536b71}#error{color:#9b2525}
+</style></head><body><h1>Freeze Set Robustness</h1><p>Explore how ranking uncertainty affects the freeze set. Load a JSON report produced by the CLI.</p><main><label>Report JSON <input id="file" type="file" accept="application/json,.json"></label><p id="error" role="alert"></p><div id="controls" hidden><label for="fraction">Freeze fraction: <span id="fractionValue"></span></label><input id="fraction" type="range" min="0" max="100" step="1"><p id="stats"></p><span id="badge" class="badge"></span><p class="muted">Only complete-kit customer-linked items are protected. The slider uses the recorded simulations, with freeze slots capped by eligible work.</p><div id="groups"></div></div></main>
+<script>
+'use strict';
+let report;
+const $=id=>document.getElementById(id);
+const cmp=(a,b)=>a<b?-1:a>b?1:0;
+function render(){
+ const fraction=Number($('fraction').value)/100, count=Math.min(report.eligible_count,Math.round(report.items.length*fraction));
+ $('fractionValue').textContent=(fraction*100).toFixed(0)+'%';
+ const items=report.items.map(x=>({...x,rate:x.protected?0:x.rank_counts.slice(0,count).reduce((a,b)=>a+b,0)/report.perturbations}));
+ const sort=(a,b)=>b.rate-a.rate||cmp(a.id,b.id), stable=items.filter(x=>x.rate>=.9).sort(sort), noise=items.filter(x=>x.rate>.1&&x.rate<.9).sort(sort), keep=items.filter(x=>x.rate<=.1).sort(sort);
+ const share=count?noise.reduce((sum,x)=>sum+x.rate,0)/count:0;
+ $('stats').textContent=`${count} freeze slots · ${report.pace_per_week} merged/week · rope ceiling ${report.rope_ceiling} at one week of buffer`;
+ $('badge').textContent=`Noise band: ${(share*100).toFixed(2)}% of freeze slots`;
+ $('badge').className='badge'+(share>.3?' amber':'');
+ const groups=$('groups');groups.replaceChildren();
+ for(const [name,rows] of [['Stable core',stable],['Noise band',noise],['Keep set',keep]]){
+  const section=document.createElement('section'), title=document.createElement('h2'); title.textContent=`${name} (${rows.length})`;section.append(title);
+  if(!rows.length){const p=document.createElement('p');p.textContent='None';section.append(p)}
+  for(const x of rows){const details=document.createElement('details'), summary=document.createElement('summary'), p=document.createElement('p');summary.textContent=`${x.id} · ${(x.rate*100).toFixed(1)}% freeze rate`;p.textContent=`Base score ${x.score}; ${x.kind}; area ${x.area}; ${x.lines_changed} lines; ${x.review_wait_hours} hours review wait${x.protected?'; customer-linked and protected':''}.`;details.append(summary,p);section.append(details)}groups.append(section);
+ }
+}
+$('file').addEventListener('change',async event=>{try{const r=JSON.parse(await event.target.files[0].text());if(!Array.isArray(r.items)||!Number.isInteger(r.perturbations)||r.perturbations<1||!Number.isInteger(r.eligible_count)||!r.items.every(x=>Array.isArray(x.rank_counts)&&x.rank_counts.length===r.items.length&&x.rank_counts.every(n=>Number.isInteger(n)&&n>=0)))throw Error('This is not a valid freeze-set report.');report=r;$('fraction').value=Math.round(r.fraction*100);$('error').textContent='';$('controls').hidden=false;render()}catch(e){$('controls').hidden=true;$('error').textContent=e.message}});
+$('fraction').addEventListener('input',render);
+</script></body></html>

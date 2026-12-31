@@ -1,0 +1,4 @@
+[
+ {"id":"B","kind":"pr","opened_at":"2026-12-01T00:00:00Z","last_activity_at":"2026-12-20T00:00:00Z","kit_complete":true,"customer_links":[],"lines_changed":10,"review_wait_hours":1,"area":"api"},
+ {"id":"A","kind":"pr","opened_at":"2026-12-01T00:00:00Z","last_activity_at":"2026-12-20T00:00:00Z","kit_complete":true,"customer_links":[],"lines_changed":10,"review_wait_hours":1,"area":"api"}
+]
