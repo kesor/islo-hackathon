@@ -51,7 +51,7 @@ export function analyze(events, { blast = {}, windowDays = null } = {}) {
     const reviewed = approvalIndex < 0 ? rest : rest.slice(0, approvalIndex + 1);
     const comments = reviewed.filter(e => e.type === 'comment' && (!e.author || !open.author || e.author !== open.author));
     const seeks = comments.filter(e => typeof e.context_seek === 'string' && e.context_seek.trim());
-    const reasons = {}; for (const e of seeks) { const reason = e.context_seek.trim().toLowerCase(); reasons[reason] = (reasons[reason] || 0) + 1; }
+    const reasons = {}; for (const e of seeks) { const raw = e.context_seek.trim().toLowerCase(); const reason = ['intent', 'blast radius', 'verification'].includes(raw) ? raw : 'other'; reasons[reason] = (reasons[reason] || 0) + 1; }
     const paths = open.paths || [];
     const tiers = [...new Set(patterns.filter(([r]) => paths.some(p => r.test(p))).map(([, t]) => t))].sort();
     prs.push({ queue: request.queue, kit_at_request: kit(body), approved: approvalIndex >= 0, round_one: approvalIndex >= 0 && !comments.some(e => e.change_requested === true), rebuild_minutes: seeks.reduce((n, e) => n + (e.minutes || 0), 0), review_minutes: comments.reduce((n, e) => n + (e.minutes || 0), 0), reasons, tiers, merged_customer_linked: list.some(e => e.type === 'merged') && !!open.customer_link });
