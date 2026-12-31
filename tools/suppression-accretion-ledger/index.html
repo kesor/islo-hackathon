@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suppression Accretion Ledger</title><style>
+body{font:16px system-ui,sans-serif;color:#182431;background:#f4f6f8;margin:0}main{max-width:1100px;margin:auto;padding:1.5rem}h1{font-size:2rem}section{background:white;border:1px solid #c3cbd3;border-radius:.5rem;padding:1rem;margin:1rem 0}label,button{font-weight:700}button,input{font:inherit;padding:.5rem}button{background:#153d60;color:white;border:0;border-radius:.3rem;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #a23e00;outline-offset:3px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid #c3cbd3;padding:.55rem}svg{width:100%;min-width:500px;height:auto}svg text{font-size:12px;fill:#182431}.legend{display:flex;gap:1rem;flex-wrap:wrap}.swatch{display:inline-block;width:1em;height:1em;vertical-align:middle}.bar{background:#305b7c;height:1rem;display:inline-block;min-width:0}#status{min-height:1.5em}
+</style></head><body><main><h1>Suppression Accretion Ledger</h1><p>Track the control buffer spent on exemptions and the releases that carry them.</p><p><label for="file">Open ledger JSON</label> <input id="file" type="file" accept="application/json,.json"> <button id="demo" type="button">Load example</button></p><p id="status" role="status"></p><section><h2>Stock and additions</h2><p class="legend"><span><span class="swatch" style="background:#803800"></span> Stock line</span><span><span class="swatch" style="background:#205c83"></span> Agent additions</span><span><span class="swatch" style="background:#4e6224"></span> Other additions</span></p><div class="scroll"><svg id="chart" viewBox="0 0 800 250" role="img" aria-label="Stock line and stacked additions by window"></svg></div><div class="scroll"><table><caption>Stock and flow by window</caption><thead><tr><th>Window</th><th>Stock</th><th>Agent adds</th><th>Other adds</th><th>Removes</th></tr></thead><tbody id="flows"></tbody></table></div></section><section><h2>Owner areas</h2><table><thead><tr><th>Area</th><th>Stock</th><th>Adds in last window</th><th>Removes in last window</th></tr></thead><tbody id="areas"></tbody></table></section><section><h2>Release exposure</h2><p>Suppression-days count active tagged suppressions until the next tag or the analysis end.</p><table><thead><tr><th>Release</th><th>Stock</th><th>Suppression-days</th></tr></thead><tbody id="releases"></tbody></table></section></main><script>
+const example={
+  "additions": [
+    {
+      "file": "other.js",
+      "commit": "1111111111111111111111111111111111111111",
+      "date": "2026-01-01T12:00:00.000Z",
+      "kind": "inline",
+      "agent": false,
+      "first_release": null
+    },
+    {
+      "file": "app.js",
+      "commit": "2222222222222222222222222222222222222222",
+      "date": "2026-01-15T12:00:00.000Z",
+      "kind": "inline",
+      "agent": true,
+      "first_release": null
+    },
+    {
+      "file": "app.js",
+      "commit": "2222222222222222222222222222222222222222",
+      "date": "2026-01-15T12:00:00.000Z",
+      "kind": "inline",
+      "agent": true,
+      "first_release": null
+    },
+    {
+      "file": "config.yml",
+      "commit": "4444444444444444444444444444444444444444",
+      "date": "2026-03-10T12:00:00.000Z",
+      "kind": "path-exclude",
+      "agent": false,
+      "first_release": null
+    }
+  ],
+  "headline": {
+    "stock_trend": [
+      3,
+      2,
+      3
+    ],
+    "agent_share_of_adds": 0.5,
+    "reason_coverage_ratio": 0.5,
+    "net_erosion_rate": 1
+  },
+  "windows": [
+    {
+      "window_id": "2026-01",
+      "window_end": "2026-01-31T23:59:59.999Z",
+      "active_stock": 3,
+      "adds": 3,
+      "removes": 0,
+      "agent_adds": 2,
+      "adds_without_reason": 1,
+      "adds_without_scope": 0,
+      "customer_exposed_suppression_days": 0,
+      "areas": [
+        {
+          "area": "unowned",
+          "stock": 3,
+          "adds": 3,
+          "removes": 0
+        }
+      ]
+    },
+    {
+      "window_id": "2026-02",
+      "window_end": "2026-02-28T23:59:59.999Z",
+      "active_stock": 2,
+      "adds": 0,
+      "removes": 1,
+      "agent_adds": 0,
+      "adds_without_reason": 0,
+      "adds_without_scope": 0,
+      "customer_exposed_suppression_days": 0,
+      "areas": [
+        {
+          "area": "unowned",
+          "stock": 2,
+          "adds": 0,
+          "removes": 1
+        }
+      ]
+    },
+    {
+      "window_id": "2026-03",
+      "window_end": "2026-03-31T23:59:59.999Z",
+      "active_stock": 3,
+      "adds": 1,
+      "removes": 0,
+      "agent_adds": 0,
+      "adds_without_reason": 1,
+      "adds_without_scope": 0,
+      "customer_exposed_suppression_days": 0,
+      "areas": [
+        {
+          "area": "unowned",
+          "stock": 3,
+          "adds": 1,
+          "removes": 0
+        }
+      ]
+    }
+  ],
+  "releases": [],
+  "reintroduced": [],
+  "failure_demand": []
+}
+;
+const byId=id=>document.getElementById(id);
+function cell(row,value){const el=document.createElement('td');el.textContent=String(value);row.appendChild(el)}
+function rows(id,values){const body=byId(id);body.replaceChildren();for(const valuesRow of values){const row=document.createElement('tr');for(const value of valuesRow)cell(row,value);body.appendChild(row)}}
+function render(data){if(!data||!Array.isArray(data.windows)||!Array.isArray(data.releases))throw Error('Expected ledger JSON with windows and releases');const ws=data.windows;rows('flows',ws.map(w=>[w.window_id,w.active_stock,w.agent_adds,w.adds-w.agent_adds,w.removes]));const areas=ws.at(-1)?.areas||[];rows('areas',[...areas].sort((a,b)=>b.stock-a.stock).map(a=>[a.area,a.stock,a.adds,a.removes]));rows('releases',data.releases.map(r=>[r.tag,r.active_stock,Number(r.customer_exposed_suppression_days).toFixed(1)]));const svg=byId('chart');svg.replaceChildren();const ns='http'+'://www.w3.org/2000/svg';function shape(name,attrs,text){const node=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(text!==undefined)node.textContent=text;svg.appendChild(node)}const max=Math.max(1,...ws.map(w=>Math.max(w.active_stock,w.adds)));const width=700/Math.max(1,ws.length);const points=[];ws.forEach((w,i)=>{const x=70+i*width+width/2;const scale=170/max;const ah=w.agent_adds*scale,hh=(w.adds-w.agent_adds)*scale;shape('rect',{x:x-12,y:200-ah,width:24,height:ah,fill:'#205c83'});shape('rect',{x:x-12,y:200-ah-hh,width:24,height:hh,fill:'#4e6224'});points.push(`${x},${200-w.active_stock*scale}`);shape('text',{x,y:220,'text-anchor':'middle'},w.window_id)});shape('polyline',{points:points.join(' '),fill:'none',stroke:'#803800','stroke-width':3});byId('status').textContent=`Loaded ${ws.length} windows and ${data.releases.length} releases.`}
+byId('demo').addEventListener('click',()=>render(example));byId('file').addEventListener('change',async e=>{try{render(JSON.parse(await e.target.files[0].text()))}catch(err){byId('status').textContent='Could not load ledger: '+err.message}});render(example);
+</script></body></html>
