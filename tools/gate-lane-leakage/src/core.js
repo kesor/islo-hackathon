@@ -51,7 +51,7 @@
     }).sort((a,b) => a.time - b.time || a.iid - b.iid);
     const leaks = rows.filter(r => r.fast && r.tier !== 'low');
     // An explicit revert is attributed only to its target; other fixes may match multiple leaks.
-    for (const leak of leaks) leak.followed = rows.filter(r => r.iid !== leak.iid && r.fix && r.time > leak.time && r.time - leak.time <= policy.follow_up_days * DAY && (r.reverts != null ? r.reverts === leak.iid : r.paths.some(p => leak.paths.includes(p)))).map(r => ({ iid: r.iid, days: Number(((r.time - leak.time) / DAY).toFixed(3)) }));
+    for (const leak of leaks) leak.followed = rows.filter(r => r.iid !== leak.iid && r.fix && r.time > leak.time && (options.asOf == null || r.time <= Date.parse(options.asOf)) && r.time - leak.time <= policy.follow_up_days * DAY && (r.reverts != null ? r.reverts === leak.iid : r.paths.some(p => leak.paths.includes(p)))).map(r => ({ iid: r.iid, days: Number(((r.time - leak.time) / DAY).toFixed(3)) }));
     const durations = options.windowDays || [30, 60, 90];
     if (!Array.isArray(durations) || !durations.length || durations.some(d => !Number.isInteger(d) || d < 1)) fail('Invalid window');
     const end = options.asOf == null ? (rows.length ? rows[rows.length - 1].time : 0) : Date.parse(options.asOf);

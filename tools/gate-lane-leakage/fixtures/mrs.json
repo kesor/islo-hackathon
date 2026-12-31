@@ -45,7 +45,7 @@
     ],
     "files": [
       {
-        "path": "src/ui.js",
+        "path": "security/auth.js",
         "additions": 10,
         "deletions": 1
       }
@@ -119,7 +119,7 @@
     ],
     "files": [
       {
-        "path": "src/ui.js",
+        "path": "security/auth.js",
         "additions": 10,
         "deletions": 1
       }
