@@ -8,7 +8,10 @@ const base = dirname(fileURLToPath(import.meta.url));
 const help = `Release Train Displacement Meter\nUsage: node cli.mjs --history <json|git-directory|-> --from-tag <tag> --to-tag <tag> [--changelog <file>] [--format text|json] [--out <file>]\n       node cli.mjs --demo [--json]\nGit commits need an Approved-at: ISO-8601 trailer. JSON input contains tags and prs arrays.\n`;
 function gitHistory(dir, from, to) {
   const git = (...args) => execFileSync('git', ['-C', dir, ...args], {encoding:'utf8', stdio:['ignore','pipe','pipe']}).trim();
-  const line = git('rev-list', '--first-parent', '--reverse', `${from}^..${to}`).split('\n');
+  const all = git('rev-list', '--first-parent', '--reverse', to).split('\n');
+  const first = git('rev-list', '-n', '1', from), start = all.indexOf(first);
+  if (start < 0) throw new Error(`Tag ${from} is not on the first-parent history of ${to}`);
+  const line = all.slice(start);
   const tagOutput = git('tag', '--list');
   const tags = tagOutput ? tagOutput.split('\n').flatMap(name => {
     const sha = git('rev-list', '-n', '1', name), idx = line.indexOf(sha);
