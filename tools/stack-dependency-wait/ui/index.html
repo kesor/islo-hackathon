@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stack Dependency Wait Ledger</title><style>
+body{font:16px system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#172333}h1,h2{line-height:1.2} .drop{border:2px dashed #456;padding:1rem;border-radius:.5rem} .drop:focus-within{outline:3px solid #245ec7}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{padding:.55rem;text-align:left;border-bottom:1px solid #aaa}th button{font:inherit;font-weight:bold} .bar{display:flex;min-height:2rem;flex-wrap:wrap}.bar span{padding:.3rem;border:1px solid white;min-width:4.5rem}.hold{background:#f5c76b}.t1{background:#a8d4f3}.t2{background:#c9b6ec} .error{color:#a01818;white-space:pre-wrap}input,button{font:inherit} @media(max-width:600px){table{display:block;overflow-x:auto}}
+</style></head><body><h1>Stack Dependency Wait Ledger</h1><p>See sequencing holds alongside reviewer queue and rework time. Data stays in this browser.</p><div class="drop" id="drop"><label for="file">Choose a normalized MR JSON file, or drop it here:</label> <input type="file" id="file" accept="application/json,.json"></div><p id="error" class="error" role="alert"></p><main id="report" aria-live="polite"></main><script>
+// Pure ledger logic. Only whitelisted fields are read or returned.
+function buildLedger(input, options = {}) {
+  const errors = [];
+  const fail = message => { errors.push(message); };
+  const stamp = (value, field, id, required = false) => {
+    if (value == null && !required) return null;
+    if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 19) !== value.slice(0, 19)) { fail(`MR ${id}: invalid ${field}`); return null; }
+    return Date.parse(value);
+  };
+  if (!Array.isArray(input)) throw new Error('Input must be a JSON array');
+  const until = options.until == null ? Date.now() : stamp(options.until, 'until', 'filter', true);
+  const since = options.since == null ? -Infinity : stamp(options.since, 'since', 'filter', true);
+  if (since != null && until != null && since > until) fail('since must be no later than until');
+  const ids = new Map(), heads = new Map();
+  const rows = input.map((raw, index) => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { fail(`Record ${index + 1}: expected object`); raw = {}; }
+    const id = raw.iid;
+    if (!Number.isSafeInteger(id) || id <= 0) fail(`Record ${index + 1}: invalid iid`);
+    if (ids.has(id)) fail(`Duplicate iid ${id}`);
+    const row = { iid: id, ready: stamp(raw.ready_at, 'ready_at', id, true), request: stamp(raw.first_review_request_at, 'first_review_request_at', id), action: stamp(raw.first_non_author_action_at, 'first_non_author_action_at', id), approval: stamp(raw.approved_at, 'approved_at', id), merge: stamp(raw.merged_at, 'merged_at', id), base: raw.base_ref, head: raw.head_ref, area: raw.owner_area, ticket: raw.linked_ticket, body: raw.body };
+    for (const field of ['base', 'head', 'area']) if (typeof row[field] !== 'string' || !row[field].trim()) fail(`MR ${id}: invalid ${field}`);
+    if (typeof row.body !== 'string') fail(`MR ${id}: invalid body`);
+    if (row.ticket != null && (typeof row.ticket !== 'string' || !row.ticket.trim())) fail(`MR ${id}: invalid linked_ticket`);
+    if (!Number.isFinite(raw.lines_changed) || raw.lines_changed < 0) fail(`MR ${id}: invalid lines_changed`);
+    if (heads.has(row.head)) fail(`Duplicate head_ref ${row.head}`);
+    ids.set(id, row); heads.set(row.head, row);
+    if (row.action != null && row.action < row.ready) fail(`MR ${id}: action precedes ready`);
+    if (row.approval != null && (row.action == null || row.approval < row.action)) fail(`MR ${id}: approval requires an earlier action`);
+    if (row.merge != null && row.merge < row.ready) fail(`MR ${id}: merge precedes ready`);
+    return row;
+  });
+  for (const row of rows) {
+    const matches = [...String(row.body || '').matchAll(/\bDepends on\s*[!#](\d+)\b/gi)];
+    const refs = [...new Set(matches.map(m => Number(m[1])))];
+    if (refs.length > 1) fail(`MR ${row.iid}: multiple explicit dependencies`);
+    const branch = heads.get(row.base);
+    const explicit = refs.length ? ids.get(refs[0]) : null;
+    if (refs.length && !explicit) fail(`MR ${row.iid}: missing dependency ${refs[0]}`);
+    if (branch && explicit && branch !== explicit) fail(`MR ${row.iid}: conflicting dependencies`);
+    row.upstream = explicit || branch || null;
+  }
+  const state = new Map();
+  function visit(row) {
+    if (state.get(row) === 1) { fail(`Dependency cycle at MR ${row.iid}`); return; }
+    if (state.get(row) === 2) return;
+    state.set(row, 1);
+    if (row.upstream) visit(row.upstream);
+    state.set(row, 2);
+  }
+  rows.forEach(visit);
+  if (errors.length) throw new Error(errors.join('\n'));
+  const hours = ms => ms / 3600000;
+  const selected = rows.filter(r => r.ready >= since && r.ready <= until).sort((a,b) => a.iid-b.iid);
+  const items = selected.map(r => {
+    const action = r.action != null && r.action <= until ? r.action : null;
+    const approval = r.approval != null && r.approval <= until ? r.approval : null;
+    const end = approval ?? until;
+    const upstreamMerge = r.upstream && r.upstream.merge != null && r.upstream.merge <= until ? r.upstream.merge : null;
+    const open = !!r.upstream && upstreamMerge == null;
+    const release = r.upstream ? Math.max(r.ready, upstreamMerge ?? until) : r.ready;
+    if (action != null && action < release) fail(`MR ${r.iid}: action precedes dependency release`);
+    const hold = hours(Math.max(0, Math.min(end, release) - r.ready));
+    const t1 = hours(Math.max(0, (action ?? end) - Math.max(r.ready, release)));
+    const t2 = action == null ? 0 : hours(Math.max(0, end - action));
+    let root = r, depth = 1; while (root.upstream) { root = root.upstream; depth++; }
+    return {iid:r.iid, owner_area:r.area, linked_ticket:r.ticket ?? null, root_iid:root.iid, depth, upstream_iid:r.upstream?.iid ?? null, upstream_open:open, approved:approval != null, dependency_hold_hours:hold, t1_queue_hours:t1, t2_rework_hours:t2, review_cycle_hours:hours(end-r.ready), ready_to_release_hours:open ? null : hours(release-r.ready)};
+  });
+  if (errors.length) throw new Error(errors.join('\n'));
+  const totalsFor = list => {
+    const out = {review_cycle_hours:0, dependency_hold_hours:0, t1_queue_hours:0, t2_rework_hours:0, dependency_hold_share:0};
+    for (const item of list) for (const k of ['review_cycle_hours','dependency_hold_hours','t1_queue_hours','t2_rework_hours']) out[k] += item[k];
+    out.dependency_hold_share = out.review_cycle_hours ? out.dependency_hold_hours / out.review_cycle_hours : 0;
+    return out;
+  };
+  const percentile = (values, p) => { if (!values.length) return null; const a = [...values].sort((x,y)=>x-y), i = (a.length-1)*p, lo = Math.floor(i); return a[lo] + (a[Math.ceil(i)]-a[lo])*(i-lo); };
+  const areas = [...new Set(items.map(i=>i.owner_area))].sort().map(owner_area => ({owner_area, ...totalsFor(items.filter(i=>i.owner_area===owner_area))}));
+  const stacks = [...new Set(items.map(i=>i.root_iid))].sort((a,b)=>a-b).map(root_iid => { const members = items.filter(i=>i.root_iid===root_iid); return {root_iid, depth:Math.max(...members.map(i=>i.depth)), member_iids:members.map(i=>i.iid), held_hours:members.reduce((s,i)=>s+i.dependency_hold_hours,0)}; });
+  const linked = items.filter(i=>i.linked_ticket && i.dependency_hold_hours > 0);
+  const totals = totalsFor(items);
+  return {as_of:new Date(until).toISOString(), totals, by_owner_area:areas, stacks, customer_linked:{held_count:linked.length, held_hours:linked.reduce((s,i)=>s+i.dependency_hold_hours,0), held_hours_share:totals.dependency_hold_hours ? linked.reduce((s,i)=>s+i.dependency_hold_hours,0)/totals.dependency_hold_hours : 0, median_ready_to_release_hours:percentile(items.filter(i=>i.linked_ticket && i.ready_to_release_hours != null).map(i=>i.ready_to_release_hours),.5)}, held_hours_percentiles:{p50:percentile(items.map(i=>i.dependency_hold_hours),.5),p85:percentile(items.map(i=>i.dependency_hold_hours),.85),p95:percentile(items.map(i=>i.dependency_hold_hours),.95)}, mrs:items, data_errors:[]};
+}
+const root=document.getElementById('report'), errorBox=document.getElementById('error');
+function el(tag,text,parent){const e=document.createElement(tag);if(text!==null)e.textContent=text;if(parent)parent.append(e);return e}
+function showReport(report){errorBox.textContent='';root.replaceChildren(); const fmt=n=>n.toFixed(2); el('h2','Overview',root);el('p',`As of ${report.as_of} · Review cycle ${fmt(report.totals.review_cycle_hours)} h · Hold ${fmt(report.totals.dependency_hold_hours)} h · T1 ${fmt(report.totals.t1_queue_hours)} h · T2 ${fmt(report.totals.t2_rework_hours)} h`,root);el('h2','MR intervals',root);for(const item of report.mrs){el('h3',`!${item.iid}${item.upstream_open?' · upstream open':''}`,root);const bar=el('div',null,root);bar.className='bar';for(const [label,key,cls] of [['Hold','dependency_hold_hours','hold'],['T1 queue','t1_queue_hours','t1'],['T2 rework','t2_rework_hours','t2']]){const span=el('span',`${label}: ${fmt(item[key])} h`,bar);span.className=cls;span.style.flexGrow=String(item[key]);}}
+el('h2','Stacks',root);const table=el('table',null,root),head=el('thead',null,table),hr=el('tr',null,head),body=el('tbody',null,table);let sort='root_iid',ascending=true;const columns=[['Root','root_iid'],['Depth','depth'],['Members','member_iids'],['Held hours','held_hours']];function render(){body.replaceChildren();for(const s of [...report.stacks].sort((a,b)=>{const x=a[sort],y=b[sort];return (typeof x==='number'?x-y:String(x).localeCompare(String(y)))*(ascending?1:-1)})){const tr=el('tr',null,body);el('td','!'+s.root_iid,tr);el('td',String(s.depth),tr);el('td',s.member_iids.map(x=>'!'+x).join(', '),tr);el('td',fmt(s.held_hours),tr)}}for(const [label,key] of columns){const th=el('th',null,hr),btn=el('button',label,th);btn.type='button';btn.addEventListener('click',()=>{ascending=sort===key?!ascending:true;sort=key;render()})}render();el('h2','Owner area hold share',root);const areas=el('ul',null,root);for(const a of report.by_owner_area)el('li',`${a.owner_area}: ${fmt(a.dependency_hold_share*100)}% (${fmt(a.dependency_hold_hours)} h)`,areas);el('h2','Customer-linked held work',root);el('p',`${report.customer_linked.held_count} held · ${fmt(report.customer_linked.held_hours_share*100)}% of held hours · median ready to release: ${report.customer_linked.median_ready_to_release_hours===null?'not available':fmt(report.customer_linked.median_ready_to_release_hours)+' h'}`,root);const list=el('ul',null,root);for(const m of report.mrs.filter(x=>x.linked_ticket && x.dependency_hold_hours>0))el('li',`!${m.iid} · ${m.linked_ticket} · ${fmt(m.dependency_hold_hours)} h${m.upstream_open?' · upstream open':''}`,list);if(report.data_errors.length)el('p',report.data_errors.join('\n'),root)}
+async function load(file){try{const input=JSON.parse(await file.text());showReport(buildLedger(input))}catch(e){root.replaceChildren();errorBox.textContent=e.message}}
+const picker=document.getElementById('file'),drop=document.getElementById('drop');picker.addEventListener('change',()=>{if(picker.files[0])load(picker.files[0])});drop.addEventListener('dragover',e=>e.preventDefault());drop.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files[0])load(e.dataTransfer.files[0])});
+/* EMBEDDED_REPORT */
+</script></body></html>

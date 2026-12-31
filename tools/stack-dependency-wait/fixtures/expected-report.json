@@ -1,0 +1,285 @@
+{
+  "as_of": "2026-01-10T00:00:00.000Z",
+  "totals": {
+    "review_cycle_hours": 768,
+    "dependency_hold_hours": 264,
+    "t1_queue_hours": 240,
+    "t2_rework_hours": 264,
+    "dependency_hold_share": 0.34375
+  },
+  "by_owner_area": [
+    {
+      "owner_area": "Platform",
+      "review_cycle_hours": 456,
+      "dependency_hold_hours": 240,
+      "t1_queue_hours": 96,
+      "t2_rework_hours": 120,
+      "dependency_hold_share": 0.5263157894736842
+    },
+    {
+      "owner_area": "Product",
+      "review_cycle_hours": 312,
+      "dependency_hold_hours": 24,
+      "t1_queue_hours": 144,
+      "t2_rework_hours": 144,
+      "dependency_hold_share": 0.07692307692307693
+    }
+  ],
+  "stacks": [
+    {
+      "root_iid": 1,
+      "depth": 3,
+      "member_iids": [
+        1,
+        2,
+        3
+      ],
+      "held_hours": 72
+    },
+    {
+      "root_iid": 4,
+      "depth": 2,
+      "member_iids": [
+        4,
+        5
+      ],
+      "held_hours": 24
+    },
+    {
+      "root_iid": 6,
+      "depth": 2,
+      "member_iids": [
+        6,
+        7
+      ],
+      "held_hours": 168
+    },
+    {
+      "root_iid": 8,
+      "depth": 2,
+      "member_iids": [
+        8,
+        9
+      ],
+      "held_hours": 0
+    },
+    {
+      "root_iid": 10,
+      "depth": 1,
+      "member_iids": [
+        10
+      ],
+      "held_hours": 0
+    },
+    {
+      "root_iid": 11,
+      "depth": 1,
+      "member_iids": [
+        11
+      ],
+      "held_hours": 0
+    },
+    {
+      "root_iid": 12,
+      "depth": 1,
+      "member_iids": [
+        12
+      ],
+      "held_hours": 0
+    }
+  ],
+  "customer_linked": {
+    "held_count": 2,
+    "held_hours": 192,
+    "held_hours_share": 0.7272727272727273,
+    "median_ready_to_release_hours": 24
+  },
+  "held_hours_percentiles": {
+    "p50": 0,
+    "p85": 32.39999999999999,
+    "p95": 101.99999999999991
+  },
+  "mrs": [
+    {
+      "iid": 1,
+      "owner_area": "Platform",
+      "linked_ticket": null,
+      "root_iid": 1,
+      "depth": 1,
+      "upstream_iid": null,
+      "upstream_open": false,
+      "approved": true,
+      "dependency_hold_hours": 0,
+      "t1_queue_hours": 0,
+      "t2_rework_hours": 24,
+      "review_cycle_hours": 24,
+      "ready_to_release_hours": 0
+    },
+    {
+      "iid": 2,
+      "owner_area": "Product",
+      "linked_ticket": "CUST-12",
+      "root_iid": 1,
+      "depth": 2,
+      "upstream_iid": 1,
+      "upstream_open": false,
+      "approved": true,
+      "dependency_hold_hours": 24,
+      "t1_queue_hours": 24,
+      "t2_rework_hours": 24,
+      "review_cycle_hours": 72,
+      "ready_to_release_hours": 24
+    },
+    {
+      "iid": 3,
+      "owner_area": "Platform",
+      "linked_ticket": null,
+      "root_iid": 1,
+      "depth": 3,
+      "upstream_iid": 2,
+      "upstream_open": false,
+      "approved": true,
+      "dependency_hold_hours": 48,
+      "t1_queue_hours": 24,
+      "t2_rework_hours": 24,
+      "review_cycle_hours": 96,
+      "ready_to_release_hours": 48
+    },
+    {
+      "iid": 4,
+      "owner_area": "Product",
+      "linked_ticket": null,
+      "root_iid": 4,
+      "depth": 1,
+      "upstream_iid": null,
+      "upstream_open": false,
+      "approved": true,
+      "dependency_hold_hours": 0,
+      "t1_queue_hours": 24,
+      "t2_rework_hours": 24,
+      "review_cycle_hours": 48,
+      "ready_to_release_hours": 0
+    },
+    {
+      "iid": 5,
+      "owner_area": "Platform",
+      "linked_ticket": null,
+      "root_iid": 4,
+      "depth": 2,
+      "upstream_iid": 4,
+      "upstream_open": false,
+      "approved": true,
+      "dependency_hold_hours": 24,
+      "t1_queue_hours": 24,
+      "t2_rework_hours": 24,
+      "review_cycle_hours": 72,
+      "ready_to_release_hours": 24
+    },
+    {
+      "iid": 6,
+      "owner_area": "Product",
+      "linked_ticket": null,
+      "root_iid": 6,
+      "depth": 1,
+      "upstream_iid": null,
+      "upstream_open": false,
+      "approved": true,
+      "dependency_hold_hours": 0,
+      "t1_queue_hours": 24,
+      "t2_rework_hours": 24,
+      "review_cycle_hours": 48,
+      "ready_to_release_hours": 0
+    },
+    {
+      "iid": 7,
+      "owner_area": "Platform",
+      "linked_ticket": "CUST-19",
+      "root_iid": 6,
+      "depth": 2,
+      "upstream_iid": 6,
+      "upstream_open": true,
+      "approved": false,
+      "dependency_hold_hours": 168,
+      "t1_queue_hours": 0,
+      "t2_rework_hours": 0,
+      "review_cycle_hours": 168,
+      "ready_to_release_hours": null
+    },
+    {
+      "iid": 8,
+      "owner_area": "Product",
+      "linked_ticket": null,
+      "root_iid": 8,
+      "depth": 1,
+      "upstream_iid": null,
+      "upstream_open": false,
+      "approved": true,
+      "dependency_hold_hours": 0,
+      "t1_queue_hours": 24,
+      "t2_rework_hours": 24,
+      "review_cycle_hours": 48,
+      "ready_to_release_hours": 0
+    },
+    {
+      "iid": 9,
+      "owner_area": "Platform",
+      "linked_ticket": null,
+      "root_iid": 8,
+      "depth": 2,
+      "upstream_iid": 8,
+      "upstream_open": false,
+      "approved": true,
+      "dependency_hold_hours": 0,
+      "t1_queue_hours": 24,
+      "t2_rework_hours": 24,
+      "review_cycle_hours": 48,
+      "ready_to_release_hours": 0
+    },
+    {
+      "iid": 10,
+      "owner_area": "Product",
+      "linked_ticket": null,
+      "root_iid": 10,
+      "depth": 1,
+      "upstream_iid": null,
+      "upstream_open": false,
+      "approved": true,
+      "dependency_hold_hours": 0,
+      "t1_queue_hours": 24,
+      "t2_rework_hours": 24,
+      "review_cycle_hours": 48,
+      "ready_to_release_hours": 0
+    },
+    {
+      "iid": 11,
+      "owner_area": "Platform",
+      "linked_ticket": null,
+      "root_iid": 11,
+      "depth": 1,
+      "upstream_iid": null,
+      "upstream_open": false,
+      "approved": true,
+      "dependency_hold_hours": 0,
+      "t1_queue_hours": 24,
+      "t2_rework_hours": 24,
+      "review_cycle_hours": 48,
+      "ready_to_release_hours": 0
+    },
+    {
+      "iid": 12,
+      "owner_area": "Product",
+      "linked_ticket": null,
+      "root_iid": 12,
+      "depth": 1,
+      "upstream_iid": null,
+      "upstream_open": false,
+      "approved": true,
+      "dependency_hold_hours": 0,
+      "t1_queue_hours": 24,
+      "t2_rework_hours": 24,
+      "review_cycle_hours": 48,
+      "ready_to_release_hours": 0
+    }
+  ],
+  "data_errors": []
+}
