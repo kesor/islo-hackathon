@@ -51,14 +51,18 @@ body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f4f6fa;color:#17233
     const rows = parsed.filter(x => Date.parse(x.record.merged_at) >= start).map(({record:r, approved, merged}) => {
       const total = merged.reduce((n, h) => n + h.count, 0);
       const used = new Set(); let whitespace = false; const unmatched = []; let carried = 0;
-      for (const h of merged) {
-        let j = approved.findIndex((a, i) => !used.has(i) && a.exact === h.exact);
-        if (j < 0) { j = approved.findIndex((a, i) => !used.has(i) && a.relaxed === h.relaxed); if (j >= 0) whitespace = true; }
-        if (j >= 0) { used.add(j); carried += h.count; } else unmatched.push(h);
+      const matches = new Map();
+      for (const kind of ['exact', 'relaxed']) {
+        merged.forEach((h, index) => {
+          if (matches.has(index)) return;
+          const j = approved.findIndex((a, i) => !used.has(i) && a[kind] === h[kind]);
+          if (j >= 0) { used.add(j); matches.set(index, j); if (kind === 'relaxed') whitespace = true; }
+        });
       }
+      merged.forEach((h, index) => { if (matches.has(index)) carried += h.count; else unmatched.push(h); });
       const removed = approved.filter((_, i) => !used.has(i)).reduce((n, h) => n + h.count, 0);
       const changed = unmatched.reduce((n,h) => n+h.count, 0);
-      const delta = changed + removed;
+      const delta = Math.max(changed, removed);
       let status;
       if (!r.approvals.length) status = 'unapproved';
       else if (r.approved_diff === r.merged_diff) status = 'clean';
