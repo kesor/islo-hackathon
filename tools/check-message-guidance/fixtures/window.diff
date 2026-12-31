@@ -1,0 +1,18 @@
+commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+Author: Example <example@example.com>
+diff --git a/app.js b/app.js
+--- a/app.js
++++ b/app.js
+@@ -1,2 +1,3 @@
+-console.log('old');
++console.log('new');
++if (x == y) run();
+ context
+commit bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+Author: Example <example@example.com>
+diff --git a/app.js b/app.js
+--- a/app.js
++++ b/app.js
+@@ -1,0 +1,2 @@
++console.log('again');
++// TODO fix

@@ -1,0 +1,44 @@
+{
+  "version": 6,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "card",
+      "x": 0,
+      "y": 0,
+      "header": "no-debug",
+      "text": "BARE: 2 fires (1 linked, 1 unlinked)",
+      "status": "REWRITE_MESSAGE"
+    },
+    {
+      "id": 2,
+      "type": "card",
+      "x": 320,
+      "y": 0,
+      "header": "strict-equality",
+      "text": "ACTIONABLE: 1 fires (1 linked, 0 unlinked)",
+      "status": "KEEP"
+    },
+    {
+      "id": 3,
+      "type": "card",
+      "x": 640,
+      "y": 0,
+      "header": "no-todo",
+      "text": "MISSING: 1 fires (0 linked, 1 unlinked)",
+      "status": "REWRITE_MESSAGE"
+    },
+    {
+      "id": 4,
+      "type": "card",
+      "x": 0,
+      "y": 180,
+      "header": "no-alert",
+      "text": "BARE: 0 fires (0 linked, 0 unlinked)",
+      "status": "DORMANT"
+    }
+  ],
+  "links": [],
+  "nextNodeId": 5,
+  "nextLinkId": 1
+}

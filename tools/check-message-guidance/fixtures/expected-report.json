@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "no-debug",
+      "pattern": "console\\.log",
+      "message": "Do not use console.log",
+      "codifiedAt": "2026-01-01",
+      "class": "BARE",
+      "fires": 2,
+      "linkedFires": 1,
+      "unlinkedFires": 1,
+      "verdict": "REWRITE_MESSAGE"
+    },
+    {
+      "id": "strict-equality",
+      "pattern": "[^=]==[^=]",
+      "message": "Use `===` because coercion hides type errors.",
+      "codifiedAt": "2026-01-01",
+      "class": "ACTIONABLE",
+      "fires": 1,
+      "linkedFires": 1,
+      "unlinkedFires": 0,
+      "verdict": "KEEP"
+    },
+    {
+      "id": "no-todo",
+      "pattern": "TODO",
+      "message": "",
+      "codifiedAt": "2026-01-01",
+      "class": "MISSING",
+      "fires": 1,
+      "linkedFires": 0,
+      "unlinkedFires": 1,
+      "verdict": "REWRITE_MESSAGE"
+    },
+    {
+      "id": "no-alert",
+      "pattern": "alert\\(",
+      "message": "No alerts",
+      "codifiedAt": "2026-01-01",
+      "class": "BARE",
+      "fires": 0,
+      "linkedFires": 0,
+      "unlinkedFires": 0,
+      "verdict": "DORMANT"
+    }
+  ],
+  "totals": {
+    "rules": 4,
+    "fires": 4,
+    "linkedFires": 2,
+    "unlinkedFires": 2,
+    "byClass": {
+      "ACTIONABLE": {
+        "rules": 1,
+        "fires": 1,
+        "linkedFires": 1,
+        "unlinkedFires": 0
+      },
+      "BARE": {
+        "rules": 2,
+        "fires": 2,
+        "linkedFires": 1,
+        "unlinkedFires": 1
+      },
+      "MISSING": {
+        "rules": 1,
+        "fires": 1,
+        "linkedFires": 0,
+        "unlinkedFires": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+[
+  {"id":"no-debug", "pattern":"console\\.log", "message":"Do not use console.log", "codifiedAt":"2026-01-01"},
+  {"id":"strict-equality", "pattern":"[^=]==[^=]", "message":"Use `===` because coercion hides type errors.", "codifiedAt":"2026-01-01"},
+  {"id":"no-todo", "pattern":"TODO", "message":"", "codifiedAt":"2026-01-01"},
+  {"id":"no-alert", "pattern":"alert\\(", "message":"No alerts", "codifiedAt":"2026-01-01"}
+]

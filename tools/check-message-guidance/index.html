@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Check Message Guidance Audit</title><style>
+:root{font-family:system-ui,sans-serif;color:#17233b;background:#f3f6fa}body{max-width:1100px;margin:auto;padding:1.5rem}h1{margin-bottom:.2rem}p{line-height:1.5}.panel{background:white;border:1px solid #cbd5e1;border-radius:.6rem;padding:1rem;margin:1rem 0}.drop{border:2px dashed #64748b;padding:1.5rem;text-align:center}.drop:focus-within,.drop:focus{outline:3px solid #2563eb}button,input{font:inherit}button{padding:.5rem .8rem;cursor:pointer}table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid #cbd5e1;padding:.6rem;vertical-align:top}th:nth-child(3),td:nth-child(3){text-align:right}code{overflow-wrap:anywhere}.badge{font-weight:bold;white-space:nowrap}.BARE{color:#a43c00}.MISSING{color:#a20d2c}.ACTIONABLE{color:#12643c}.scroll{overflow-x:auto}#error{color:#a20d2c}small{display:block;color:#475569;margin-top:.3rem}
+</style></head><body><h1>Check Message Guidance Audit</h1><p>Find checks that consume review capacity without showing the next step.</p><div class="panel drop" id="drop" tabindex="0"><label for="file">Choose or drop a report JSON file</label><br><input id="file" type="file" accept=".json,application/json"><small>Generate a report with the CLI using <code>--out-json</code>.</small></div><p id="error" role="alert"></p><div id="results" hidden><div class="panel"><p id="summary"></p><button id="export" type="button">Export diagram overlay</button></div><div class="panel scroll"><table><thead><tr><th scope="col">Rule</th><th scope="col">Class</th><th scope="col">Fires</th><th scope="col">Linked / unlinked</th><th scope="col">Verdict and guidance</th></tr></thead><tbody id="rows"></tbody></table></div></div><script>
+'use strict';
+let report;
+const file = document.querySelector('#file'), drop = document.querySelector('#drop'), error = document.querySelector('#error');
+function show(data) {
+ if (!data || !Array.isArray(data.rules) || !data.rules.every(r => r && typeof r.id === 'string' && typeof r.pattern === 'string' && typeof r.message === 'string' && ['ACTIONABLE','BARE','MISSING'].includes(r.class) && ['KEEP','DORMANT','REWRITE_MESSAGE'].includes(r.verdict) && [r.fires,r.linkedFires,r.unlinkedFires].every(n => Number.isSafeInteger(n) && n >= 0) && r.fires === r.linkedFires + r.unlinkedFires)) throw Error('Choose a valid audit report JSON.');
+ report = data; error.textContent = ''; document.querySelector('#results').hidden = false;
+ const rows = document.querySelector('#rows'); rows.replaceChildren();
+ const rules = [...data.rules].sort((a,b) => b.fires - a.fires || a.id.localeCompare(b.id));
+ document.querySelector('#summary').textContent = `${rules.length} rules · ${rules.reduce((n,r) => n + r.fires, 0)} fires · ${rules.reduce((n,r) => n + r.unlinkedFires, 0)} unlinked`;
+ for (const r of rules) {
+  const tr = document.createElement('tr');
+  function cell(text) { const td = document.createElement('td'); td.textContent = text; tr.append(td); return td; }
+  cell(r.id); const badge = cell(({ACTIONABLE:'●',BARE:'▲',MISSING:'■'})[r.class] + ' ' + r.class); badge.className = 'badge ' + r.class;
+  cell(r.fires); cell(`${r.linkedFires} / ${r.unlinkedFires}`); const details = cell(r.verdict);
+  if (r.verdict === 'REWRITE_MESSAGE') { const pattern = document.createElement('small'); pattern.textContent = `Pattern: ${r.pattern}`; const message = document.createElement('small'); message.textContent = `Message: ${r.message || '(empty)'}`; details.append(pattern, message); }
+  rows.append(tr);
+ }
+}
+async function load(f) { try { if (!f) return; show(JSON.parse(await f.text())); } catch (e) { report = null; document.querySelector('#results').hidden = true; error.textContent = e.message; } }
+file.addEventListener('change', () => load(file.files[0]));
+drop.addEventListener('dragover', e => e.preventDefault()); drop.addEventListener('drop', e => { e.preventDefault(); load(e.dataTransfer.files[0]); });
+drop.addEventListener('keydown', e => { if (e.target === drop && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); file.click(); } });
+document.querySelector('#export').addEventListener('click', () => {
+ const nodes = report.rules.map((r,i) => ({id:i+1,type:'card',x:(i%3)*320,y:Math.floor(i/3)*180,header:r.id,text:`${r.class}: ${r.fires} fires (${r.linkedFires} linked, ${r.unlinkedFires} unlinked)`,status:r.verdict}));
+ const blob = new Blob([JSON.stringify({version:6,nodes,links:[],nextNodeId:nodes.length+1,nextLinkId:1}, null, 2)+'\n'], {type:'application/json'});
+ const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'diagram-check-message-guidance.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+</script></body></html>
