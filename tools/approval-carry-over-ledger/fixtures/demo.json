@@ -1,0 +1,86 @@
+[
+  {
+    "pr_id": "clean",
+    "tier": "low",
+    "approvals": [
+      {
+        "at": "2026-12-01T00:00:00Z",
+        "head_sha": "abcdef123456",
+        "reviewer_key": "0123456789abcdef0123456789abcdef"
+      }
+    ],
+    "approved_diff": "diff --git a/app b/app\nindex 111..222 100644\n--- a/app\n+++ b/app\n@@ -1 +1 @@\n-old\n+new\n@@ -10 +10 @@\n-before\n+after\n@@ -20 +20 @@\n-x\n+y\n",
+    "merged_diff": "diff --git a/app b/app\nindex 111..222 100644\n--- a/app\n+++ b/app\n@@ -1 +1 @@\n-old\n+new\n@@ -10 +10 @@\n-before\n+after\n@@ -20 +20 @@\n-x\n+y\n",
+    "merged_at": "2026-12-02T00:00:00Z",
+    "linked_customer_outcome": false
+  },
+  {
+    "pr_id": "rebase",
+    "tier": "low",
+    "approvals": [
+      {
+        "at": "2026-12-01T00:00:00Z",
+        "head_sha": "abcdef123456",
+        "reviewer_key": "0123456789abcdef0123456789abcdef"
+      }
+    ],
+    "approved_diff": "diff --git a/app b/app\nindex 111..222 100644\n--- a/app\n+++ b/app\n@@ -1 +1 @@\n-old\n+new\n@@ -10 +10 @@\n-before\n+after\n@@ -20 +20 @@\n-x\n+y\n",
+    "merged_diff": "diff --git a/app b/app\nindex 333..444 100644\n--- a/app\n+++ b/app\n@@ -2 +2 @@\n-old\n+new\n@@ -10 +10 @@\n-before\n+after\n@@ -20 +20 @@\n-x\n+y\n",
+    "merged_at": "2026-12-03T00:00:00Z",
+    "linked_customer_outcome": true
+  },
+  {
+    "pr_id": "whitespace",
+    "tier": "low",
+    "approvals": [
+      {
+        "at": "2026-12-01T00:00:00Z",
+        "head_sha": "abcdef123456",
+        "reviewer_key": "0123456789abcdef0123456789abcdef"
+      }
+    ],
+    "approved_diff": "diff --git a/app b/app\nindex 111..222 100644\n--- a/app\n+++ b/app\n@@ -1 +1 @@\n-old\n+new\n@@ -10 +10 @@\n-before\n+after\n@@ -20 +20 @@\n-x\n+y\n",
+    "merged_diff": "diff --git a/app b/app\nindex 333..444 100644\n--- a/app\n+++ b/app\n@@ -2 +2 @@\n-old\n+ new\n@@ -10 +10 @@\n-before\n+after\n@@ -20 +20 @@\n-x\n+y\n",
+    "merged_at": "2026-12-04T00:00:00Z",
+    "linked_customer_outcome": false
+  },
+  {
+    "pr_id": "conflict",
+    "tier": "high",
+    "approvals": [
+      {
+        "at": "2026-12-01T00:00:00Z",
+        "head_sha": "abcdef123456",
+        "reviewer_key": "0123456789abcdef0123456789abcdef"
+      }
+    ],
+    "approved_diff": "diff --git a/app b/app\nindex 111..222 100644\n--- a/app\n+++ b/app\n@@ -1 +1 @@\n-old\n+new\n@@ -10 +10 @@\n-before\n+after\n@@ -20 +20 @@\n-x\n+y\n",
+    "merged_diff": "diff --git a/app b/app\nindex 333..444 100644\n--- a/app\n+++ b/app\n@@ -2 +2 @@\n-old\n+new\n@@ -10 +10 @@\n-before\n+resolved\n@@ -20 +20 @@\n-x\n+y\n",
+    "merged_at": "2026-12-05T00:00:00Z",
+    "linked_customer_outcome": true
+  },
+  {
+    "pr_id": "rewrite",
+    "tier": "high",
+    "approvals": [
+      {
+        "at": "2026-12-01T00:00:00Z",
+        "head_sha": "abcdef123456",
+        "reviewer_key": "0123456789abcdef0123456789abcdef"
+      }
+    ],
+    "approved_diff": "diff --git a/app b/app\nindex 111..222 100644\n--- a/app\n+++ b/app\n@@ -1 +1 @@\n-old\n+new\n@@ -10 +10 @@\n-before\n+after\n@@ -20 +20 @@\n-x\n+y\n",
+    "merged_diff": "diff --git a/app b/app\nindex 333..444 100644\n--- a/app\n+++ b/app\n@@ -2 +2 @@\n-different\n+replacement\n@@ -10 +10 @@\n-other\n+changed\n@@ -20 +20 @@\n-z\n+q\n",
+    "merged_at": "2026-12-06T00:00:00Z",
+    "linked_customer_outcome": false
+  },
+  {
+    "pr_id": "unapproved",
+    "tier": "high",
+    "approvals": [],
+    "approved_diff": "",
+    "merged_diff": "diff --git a/app b/app\nindex 111..222 100644\n--- a/app\n+++ b/app\n@@ -1 +1 @@\n-old\n+new\n@@ -10 +10 @@\n-before\n+after\n@@ -20 +20 @@\n-x\n+y\n",
+    "merged_at": "2026-12-07T00:00:00Z",
+    "linked_customer_outcome": true
+  }
+]
