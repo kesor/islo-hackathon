@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Constraint Starvation Clock</title>
+<style>body{font:16px system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#172238;background:#f7f9fc}h1{margin-bottom:.25rem}section{background:white;border:1px solid #dce3ec;border-radius:10px;padding:1.2rem;margin:1rem 0}label{display:block;margin:.7rem 0}input{font:inherit}button{font:inherit;padding:.5rem 1rem;cursor:pointer}.metrics{display:flex;flex-wrap:wrap;gap:1.5rem}.metrics strong{display:block;font-size:1.5rem}.bar{display:flex;height:38px;border-radius:4px;overflow:hidden;background:#edf0f4}.bar span{min-width:0}.busy{background:#337ac5}.starved{background:#e5a028}.idle{background:#9aa6b4}.ci_red{background:#bb553c}.author_rework{background:#e5a028}.kit_missing{background:#8a62a9}.none{background:#9aa6b4}.legend{display:flex;flex-wrap:wrap;gap:1rem;margin:.7rem 0}.legend i{display:inline-block;width:.8em;height:.8em;margin-right:.3em}#error{color:#a22222;white-space:pre-wrap}small{color:#47566b}</style></head>
+<body><h1>Constraint Starvation Clock</h1><p>See when the review queue is empty while upstream work is blocked.</p><section><label>Event export (NDJSON) <input id="file" type="file" accept=".ndjson,.jsonl,text/plain"></label><label>Window start (optional ISO timestamp) <input id="start" placeholder="2026-01-01T00:00:00Z"></label><label>Window end (optional ISO timestamp) <input id="end" placeholder="2026-01-02T00:00:00Z"></label><button id="run">Analyze</button><p id="error" role="alert"></p></section><section id="results" hidden><div class="metrics" id="metrics"></div><h2>Review queue timeline</h2><div id="timeline" class="bar" aria-label="Review queue timeline"></div><div class="legend"><span><i class="idle"></i>Idle</span><span><i class="starved"></i>Starved</span><span><i class="busy"></i>Busy</span></div><p id="window"></p><h2>Idle hours by blocker</h2><div id="blockers" class="bar" aria-label="Idle hours by blocker"></div><div id="blockerLegend" class="legend"></div><small>Overlapping blockers are assigned once in priority order: CI red, author rework, then missing kit. Busy means at least one open PR is awaiting a human review; this is a queue proxy, not measured reviewer availability. Merges are a release-throughput proxy.</small></section>
+<script>
+// Shared, dependency-free timeline engine; also embedded in index.html.
+(function (root) {
+  'use strict';
+  const blockers = ['ci_red', 'author_rework', 'kit_missing'];
+  const kinds = ['opened', 'reopened', 'closed', 'merged', 'review_requested', 'review_completed', ...blockers];
+  function timestamp(value, label) {
+    if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d{1,3})?)?(?:Z|[+-]\d\d:\d)$/.test(value) || !Number.isFinite(Date.parse(value))) throw new Error(`${label}: invalid ISO timestamp`);
+    return Date.parse(value);
+  }
+  function analyze(text, options = {}) {
+    const rows = []; let previous = -Infinity;
+    for (const [i, line] of text.split(/\r?\n/).entries()) {
+      if (!line.trim()) continue;
+      const label = `line ${i + 1}`; let row;
+      try { row = JSON.parse(line); } catch { throw new Error(`${label}: invalid JSON`); }
+      if (!row || Array.isArray(row) || typeof row !== 'object' || !Number.isSafeInteger(row.pr) || row.pr <= 0) throw new Error(`${label}: pr must be a positive integer`);
+      const at = timestamp(row.at, label);
+      if (at < previous) throw new Error(`${label}: events are out of order`);
+      previous = at;
+      if (!kinds.includes(row.event)) throw new Error(`${label}: unknown event`);
+      if (blockers.includes(row.event) && typeof row.state !== 'boolean') throw new Error(`${label}: blocker state must be boolean`);
+      rows.push({pr: row.pr, at, event: row.event, state: row.state, line: i + 1});
+    }
+    if (!rows.length) throw new Error('no events');
+    const start = options.start == null ? rows[0].at : timestamp(options.start, 'window start');
+    const end = options.end == null ? rows.at(-1).at : timestamp(options.end, 'window end');
+    if (end <= start) throw new Error('window end must be after window start');
+    const prs = new Map(); const intervals = []; let cursor = start; let merged = 0;
+    const breakdown = {ci_red: 0, author_rework: 0, kit_missing: 0, none: 0};
+    let idle = 0, starved = 0;
+    function advance(to) {
+      if (to <= cursor) return;
+      const open = [...prs.values()].filter(p => p.open);
+      const busy = open.some(p => p.review);
+      const active = blockers.filter(b => open.some(p => p[b]));
+      const status = busy ? 'busy' : active.length ? 'starved' : 'idle';
+      const category = !busy && active.length ? active[0] : 'none';
+      const hours = (to - cursor) / 3600000;
+      if (!busy) { idle += hours; breakdown[category] += hours; if (active.length) starved += hours; }
+      const last = intervals.at(-1);
+      if (last && last.status === status && last.blocker === category && last.end === cursor) last.end = to;
+      else intervals.push({start: cursor, end: to, status, blocker: category});
+      cursor = to;
+    }
+    for (const row of rows) {
+      if (row.at >= end) break;
+      if (row.at > start) advance(row.at);
+      let p = prs.get(row.pr);
+      if (!p) { p = {open: false, review: false}; prs.set(row.pr, p); }
+      if (row.event === 'opened' || row.event === 'reopened') { p.open = true; p.review = false; for (const b of blockers) p[b] = false; }
+      else if (row.event === 'closed' || row.event === 'merged') { if (row.event === 'merged' && p.open && row.at >= start) merged++; p.open = false; p.review = false; }
+      else if (row.event === 'review_requested') p.review = true;
+      else if (row.event === 'review_completed') p.review = false;
+      else p[row.event] = row.state;
+    }
+    advance(end);
+    return {window_start: new Date(start).toISOString(), window_end: new Date(end).toISOString(), idle_constraint_hours: idle, starved_hours: starved, starvation_ratio: idle ? starved / idle : 0, blocker_breakdown: breakdown, merged_prs: merged, intervals: intervals.map(i => ({...i, start: new Date(i.start).toISOString(), end: new Date(i.end).toISOString()}))};
+  }
+  root.StarvationClock = {analyze};
+})(globalThis);
+
+</script><script>
+'use strict';
+const $ = id => document.getElementById(id);
+$('run').addEventListener('click', async () => {
+  $('error').textContent = ''; $('results').hidden = true;
+  try {
+    if (!$('file').files[0]) throw new Error('Choose an NDJSON file.');
+    const r = StarvationClock.analyze(await $('file').files[0].text(), {start: $('start').value.trim() || undefined, end: $('end').value.trim() || undefined});
+    const fmt = n => Number(n.toFixed(3)).toString();
+    $('metrics').replaceChildren();
+    for (const [label, value] of [['Idle hours',fmt(r.idle_constraint_hours)],['Starved hours',fmt(r.starved_hours)],['Starvation ratio',fmt(r.starvation_ratio)],['Merged PRs',r.merged_prs]]) {
+      const item=document.createElement('div'), strong=document.createElement('strong'); strong.textContent=value; item.append(strong,document.createTextNode(label)); $('metrics').append(item);
+    }
+    $('window').textContent = r.window_start + ' to ' + r.window_end + ' (end exclusive)';
+    $('timeline').replaceChildren();
+    const duration=Date.parse(r.window_end)-Date.parse(r.window_start);
+    for (const interval of r.intervals) { const s=document.createElement('span'); s.className=interval.status; s.style.width=((Date.parse(interval.end)-Date.parse(interval.start))/duration*100)+'%'; s.title=interval.status+': '+interval.start+' – '+interval.end; $('timeline').append(s); }
+    $('blockers').replaceChildren(); $('blockerLegend').replaceChildren();
+    for (const [category,hours] of Object.entries(r.blocker_breakdown)) { const s=document.createElement('span'); s.className=category; s.style.width=(r.idle_constraint_hours ? hours/r.idle_constraint_hours*100 : 0)+'%'; s.title=category+': '+fmt(hours)+' hours'; $('blockers').append(s); const l=document.createElement('span'), i=document.createElement('i'); i.className=category; l.append(i,document.createTextNode(category+': '+fmt(hours)+' h')); $('blockerLegend').append(l); }
+    $('results').hidden=false;
+  } catch (error) { $('error').textContent=error.message; }
+});
+</script></body></html>
