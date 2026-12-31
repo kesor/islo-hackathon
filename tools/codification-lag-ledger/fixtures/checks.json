@@ -1,0 +1,20 @@
+[
+  {
+    "id": "boundary-check",
+    "merged_at": "2026-01-21T00:00:00Z",
+    "path": "checks/boundary.js",
+    "text": "validate input boundary"
+  },
+  {
+    "id": "markup-check",
+    "merged_at": "2026-02-15T00:00:00Z",
+    "path": "checks/markup.js",
+    "text": "escape output markup"
+  },
+  {
+    "id": "generic",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "path": "checks/generic.js",
+    "text": "generic quality assurance"
+  }
+]
