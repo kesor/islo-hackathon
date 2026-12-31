@@ -23,7 +23,7 @@ export function main(args = process.argv.slice(2)) {
     if (o.threshold !== undefined) o.threshold=Number(o.threshold);
     let events;
     if (sources[0]==='git') {
-      const log=execFileSync('git',['-C',o.git,'log','--merges','--numstat','--format=@@%H%x09%cI%x09%s'],{encoding:'utf8'});
+      const log=execFileSync('git',['-C',o.git,'log','--merges','--first-parent','-m','--numstat','--format=@@%H%x09%cI%x09%s'],{encoding:'utf8'});
       events=log.split('\n').reduce((a,line)=>{ if(line.startsWith('@@')) {const [id,date,...title]=line.slice(2).split('\t'); a.push({id,branch:'',title:title.join('\t'),opened_at:date,ready_at:date,merged_at:date,lines_changed:0,author_hash:''});} else if(a.length) {const m=line.match(/^(\d+|-)\t(\d+|-)\t/); if(m) a.at(-1).lines_changed+=(+m[1]||0)+(+m[2]||0);} return a;},[]);
       o.degraded=true;
     } else events=JSON.parse(readFileSync(sources[0]==='demo' ? fileURLToPath(new URL('./fixtures/wave-repo.json',import.meta.url)) : o.events,'utf8'));
