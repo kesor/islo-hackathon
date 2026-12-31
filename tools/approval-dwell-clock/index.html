@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Approval Dwell Clock</title><style>
+:root{font-family:system-ui,sans-serif;color:#202a38;background:#f5f7fa}body{max-width:1100px;margin:auto;padding:1.5rem}h1{margin-bottom:.3rem}p{line-height:1.5}section{background:white;border:1px solid #d9e0e9;border-radius:.65rem;padding:1.2rem;margin:1rem 0}label{display:inline-block;margin:.5rem 1rem .5rem 0}input,button,select{font:inherit;padding:.4rem}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1769aa;outline-offset:2px}.drop{border:2px dashed #7591aa;padding:1rem;border-radius:.5rem}.drop.active{background:#e7f1fa}.bar{display:flex;height:2rem;overflow:hidden;border-radius:.25rem;background:#eee}.bar span{min-width:0}.legend{display:flex;flex-wrap:wrap;gap:1rem}.swatch{display:inline-block;width:.8rem;height:.8rem;margin-right:.3rem}.metrics{display:flex;gap:2rem;flex-wrap:wrap}.metrics strong{display:block;font-size:1.5rem}table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:.6rem;border-bottom:1px solid #d9e0e9}th button{border:0;background:none;font-weight:bold;text-decoration:underline;padding:0}.scroll{overflow-x:auto}#message{white-space:pre-wrap}small{color:#435366}
+</style></head><body>
+<header><h1>Approval Dwell Clock</h1><p>See where merged work waited, and which approved changes are still waiting to merge.</p></header>
+<section><h2>Timeline export</h2><div class="drop" id="drop"><label for="file">Choose a JSON export</label><input id="file" type="file" accept="application/json,.json"><span>or drop it here.</span></div><p><button id="demo" type="button">Load sample</button></p><label>As of (UTC) <input type="datetime-local" id="asof" value="2026-01-10T00:00"></label><label>Window (days) <input type="number" id="days" min="0.01" step="any" value="30"></label><label>Stale after (hours) <input type="number" id="stale" min="0" step="any" value="24"></label><p id="message" role="status" aria-live="polite">Sample loaded. Choose a file to analyze your own timeline.</p></section>
+<section><h2>Merged lead time</h2><p>Share of total lead time across classified merges in the window.</p><div class="bar" id="bar" aria-hidden="true"></div><div class="legend" id="legend"></div><p id="lead"></p></section>
+<section><h2>Little’s Law</h2><div class="metrics"><div><strong id="rate">0</strong>merges per day</div><div><strong id="wip">0</strong>A2 average WIP estimate</div><div><strong id="dwell">0</strong>A2 mean hours</div></div><p><small>Cohort estimate: merge rate × mean dwell in days. Assumes stable flow; it is not a direct queue snapshot.</small></p></section>
+<section><h2>Stale approved work <span id="count"></span></h2><p>Time since the current approval includes any CI wait. Select a heading to sort.</p><div class="scroll"><table><thead><tr><th><button data-sort="iid">PR number</button></th><th><button data-sort="idle_h">Idle hours</button></th><th><button data-sort="blocker_kind">Blocker</button></th></tr></thead><tbody id="rows"></tbody></table></div><p id="empty"></p></section>
+<section><h2>Coverage</h2><p id="coverage"></p></section>
+<script>
+'use strict';
+// Pure timeline analysis, shared by the command line and the standalone page.
+const NAMES = ['T1', 'T2', 'A1', 'A2', 'CI'];
+const TYPES = new Set(['review_requested', 'review_submitted', 'approved', 'changes_requested', 'commit_pushed', 'ci_completed', 'merged', 'closed']);
+const ROLES = new Set(['author', 'reviewer', 'bot']);
+const HOUR = 3600000;
+function instant(value, label) {
+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d)$/.test(value) || !Number.isFinite(Date.parse(value))) throw new Error(`Invalid ${label}: expected an ISO timestamp with timezone`);
+  return Date.parse(value);
+}
+function percentile(values, p) {
+  if (!values.length) return 0;
+  const a = [...values].sort((x, y) => x - y), i = (a.length - 1) * p, lo = Math.floor(i);
+  return a[lo] + (a[Math.ceil(i)] - a[lo]) * (i - lo);
+}
+function round(n, digits = 6) { return Number(n.toFixed(digits)); }
+function analyze(input, { asOf, windowDays = 30, staleHours = 24 } = {}) {
+  const now = instant(asOf, 'as-of');
+  if (!Number.isFinite(windowDays) || windowDays <= 0 || !Number.isFinite(staleHours) || staleHours < 0) throw new Error('Window must be positive and stale threshold nonnegative');
+  const prs = Array.isArray(input) ? input : input && Array.isArray(input.prs) ? input.prs : null;
+  if (!prs) throw new Error('Input must be an array or an object with a prs array');
+  const from = now - windowDays * 24 * HOUR;
+  const merged = [], board = [], seen = new Set();
+  let unclassified = 0, ignored = 0;
+  for (const pr of prs) {
+    if (!pr || !Number.isSafeInteger(pr.iid) || pr.iid < 1 || seen.has(pr.iid) || !Array.isArray(pr.events) || (pr.draft !== undefined && typeof pr.draft !== 'boolean')) throw new Error('Each item needs a unique positive integer iid, an events array, and a boolean draft if supplied');
+    seen.add(pr.iid);
+    const start = instant(pr.created_at, 'created_at');
+    const merge = pr.merged_at == null ? null : instant(pr.merged_at, 'merged_at');
+    const close = pr.closed_at == null ? null : instant(pr.closed_at, 'closed_at');
+    if ((merge !== null && merge < start) || (close !== null && close < start)) throw new Error('An end timestamp precedes creation');
+    const events = pr.events.map((e, index) => {
+      if (!e || !TYPES.has(e.type) || !ROLES.has(e.actor_role)) throw new Error('Invalid event type or role');
+      const time = instant(e.timestamp ?? e.created_at, 'event timestamp');
+      if (time < start) throw new Error('An event precedes creation');
+      return { ...e, time, index };
+    }).sort((a,b) => a.time - b.time || a.index - b.index);
+    if (start > now) continue;
+    const eventMerge = events.find(e => e.type === 'merged' && e.time <= now)?.time ?? null;
+    const eventClose = events.find(e => e.type === 'closed' && e.time <= now)?.time ?? null;
+    const endedMerge = merge !== null && merge <= now ? merge : eventMerge;
+    const endedClose = close !== null && close <= now ? close : eventClose;
+    const end = Math.min(now, endedMerge ?? Infinity, endedClose ?? Infinity);
+    const isMerged = endedMerge !== null && endedMerge <= (endedClose ?? Infinity);
+    if (!events.length) { unclassified++; continue; }
+    let state = 'T1', last = start, approvedAt = null, pending = false;
+    let pieces = [];
+    const advance = t => { if (t > last) pieces.push({ state, duration: (t - last) / HOUR }); last = t; };
+    for (const e of events) {
+      if (e.time > end) { if (e.type === 'approved' && isMerged && e.time > endedMerge && e.time <= now) ignored++; continue; }
+      advance(e.time);
+      switch (e.type) {
+        case 'review_submitted': if (e.actor_role === 'reviewer' && state === 'T1') state = 'T2'; break;
+        case 'changes_requested': if (e.actor_role === 'reviewer') { state = 'A1'; approvedAt = null; } break;
+        case 'approved': if (e.actor_role === 'reviewer') { approvedAt = e.time; state = pending ? 'CI' : 'A2'; } break;
+        case 'commit_pushed':
+          if (approvedAt !== null) {
+            // An approval superseded by a push did not clear the final change.
+            pieces = pieces.map(p => p.state === 'A2' || p.state === 'CI' ? { ...p, state: 'T2' } : p);
+            approvedAt = null;
+          }
+          pending = e.ci_status === 'pending'; if (state !== 'T1') state = 'T2'; break;
+        case 'ci_completed': pending = ['pending', 'failure', 'failed', 'error'].includes(e.status); if (approvedAt !== null) state = pending ? 'CI' : 'A2'; break;
+      }
+    }
+    advance(end);
+    const hours = Object.fromEntries(NAMES.map(name => [name, pieces.filter(p => p.state === name).reduce((sum,p) => sum+p.duration,0)]));
+    if (isMerged && endedMerge > from && endedMerge <= now) merged.push({ hours, lead: (endedMerge - start) / HOUR });
+    if (!isMerged && endedClose === null && approvedAt !== null && now >= approvedAt) {
+      const idle = (now - approvedAt) / HOUR;
+      if (idle >= staleHours) board.push({ iid: pr.iid, approved_at: new Date(approvedAt).toISOString(), idle_h: round(idle), blocker_kind: state === 'CI' ? 'ci' : 'merge-slot' });
+    }
+  }
+  board.sort((a,b) => b.idle_h - a.idle_h || a.iid - b.iid);
+  const total = merged.reduce((s,p) => s + p.lead, 0);
+  const states = Object.fromEntries(NAMES.map(name => {
+    const vals = merged.map(p => p.hours[name]);
+    return [name, { share_pct: total ? round(vals.reduce((a,b) => a+b,0) / total * 100) : 0, p50_h: round(percentile(vals,.5)), p85_h: round(percentile(vals,.85)) }];
+  }));
+  const rate = merged.length / windowDays;
+  const avgDwell = Object.fromEntries(NAMES.map(name => [name, merged.length ? merged.reduce((s,p) => s+p.hours[name],0)/merged.length : 0]));
+  return { window: { from: new Date(from).toISOString(), to: new Date(now).toISOString() }, states,
+    littles_law: { arrival_rate_per_day: round(rate, 12), avg_wip_by_state: Object.fromEntries(NAMES.map(n => [n,round(rate * avgDwell[n] / 24,12)])), avg_dwell_h: Object.fromEntries(NAMES.map(n => [n,round(avgDwell[n],12)])) },
+    merged_lead_time: { p50_h: round(percentile(merged.map(p=>p.lead),.5)), p85_h: round(percentile(merged.map(p=>p.lead),.85)), approved_idle_share_pct: states.A2.share_pct },
+    approved_idle_board: board, unclassified_count: unclassified,
+    notes: [`${merged.length} classified merges in the window; cohort estimates assume stable flow.`, 'WIP is rate multiplied by cohort mean dwell in days; it is not a direct snapshot.', `${ignored} approval event(s) after merge ignored.`] };
+}
+
+const sample = [{"iid":1,"created_at":"2026-01-01T00:00:00Z","merged_at":"2026-01-01T07:00:00Z","closed_at":null,"draft":false,"events":[{"timestamp":"2026-01-01T01:00:00Z","type":"review_submitted","actor_role":"reviewer"},{"timestamp":"2026-01-01T02:00:00Z","type":"approved","actor_role":"reviewer"}]},{"iid":2,"created_at":"2026-01-01T00:00:00Z","merged_at":"2026-01-01T08:00:00Z","closed_at":null,"draft":false,"events":[{"timestamp":"2026-01-01T01:00:00Z","type":"approved","actor_role":"reviewer"},{"timestamp":"2026-01-01T03:00:00Z","type":"commit_pushed","actor_role":"author"},{"timestamp":"2026-01-01T05:00:00Z","type":"approved","actor_role":"reviewer"}]},{"iid":3,"created_at":"2026-01-01T00:00:00Z","merged_at":"2026-01-01T03:00:00Z","closed_at":null,"draft":false,"events":[{"timestamp":"2026-01-01T01:00:00Z","type":"review_submitted","actor_role":"reviewer"},{"timestamp":"2026-01-01T04:00:00Z","type":"approved","actor_role":"reviewer"}]},{"iid":4,"created_at":"2026-01-01T00:00:00Z","merged_at":null,"closed_at":null,"draft":true,"events":[{"timestamp":"2026-01-01T01:00:00Z","type":"commit_pushed","actor_role":"author"}]},{"iid":5,"created_at":"2026-01-01T00:00:00Z","merged_at":"2026-01-01T09:00:00Z","closed_at":null,"draft":false,"events":[{"timestamp":"2026-01-01T01:00:00Z","type":"review_submitted","actor_role":"reviewer"},{"timestamp":"2026-01-01T03:00:00Z","type":"changes_requested","actor_role":"reviewer"},{"timestamp":"2026-01-01T06:00:00Z","type":"commit_pushed","actor_role":"author"},{"timestamp":"2026-01-01T07:00:00Z","type":"approved","actor_role":"reviewer"}]},{"iid":6,"created_at":"2026-01-01T00:00:00Z","merged_at":"2026-01-01T06:00:00Z","closed_at":null,"draft":false,"events":[{"timestamp":"2026-01-01T01:00:00Z","type":"commit_pushed","actor_role":"author","ci_status":"pending"},{"timestamp":"2026-01-01T02:00:00Z","type":"approved","actor_role":"reviewer"},{"timestamp":"2026-01-01T04:00:00Z","type":"ci_completed","actor_role":"bot","status":"success"}]},{"iid":7,"created_at":"2026-01-01T00:00:00Z","merged_at":null,"closed_at":null,"draft":false,"events":[{"timestamp":"2026-01-02T01:00:00Z","type":"review_submitted","actor_role":"reviewer"},{"timestamp":"2026-01-02T02:00:00Z","type":"approved","actor_role":"reviewer"}]},{"iid":8,"created_at":"2026-01-01T00:00:00Z","merged_at":null,"closed_at":null,"draft":false,"events":[{"timestamp":"2026-01-02T01:00:00Z","type":"commit_pushed","actor_role":"author","ci_status":"pending"},{"timestamp":"2026-01-02T02:00:00Z","type":"approved","actor_role":"reviewer"}]},{"iid":9,"created_at":"2026-01-01T00:00:00Z","merged_at":null,"closed_at":null,"draft":false,"events":[{"timestamp":"2026-01-03T01:00:00Z","type":"review_requested","actor_role":"reviewer"},{"timestamp":"2026-01-03T02:00:00Z","type":"review_submitted","actor_role":"reviewer"}]},{"iid":10,"created_at":"2026-01-01T00:00:00Z","merged_at":null,"closed_at":null,"draft":false,"events":[{"timestamp":"2026-01-03T01:00:00Z","type":"changes_requested","actor_role":"reviewer"}]},{"iid":11,"created_at":"2026-01-01T00:00:00Z","merged_at":"2026-01-04T01:00:00Z","closed_at":null,"draft":false,"events":[]},{"iid":12,"created_at":"2026-01-01T00:00:00Z","merged_at":null,"closed_at":"2026-01-03T05:00:00Z","draft":false,"events":[{"timestamp":"2026-01-03T01:00:00Z","type":"approved","actor_role":"reviewer"}]}];
+let data = sample, sortKey = 'idle_h', direction = -1;
+const $ = id => document.getElementById(id);
+const colors = {T1:'#3567a8', T2:'#7a4fa3', A1:'#bf5b40', A2:'#16806a', CI:'#a16e0c'};
+const labels = {T1:'Reviewer queue',T2:'Review iteration',A1:'Rework',A2:'Approved idle',CI:'CI wait'};
+function render() {
+  try {
+    const value = $('asof').value;
+    const result = analyze(data,{asOf:value && value+'Z',windowDays:Number($('days').value),staleHours:Number($('stale').value)});
+    $('bar').replaceChildren(); $('legend').replaceChildren();
+    for (const [key, state] of Object.entries(result.states)) {
+      const segment = document.createElement('span'); segment.style.width=state.share_pct+'%'; segment.style.background=colors[key]; $('bar').append(segment);
+      const item = document.createElement('span'), swatch = document.createElement('span'); swatch.className='swatch'; swatch.style.background=colors[key]; item.append(swatch,document.createTextNode(`${key} ${labels[key]}: ${state.share_pct.toFixed(1)}%`)); $('legend').append(item);
+    }
+    $('lead').textContent=`Median lead time ${result.merged_lead_time.p50_h.toFixed(1)} h; p85 ${result.merged_lead_time.p85_h.toFixed(1)} h. Approved idle: ${result.merged_lead_time.approved_idle_share_pct.toFixed(1)}%.`;
+    $('rate').textContent=result.littles_law.arrival_rate_per_day.toFixed(3); $('wip').textContent=result.littles_law.avg_wip_by_state.A2.toFixed(3); $('dwell').textContent=result.littles_law.avg_dwell_h.A2.toFixed(1);
+    const entries = [...result.approved_idle_board].sort((a,b)=>direction*(typeof a[sortKey]==='number' ? a[sortKey]-b[sortKey] : a[sortKey].localeCompare(b[sortKey])) || a.iid-b.iid);
+    $('rows').replaceChildren(); for(const entry of entries) { const tr=document.createElement('tr'); for(const text of [`#${entry.iid}`,entry.idle_h.toFixed(1),entry.blocker_kind]) {const td=document.createElement('td');td.textContent=text;tr.append(td)} $('rows').append(tr) }
+    $('count').textContent=`(${entries.length})`; $('empty').textContent=entries.length ? '' : 'No approved work meets this threshold.';
+    $('coverage').textContent=`Unclassified: ${result.unclassified_count}. ${result.notes.join(' ')}`;
+    $('message').textContent='Analysis updated.';
+  } catch (error) { $('message').textContent=`Could not analyze: ${error.message}`; }
+}
+async function load(file) { try { data=JSON.parse(await file.text()); render(); } catch (error) { $('message').textContent=`Could not read JSON: ${error.message}`; } }
+$('file').addEventListener('change', e => { if(e.target.files[0]) load(e.target.files[0]); });
+$('demo').addEventListener('click',()=>{data=sample;$('asof').value='2026-01-10T00:00';render()});
+for(const id of ['asof','days','stale']) $(id).addEventListener('input',render);
+document.querySelectorAll('[data-sort]').forEach(button=>button.addEventListener('click',()=>{ if(sortKey===button.dataset.sort) direction*=-1; else {sortKey=button.dataset.sort; direction=sortKey==='idle_h'?-1:1} render() }));
+for(const name of ['dragenter','dragover']) $('drop').addEventListener(name,e=>{e.preventDefault();$('drop').classList.add('active')});
+for(const name of ['dragleave','drop']) $('drop').addEventListener(name,e=>{e.preventDefault();$('drop').classList.remove('active');if(name==='drop' && e.dataTransfer.files[0])load(e.dataTransfer.files[0])});
+render();
+</script></body></html>
