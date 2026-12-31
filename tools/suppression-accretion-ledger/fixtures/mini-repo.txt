@@ -1,0 +1,12 @@
+Reproducible miniature history (run in an empty directory):
+  git init
+  git config user.name Fixture
+  git config user.email fixture@example.invalid
+  printf '// eslint-disable-next-line no-alert -- legacy\n' > app.js
+  git add app.js
+  git commit -m 'add suppression'
+  git tag v1
+  printf 'console.log(1)\n' > app.js
+  git add app.js
+  git commit -m 'fix suppression'
+  git tag v2
