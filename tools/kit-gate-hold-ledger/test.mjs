@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import './core.js';
+const path=new URL('./fixtures/',import.meta.url); const read=n=>JSON.parse(readFileSync(new URL(n,path),'utf8')); const rule=read('rule.json'); const calculate=globalThis.KitLedger.calculate; const run=(...args)=>spawnSync(process.execPath,[new URL('./cli.mjs',import.meta.url).pathname,...args],{encoding:'utf8'});
+test('clean history has no effect and tightens',()=>{const x=calculate(read('history-no-bounces.json'),rule).overall;assert.equal(x.rty_before,1);assert.equal(x.rty_after,1);assert.equal(x.net_reviewer_hours,0);assert.equal(x.verdict,'TIGHTEN');});
+test('matching reasons prevent rounds; other does not',()=>{const p=read('history-small.json')[0];p.rounds.push({at:'2026-01-02T01:00:00Z',verdict:'change_requested',reason_codes:['other']});const x=calculate([p],rule,{minCell:1}).overall;assert.equal(x.bounces_prevented,1);assert.equal(x.reviewer_hours_saved,.5);assert.equal(x.rty_before,0);assert.equal(x.rty_after,0);assert.equal(x.clean_prs_held,0);});
+test('clean held delay is capped and rejects',()=>{const p=read('history-all-held.json')[0];const x=calculate([p],{...rule,clean_hold_minutes_cap:30},{minCell:1}).overall;assert.equal(x.clean_hold_hours_added,.5);assert.equal(x.verdict,'REJECT');assert.equal(calculate(read('history-all-held.json'),rule).overall.verdict,'REJECT');});
+test('privacy prevents subtraction and hashes never appear',()=>{const ps=read('history-small.json');ps[0].repo='tiny';const x=JSON.stringify(calculate(ps,rule));assert(!x.includes('tiny'));assert(!x.includes('private-'));assert.equal(JSON.parse(x).overall,'<suppressed>');});
+test('CLI is deterministic, reports exits and validates',()=>{const a=run('--demo','--json'),b=run('--demo','--json');assert.equal(a.status,0);assert.equal(a.stdout,b.stdout);assert(!a.stdout.includes('private-'));const reject=run('--history',new URL('history-all-held.json',path).pathname,'--rule',new URL('rule.json',path).pathname);assert.equal(reject.status,2);assert.equal(run('--demo','--min-cell','0').status,1);assert.equal(run('--demo','--period-start','2026-02-30').status,1);});
+test('period filters by merge date and includes both boundaries',()=>{assert.equal(calculate(read('history-small.json'),rule,{start:'2026-01-03',end:'2026-01-03'}).overall.pr_count,40);assert.equal(calculate(read('history-small.json'),rule,{end:'2026-01-02'}).overall,'<suppressed>');});
