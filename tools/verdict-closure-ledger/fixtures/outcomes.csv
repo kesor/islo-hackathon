@@ -1,0 +1,4 @@
+hypothesis_id,read_date,metric,observed,threshold,direction
+H1,2026-01-10,conversion,12,10,up
+H2,2025-12-25,search,20,10,up
+H3,2026-02-15,activation,4,5,up

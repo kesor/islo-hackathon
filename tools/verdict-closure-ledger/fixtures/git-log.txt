@@ -1,0 +1,28 @@
+commit aaaa1111
+Date: 2026-01-01
+
+    Ship checkout
+
+    Refs: #1
+    Release: v1
+commit bbbb2222
+Date: 2026-01-01
+
+    Ship search
+
+    Refs: #2
+    Release: v1
+commit cccc3333
+Date: 2026-02-01
+
+    Repair checkout
+
+    Refs: #3
+    Release: v2
+commit dddd4444
+Date: 2026-02-01
+
+    Ship onboarding
+
+    Refs: #4
+    Release: v2
