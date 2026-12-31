@@ -1,0 +1,7 @@
+[
+  {"sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","date":"2026-01-01T12:00:00Z","subject":"Update docs","body":"","files":["docs/guide.md"],"review_events":[]},
+  {"sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","date":"2026-01-02T12:00:00Z","subject":"Add feature","body":"","files":["src/app.js"]},
+  {"sha":"cccccccccccccccccccccccccccccccccccccccc","date":"2026-01-08T12:00:00Z","subject":"Revert feature","body":"This reverts commit bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.","files":["src/app.js"]},
+  {"sha":"dddddddddddddddddddddddddddddddddddddddd","date":"2026-01-15T12:00:00Z","subject":"Fix typo","body":"","files":["docs/guide.md"]},
+  {"sha":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","date":"2026-01-16T12:00:00Z","subject":"Update settings","body":"","files":["config/settings.json"]}
+]

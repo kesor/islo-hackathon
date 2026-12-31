@@ -1,0 +1,48 @@
+{
+  "constraint_diversion": {
+    "low_tier_merges_without_human_review": 1
+  },
+  "escape_ceiling_upper_bound": 0.02,
+  "escapes": [
+    {
+      "days_after": 14,
+      "escape_sha": "dddddddddddddddddddddddddddddddddddddddd",
+      "mechanism": "fix_overlap",
+      "reverted_sha_or_fixed_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tier": "low"
+    },
+    {
+      "days_after": 6,
+      "escape_sha": "cccccccccccccccccccccccccccccccccccccccc",
+      "mechanism": "revert",
+      "reverted_sha_or_fixed_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "tier": "high"
+    }
+  ],
+  "policy_version": "2026-01",
+  "tiers": [
+    {
+      "escape_rate": 0.5,
+      "escapes": 1,
+      "merged": 2,
+      "name": "low",
+      "rework_share": 0.5,
+      "verdict": "INSUFFICIENT_SAMPLE",
+      "wilson_upper_95": 0.9055
+    },
+    {
+      "escape_rate": 0.3333,
+      "escapes": 1,
+      "merged": 3,
+      "name": "high",
+      "rework_share": 0.3333,
+      "verdict": "GATE_REQUIRED",
+      "wilson_upper_95": 0.7923
+    }
+  ],
+  "window": {
+    "escape_window_days": 14,
+    "since": "2026-01-01",
+    "until": "2026-01-16"
+  }
+}
