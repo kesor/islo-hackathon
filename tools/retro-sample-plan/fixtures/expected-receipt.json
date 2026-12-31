@@ -1,0 +1,283 @@
+{
+  "schema": "retro-sample-plan/v1",
+  "history_sha256": "e8456e51ff667f22190f7137cc0e2c6cb43088f7f70608022cb1de5b304ae864",
+  "rules_sha256": "e44da31f0e8081c6d07e6d2d9d912bcb840a6ced3e98d35bb7133b3c653359c5",
+  "seed": "demo",
+  "window": {
+    "start": null,
+    "end": "2026-12-31T00:00:00.000Z",
+    "as_of": "2026-12-31T00:00:00.000Z"
+  },
+  "frame": {
+    "total": 40,
+    "by_tier": {
+      "low": 36,
+      "medium": 0,
+      "high": 4
+    }
+  },
+  "confidence": 0.95,
+  "tolerable": 0.05,
+  "required_n": 59,
+  "selected_count": 36,
+  "verdict": "census",
+  "demand": {
+    "customer_linked_features": 11,
+    "repairs": 5
+  },
+  "sample": [
+    {
+      "sha": "0000000000000000000000000000000000000012",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": true,
+      "repair": false
+    },
+    {
+      "sha": "000000000000000000000000000000000000000d",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000023",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": true
+    },
+    {
+      "sha": "0000000000000000000000000000000000000011",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000021",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": true,
+      "repair": false
+    },
+    {
+      "sha": "000000000000000000000000000000000000000c",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": true,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000004",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000003",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": true,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000018",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": true,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000019",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000013",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000017",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000006",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": true,
+      "repair": false
+    },
+    {
+      "sha": "000000000000000000000000000000000000000e",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": true
+    },
+    {
+      "sha": "0000000000000000000000000000000000000009",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": true,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000020",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000022",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "000000000000000000000000000000000000001a",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000002",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "000000000000000000000000000000000000000b",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000026",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000025",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000027",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": true,
+      "repair": false
+    },
+    {
+      "sha": "000000000000000000000000000000000000001d",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000008",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000001",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000024",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": true,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000005",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000007",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": true
+    },
+    {
+      "sha": "000000000000000000000000000000000000001f",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000015",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": true
+    },
+    {
+      "sha": "0000000000000000000000000000000000000010",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "000000000000000000000000000000000000001b",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": true,
+      "repair": false
+    },
+    {
+      "sha": "0000000000000000000000000000000000000016",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": false
+    },
+    {
+      "sha": "000000000000000000000000000000000000000f",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": true,
+      "repair": false
+    },
+    {
+      "sha": "000000000000000000000000000000000000001c",
+      "tier": "low",
+      "rule": "docs",
+      "customer_linked_feature": false,
+      "repair": true
+    }
+  ],
+  "receipt_sha256": "ab33780bdb2557135e3dfcf5c4b17716145062105a71e4a4a088da33262be61a"
+}
