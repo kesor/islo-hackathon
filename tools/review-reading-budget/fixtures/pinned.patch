@@ -1,0 +1,11 @@
+diff --git a/src/cart.js b/src/cart.js
+--- a/src/cart.js
++++ b/src/cart.js
+@@ -0,0 +1,2 @@
++calculateBasket(order)
++unrelatedWork()
+diff --git a/tests/cart.test.js b/tests/cart.test.js
+--- a/tests/cart.test.js
++++ b/tests/cart.test.js
+@@ -0,0 +1 @@
++calculateBasket(order)

@@ -1,0 +1,5 @@
+diff --git a/src/cart.js b/src/cart.js
+--- a/src/cart.js
++++ b/src/cart.js
+@@ -0,0 +1 @@
++calculateBasket(order)
