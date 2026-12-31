@@ -1,0 +1,5 @@
+[
+ {"iid":1,"merged_at":"2026-01-01T00:00:00Z","changed_files":["checks/format.js","checks/security.js"],"check_paths_touched":["checks/format.js","checks/security.js"],"lines_changed":40,"review_thread_ids":[],"review_minutes_total":20,"author_hash":"private-demo","customer_linked":false},
+ {"iid":2,"merged_at":"2026-01-02T00:00:00Z","changed_files":["src/a.js"],"check_paths_touched":[],"lines_changed":5,"review_thread_ids":["a","duplicate"],"customer_linked":true},
+ {"iid":3,"merged_at":"2026-01-03T00:00:00Z","changed_files":["src/b.js"],"check_paths_touched":[],"lines_changed":6,"review_thread_ids":["b","unmatched"],"customer_linked":false}
+]
