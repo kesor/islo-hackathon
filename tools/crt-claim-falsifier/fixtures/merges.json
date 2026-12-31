@@ -1,0 +1,6 @@
+[
+  {"id":"m1","mergedAt":"2026-02-01T00:00:00Z","riskTier":"low","originClass":"agent","reworkRounds":1,"correctionKinds":["tests"],"postApprovalManualResolve":true,"approvedHeadSha":"aaa","mergedHeadSha":"bbb"},
+  {"id":"m2","mergedAt":"2026-02-02T00:00:00Z","riskTier":"standard","originClass":"agent","reworkRounds":2,"correctionKinds":["tests"],"postApprovalManualResolve":true,"approvedHeadSha":"ccc","mergedHeadSha":"ddd"},
+  {"id":"m3","mergedAt":"2026-02-03T00:00:00Z","riskTier":"low","originClass":"human","reworkRounds":1,"correctionKinds":["tests"],"postApprovalManualResolve":false,"approvedHeadSha":"eee","mergedHeadSha":"eee"},
+  {"id":"m4","mergedAt":"2026-02-04T00:00:00Z","riskTier":"high","originClass":"human","reworkRounds":0,"correctionKinds":[],"postApprovalManualResolve":false,"approvedHeadSha":"fff","mergedHeadSha":"fff"}
+]

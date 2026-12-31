@@ -1,0 +1,101 @@
+{
+  "schema": "crt-claim-overlay/1",
+  "proposals": [
+    {
+      "targetKey": "C20",
+      "kind": "falseIf-evidence",
+      "text": "C20: supported (rework_rate)",
+      "evidence": {
+        "verdict": "supported",
+        "metric": "rework_rate",
+        "observed": 1,
+        "humanObserved": 0.5,
+        "threshold": 1,
+        "comparisonBoundary": 0.5,
+        "nAgent": 2,
+        "nHuman": 2,
+        "nTotal": 4
+      }
+    },
+    {
+      "targetKey": "C21",
+      "kind": "falseIf-evidence",
+      "text": "C21: supported (correction_rate)",
+      "evidence": {
+        "verdict": "supported",
+        "metric": "correction_rate",
+        "observed": 1,
+        "humanObserved": 0.5,
+        "threshold": 1,
+        "comparisonBoundary": 0.5,
+        "nAgent": 2,
+        "nHuman": 2,
+        "nTotal": 4
+      }
+    },
+    {
+      "targetKey": "E10",
+      "kind": "falseIf-evidence",
+      "text": "E10: supported (check_coverage)",
+      "evidence": {
+        "verdict": "supported",
+        "metric": "check_coverage",
+        "observed": 1,
+        "humanObserved": 0.5,
+        "threshold": 1,
+        "comparisonBoundary": 0.5,
+        "nAgent": 2,
+        "nHuman": 2,
+        "nTotal": 4
+      }
+    },
+    {
+      "targetKey": "E11",
+      "kind": "falseIf-evidence",
+      "text": "E11: supported (head_drift_rate)",
+      "evidence": {
+        "verdict": "supported",
+        "metric": "head_drift_rate",
+        "observed": 1,
+        "humanObserved": 0,
+        "threshold": 1,
+        "comparisonBoundary": 0,
+        "nAgent": 2,
+        "nHuman": 2,
+        "nTotal": 4
+      }
+    },
+    {
+      "targetKey": "E14",
+      "kind": "falseIf-evidence",
+      "text": "E14: supported (manual_resolve_rate)",
+      "evidence": {
+        "verdict": "supported",
+        "metric": "manual_resolve_rate",
+        "observed": 1,
+        "humanObserved": 0,
+        "threshold": 1,
+        "comparisonBoundary": 0,
+        "nAgent": 2,
+        "nHuman": 2,
+        "nTotal": 4
+      }
+    },
+    {
+      "targetKey": "U13",
+      "kind": "falseIf-evidence",
+      "text": "U13: supported (mean_rework_rounds)",
+      "evidence": {
+        "verdict": "supported",
+        "metric": "mean_rework_rounds",
+        "observed": 1.5,
+        "humanObserved": 0.5,
+        "threshold": 1,
+        "comparisonBoundary": 0.5,
+        "nAgent": 2,
+        "nHuman": 2,
+        "nTotal": 4
+      }
+    }
+  ]
+}

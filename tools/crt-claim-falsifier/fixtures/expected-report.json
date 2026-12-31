@@ -1,0 +1,102 @@
+{
+  "schema": "crt-claim-report/1",
+  "claimVerdicts": [
+    {
+      "crtKey": "C20",
+      "verdict": "supported",
+      "observed": 1,
+      "threshold": 1,
+      "nAgent": 2,
+      "nHuman": 2,
+      "nTotal": 4,
+      "humanObserved": 0.5,
+      "comparisonBoundary": 0.5,
+      "metric": "rework_rate",
+      "direction": "above"
+    },
+    {
+      "crtKey": "C21",
+      "verdict": "supported",
+      "observed": 1,
+      "threshold": 1,
+      "nAgent": 2,
+      "nHuman": 2,
+      "nTotal": 4,
+      "humanObserved": 0.5,
+      "comparisonBoundary": 0.5,
+      "metric": "correction_rate",
+      "direction": "above"
+    },
+    {
+      "crtKey": "E10",
+      "verdict": "supported",
+      "observed": 1,
+      "threshold": 1,
+      "nAgent": 2,
+      "nHuman": 2,
+      "nTotal": 4,
+      "humanObserved": 0.5,
+      "comparisonBoundary": 0.5,
+      "metric": "check_coverage",
+      "direction": "above"
+    },
+    {
+      "crtKey": "E11",
+      "verdict": "supported",
+      "observed": 1,
+      "threshold": 1,
+      "nAgent": 2,
+      "nHuman": 2,
+      "nTotal": 4,
+      "humanObserved": 0,
+      "comparisonBoundary": 0,
+      "metric": "head_drift_rate",
+      "direction": "above"
+    },
+    {
+      "crtKey": "E14",
+      "verdict": "supported",
+      "observed": 1,
+      "threshold": 1,
+      "nAgent": 2,
+      "nHuman": 2,
+      "nTotal": 4,
+      "humanObserved": 0,
+      "comparisonBoundary": 0,
+      "metric": "manual_resolve_rate",
+      "direction": "above"
+    },
+    {
+      "crtKey": "U13",
+      "verdict": "supported",
+      "observed": 1.5,
+      "threshold": 1,
+      "nAgent": 2,
+      "nHuman": 2,
+      "nTotal": 4,
+      "humanObserved": 0.5,
+      "comparisonBoundary": 0.5,
+      "metric": "mean_rework_rounds",
+      "direction": "above"
+    }
+  ],
+  "cohorts": {
+    "low": {
+      "agent": 1,
+      "human": 1
+    },
+    "standard": {
+      "agent": 1,
+      "human": 0
+    },
+    "high": {
+      "agent": 0,
+      "human": 1
+    }
+  },
+  "generatedFrom": {
+    "merges": "cbd7c9d461c7b0ca1d8eb1c980ab68576ed1e193eb92fa1dbd452a43cf152ab2",
+    "checks": "901c30ceaedea3d9a2934f1a48099f9494c7aeca78375a72e6b7a5da1e2562ad",
+    "claims": "4f0b8b778dfc76defd184555f4d8489695952ea23c41992f1f8f778497484054"
+  }
+}
