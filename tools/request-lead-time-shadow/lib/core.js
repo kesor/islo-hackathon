@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const time = (v, label) => { const n = Date.parse(v); if (!Number.is.isFinite(n)) throw new Error('Invalid timestamp: '+label); return n; };
+const time = (v, label) => { const n = Date.parse(v); if (!Number.isFinite(n)) throw new Error('Invalid timestamp: '+label); return n; };
 const med = a => { if (!a.length) return 0; a.sort((x,y)=>x-y); const i=Math.floor(a.length/2); return a.length%2?a[i]:(a[i-1]+a[i])/2; };
 const sort = (a,b)=>String(a).localeCompare(String(b),'en');
 function analyze(data, selected) {
