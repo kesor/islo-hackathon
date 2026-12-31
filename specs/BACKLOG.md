@@ -2,7 +2,7 @@
 
 ## Batch 2026-12-31 23:27 UTC
 
-Four specifications from the supplied batch were not already present in an open specification PR or an existing issue. Three new ready issues are opened; `demand-mix-control-chart` already has issue #?? and is linked there rather than duplicated. The queue has six existing open `flow-tool-ready` issues and ends with nine after these additions.
+Four specifications from the supplied batch were not already present in an open specification PR or an existing issue. Three new ready issues are opened; `demand-mix-control-chart` already has issue #103 and is linked there rather than duplicated. The queue has six existing open `flow-tool-ready` issues and ends with nine after these additions.
 
 | Slug | Title | CRT | Repository specification |
 |---|---|---|---|
