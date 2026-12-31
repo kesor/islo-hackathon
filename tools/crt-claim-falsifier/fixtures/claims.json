@@ -1,0 +1,8 @@
+[
+ {"crtKey":"C20","text":"Agent changes have more rework","metric":"rework_rate","direction":"above","threshold":1,"minSamplePerSide":2,"falseIf":"Agent rework rate is at or below human rework rate"},
+ {"crtKey":"C21","text":"Agent changes have more corrections","metric":"correction_rate","direction":"above","threshold":1,"minSamplePerSide":2,"falseIf":"Agent correction rate is at or below human correction rate"},
+ {"crtKey":"E10","text":"Agent corrections are covered more often by checks","metric":"check_coverage","direction":"above","threshold":1,"minSamplePerSide":2,"falseIf":"Agent check coverage is at or below human coverage"},
+ {"crtKey":"E11","text":"Agent changes have more head drift","metric":"head_drift_rate","direction":"above","threshold":1,"minSamplePerSide":2,"falseIf":"Agent head drift is at or below human head drift"},
+ {"crtKey":"E14","text":"Agent changes have more manual resolves","metric":"manual_resolve_rate","direction":"above","threshold":1,"minSamplePerSide":2,"falseIf":"Agent manual resolve rate is at or below human rate"},
+ {"crtKey":"U13","text":"Agent changes have more review rounds","metric":"mean_rework_rounds","direction":"above","threshold":1,"minSamplePerSide":2,"falseIf":"Agent mean rounds are at or below human mean"}
+]
