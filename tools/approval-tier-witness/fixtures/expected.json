@@ -1,0 +1,194 @@
+{
+  "policy_version": "2026-01",
+  "mr_count": 12,
+  "attested_count": 6,
+  "gaps": [
+    {
+      "mr_id": 4,
+      "approved_tier": "low",
+      "recomputed_tier": "high",
+      "merged_tier": "high",
+      "approved_sha": "high",
+      "merged_sha": "high",
+      "approved_at": "2026-01-04T10:00:00Z",
+      "merged_at": "2026-01-04T13:00:00Z",
+      "approved_paths": [
+        "security/gate.js"
+      ],
+      "merged_paths": [
+        "security/gate.js"
+      ],
+      "approved_rules": [
+        {
+          "path": "security/gate.js",
+          "glob": "security/**",
+          "tier": "high",
+          "reason": "Sensitive control"
+        }
+      ],
+      "merged_rules": [
+        {
+          "path": "security/gate.js",
+          "glob": "security/**",
+          "tier": "high",
+          "reason": "Sensitive control"
+        }
+      ],
+      "kind": "approved_tier_below_recomputed",
+      "detail": "Approval label understates approved diff"
+    },
+    {
+      "mr_id": 5,
+      "approved_tier": "low",
+      "recomputed_tier": "low",
+      "merged_tier": "low",
+      "approved_sha": "low",
+      "merged_sha": "low",
+      "approved_at": "2026-01-05T10:00:00Z",
+      "merged_at": "2026-01-05T13:00:00Z",
+      "approved_paths": [
+        "docs/readme.md"
+      ],
+      "merged_paths": [
+        "docs/readme.md"
+      ],
+      "approved_rules": [],
+      "merged_rules": [],
+      "kind": "label_mutated_after_approval",
+      "detail": "Tier label changed after the latest approval"
+    },
+    {
+      "mr_id": 6,
+      "approved_tier": null,
+      "recomputed_tier": "low",
+      "merged_tier": "low",
+      "approved_sha": "low",
+      "merged_sha": "low",
+      "approved_at": "2026-01-06T10:00:00Z",
+      "merged_at": "2026-01-06T13:00:00Z",
+      "approved_paths": [
+        "docs/readme.md"
+      ],
+      "merged_paths": [
+        "docs/readme.md"
+      ],
+      "approved_rules": [],
+      "merged_rules": [],
+      "kind": "unlabeled_at_approval",
+      "detail": "No tier label at approval"
+    },
+    {
+      "mr_id": 8,
+      "approved_tier": "low",
+      "recomputed_tier": "low",
+      "merged_tier": "high",
+      "approved_sha": "low",
+      "merged_sha": "high",
+      "approved_at": "2026-01-08T10:00:00Z",
+      "merged_at": "2026-01-08T13:00:00Z",
+      "approved_paths": [
+        "docs/readme.md"
+      ],
+      "merged_paths": [
+        "security/gate.js"
+      ],
+      "approved_rules": [],
+      "merged_rules": [
+        {
+          "path": "security/gate.js",
+          "glob": "security/**",
+          "tier": "high",
+          "reason": "Sensitive control"
+        }
+      ],
+      "kind": "merged_sha_tier_changed",
+      "detail": "Merged diff has a different recomputed tier"
+    },
+    {
+      "mr_id": 10,
+      "approved_tier": null,
+      "recomputed_tier": null,
+      "merged_tier": "high",
+      "approved_sha": null,
+      "merged_sha": "high",
+      "approved_at": null,
+      "merged_at": "2026-01-10T13:00:00Z",
+      "approved_paths": [],
+      "merged_paths": [
+        "security/gate.js"
+      ],
+      "approved_rules": [],
+      "merged_rules": [
+        {
+          "path": "security/gate.js",
+          "glob": "security/**",
+          "tier": "high",
+          "reason": "Sensitive control"
+        }
+      ],
+      "kind": "missing_approval",
+      "detail": "No approval before merge"
+    },
+    {
+      "mr_id": 11,
+      "approved_tier": "medium",
+      "recomputed_tier": "medium",
+      "merged_tier": "medium",
+      "approved_sha": "medium",
+      "merged_sha": "medium",
+      "approved_at": "2026-01-11T10:00:00Z",
+      "merged_at": "2026-01-11T13:00:00Z",
+      "approved_paths": [
+        "src/app.js"
+      ],
+      "merged_paths": [
+        "src/app.js"
+      ],
+      "approved_rules": [
+        {
+          "path": "src/app.js",
+          "glob": "src/**",
+          "tier": "medium",
+          "reason": "Production code"
+        }
+      ],
+      "merged_rules": [
+        {
+          "path": "src/app.js",
+          "glob": "src/**",
+          "tier": "medium",
+          "reason": "Production code"
+        }
+      ],
+      "kind": "label_mutated_after_approval",
+      "detail": "Tier label changed after the latest approval"
+    }
+  ],
+  "by_tier": {
+    "low": {
+      "merged": 4,
+      "attested": 2,
+      "gap_rate": 0.5
+    },
+    "medium": {
+      "merged": 3,
+      "attested": 2,
+      "gap_rate": 0.3333333333333333
+    },
+    "high": {
+      "merged": 5,
+      "attested": 2,
+      "gap_rate": 0.6
+    }
+  },
+  "customer_linked": {
+    "merged": 6,
+    "attested": 4,
+    "attested_share": 0.6666666666666666
+  },
+  "unattested_high_tier": {
+    "merged": 5,
+    "unattested": 3,
+    "share": 0.6
+  }
+}

@@ -1,0 +1,18 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { report } from './src/aggregate.mjs';
+const root=dirname(fileURLToPath(import.meta.url));
+const fixture=name=>JSON.parse(readFileSync(join(root,'fixtures',name+'.json'),'utf8'));
+const events=fixture('events'),diffs=fixture('diffs'),policy=fixture('policy');
+const run=(...args)=>spawnSync(process.execPath,[join(root,'cli.mjs'),...args],{encoding:'utf8'});
+test('golden fixture and deterministic output',()=>{const result=report(events,diffs,policy);assert.deepEqual(result,fixture('expected'));assert.equal(JSON.stringify(result),JSON.stringify(report(events,diffs,policy)));assert.deepEqual(JSON.parse(run('--demo').stdout),result);});
+test('understatement, label mutation and unchanged tier on new SHA',()=>{const r=report(events,diffs,policy);const kinds=id=>r.gaps.filter(g=>g.mr_id===id).map(g=>g.kind);assert.ok(kinds(4).includes('approved_tier_below_recomputed'));assert.ok(kinds(5).includes('label_mutated_after_approval'));assert.deepEqual(kinds(7),[]);assert.ok(kinds(8).includes('merged_sha_tier_changed'));assert.equal(r.by_tier.low.attested,2);});
+test('mutation back to original remains a gap; a fresh approval resets boundary',()=>{const mr=structuredClone(events[0]);mr.events.splice(-1,0,{type:'label_set',timestamp:'2026-01-01T11:00:00Z',label:'high'},{type:'label_set',timestamp:'2026-01-01T12:00:00Z',label:'low'});assert.ok(report([mr],diffs,policy).gaps.some(g=>g.kind==='label_mutated_after_approval'));mr.events.splice(-1,0,{type:'approved',timestamp:'2026-01-01T12:30:00Z',sha:'low'});assert.equal(report([mr],diffs,policy).gaps.length,0);});
+test('customer and high tier denominators; date filter',()=>{const r=report(events,diffs,policy);assert.equal(r.customer_linked.merged,6);assert.equal(r.unattested_high_tier.merged,5);assert.equal(report(events,diffs,policy,'2026-01-12').mr_count,1);assert.throws(()=>report(events,diffs,policy,'2026-02-30'));});
+test('CLI validates inputs and returns documented exit codes',()=>{assert.equal(run('--demo','--exit-on-gap').status,1);assert.equal(run('--demo','--json').status,0);assert.equal(run('--help').status,0);const dir=mkdtempSync(join(tmpdir(),'witness-'));try{const bad=join(dir,'policy.json');const args=['--events',join(root,'fixtures/events.json'),'--diffs',join(root,'fixtures/diffs.json'),'--policy',bad,'--json'];writeFileSync(bad,JSON.stringify({...policy,default_tier:undefined}));assert.equal(run(...args).status,2);writeFileSync(bad,JSON.stringify({...policy,rules:[{glob:'[bad',tier:'high',reason:'x'}]}));assert.equal(run(...args).status,2);assert.equal(run('--demo','--html',join(dir,'report.html')).status,0);assert.match(readFileSync(join(dir,'report.html'),'utf8'),/window.embeddedReport =/);}finally{rmSync(dir,{recursive:true,force:true})}});
+test('report excludes personal information and missing evidence is rejected',()=>{const r=report(events,diffs,policy);assert.doesNotMatch(JSON.stringify(r),/"author"|"actor_role"/);const d={...diffs};delete d.low;assert.throws(()=>report(events,d,policy),/Missing diff/);});

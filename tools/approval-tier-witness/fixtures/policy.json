@@ -1,0 +1,20 @@
+{
+  "version": "2026-01",
+  "default_tier": "low",
+  "rules": [
+    {
+      "glob": "src/**",
+      "tier": "medium",
+      "reason": "Production code"
+    },
+    {
+      "glob": "security/**",
+      "tier": "high",
+      "reason": "Sensitive control"
+    }
+  ],
+  "escalate_if": {
+    "lines_over": 200,
+    "paths_count_over": 10
+  }
+}

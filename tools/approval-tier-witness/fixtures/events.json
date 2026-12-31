@@ -1,0 +1,386 @@
+[
+  {
+    "mr_id": 1,
+    "customer_linked": true,
+    "merged_sha": "low",
+    "events": [
+      {
+        "type": "commit_pushed",
+        "timestamp": "2026-01-01T08:00:00Z",
+        "sha": "low",
+        "actor_role": "team"
+      },
+      {
+        "type": "label_set",
+        "timestamp": "2026-01-01T09:00:00Z",
+        "label": "low",
+        "actor_role": "team"
+      },
+      {
+        "type": "approved",
+        "timestamp": "2026-01-01T10:00:00Z",
+        "sha": "low",
+        "actor_role": "reviewer"
+      },
+      {
+        "type": "merged",
+        "timestamp": "2026-01-01T13:00:00Z",
+        "sha": "low",
+        "actor_role": "team"
+      }
+    ]
+  },
+  {
+    "mr_id": 2,
+    "customer_linked": false,
+    "merged_sha": "medium",
+    "events": [
+      {
+        "type": "commit_pushed",
+        "timestamp": "2026-01-02T08:00:00Z",
+        "sha": "medium",
+        "actor_role": "team"
+      },
+      {
+        "type": "label_set",
+        "timestamp": "2026-01-02T09:00:00Z",
+        "label": "medium",
+        "actor_role": "team"
+      },
+      {
+        "type": "approved",
+        "timestamp": "2026-01-02T10:00:00Z",
+        "sha": "medium",
+        "actor_role": "reviewer"
+      },
+      {
+        "type": "merged",
+        "timestamp": "2026-01-02T13:00:00Z",
+        "sha": "medium",
+        "actor_role": "team"
+      }
+    ]
+  },
+  {
+    "mr_id": 3,
+    "customer_linked": true,
+    "merged_sha": "high",
+    "events": [
+      {
+        "type": "commit_pushed",
+        "timestamp": "2026-01-03T08:00:00Z",
+        "sha": "high",
+        "actor_role": "team"
+      },
+      {
+        "type": "label_set",
+        "timestamp": "2026-01-03T09:00:00Z",
+        "label": "high",
+        "actor_role": "team"
+      },
+      {
+        "type": "approved",
+        "timestamp": "2026-01-03T10:00:00Z",
+        "sha": "high",
+        "actor_role": "reviewer"
+      },
+      {
+        "type": "merged",
+        "timestamp": "2026-01-03T13:00:00Z",
+        "sha": "high",
+        "actor_role": "team"
+      }
+    ]
+  },
+  {
+    "mr_id": 4,
+    "customer_linked": false,
+    "merged_sha": "high",
+    "events": [
+      {
+        "type": "commit_pushed",
+        "timestamp": "2026-01-04T08:00:00Z",
+        "sha": "high",
+        "actor_role": "team"
+      },
+      {
+        "type": "label_set",
+        "timestamp": "2026-01-04T09:00:00Z",
+        "label": "low",
+        "actor_role": "team"
+      },
+      {
+        "type": "approved",
+        "timestamp": "2026-01-04T10:00:00Z",
+        "sha": "high",
+        "actor_role": "reviewer"
+      },
+      {
+        "type": "merged",
+        "timestamp": "2026-01-04T13:00:00Z",
+        "sha": "high",
+        "actor_role": "team"
+      }
+    ]
+  },
+  {
+    "mr_id": 5,
+    "customer_linked": true,
+    "merged_sha": "low",
+    "events": [
+      {
+        "type": "commit_pushed",
+        "timestamp": "2026-01-05T08:00:00Z",
+        "sha": "low",
+        "actor_role": "team"
+      },
+      {
+        "type": "label_set",
+        "timestamp": "2026-01-05T09:00:00Z",
+        "label": "low",
+        "actor_role": "team"
+      },
+      {
+        "type": "approved",
+        "timestamp": "2026-01-05T10:00:00Z",
+        "sha": "low",
+        "actor_role": "reviewer"
+      },
+      {
+        "type": "label_set",
+        "timestamp": "2026-01-05T11:00:00Z",
+        "label": "high",
+        "actor_role": "team"
+      },
+      {
+        "type": "merged",
+        "timestamp": "2026-01-05T13:00:00Z",
+        "sha": "low",
+        "actor_role": "team"
+      }
+    ]
+  },
+  {
+    "mr_id": 6,
+    "customer_linked": false,
+    "merged_sha": "low",
+    "events": [
+      {
+        "type": "commit_pushed",
+        "timestamp": "2026-01-06T08:00:00Z",
+        "sha": "low",
+        "actor_role": "team"
+      },
+      {
+        "type": "approved",
+        "timestamp": "2026-01-06T10:00:00Z",
+        "sha": "low",
+        "actor_role": "reviewer"
+      },
+      {
+        "type": "merged",
+        "timestamp": "2026-01-06T13:00:00Z",
+        "sha": "low",
+        "actor_role": "team"
+      }
+    ]
+  },
+  {
+    "mr_id": 7,
+    "customer_linked": true,
+    "merged_sha": "low2",
+    "events": [
+      {
+        "type": "commit_pushed",
+        "timestamp": "2026-01-07T08:00:00Z",
+        "sha": "low",
+        "actor_role": "team"
+      },
+      {
+        "type": "label_set",
+        "timestamp": "2026-01-07T09:00:00Z",
+        "label": "low",
+        "actor_role": "team"
+      },
+      {
+        "type": "approved",
+        "timestamp": "2026-01-07T10:00:00Z",
+        "sha": "low",
+        "actor_role": "reviewer"
+      },
+      {
+        "type": "commit_pushed",
+        "timestamp": "2026-01-07T12:00:00Z",
+        "sha": "low2",
+        "actor_role": "team"
+      },
+      {
+        "type": "merged",
+        "timestamp": "2026-01-07T13:00:00Z",
+        "sha": "low2",
+        "actor_role": "team"
+      }
+    ]
+  },
+  {
+    "mr_id": 8,
+    "customer_linked": false,
+    "merged_sha": "high",
+    "events": [
+      {
+        "type": "commit_pushed",
+        "timestamp": "2026-01-08T08:00:00Z",
+        "sha": "low",
+        "actor_role": "team"
+      },
+      {
+        "type": "label_set",
+        "timestamp": "2026-01-08T09:00:00Z",
+        "label": "low",
+        "actor_role": "team"
+      },
+      {
+        "type": "approved",
+        "timestamp": "2026-01-08T10:00:00Z",
+        "sha": "low",
+        "actor_role": "reviewer"
+      },
+      {
+        "type": "commit_pushed",
+        "timestamp": "2026-01-08T12:00:00Z",
+        "sha": "high",
+        "actor_role": "team"
+      },
+      {
+        "type": "merged",
+        "timestamp": "2026-01-08T13:00:00Z",
+        "sha": "high",
+        "actor_role": "team"
+      }
+    ]
+  },
+  {
+    "mr_id": 9,
+    "customer_linked": true,
+    "merged_sha": "large",
+    "events": [
+      {
+        "type": "commit_pushed",
+        "timestamp": "2026-01-09T08:00:00Z",
+        "sha": "large",
+        "actor_role": "team"
+      },
+      {
+        "type": "label_set",
+        "timestamp": "2026-01-09T09:00:00Z",
+        "label": "medium",
+        "actor_role": "team"
+      },
+      {
+        "type": "approved",
+        "timestamp": "2026-01-09T10:00:00Z",
+        "sha": "large",
+        "actor_role": "reviewer"
+      },
+      {
+        "type": "merged",
+        "timestamp": "2026-01-09T13:00:00Z",
+        "sha": "large",
+        "actor_role": "team"
+      }
+    ]
+  },
+  {
+    "mr_id": 10,
+    "customer_linked": false,
+    "merged_sha": "high",
+    "events": [
+      {
+        "type": "commit_pushed",
+        "timestamp": "2026-01-10T08:00:00Z",
+        "sha": "high",
+        "actor_role": "team"
+      },
+      {
+        "type": "label_set",
+        "timestamp": "2026-01-10T09:00:00Z",
+        "label": "high",
+        "actor_role": "team"
+      },
+      {
+        "type": "merged",
+        "timestamp": "2026-01-10T13:00:00Z",
+        "sha": "high",
+        "actor_role": "team"
+      }
+    ]
+  },
+  {
+    "mr_id": 11,
+    "customer_linked": true,
+    "merged_sha": "medium",
+    "events": [
+      {
+        "type": "commit_pushed",
+        "timestamp": "2026-01-11T08:00:00Z",
+        "sha": "medium",
+        "actor_role": "team"
+      },
+      {
+        "type": "label_set",
+        "timestamp": "2026-01-11T09:00:00Z",
+        "label": "medium",
+        "actor_role": "team"
+      },
+      {
+        "type": "approved",
+        "timestamp": "2026-01-11T10:00:00Z",
+        "sha": "medium",
+        "actor_role": "reviewer"
+      },
+      {
+        "type": "label_set",
+        "timestamp": "2026-01-11T11:00:00Z",
+        "label": "high",
+        "actor_role": "team"
+      },
+      {
+        "type": "merged",
+        "timestamp": "2026-01-11T13:00:00Z",
+        "sha": "medium",
+        "actor_role": "team"
+      }
+    ]
+  },
+  {
+    "mr_id": 12,
+    "customer_linked": false,
+    "merged_sha": "high",
+    "events": [
+      {
+        "type": "commit_pushed",
+        "timestamp": "2026-01-12T08:00:00Z",
+        "sha": "high",
+        "actor_role": "team"
+      },
+      {
+        "type": "label_set",
+        "timestamp": "2026-01-12T09:00:00Z",
+        "label": "high",
+        "actor_role": "team"
+      },
+      {
+        "type": "approved",
+        "timestamp": "2026-01-12T10:00:00Z",
+        "sha": "high",
+        "actor_role": "reviewer"
+      },
+      {
+        "type": "merged",
+        "timestamp": "2026-01-12T13:00:00Z",
+        "sha": "high",
+        "actor_role": "team"
+      }
+    ]
+  }
+]
