@@ -1,0 +1,7 @@
+{
+  "default_tier": "standard",
+  "rules": [
+    { "pattern": "^docs/", "tier": "low" },
+    { "pattern": "^critical/", "tier": "high" }
+  ]
+}

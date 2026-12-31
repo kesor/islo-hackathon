@@ -1,0 +1,10 @@
+[
+  {"id":101,"merged_at":"2026-01-05T12:00:00Z","customer_linked":true,"author":"ignored-a","hunks":[{"path":"docs/a.md","lines":130},{"path":"src/a.js","lines":70}]},
+  {"id":102,"merged_at":"2026-01-10T12:00:00Z","customer_linked":true,"author":"ignored-b","hunks":[{"path":"docs/b.md","lines":100},{"path":"critical/b.js","lines":100}]},
+  {"id":103,"merged_at":"2026-02-01T12:00:00Z","customer_linked":false,"author":"ignored-c","hunks":[{"path":"docs/c.md","lines":40},{"path":"src/c.js","lines":80}]},
+  {"id":104,"merged_at":"2026-02-10T12:00:00Z","customer_linked":false,"author":"ignored-d","hunks":[{"path":"docs/d.md","lines":25},{"path":"critical/d.js","lines":45}]},
+  {"id":105,"merged_at":"2026-02-12T12:00:00Z","customer_linked":true,"author":"ignored-e","hunks":[{"path":"src/e.js","lines":100}]},
+  {"id":106,"merged_at":"2026-03-01T12:00:00Z","customer_linked":false,"author":"ignored-f","hunks":[{"path":"critical/f.js","lines":100}]},
+  {"id":107,"merged_at":"2026-03-05T12:00:00Z","customer_linked":true,"author":"ignored-g","hunks":[{"path":"docs/g.md","lines":30}]},
+  {"id":108,"merged_at":"2026-03-10T12:00:00Z","customer_linked":false,"author":"ignored-h","hunks":[{"path":"docs/h.md","lines":20}]}
+]
