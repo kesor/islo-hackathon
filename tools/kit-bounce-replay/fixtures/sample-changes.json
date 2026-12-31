@@ -1,0 +1,8 @@
+[
+  {"id":"A","blast_radius_tier":"low","changed_exec_lines":12,"kit":{"intent":"Fix","verification":"Tests pass","blast_radius":"Local","test_delta":"Added"},"reviews":[{"at":"2026-01-01T10:00:00Z","state":"APPROVED","minutes_spent":8}]},
+  {"id":"B","blast_radius_tier":"high","changed_exec_lines":30,"kit":{"intent":"Add","verification":"Tests pass","blast_radius":"Service","test_delta":"Updated"},"reviews":[{"at":"2026-01-01T10:00:00Z","state":"APPROVED","minutes_spent":15}]},
+  {"id":"C","blast_radius_tier":"low","changed_exec_lines":0,"kit":{"intent":"Clarify docs","verification":"Read back","blast_radius":"Docs"},"reviews":[{"at":"2026-01-01T10:00:00Z","state":"APPROVED","minutes_spent":3}]},
+  {"id":"D","blast_radius_tier":"low","changed_exec_lines":5,"kit":{"intent":"","verification":"Tests pass","blast_radius":"Local","test_delta":"Added"},"reviews":[{"at":"2026-01-01T10:00:00Z","state":"CHANGES_REQUESTED","minutes_spent":10},{"at":"2026-01-02T10:00:00Z","state":"APPROVED","minutes_spent":5}]},
+  {"id":"E","blast_radius_tier":"high","changed_exec_lines":40,"kit":{"intent":"Add","verification":"","blast_radius":"Service","test_delta":"Added"},"reviews":[{"at":"2026-01-01T10:00:00Z","state":"CHANGES_REQUESTED","minutes_spent":20},{"at":"2026-01-02T10:00:00Z","state":"CHANGES_REQUESTED","minutes_spent":12},{"at":"2026-01-03T10:00:00Z","state":"APPROVED","minutes_spent":8}]},
+  {"id":"F","blast_radius_tier":"high","changed_exec_lines":7,"kit":{"intent":"Fix","verification":"Tests pass","blast_radius":"Service"},"reviews":[{"at":"2026-01-01T10:00:00Z","state":"CHANGES_REQUESTED","minutes_spent":6},{"at":"2026-01-02T10:00:00Z","state":"APPROVED","minutes_spent":4}]}
+]
