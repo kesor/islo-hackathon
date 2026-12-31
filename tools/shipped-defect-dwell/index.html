@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Shipped Defect Dwell</title><style>
+:root{color-scheme:light dark;font:16px system-ui;background:#f5f7fb;color:#14243b}body{max-width:1100px;margin:auto;padding:1.5rem}h1{margin-bottom:.2em}section{background:#fff;border:1px solid #c9d4e2;border-radius:.7rem;padding:1rem;margin:1rem 0}label{display:block;font-weight:600;margin:.7rem 0}textarea{display:block;width:100%;box-sizing:border-box;min-height:7rem;font:13px monospace}button,input{font:inherit}button{padding:.5rem 1rem;cursor:pointer}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.5rem;border-bottom:1px solid #aaa} .bars{display:flex;gap:.2rem;align-items:center}.bar{display:inline-block;height:1rem;background:#2478bd}.defect{background:#d27728}.timeline{position:relative;border-right:2px dashed #555;margin-right:1rem}.track{display:block;height:1rem;background:#21845d}.track.hot{background:#c04334}.error{color:#b12121}small{font-weight:normal}@media(prefers-color-scheme:dark){:root{background:#111a27;color:#eaf1fa}section{background:#1c2a3b;border-color:#44556b}.timeline{border-color:#eee}.error{color:#ff9d90}}
+</style></head><body><h1>Shipped Defect Dwell</h1><p>Compare customer-linked value with defects exposed between releases. Release membership must contain all commits present in each release.</p><section><label>Commits NDJSON <input id="commitsFile" type="file" accept=".json,.ndjson,.txt"><textarea id="commits" spellcheck="false" placeholder="One commit object per line"></textarea></label><label>Releases JSON <input id="releasesFile" type="file" accept=".json,.txt"><textarea id="releases" spellcheck="false" placeholder="Array of releases"></textarea></label><label>As of <input type="date" id="asof"></label><label>Threshold days <input type="number" min="0" value="14" id="threshold"></label><button id="run">Build report</button> <button id="demo">Load demo</button><p id="error" class="error" role="alert"></p></section><section id="output" hidden><h2>Release view</h2><p id="summary"></p><p><span style="color:#2478bd">■</span> Value commits &nbsp; <span style="color:#d27728">■</span> Live defects</p><table><thead><tr><th>Release</th><th>Date</th><th>Value commits / live defects</th><th>Defect-days</th></tr></thead><tbody id="rows"></tbody></table><h2>Defect timelines</h2><p>Green: within threshold; red: above threshold. Dashed line marks as-of. Dates are release dates.</p><div id="timelines"></div><h3>Accessible defect table</h3><table><thead><tr><th>Origin</th><th>Fix</th><th>Introduced</th><th>Fixed</th><th>Days</th><th>Exposed releases</th></tr></thead><tbody id="defects"></tbody></table></section><script>
+// Shared, dependency-free report engine; also embedded in the standalone page.
+(function (root) {
+  'use strict';
+  const day = 86400000;
+  function date(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(s) || !Number.isFinite(Date.parse(s)) || new Date(s).toISOString().slice(0, 10) !== s) throw Error('Invalid date');
+    return Date.parse(s);
+  }
+  function privateKeys(x) {
+    if (!x || typeof x !== 'object') return;
+    for (const [k, v] of Object.entries(x)) {
+      if (/author|email|name/i.test(k)) throw Error('Personal identity key is not allowed');
+      privateKeys(v);
+    }
+  }
+  function report(commits, releases, asOf, threshold = 14) {
+    privateKeys(commits); privateKeys(releases);
+    if (!Array.isArray(commits) || !Array.isArray(releases)) throw Error('Expected commits and releases arrays');
+    const end = date(asOf);
+    if (!Number.isFinite(threshold) || threshold < 0) throw Error('Invalid threshold');
+    const bySha = new Map();
+    for (const c of commits) {
+      if (!c || typeof c.sha !== 'string' || !c.sha || bySha.has(c.sha) || typeof c.subject !== 'string' || !Array.isArray(c.paths) || c.paths.some(p => typeof p !== 'string')) throw Error('Invalid or duplicate commit');
+      date(c.date); if (c.trailers != null && (typeof c.trailers !== 'object' || Array.isArray(c.trailers))) throw Error('Invalid trailers');
+      bySha.set(c.sha, c);
+    }
+    const tags = new Set();
+    const rs = releases.map(r => {
+      if (!r || typeof r.tag !== 'string' || !r.tag || tags.has(r.tag) || !Array.isArray(r.shas) || new Set(r.shas).size !== r.shas.length) throw Error('Invalid release');
+      tags.add(r.tag); const time = date(r.date);
+      for (const sha of r.shas) if (!bySha.has(sha)) throw Error('Unknown SHA');
+      return { ...r, time };
+    }).sort((a,b) => a.time - b.time || a.tag.localeCompare(b.tag));
+    const first = sha => rs.find(r => r.time <= end && r.shas.includes(sha));
+    const trailer = (c, key) => {
+      const entries = Object.entries(c.trailers || {}); const found = entries.find(([k]) => k.toLowerCase().replace(/\?$/, '') === key.toLowerCase());
+      return found ? found[1] : null;
+    };
+    const defects = [];
+    for (const c of commits) {
+      const fix = trailer(c, 'Fixes'), revert = trailer(c, 'Reverts');
+      if (fix == null && revert == null) continue;
+      const origin = revert ?? fix;
+      if (typeof origin !== 'string' || !origin) throw Error('Invalid origin');
+      const unknown = origin.toLowerCase() === 'unknown';
+      if (!unknown && !bySha.has(origin)) throw Error('Unknown SHA');
+      const start = unknown ? null : first(origin), fixed = first(c.sha);
+      if (start && fixed && fixed.time < start.time) throw Error('Fix release precedes origin release');
+      const finish = fixed ? fixed.time : end;
+      const dwell = start ? (finish - start.time) / day : null;
+      const exposures = start ? rs.filter(r => r.time <= end && r.time >= start.time && r.time < finish).map(r => r.tag) : [];
+      defects.push({ fix_sha: c.sha, origin_sha: unknown ? null : origin, origin_release: start?.tag ?? null, fixed_release: fixed?.tag ?? null, dwell_days: dwell, exposures, over_threshold: dwell == null ? null : dwell > threshold });
+    }
+    defects.sort ( (a,b) => a.fix_sha.localeCompare(b.fix_sha));
+    const visible = rs.filter(r => r.time <= end);
+    const seen = new Set();
+    const rows = visible.map((r,i) => {
+      const added = r.shas.filter(s => !seen.has(s)); r.shas.forEach(s => seen.add(s));
+      const value = added.filter(s => { const c = bySha.get(s); return !!trailer(c, 'Customer-Request') && trailer(c, 'Fixes') == null && trailer(c, 'Reverts') == null; });
+      const live = defects.filter(d => d.exposures.includes(r.tag));
+      const interval = ((visible[i+1]?.time ?? end) - r.time) / day;
+      return {tag:r.tag, date:r.date, value_commits:value, live_defects:live.length, defect_days:live.length * interval};
+    });
+    const exposed = rows.filter(r => r.live_defects > 0);
+    return { as_of:asOf, threshold_days:threshold, defects, releases:rows, summary:{ exposed_defect_days:rows.reduce((n,r) => n+r.defect_days,0), customer_linked_exposed_release_share:exposed.length ? exposed.filter(r => r.value_commits.length > 0).length / exposed.length : null, unreleased_defects:defects.filter(d => !d.origin_release).length, open_defects:defects.filter(d => !d.fixed_release).length } };
+  }
+  root.dwellReport = report;
+})(typeof globalThis === 'object' ? globalThis : this);
+</script><script>
+'use strict';
+const $ = id => document.getElementById(id);
+for (const id of ['commits','releases']) $(id+'File').addEventListener('change', async e => { try { $(id).value = await e.target.files[0].text(); } catch { $('error').textContent = 'Could not read file'; } });
+$('asof').value = new Date().toISOString().slice(0,10);
+$('demo').onclick = () => { $('commits').value = '{"sha":"a1","date":"2026-01-01","subject":"Feature","trailers":{"Customer-Request":"REQ-1"},"paths":["feature.js"]}\n{"sha":"b2","date":"2026-01-09","subject":"Fix","trailers":{"Fixes":"a1"},"paths":["feature.js"]}\n{"sha":"c3","date":"2026-01-12","subject":"Feature","trailers":{"Customer-Request":"REQ-2"},"paths":["other.js"]}\n{"sha":"d4","date":"2026-01-20","subject":"Fix pending","trailers":{"Fixes":"c3"},"paths":["other.js"]}\n{"sha":"e5","date":"2026-01-21","subject":"Unknown origin","trailers":{"Fixes":"unknown"},"paths":["other.js"]}'; $('releases').value = '[{"tag":"v1","date":"2026-01-02","shas":["a1"]},{"tag":"v2","date":"2026-01-15","shas":["a1","b2","c3"]}]'; $('asof').value='2026-02-01'; $('run').click(); };
+function cell(tr, value) { const td=document.createElement('td'); td.textContent=value; tr.append(td); return td; }
+$('run').onclick = () => { try {
+  const cs=$('commits').value.split(/\r?\n/).filter(s=>s.trim()).map(s=>JSON.parse(s));
+  const report=dwellReport(cs,JSON.parse($('releases').value),$('asof').value,Number($('threshold').value));
+  $('error').textContent=''; $('output').hidden=false;
+  const s=report.summary; $('summary').textContent=`${s.exposed_defect_days} exposed defect-days · ${s.unreleased_defects} unreleased origins · ${s.open_defects} open fixes · customer-linked exposed-release share: ${s.customer_linked_exposed_release_share === null ? 'n/a' : (100*s.customer_linked_exposed_release_share).toFixed(1)+'%'}`;
+  $('rows').replaceChildren(); $('defects').replaceChildren(); $('timelines').replaceChildren();
+  const scale=Math.max(1,...report.releases.flatMap(r=>[r.value_commits.length,r.live_defects]));
+  for(const r of report.releases) { const tr=document.createElement('tr'); cell(tr,r.tag); cell(tr,r.date); const td=cell(tr,`${r.value_commits.length} / ${r.live_defects} `); const bars=document.createElement('span'); bars.className='bars'; for(const [n,cls] of [[r.value_commits.length,'bar'],[r.live_defects,'bar defect']]) { const bar=document.createElement('span'); bar.className=cls; bar.style.width=(n/scale*100)+'px'; bars.append(bar); } td.append(bars); cell(tr,r.defect_days); $('rows').append(tr); }
+  const starts=report.releases.map(r=>Date.parse(r.date)); const min=Math.min(Date.parse(report.as_of),...starts), end=Date.parse(report.as_of), span=Math.max(86400000,end-min);
+  for(const d of report.defects) { const tr=document.createElement('tr'); for(const v of [d.origin_sha ?? 'unknown',d.fix_sha,d.origin_release ?? 'unreleased',d.fixed_release ?? 'open',d.dwell_days ?? 'n/a',d.exposures.join(', ') || 'none']) cell(tr,v); $('defects').append(tr);
+    const label=document.createElement('p'); label.textContent=`${d.origin_sha ?? 'unknown'} → ${d.fix_sha}: ${d.dwell_days ?? 'unknown'} days`; $('timelines').append(label);
+    if(d.origin_release) { const start=Date.parse(report.releases.find(r=>r.tag===d.origin_release).date); const finish=d.fixed_release ? Date.parse(report.releases.find(r=>r.tag===d.fixed_release).date) : end; const wrap=document.createElement('div'); wrap.className='timeline'; const bar=document.createElement('span'); bar.className='track'+(d.over_threshold?' hot':''); bar.style.marginLeft=((start-min)/span*100)+'%'; bar.style.width=((finish-start)/span*100)+'%'; wrap.append(bar); $('timelines').append(wrap); }
+  }
+} catch(e) { $('output').hidden=true; $('error').textContent=e.message; } };
+</script></body></html>
