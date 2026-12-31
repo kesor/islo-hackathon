@@ -1,0 +1,7 @@
+{
+  "path_rules": [{"glob":"security/**","tier":"high"},{"glob":"src/**","tier":"standard"},{"glob":"**","tier":"low"}],
+  "diff_ceilings": {"low": 20, "standard": 200},
+  "fast_labels": ["expedite", "hotfix"],
+  "request_pattern": "REQ-[0-9]+",
+  "follow_up_days": 14
+}
