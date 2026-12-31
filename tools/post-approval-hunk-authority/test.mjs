@@ -1,0 +1,14 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const dir=dirname(fileURLToPath(import.meta.url)), cli=join(dir,'cli.mjs');
+const run=(...args)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8'});
+const fixture=name=>join(dir,'fixtures',name+'.json');
+for (const [name,carried,hand,unexplained] of [['clean-approved',0,0,0],['base-carried-drift',2,0,0],['hand-resolved-conflict',0,4,0],['unexplained-lines',0,0,2]]) test(name,()=>{const r=run('--input',fixture(name));assert.equal(r.status,0,r.stderr);const x=JSON.parse(r.stdout);const t=x.tiers[0];assert.equal(t.carried,carried);assert.equal(t.hand_resolved,hand);assert.equal(t.unexplained,unexplained);assert.equal(t.unseen_share,(hand+unexplained)/t.merged);assert.equal(x.rope.reduce((n,h)=>n+h.end-h.start+1,0),hand+unexplained)});
+test('privacy, reproducibility and standalone HTML',()=>{const out=join(mkdtempSync(join(tmpdir(),'hunk-')),'report.html');const args=['--input',fixture('author-field-present'),'--html',out];const a=run(...args), html=readFileSync(out,'utf8'), b=run(...args);assert.equal(a.status,0);assert.equal(a.stdout,b.stdout);assert.equal(html,readFileSync(out,'utf8'));assert.ok(!`${a.stdout}${a.stderr}${html}`.includes('PRIVATE_AUTHOR_SENTINEL'));assert.match(html,/input_sha256/)});
+test('ceiling uses tier share and invalid input fails',()=>{assert.equal(run('--input',fixture('unexplained-lines'),'--max-unseen-share','0.05').status,2);assert.equal(run('--input',fixture('clean-approved'),'--max-unseen-share','0.05').status,0);const path=join(mkdtempSync(join(tmpdir(),'hunk-')),'bad.json');writeFileSync(path,'{');const r=run('--input',path);assert.equal(r.status,1);assert.match(r.stderr,/invalid JSON/)});
+test('overlaps are counted once and hand resolution overrides carried and approved',()=>{const data=JSON.parse(readFileSync(fixture('hand-resolved-conflict')));const mr=data.merge_requests[0];mr.merged_hunks.push({...mr.merged_hunks[0]});mr.base_advanced_hunks=[{path:'src/app.js',start:9,end:12}];const path=join(mkdtempSync(join(tmpdir(),'hunk-')),'input.json');writeFileSync(path,JSON.stringify(data));const x=JSON.parse(run('--input',path).stdout);assert.equal(x.tiers[0].merged,12);assert.equal(x.tiers[0].hand_resolved,4);assert.equal(x.tiers[0].carried,0)});
