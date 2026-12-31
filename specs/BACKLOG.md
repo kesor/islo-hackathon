@@ -4,7 +4,7 @@ Specifications are tracked here and in the corresponding GitHub issues labeled `
 
 ## Batch 2026-12-31 22:44 UTC
 
-Six validated specifications published on branch `specs/batch-20261231-224401`. Six open `flow-tool-ready` issues left six places under the approximate 12-item buffer; all six matching issues are created.
+Six validated specifications submitted in [PR #274](https://github.com/kesor/islo-hackathon/pull/274) on branch `specs/batch-20261231-224401`. Six open `flow-tool-ready` issues left six places under the approximate 12-item buffer; all six matching issues are created.
 
 | Slug | Title | CRT nodes | Issue | Specification |
 |---|---|---|---|
