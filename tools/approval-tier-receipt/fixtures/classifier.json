@@ -1,0 +1,7 @@
+{
+  "tiers": ["low", "medium", "high"],
+  "rules": [
+    { "pattern": "^service/", "tier": "medium" },
+    { "pattern": "^security/", "tier": "high" }
+  ]
+}
