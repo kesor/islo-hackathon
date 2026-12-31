@@ -1,0 +1,167 @@
+{
+  "as_of": "2026-04-01T00:00:00Z",
+  "policy": {
+    "max_repair_ratio": 0.2,
+    "repair_window_days": 14,
+    "snapshots": [
+      {
+        "id": "policy-v1",
+        "effective_at": "2026-01-01T00:00:00Z",
+        "default_tier": "low",
+        "escalate_over_lines": 200,
+        "rules": [
+          {
+            "glob": "auth/**",
+            "tier": "high"
+          }
+        ]
+      },
+      {
+        "id": "policy-v2-auth-relaxed",
+        "effective_at": "2026-02-01T00:00:00Z",
+        "default_tier": "low",
+        "escalate_over_lines": 200,
+        "rules": [
+          {
+            "glob": "auth/**",
+            "tier": "medium"
+          }
+        ]
+      },
+      {
+        "id": "policy-v3-auth-restored",
+        "effective_at": "2026-03-01T00:00:00Z",
+        "default_tier": "low",
+        "escalate_over_lines": 200,
+        "rules": [
+          {
+            "glob": "auth/**",
+            "tier": "high"
+          }
+        ]
+      }
+    ]
+  },
+  "changes": [
+    {
+      "id": "change-1",
+      "started_at": "2026-02-01T08:00:00Z",
+      "merged_at": "2026-02-01T12:00:00Z",
+      "gated_tier": "medium",
+      "files": [
+        "auth/feature1.js"
+      ],
+      "lines_changed": 20,
+      "customer_ref": "customer-1",
+      "repair_of": null
+    },
+    {
+      "id": "change-2",
+      "started_at": "2026-02-02T08:00:00Z",
+      "merged_at": "2026-02-02T12:00:00Z",
+      "gated_tier": "medium",
+      "files": [
+        "auth/feature2.js"
+      ],
+      "lines_changed": 20,
+      "customer_ref": "customer-2",
+      "repair_of": null
+    },
+    {
+      "id": "change-3",
+      "started_at": "2026-02-03T08:00:00Z",
+      "merged_at": "2026-02-03T12:00:00Z",
+      "gated_tier": "medium",
+      "files": [
+        "auth/feature3.js"
+      ],
+      "lines_changed": 20,
+      "customer_ref": "customer-3",
+      "repair_of": null
+    },
+    {
+      "id": "change-4",
+      "started_at": "2026-02-04T08:00:00Z",
+      "merged_at": "2026-02-04T12:00:00Z",
+      "gated_tier": "medium",
+      "files": [
+        "auth/feature4.js"
+      ],
+      "lines_changed": 20,
+      "customer_ref": "customer-4",
+      "repair_of": null
+    },
+    {
+      "id": "change-5",
+      "started_at": "2026-02-05T08:00:00Z",
+      "merged_at": "2026-02-05T12:00:00Z",
+      "gated_tier": "medium",
+      "files": [
+        "auth/feature5.js"
+      ],
+      "lines_changed": 20,
+      "customer_ref": null,
+      "repair_of": null
+    },
+    {
+      "id": "change-6",
+      "started_at": "2026-02-06T08:00:00Z",
+      "merged_at": "2026-02-06T12:00:00Z",
+      "gated_tier": "medium",
+      "files": [
+        "auth/feature6.js"
+      ],
+      "lines_changed": 20,
+      "customer_ref": null,
+      "repair_of": null
+    },
+    {
+      "id": "change-7",
+      "started_at": "2026-02-07T08:00:00Z",
+      "merged_at": "2026-02-07T12:00:00Z",
+      "gated_tier": "low",
+      "files": [
+        "auth/feature7.js"
+      ],
+      "lines_changed": 20,
+      "customer_ref": null,
+      "repair_of": null
+    },
+    {
+      "id": "repair-1",
+      "started_at": "2026-02-09T08:00:00Z",
+      "merged_at": "2026-02-09T12:00:00Z",
+      "gated_tier": "medium",
+      "files": [
+        "auth/fix.js"
+      ],
+      "lines_changed": 10,
+      "customer_ref": null,
+      "repair_of": "change-1"
+    },
+    {
+      "id": "repair-2",
+      "started_at": "2026-02-09T08:00:00Z",
+      "merged_at": "2026-02-09T12:00:00Z",
+      "gated_tier": "medium",
+      "files": [
+        "auth/fix.js"
+      ],
+      "lines_changed": 10,
+      "customer_ref": null,
+      "repair_of": "change-2"
+    },
+    {
+      "id": "restored-1",
+      "started_at": "2026-03-02T08:00:00Z",
+      "merged_at": "2026-03-02T12:00:00Z",
+      "gated_tier": "high",
+      "files": [
+        "auth/restored.js"
+      ],
+      "lines_changed": 10,
+      "customer_ref": null,
+      "repair_of": null
+    }
+  ]
+}
