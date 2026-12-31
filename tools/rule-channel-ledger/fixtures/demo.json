@@ -1,0 +1,94 @@
+[
+  {
+    "date": "2026-01-01T12:00:00Z",
+    "message": "Document correction",
+    "files": [
+      "RULES.md",
+      "src/p0.js"
+    ]
+  },
+  {
+    "date": "2026-01-01T13:00:00Z",
+    "message": "Add check",
+    "files": [
+      "tests/check.test.js",
+      "src/c0.js"
+    ]
+  },
+  {
+    "date": "2026-01-02T12:00:00Z",
+    "message": "Document correction",
+    "files": [
+      "RULES.md",
+      "src/p1.js"
+    ]
+  },
+  {
+    "date": "2026-01-02T13:00:00Z",
+    "message": "Add check",
+    "files": [
+      "tests/check.test.js",
+      "src/c1.js"
+    ]
+  },
+  {
+    "date": "2026-01-03T12:00:00Z",
+    "message": "Document correction",
+    "files": [
+      "RULES.md",
+      "src/p2.js"
+    ]
+  },
+  {
+    "date": "2026-01-03T13:00:00Z",
+    "message": "Add check",
+    "files": [
+      "tests/check.test.js",
+      "src/c2.js"
+    ]
+  },
+  {
+    "date": "2026-01-04T12:00:00Z",
+    "message": "Document correction",
+    "files": [
+      "RULES.md",
+      "src/p3.js"
+    ]
+  },
+  {
+    "date": "2026-01-04T13:00:00Z",
+    "message": "Add check",
+    "files": [
+      "tests/check.test.js",
+      "src/c3.js"
+    ]
+  },
+  {
+    "date": "2026-01-11T12:00:00Z",
+    "message": "Fix regression",
+    "files": [
+      "src/p0.js"
+    ]
+  },
+  {
+    "date": "2026-01-12T12:00:00Z",
+    "message": "Fix regression",
+    "files": [
+      "src/p1.js"
+    ]
+  },
+  {
+    "date": "2026-01-13T12:00:00Z",
+    "message": "Fix bug",
+    "files": [
+      "src/c0.js"
+    ]
+  },
+  {
+    "date": "2026-02-10T12:00:00Z",
+    "message": "Release",
+    "files": [
+      "CHANGELOG.md"
+    ]
+  }
+]
