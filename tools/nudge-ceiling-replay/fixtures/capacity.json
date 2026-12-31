@@ -1,0 +1,32 @@
+{
+  "queues": [
+    {
+      "repo": "example/repo",
+      "queue": "platform",
+      "reviewer_count": 2,
+      "hours_per_reviewer_week": 10,
+      "review_hours_per_week": 10
+    },
+    {
+      "repo": "example/repo",
+      "queue": "product",
+      "reviewer_count": 2,
+      "hours_per_reviewer_week": 10,
+      "review_hours_per_week": 12
+    },
+    {
+      "repo": "example/repo",
+      "queue": "support",
+      "reviewer_count": 2,
+      "hours_per_reviewer_week": 10,
+      "review_hours_per_week": 8
+    },
+    {
+      "repo": "example/repo",
+      "queue": "saturated",
+      "reviewer_count": 2,
+      "hours_per_reviewer_week": 10,
+      "review_hours_per_week": 19
+    }
+  ]
+}
