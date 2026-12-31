@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Surviving Throughput Net</title><style>
+:root{font:16px system-ui;color:#172d38;background:#f3f7f6}body{max-width:1000px;margin:auto;padding:1.5rem}h1{margin-bottom:.2rem}p{line-height:1.5}.panel{background:white;border:1px solid #b9cac8;border-radius:.6rem;padding:1rem;margin:1rem 0}label{display:inline-block;margin:.4rem 1rem .4rem 0}input,select,button{font:inherit}button{cursor:pointer;padding:.5rem}.bucket{padding:.8rem;border:2px solid #d4e0de;border-radius:.4rem;margin:.7rem 0;cursor:pointer}.bucket:focus,.bucket.selected{outline:3px solid #245fa0;outline-offset:2px}.bar{display:flex;height:1.5rem;background:#eef2f2}.survive{background:#168365}.lost{background:#d79822}.failure{background:#a74642}.censored{background:repeating-linear-gradient(135deg,#aab9b5 0 5px,#edf1ef 5px 10px)}.legend span{margin-right:1em}.swatch{display:inline-block;width:1em;height:1em;vertical-align:middle}.flag{font-weight:bold}#error{color:#9b2222;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><h1>Surviving Throughput Net</h1><p>Compare released value that survives its observation window with rework. Lines are a flow proxy, not money or individual performance.</p><div class="panel"><label>Commit JSONL <input id="file" type="file" accept=".jsonl,.json"></label><label>Changelog (optional) <input id="changelog" type="file"></label><label>Bucket <select id="bucket"><option value="week">Week</option><option value="release">Release</option></select></label><label>Window days <input id="days" type="number" min="0" value="14"></label><label>As of (UTC) <input id="asof" type="date"></label><button id="demo">Load demo</button><p id="error" role="alert"></p></div><p class="legend"><span><i class="swatch survive"></i> Surviving value</span><span><i class="swatch lost"></i> Non-surviving value</span><span><i class="swatch failure"></i> Failure demand</span><span><i class="swatch censored"></i> Censored value</span></p><p>Use arrow keys to select a bucket and Enter to list its commits.</p><div id="results" aria-live="polite"></div><div class="panel"><h2>Selected bucket commits</h2><pre id="details">Select a bucket and press Enter.</pre></div><script>
+(function (root) {
+'use strict';
+const DAY = 86400000;
+function parse(text) {
+  const seen = new Set();
+  return text.split(/\r?\n/).flatMap((line, i) => {
+    if (!line.trim()) return [];
+    let c; try { c = JSON.parse(line); } catch { throw Error(`Line ${i + 1}: invalid JSON`); }
+    if (!c || typeof c !== 'object' || typeof c.sha !== 'string' || !c.sha.trim() || typeof c.date !== 'string' || !Number.isFinite(Date.parse(c.date)) || typeof c.subject !== 'string' || (c.body != null && typeof c.body !== 'string') || !Array.isArray(c.files) || c.files.some(f => !f || typeof f.path !== 'string' || !f.path || !Number.isSafeInteger(f.added) || f.added < 0 || !Number.isSafeInteger(f.deleted) || f.deleted < 0) || (c.release != null && (typeof c.release !== 'string' || !c.release.trim()))) throw Error(`Line ${i + 1}: invalid commit`);
+    if (seen.has(c.sha)) throw Error(`Line ${i + 1}: duplicate sha`); seen.add(c.sha);
+    return [{sha:c.sha, date:new Date(c.date).toISOString(), subject:c.subject, body:c.body || '', files:c.files.map(f => ({path:f.path, added:f.added, deleted:f.deleted})), ...(c.release ? {release:c.release} : {})}];
+  }).sort((a,b) => a.date.localeCompare(b.date) || a.sha.localeCompare(b.sha));
+}
+function analyze(commits, opts = {}) {
+  const asOf = Date.parse(opts.asOf || new Date().toISOString()), days = opts.windowDays ?? 14, mode = opts.bucket || 'week';
+  if (!Number.isFinite(asOf) || !Number.isFinite(days) || days < 0 || !['week','release'].includes(mode)) throw Error('Invalid analysis options');
+  const cs = commits.filter(c => Date.parse(c.date) <= asOf).map(c => ({...c, time:Date.parse(c.date), lines:c.files.reduce((n,f) => n+f.added+f.deleted,0), kind:/^revert\b/i.test(c.subject) || /this reverts commit\s+[\da-z]+/i.test(c.body) ? 'revert' : /^(?:fix|hotfix)\b/i.test(c.subject) || /\b(?:fixes|closes)\s+#\d+/i.test(c.body+' '+c.subject) ? 'fix' : 'value'}));
+  const bySha = new Map(cs.map(c => [c.sha,c]));
+  const resolve = s => { const matches = cs.filter(c => c.sha.startsWith(s)); return matches.length === 1 ? matches[0] : null; };
+  const impacted = new Set();
+  for (const c of cs) {
+    if (c.kind === 'revert') {
+      const ref = /this reverts commit\s+([\da-z]+)/i.exec(c.body) || /\brevert\s+(?:commit\s+)?([0-9a-f]{7,})\b/i.exec(c.subject);
+      let target = ref && resolve(ref[1]); const visited = new Set();
+      while (target && target.kind === 'revert' && !visited.has(target.sha)) { visited.add(target.sha); const m = /this reverts commit\s+([\da-z]+)/i.exec(target.body) || /\brevert\s+(?:commit\s+)?([0-9a-f]{7,})\b/i.exec(target.subject); target = m && resolve(m[1]); }
+      if (target && target.kind === 'value' && c.time >= target.time && c.time-target.time <= days*DAY) impacted.add(target.sha);
+    } else if (c.kind === 'fix') {
+      const paths = new Set(c.files.map(f => f.path));
+      for (const v of cs) if (v.kind === 'value' && c.time >= v.time && c.time-v.time <= days*DAY && v.files.some(f => paths.has(f.path))) impacted.add(v.sha);
+    }
+  }
+  const groups = new Map();
+  for (const c of cs) {
+    let key, end;
+    if (mode === 'week') { const d = new Date(c.time); const start = Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()) - ((d.getUTCDay()+6)%7)*DAY; key = new Date(start).toISOString().slice(0,10); end = start+7*DAY; }
+    else { if (!c.release) throw Error(`Commit ${c.sha}: release bucket requires a release field`); key=c.release; end=c.time; }
+    if (!groups.has(key)) groups.set(key,{key, end, commits:[]}); const g=groups.get(key); g.end=Math.max(g.end,end); g.commits.push(c);
+  }
+  const changelog = opts.changelog; const linked = c => {
+    if (typeof changelog !== 'string') return false;
+    const escaped = c.sha.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    if (new RegExp(`(^|[^a-zA-Z0-9])${escaped}(?![a-zA-Z0-9])`,'i').test(changelog)) return true;
+    const prs = [...(c.subject+'\n'+c.body).matchAll(/(?:#|\bPR\s*#?)(\d+)\b/gi)].map(m => m[1]);
+    return prs.some(n => new RegExp(`(?:#|\\bPR\\s*#?)${n}(?!\\d)`,'i').test(changelog));
+  };
+  const buckets=[...groups.values()].sort((a,b) => Math.min(...a.commits.map(c=>c.time))-Math.min(...b.commits.map(c=>c.time)) || a.key.localeCompare(b.key)).map(g => {
+    const values=g.commits.filter(c=>c.kind==='value'), failures=g.commits.filter(c=>c.kind!=='value'), surviving=values.filter(c=>!impacted.has(c.sha));
+    const sum = arr => arr.reduce((n,c)=>n+c.lines,0), gross=sum(values), failure=sum(failures), net=sum(surviving), closes=g.end+days*DAY, censored=asOf<closes;
+    const b={bucket:g.key, window_closes:new Date(closes).toISOString(), censored, gross_changes:values.length, gross_lines:gross, failure_changes:failures.length, failure_lines:failure, rework_share:gross+failure ? failure/(gross+failure) : null, surviving_value_lines:censored?null:net, net_surviving_ratio:censored||!gross?null:net/gross, customer_linked_surviving_lines:censored||typeof changelog!=='string'?null:sum(surviving.filter(linked)), flags:[], commits:g.commits.map(c=>({sha:c.sha,subject:c.subject,kind:c.kind,non_surviving:c.kind==='value'&&impacted.has(c.sha)}))};
+    if (b.rework_share !== null && b.rework_share>=.3) b.flags.push('REWORK_BURN');
+    if (!censored && typeof changelog==='string' && net>0 && b.customer_linked_surviving_lines/net<.5) b.flags.push('CUSTOMER_GAP');
+    return b;
+  });
+  for (let i=1;i<buckets.length;i++) { const a=buckets[i-1], b=buckets[i]; if (!a.censored && !b.censored && a.gross_lines>0 && b.gross_lines>=a.gross_lines*1.25 && b.surviving_value_lines<=a.surviving_value_lines*1.05) b.flags.push('OUTPUT_WITHOUT_NET'); }
+  return {bucket:mode,window_days:days,as_of:new Date(asOf).toISOString(),buckets};
+}
+const api={parse,analyze}; if (typeof module !== 'undefined' && module.exports) module.exports=api; else root.ThroughputNet=api;
+})(globalThis);
+</script><script>
+/* EMBEDDED_DATA */
+const $=id=>document.getElementById(id); let commits=window.embeddedCommits||[], changelog, selected=0, result;
+$('asof').value=new Date().toISOString().slice(0,10);
+function render(){try{ $('error').textContent=''; result=ThroughputNet.analyze(commits,{bucket:$('bucket').value,windowDays:Number($('days').value),asOf:$('asof').value?new Date($('asof').value+'T23:59:59.999Z').toISOString():'invalid',changelog}); $('results').replaceChildren(); if(!result.buckets.some(b=>!b.censored)) {const p=document.createElement('p');p.textContent='No closed buckets yet. Recent buckets remain censored until their observation window closes.';$('results').append(p);} selected=Math.max(0,Math.min(selected,result.buckets.length-1)); result.buckets.forEach((b,i)=>{let el=document.createElement('div');el.className='bucket'+(i===selected?' selected':'');el.tabIndex=0;el.setAttribute('role','button'); el.setAttribute('aria-label',`${b.bucket}: ${b.flags.join(', ')||'no flags'}. Press Enter for commits`); let title=document.createElement('strong');title.textContent=`${b.bucket} — ${b.censored?'Censored until '+b.window_closes:'Net ratio '+(b.net_surviving_ratio===null?'unavailable':(100*b.net_surviving_ratio).toFixed(1)+'%')}`;el.append(title);let bar=document.createElement('div');bar.className='bar';const gross=b.gross_lines, fail=b.failure_lines, total=gross+fail||1; for(const [name,n] of b.censored?[['censored',gross],['failure',fail]]:[['survive',b.surviving_value_lines],['lost',gross-b.surviving_value_lines],['failure',fail]]){let s=document.createElement('span');s.className=name;s.style.width=(100*n/total)+'%';bar.append(s);}el.append(bar);let desc=document.createElement('p');desc.textContent=`Gross ${gross} lines · failure ${fail} lines · ${b.flags.length?b.flags.join(' · '):'No flags'}`;desc.className='flag';el.append(desc);el.onclick=()=>choose(i,true);el.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();choose(Math.min(i+1,result.buckets.length-1));}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();choose(Math.max(i-1,0));}else if(e.key==='Enter'){e.preventDefault();choose(i,true);}};$('results').append(el);});}catch(e){$('results').replaceChildren();$('error').textContent=e.message;}}
+function choose(i,details=false){selected=i;document.querySelectorAll('.bucket').forEach((x,n)=>x.classList.toggle('selected',n===i));document.querySelectorAll('.bucket')[i]?.focus();if(details){const b=result.buckets[i];$('details').textContent=`${b.bucket}: ${b.flags.join(', ')||'No flags'}\n`+b.commits.map(c=>`${c.sha} ${c.subject} (${c.kind}${c.non_surviving?', non-surviving':''})`).join('\n');}}
+$('file').onchange=async e=>{try{commits=ThroughputNet.parse(await e.target.files[0].text());selected=0;render();}catch(err){$('results').replaceChildren();$('error').textContent=err.message;}};
+$('changelog').onchange=async e=>{changelog=e.target.files[0]?await e.target.files[0].text():undefined;render();}; for(const id of ['bucket','days','asof']) $(id).onchange=render;
+$('demo').onclick=()=>{commits=ThroughputNet.parse('{"sha":"aaaaaaa","date":"2025-01-06T12:00:00Z","subject":"Customer export (#12)","files":[{"path":"export.js","added":80,"deleted":20}]}\n{"sha":"bbbbbbb","date":"2025-01-13T12:00:00Z","subject":"Search","files":[{"path":"search.js","added":150,"deleted":0}]}\n{"sha":"ccccccc","date":"2025-01-14T12:00:00Z","subject":"Fix search","files":[{"path":"search.js","added":70,"deleted":0}]}');$('asof').value='2025-03-01';selected=0;render();};render();
+</script></body></html>

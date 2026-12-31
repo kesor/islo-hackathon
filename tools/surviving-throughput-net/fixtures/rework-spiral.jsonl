@@ -1,0 +1,3 @@
+{"sha":"1111111","date":"2025-01-06T12:00:00Z","subject":"Feature one","files":[{"path":"one","added":100,"deleted":0}]}
+{"sha":"2222222","date":"2025-01-13T12:00:00Z","subject":"Feature two","files":[{"path":"two","added":150,"deleted":0}]}
+{"sha":"3333333","date":"2025-01-14T12:00:00Z","subject":"Fix feature two","files":[{"path":"two","added":70,"deleted":0}]}
