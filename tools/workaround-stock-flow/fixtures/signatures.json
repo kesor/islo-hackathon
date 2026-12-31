@@ -1,0 +1,3 @@
+[
+  {"id":"workaround","label":"Temporary workaround","pattern":"WORKAROUND","file_glob":"**/*.js","retire_target_weeks":4,"agent_share_threshold":0.5}
+]
