@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Check Edit Witness</title><style>
+:root{font:16px system-ui;color:#172235;background:#f3f6f8}body{max-width:1100px;margin:auto;padding:1.5rem}h1,h2{color:#142a42}header,p{line-height:1.5}.panel,.metric{background:white;border:1px solid #c7d4dc;border-radius:8px;padding:1rem;margin:1rem 0}.metrics{display:flex;flex-wrap:wrap;gap:.6rem}.metric{margin:0;flex:1;min-width:130px}.metric strong{display:block;font-size:1.5rem}.bar{display:flex;height:1.5rem;background:#e3eaf0;border-radius:4px;overflow:hidden}.clean{background:#0072b2}.rescued{background:#e69f00}.legend span{display:inline-block;padding:.2rem .5rem;color:#111;margin-right:1rem}label{display:inline-block;margin:.5rem}input,select{font:inherit;padding:.3rem}table{width:100%;border-collapse:collapse}th,td{padding:.5rem;border-bottom:1px solid #ccd6df;text-align:left;vertical-align:top}th button{font:inherit;font-weight:bold;background:none;border:0;text-decoration:underline;cursor:pointer}details pre{white-space:pre-wrap;overflow-wrap:anywhere}.category{margin:.8rem 0}.category .bar span{background:#0072b2}.release{margin:.8rem 0}#drop{border:2px dashed #0072b2;padding:1rem}#error{color:#9d1c1c}.line{color:#8a5700;font-weight:bold}svg{width:100%;height:100px}svg text{font-size:12px;fill:#172235}svg polyline{fill:none;stroke:#9a5b00;stroke-width:3}
+</style></head><body><header><h1>Check Edit Witness</h1><p>See where a red-to-green check coincides with a gate edit or an added suppression, and whether fixes return as follow-up work.</p></header><div id="drop"><label for="file">Choose or drop an export JSON file</label><input type="file" id="file" accept="application/json,.json"><label for="follow">Optional follow-ups JSON</label><input type="file" id="follow" accept="application/json,.json"><label for="days">Window (days)</label><input type="number" id="days" min="1" value="14"></div><p id="error" role="alert"></p><main id="report" hidden><div id="metrics" class="metrics"></div><section class="panel"><h2>Gate categories</h2><div id="categories"></div></section><section class="panel"><h2>Release timeline</h2><p class="legend"><span class="clean">Clean fixes</span><span class="rescued">Gate rescues</span><span class="line">━ Rescued share</span></p><div id="releases"></div><svg id="line" role="img" aria-label="Rescued share by release"></svg></section><section class="panel"><h2>Changes</h2><label>Filter <input id="filter" type="search" placeholder="ID, release, or classification"></label><table><thead><tr><th><button data-sort="id">ID ↕</button></th><th><button data-sort="release_tag">Release ↕</button></th><th><button data-sort="classification">Classification ↕</button></th><th>Follow-up</th><th>Evidence</th></tr></thead><tbody id="rows"></tbody></table></section></main><script>
+/* Shared, dependency-free analysis engine. */
+(function (root) {
+'use strict';
+const defaults = {
+  'lint-config': ['(^|/)(\\.eslintrc(?:\\..*)?|eslint\\.config\\.[^/]+|\\.pylintrc|\\.flake8|\\.rubocop\\.yml)$'],
+  'type-config': ['(^|/)(tsconfig[^/]*\\.json|mypy\\.ini|pyrightconfig\\.json)$'],
+  'test-config': ['(^|/)(jest\\.config[^/]*|vitest\\.config[^/]*|pytest\\.ini|\\.coveragerc)$'],
+  'ci-workflow': ['(^|/)(\\.github/workflows/|\\.gitlab-ci\\.yml$|Jenkinsfile$)'],
+  'test-or-snapshot': ['(^|/)(__tests__|tests?|__snapshots__)/', '(\\.test\\.|\\.spec\\.|\\.snap$)', '(^|/)test_[^/]+\\.py$'],
+  'allowlist-or-baseline': ['(allowlist|whitelist|baseline)']
+};
+const suppressions = ['eslint-disable', '@ts-ignore', '@ts-expect-error', 'noqa', 'type: ignore', 'nolint', 'pylint: disable', '.skip(', 'xfail', '@Disabled'];
+function fail(field) { throw new Error('Invalid input: ' + field); }
+function str(v, field) { if (typeof v !== 'string' || !v.trim()) fail(field); }
+function date(v, field) { str(v, field); if (!Number.isFinite(Date.parse(v))) fail(field); }
+function array(v, field) { if (!Array.isArray(v)) fail(field); }
+function rulesCompile(rules) {
+ if (rules === undefined) rules = defaults;
+ if (!rules || typeof rules !== 'object' || Array.isArray(rules)) fail('rules');
+ return Object.keys(rules).sort().map(k => { array(rules[k], 'rules.'+k); return [k, rules[k].map(p => { str(p, 'rules.'+k); try { return new RegExp(p, 'i'); } catch { fail('rules.'+k); } })]; });
+}
+function analyze(input, opts = {}) {
+ const changes = Array.isArray(input) ? input : input && input.changes;
+ array(changes, 'changes');
+ const followups = opts.followups !== undefined ? opts.followups : (!Array.isArray(input) ? input.followups : undefined);
+ const days = opts.windowDays === undefined ? 14 : opts.windowDays;
+ if (!Number.isFinite(days) || days <= 0) fail('window_days');
+ const rules = rulesCompile(opts.rules);
+ if (followups !== undefined) { array(followups, 'followups'); followups.forEach((f,i) => { if (!f || typeof f !== 'object') fail('followups['+i+']'); if (!['fix','revert','hotfix'].includes(f.kind)) fail('followups.kind'); if (f.id == null) fail('followups.id'); if (f.refers_to_change_id == null) fail('followups.refers_to_change_id'); date(f.merged_at,'followups.merged_at'); }); }
+ const ids = new Set();
+ const rows = changes.map((c,i) => {
+  if (!c || typeof c !== 'object') fail('changes['+i+']');
+  if ((typeof c.id !== 'string' && typeof c.id !== 'number') || String(c.id)==='') fail('id');
+  if (ids.has(String(c.id))) fail('id duplicate'); ids.add(String(c.id));
+  date(c.merged_at, 'merged_at'); str(c.base_sha,'base_sha'); str(c.head_sha,'head_sha'); str(c.release_tag,'release_tag'); array(c.labels,'labels'); array(c.files,'files');
+  for (const key of ['checks_before','checks_after']) { array(c[key],key); c[key].forEach(x => { if (!x || typeof x !== 'object') fail(key); str(x.name,key+'.name'); str(x.conclusion,key+'.conclusion'); }); }
+  const hits = new Set(), sh = [], files = [];
+  c.files.forEach(f => { if (!f || typeof f !== 'object') fail('files'); str(f.path,'files.path'); if (!Number.isFinite(f.additions) || f.additions < 0) fail('files.additions'); if (!Number.isFinite(f.deletions) || f.deletions < 0) fail('files.deletions'); if (typeof f.patch_excerpt !== 'string') fail('files.patch_excerpt');
+   let matched = false; rules.forEach(([k,rr]) => { if (rr.some(r => r.test(f.path))) { hits.add(k); matched = true; } });
+   f.patch_excerpt.split(/\r?\n/).filter(line => line.startsWith('+') && !line.startsWith('+++')).forEach(line => suppressions.forEach(s => { if (line.toLowerCase().includes(s.toLowerCase())) { sh.push({path:f.path, pattern:s, line:line.slice(1)}); matched = true; } }));
+   if (matched) files.push(f.path);
+  });
+  const red = new Set(['failure','failed','error','timed_out','cancelled','action_required']); const green = new Set(['success','passed','pass']);
+  const matchedChecks = c.checks_before.filter(b => red.has(b.conclusion.toLowerCase()) && c.checks_after.some(a => a.name === b.name && green.has(a.conclusion.toLowerCase()))).map(x=>x.name).sort();
+  const fix = matchedChecks.length > 0; const rescued = fix && (hits.size > 0 || sh.length > 0);
+  const follow = !fix || followups === undefined ? 'unknown' : followups.some(f => String(f.refers_to_change_id) === String(c.id) && Date.parse(f.merged_at) >= Date.parse(c.merged_at) && Date.parse(f.merged_at) <= Date.parse(c.merged_at) + days*86400000);
+  return {id:c.id, release_tag:c.release_tag, classification:fix ? (rescued ? 'gate-rescued' : 'clean') : 'not-fix', gate_categories_hit:[...hits].sort(), suppression_hits:sh.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))), follow_up_within_window:follow, matched_checks:matchedChecks, matched_files:files.sort(), merged_at:c.merged_at};
+ }).sort((a,b) => String(a.id).localeCompare(String(b.id), 'en', {numeric:true}));
+ const fixes = rows.filter(x=>x.classification!=='not-fix'), clean = fixes.filter(x=>x.classification==='clean'), rescued = fixes.filter(x=>x.classification==='gate-rescued');
+ const rate = arr => !arr.length || arr.some(x=>x.follow_up_within_window==='unknown') ? null : arr.filter(x=>x.follow_up_within_window===true).length/arr.length;
+ const categories = {}; rescued.forEach(x => { const cats = [...x.gate_categories_hit]; if (x.suppression_hits.length) cats.push('inline-suppression'); cats.forEach(k => categories[k]=(categories[k]||0)+1); });
+ const rescues_by_category = Object.fromEntries(Object.entries(categories).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0])));
+ const releases = [...new Set(fixes.map(x=>x.release_tag))].sort().map(tag=>{ const all=fixes.filter(x=>x.release_tag===tag), r=all.filter(x=>x.classification==='gate-rescued'); return {release_tag:tag, fix_throughput:all.length, clean_fixes:all.length-r.length, gate_rescues:r.length, gate_rescued_share:r.length/all.length, follow_up_rate_rescued:rate(r)}; });
+ return {summary:{fix_changes:fixes.length, clean_fixes:clean.length, gate_rescues:rescued.length, rescue_share:fixes.length ? rescued.length/fixes.length : null, rescues_by_category, suppressions_added:fixes.reduce((n,x)=>n+x.suppression_hits.length,0), follow_up_rate_clean:rate(clean), follow_up_rate_rescued:rate(rescued), escape_unknown_count:fixes.filter(x=>x.follow_up_within_window==='unknown').length}, changes:rows, releases};
+}
+root.CheckEditWitness = {analyze, defaults};
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>
+'use strict';
+let source, followups, report, sortKey='id', ascending=true;
+const $=id=>document.getElementById(id), pct=n=>n===null?'unknown':(n*100).toFixed(1)+'%';
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function render(){try{report=CheckEditWitness.analyze(source,{followups,windowDays:Number($('days').value)});$('error').textContent='';$('report').hidden=false;const s=report.summary; $('metrics').replaceChildren();for(const [label,val] of [['Fix changes',s.fix_changes],['Clean fixes',s.clean_fixes],['Gate rescues',s.gate_rescues],['Rescue share',pct(s.rescue_share)],['Clean follow-up rate',pct(s.follow_up_rate_clean)],['Rescued follow-up rate',pct(s.follow_up_rate_rescued)]]){const e=el('div',undefined,'metric');e.append(el('strong',String(val)),el('span',label));$('metrics').append(e)}
+$('categories').replaceChildren();const entries=Object.entries(s.rescues_by_category), max=Math.max(1,...entries.map(x=>x[1]));if(!entries.length)$('categories').append(el('p','No gate rescues.'));for(const [name,count] of entries){const d=el('div',undefined,'category');d.append(el('div',`${name}: ${count}`));const b=el('div',undefined,'bar'),v=el('span');v.style.width=(count/max*100)+'%';b.append(v);d.append(b);$('categories').append(d)}
+$('releases').replaceChildren();const largest=Math.max(1,...report.releases.map(r=>r.fix_throughput));for(const r of report.releases){const d=el('div',undefined,'release');d.append(el('div',`${r.release_tag}: ${r.clean_fixes} clean, ${r.gate_rescues} rescued; rescued share ${pct(r.gate_rescued_share)}; follow-up ${pct(r.follow_up_rate_rescued)}`));const bar=el('div',undefined,'bar');for(const [n,cls] of [[r.clean_fixes,'clean'],[r.gate_rescues,'rescued']]){const part=el('span',undefined,cls);part.style.width=(n/largest*100)+'%';bar.append(part)}d.append(bar);$('releases').append(d)}
+const svg=$('line');svg.replaceChildren();svg.setAttribute('viewBox',`0 0 ${Math.max(200,report.releases.length*120)} 100`);const ns='http://www.w3.org/2000/svg',poly=document.createElementNS(ns,'polyline');poly.setAttribute('points',report.releases.map((r,i)=>`${50+i*120},${65-r.gate_rescued_share*50}`).join(' '));svg.append(poly);report.releases.forEach((r,i)=>{const t=document.createElementNS(ns,'text');t.setAttribute('x',50+i*120);t.setAttribute('y',90);t.setAttribute('text-anchor','middle');t.textContent=r.release_tag;svg.append(t)});renderRows();}catch(e){$('report').hidden=true;$('error').textContent=e.message}}
+function renderRows(){const q=$('filter').value.toLowerCase();$('rows').replaceChildren();for(const row of report.changes.filter(r=>[r.id,r.release_tag,r.classification].some(x=>String(x).toLowerCase().includes(q))).sort((a,b)=>String(a[sortKey]).localeCompare(String(b[sortKey]),'en',{numeric:true})*(ascending?1:-1))){const tr=el('tr');for(const value of [row.id,row.release_tag,row.classification,row.follow_up_within_window])tr.append(el('td',String(value)));const td=el('td'), details=el('details');details.append(el('summary','Show evidence'),el('pre',JSON.stringify({checks:row.matched_checks,files:row.matched_files,categories:row.gate_categories_hit,suppressions:row.suppression_hits},null,2)));td.append(details);tr.append(td);$('rows').append(tr)}}
+async function load(file,kind){if(!file)return;try{const data=JSON.parse(await file.text());if(kind==='source')source=data;else followups=data;if(source)render()}catch(e){$('error').textContent='Invalid JSON: '+e.message;$('report').hidden=true}}
+$('file').addEventListener('change',e=>load(e.target.files[0],'source'));$('follow').addEventListener('change',e=>load(e.target.files[0],'follow'));$('days').addEventListener('input',()=>{if(source)render()});$('filter').addEventListener('input',()=>{if(report)renderRows()});document.querySelectorAll('[data-sort]').forEach(b=>b.addEventListener('click',()=>{if(sortKey===b.dataset.sort)ascending=!ascending;else{sortKey=b.dataset.sort;ascending=true}if(report)renderRows()}));for(const name of ['dragover','drop'])$('drop').addEventListener(name,e=>{e.preventDefault();if(name==='drop')load(e.dataTransfer.files[0],'source')});
+</script></body></html>
