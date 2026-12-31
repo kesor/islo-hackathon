@@ -1,0 +1,6 @@
+import fs from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+const dir=path.dirname(fileURLToPath(import.meta.url));
+function gen(kind,n){let state=123456789;const rand=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296};let w=2,b=100,rows=[];for(let i=0;i<n;i++){let oldW=w,oldB=b;if(kind==='independent'){w=0.5+rand()*8;b=30+rand()*300}else if(kind==='damped'){w=0.5+oldB/45;b=40+180/(oldW+0.4)+rand()*8}else{w=0.8+oldB/75+rand()*.5;b=25+oldW*35+rand()*12}let opened=new Date(Date.UTC(2025,0,6+i*7,8));for(let j=0;j<5;j++){let start=opened.getTime()+j*3600000;rows.push({id:`${kind}-${i}-${j}`,opened_at:new Date(start).toISOString(),merged_at:new Date(start+(w+30)*3600000).toISOString(),first_review_at:new Date(start+w*3600000).toISOString(),lines_changed:Math.max(1,Math.round(b*(.9+j*.05))),customer_ref:j%2===0?'C-123':null})}}return rows}
+for(const [name,kind,n] of [['spiral-reinforcing','spiral',26],['independent-flat','independent',26],['damped','damped',26],['short-history','spiral',5]])fs.writeFileSync(path.join(dir,name+'.json'),JSON.stringify(gen(kind,n),null,2)+'\n');fs.writeFileSync(path.join(dir,'empty.json'),'[]\n');
