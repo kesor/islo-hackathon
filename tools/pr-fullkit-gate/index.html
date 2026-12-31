@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PR full-kit gate</title>
+<style>
+:root{font:16px system-ui;color:#172338;background:#f2f5f8}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1{margin-bottom:.25rem}p{color:#46566b}.panel{background:white;padding:1.25rem;border-radius:.7rem;margin:1rem 0;box-shadow:0 2px 12px #17233812}input{max-width:100%}.bar{height:1rem;background:#e5eaf0;border-radius:1rem;overflow:hidden}.fill{height:100%;background:#137e63;width:0}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:.8rem .5rem;border-bottom:1px solid #e5eaf0;vertical-align:top}th{font-size:.85rem}.chip{display:inline-block;border-radius:1rem;padding:.2rem .5rem;font-size:.8rem;white-space:nowrap}.yes{background:#d8f3e9;color:#07583f}.no{background:#ffebdc;color:#833509}ul{padding-left:1.2rem;margin:.4rem 0}#error{color:#a32424;white-space:pre-wrap}small{color:#46566b}
+</style></head><body><h1>PR full-kit gate</h1><p>Check the review queue for intent, tests, fresh evidence and a named scope.</p><section class="panel"><label for="file"><strong>Open a snapshot JSON file</strong></label> <input id="file" type="file" accept=".json,application/json"><p><small>Processed locally in your browser. Select the included fixture to try it.</small></p><div id="error" role="alert"></div></section><section class="panel" aria-live="polite"><h2>Queue readiness</h2><p id="summary">Choose a snapshot to begin.</p><div class="bar" role="progressbar" aria-label="Kit-complete share" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill"></div></div></section><section class="panel scroll"><table><thead><tr><th>PR</th><th>Intent</th><th>Test delta</th><th>Fresh evidence</th><th>Blast radius</th><th>Decision and reasons</th></tr></thead><tbody id="rows"></tbody></table></section><script>
+/* Pure snapshot evaluation, shared with the offline page. */
+(function (root) {
+  'use strict';
+  function evaluate(snapshot) {
+    if (!snapshot || !Array.isArray(snapshot.prs)) throw new Error('Snapshot must contain a prs array');
+    const prs = snapshot.prs.map(pr => {
+      if (!pr || typeof pr !== 'object' || Array.isArray(pr)) throw new Error('Each PR must be an object');
+      const description = typeof pr.description === 'string' ? pr.description : '';
+      const files = Array.isArray(pr.files) ? pr.files.map(f => f && f.path).filter(p => typeof p === 'string') : [];
+      const commits = Array.isArray(pr.commits) ? pr.commits : [];
+      const checks = Array.isArray(pr.checks) ? pr.checks : [];
+      const reasons = [];
+      // Headings and filler alone do not explain the change.
+      const intentText = description.replace(/^\s*#+.*$/gm, '').replace(/\b(?:intent|summary|description|tests?|blast radius|component|outcome)\s*:/gi, '').trim();
+      const intent = intentText.length >= 30 && intentText.split(/\s+/).length >= 5;
+      if (!intent) reasons.push('Thin intent: explain the purpose of the change.');
+      const docsOnly = files.length > 0 && files.every(p => /(^|\/)(docs?\/|[^/]+\.(md|mdx|rst|txt)$)/i.test(p));
+      const testDelta = docsOnly || files.some(p => /(^|\/)(__tests__|tests?|specs?)(\/|$)|(^|[._-])(test|spec)\.[^/]+$/i.test(p));
+      if (!testDelta) reasons.push('Missing test delta: no test file changed and the change is not docs-only.');
+      const dates = commits.map(c => Date.parse(c && c.committed_at));
+      const latest = dates.length && dates.every(Number.isFinite) ? Math.max(...dates) : NaN;
+      const head = typeof pr.head_sha === 'string' && pr.head_sha.trim() ? pr.head_sha : null;
+      const passing = checks.filter(c => c && head && c.head_sha === head && /^(success|passed|pass)$/i.test(c.status || ''));
+      if (!passing.length) reasons.push('Missing passing check on head.');
+      const evidence = Number.isFinite(latest) && passing.some(c => Number.isFinite(Date.parse(c.completed_at)) && Date.parse(c.completed_at) >= latest);
+      if (!Number.isFinite(latest)) reasons.push('Cannot establish fresh evidence: commit timestamps are missing or invalid.');
+      else if (passing.length && !evidence) reasons.push('Stale evidence: passing check predates the last commit or lacks a valid completion time.');
+      // A labeled, nonempty component or blast radius makes scope explicit.
+      const blast = description.match(/(?:^|\n)\s*(?:#+\s*)?(?:blast radius|components?|affected (?:area|components?))\s*:?\s*([^\n]*)/i);
+      const blastValue = blast && (blast[1].trim() || (description.slice(blast.index + blast[0].length).match(/^\s*\n([^\n#]+)/) || [])[1] || '').trim();
+      const blastRadius = !!blastValue && !/^(?:none|n\/?a|tbd|unknown|[-_]+)$/i.test(blastValue);
+      if (!blastRadius) reasons.push('Missing blast radius: name the affected component or area.');
+      const valueLinked = /(?:#\d+|\b(?:[A-Z][A-Z0-9]+-\d+|https?:\/\/\S+\/(?:issues|tickets)\/\d+)\b|(?:^|\n)\s*(?:#+\s*)?(?:customer outcome|outcome)\s*:\s*\S+)/im.test(description);
+      const ready = intent && testDelta && evidence && blastRadius;
+      return { iid: pr.iid ?? null, title: typeof pr.title === 'string' ? pr.title : '', checks: { intent, testDelta, evidence, blastRadius }, reasons, ready, valueLinked: ready && valueLinked };
+    });
+    return { prs, rollup: { total: prs.length, ready: prs.filter(p => p.ready).length, valueLinked: prs.filter(p => p.valueLinked).length } };
+  }
+  root.Fullkit = { evaluate };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+const file = document.querySelector('#file'), rows = document.querySelector('#rows'), error = document.querySelector('#error'), summary = document.querySelector('#summary'), bar = document.querySelector('.bar'), fill = document.querySelector('.fill');
+function cell(row, text) { const td = document.createElement('td'); td.textContent = text; row.append(td); return td; }
+function reset() { rows.replaceChildren(); summary.textContent = 'Choose a snapshot to begin.'; fill.style.width = '0%'; bar.setAttribute('aria-valuenow', '0'); }
+file.addEventListener('change', async () => {
+  reset(); error.textContent = ''; if (!file.files.length) return;
+  try {
+    const result = Fullkit.evaluate(JSON.parse(await file.files[0].text()));
+    const { total, ready, valueLinked } = result.rollup, percent = total ? Math.round(100 * ready / total) : 0;
+    summary.textContent = `${ready} of ${total} kit-complete (${percent}%); ${valueLinked} ready and value-linked.`;
+    fill.style.width = percent + '%'; bar.setAttribute('aria-valuenow', String(percent));
+    for (const pr of result.prs) {
+      const row = document.createElement('tr'); cell(row, `#${pr.iid} ${pr.title}`);
+      for (const ok of Object.values(pr.checks)) { const td = cell(row, ''); const chip = document.createElement('span'); chip.className = 'chip ' + (ok ? 'yes' : 'no'); chip.textContent = ok ? 'Pass' : 'Hold'; td.append(chip); }
+      const decision = cell(row, pr.ready ? (pr.valueLinked ? 'Ready · value-linked' : 'Ready') : 'Hold');
+      if (pr.reasons.length) { const list = document.createElement('ul'); for (const reason of pr.reasons) { const li = document.createElement('li'); li.textContent = reason; list.append(li); } decision.append(list); }
+      rows.append(row);
+    }
+  } catch (e) { reset(); error.textContent = 'Invalid snapshot: ' + e.message; }
+});
+</script></body></html>

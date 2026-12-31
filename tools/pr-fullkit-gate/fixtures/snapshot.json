@@ -1,0 +1,7 @@
+{
+  "prs": [
+    {"iid": 101, "title": "Show customers their delivery status", "description": "Intent: Customers need to see delivery status without contacting support.\nComponent: delivery dashboard\nCloses #42", "head_sha": "a1", "commits": [{"sha": "a1", "committed_at": "2026-01-01T10:00:00Z"}], "checks": [{"head_sha": "a1", "status": "success", "completed_at": "2026-01-01T10:10:00Z"}], "files": [{"path": "src/delivery.js"}, {"path": "test/delivery.test.js"}]},
+    {"iid": 102, "title": "Fix", "description": "Fix it", "head_sha": "b1", "commits": [{"sha": "b1", "committed_at": "2026-01-01T10:00:00Z"}], "checks": [], "files": [{"path": "src/app.js"}]},
+    {"iid": 103, "title": "Improve queue view", "description": "Intent: Make pending work visible to the whole delivery team.\nBlast radius: queue view", "head_sha": "c1", "commits": [{"sha": "c1", "committed_at": "2026-01-01T12:00:00Z"}], "checks": [{"head_sha": "c1", "status": "success", "completed_at": "2026-01-01T11:00:00Z"}], "files": [{"path": "src/queue.js"}, {"path": "tests/queue.test.js"}]}
+  ]
+}
