@@ -1,0 +1,11 @@
+{
+  "lanes": 2,
+  "rate_tolerance": 0.05,
+  "wait_tolerance_hours": 1,
+  "fidelity_wait_tolerance_hours": 1,
+  "b_min": 1,
+  "b_max": 6,
+  "target_wait_hours": 24,
+  "window_start": "2025-01-06T00:00:00Z",
+  "window_end": "2025-03-03T00:00:00Z"
+}
