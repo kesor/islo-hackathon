@@ -1,0 +1,9 @@
+{
+  "as_of": "2026-12-05T08:00:00Z",
+  "prs": [
+    {"number":101,"depends_on":[],"customer_ref":"CUST-7","review_request_at":"2026-12-01T08:00:00Z","first_human_action_at":"2026-12-01T12:00:00Z","approved_at":"2026-12-02T07:00:00Z","merged_at":"2026-12-02T08:00:00Z","closed_at":null},
+    {"number":102,"depends_on":[101],"customer_ref":"CUST-7","review_request_at":"2026-12-01T12:00:00Z","first_human_action_at":"2026-12-02T11:00:00Z","approved_at":"2026-12-03T08:00:00Z","merged_at":"2026-12-03T10:00:00Z","closed_at":null},
+    {"number":103,"depends_on":[],"customer_ref":null,"review_request_at":"2026-12-01T09:00:00Z","first_human_action_at":"2026-12-01T15:00:00Z","approved_at":null,"merged_at":null,"closed_at":null},
+    {"number":104,"depends_on":[102],"customer_ref":null,"review_request_at":"2026-12-02T09:00:00Z","first_human_action_at":null,"approved_at":null,"merged_at":null,"closed_at":null}
+  ]
+}

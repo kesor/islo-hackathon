@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blocked-Behind Chain</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#152737;background:#f4f7f8}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1{margin-bottom:.3rem}p{line-height:1.5}.toolbar{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin:1.5rem 0}.panel{background:white;border:1px solid #d6e0e4;border-radius:.6rem;padding:1rem;margin:1rem 0}.legend span{display:inline-block;width:1rem;height:1rem;vertical-align:middle;margin:0 .3rem 0 1rem}.dep{background:#c87421}.queue{background:#397f9c}.row{display:grid;grid-template-columns:minmax(170px,240px) 1fr minmax(150px,220px);gap:1rem;align-items:center;padding:.7rem 0;border-top:1px solid #e4ecee}.bar{display:flex;height:1.4rem;background:#eef3f4}.bar span{height:100%}.tag{font-size:.8rem;color:#225d46}.muted{color:#516771;font-size:.85rem}button,input{font:inherit}button{cursor:pointer;padding:.4rem .7rem}#error{color:#a32222;white-space:pre-wrap}@media(max-width:650px){.row{grid-template-columns:1fr;gap:.35rem}}
+</style></head><body><h1>Blocked-Behind Chain</h1><p>See how much time before first human action was spent behind an upstream PR and how much remained in the review queue.</p>
+<div class="toolbar"><label>Load PR timeline JSON <input id="file" type="file" accept=".json,application/json"></label><button id="demo">Use demo</button><label><input id="customer" type="checkbox"> Customer-linked only</label></div><p id="error" role="alert"></p><div id="summary" class="panel"></div><p class="legend"><span class="dep"></span> Dependency blocked <span class="queue"></span> Reviewer queue</p><div id="rows" class="panel"></div>
+<!-- EMBEDDED_DATA -->
+<script id="demo-data" type="application/json">{
+  "as_of": "2026-12-05T08:00:00Z",
+  "prs": [
+    {"number":101,"depends_on":[],"customer_ref":"CUST-7","review_request_at":"2026-12-01T08:00:00Z","first_human_action_at":"2026-12-01T12:00:00Z","approved_at":"2026-12-02T07:00:00Z","merged_at":"2026-12-02T08:00:00Z","closed_at":null},
+    {"number":102,"depends_on":[101],"customer_ref":"CUST-7","review_request_at":"2026-12-01T12:00:00Z","first_human_action_at":"2026-12-02T11:00:00Z","approved_at":"2026-12-03T08:00:00Z","merged_at":"2026-12-03T10:00:00Z","closed_at":null},
+    {"number":103,"depends_on":[],"customer_ref":null,"review_request_at":"2026-12-01T09:00:00Z","first_human_action_at":"2026-12-01T15:00:00Z","approved_at":null,"merged_at":null,"closed_at":null},
+    {"number":104,"depends_on":[102],"customer_ref":null,"review_request_at":"2026-12-02T09:00:00Z","first_human_action_at":null,"approved_at":null,"merged_at":null,"closed_at":null}
+  ]
+}
+</script>
+<script>(function (global) {
+  'use strict';
+  function analyze(input) {
+    if (!input || !Array.isArray(input.prs)) throw Error('Input must contain a prs array');
+    function date(value, label, required = false) {
+      if (value == null && !required) return null;
+      if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d{1,3})?)?(?:Z|[+-]\d\d:\d\d)$/.test(value) || !Number.isFinite(Date.parse(value))) throw Error(`Invalid timestamp: ${label}`);
+      return Date.parse(value);
+    }
+    const asOf = date(input.as_of, 'as_of', true), map = new Map();
+    for (const p of input.prs) {
+      if (!p || !Number.isSafeInteger(p.number) || p.number <= 0 || map.has(p.number)) throw Error(`Invalid or duplicate PR number: ${p && p.number}`);
+      const deps = p.depends_on == null ? [] : Array.isArray(p.depends_on) ? p.depends_on : [p.depends_on];
+      if (deps.some(n => !Number.isSafeInteger(n) || n <= 0) || new Set(deps).size !== deps.length) throw Error(`Invalid dependencies for PR ${p.number}`);
+      if (p.customer_ref != null && (typeof p.customer_ref !== 'string' || !p.customer_ref.trim())) throw Error(`Invalid customer_ref for PR ${p.number}`);
+      const request = date(p.review_request_at, `PR ${p.number} review_request_at`, true);
+      const action = date(p.first_human_action_at, `PR ${p.number} first_human_action_at`);
+      const approved = date(p.approved_at, `PR ${p.number} approved_at`);
+      const merged = date(p.merged_at, `PR ${p.number} merged_at`);
+      const closed = date(p.closed_at, `PR ${p.number} closed_at`);
+      if (request > asOf || [action, approved, merged, closed].some(t => t != null && t > asOf) || (action != null && action < request) || (approved != null && approved < request) || (merged != null && merged < request) || (closed != null && closed < request)) throw Error(`Invalid chronology for PR ${p.number}`);
+      map.set(p.number, {number:p.number, deps, customer:p.customer_ref ?? null, request, action, merged, closed});
+    }
+    for (const p of map.values()) for (const n of p.deps) if (!map.has(n)) throw Error(`PR ${p.number} has unknown dependency PR ${n}`);
+    const state = new Map(), memo = new Map();
+    function visit(n, path = []) {
+      if (state.get(n) === 1) throw Error(`Dependency cycle: ${[...path, n].map(x => `PR ${x}`).join(' -> ')}`);
+      if (state.get(n) === 2) return memo.get(n);
+      state.set(n, 1);
+      const p = map.get(n), ancestors = new Set(), roots = new Set();
+      for (const d of p.deps) { const v = visit(d, [...path, n]); ancestors.add(d); for (const a of v.ancestors) ancestors.add(a); for (const r of v.roots) roots.add(r); }
+      if (!p.deps.length) roots.add(n);
+      const result = {ancestors, roots}; memo.set(n, result); state.set(n, 2); return result;
+    }
+    for (const n of map.keys()) visit(n);
+    const rows = [...map.values()].map(p => {
+      const {ancestors, roots} = memo.get(p.number), end = p.action ?? asOf;
+      // Any unsettled upstream PR blocks through the observation end.
+      let release = p.request;
+      for (const n of ancestors) { const up = map.get(n); const settled = up.merged ?? up.closed; release = Math.max(release, settled ?? end); }
+      const dependency = Math.max(0, Math.min(end, release) - p.request) / 3600000;
+      const t1 = (end - p.request) / 3600000;
+      return {number:p.number, chain_roots:[...roots].sort((a,b)=>a-b), chain_root:Math.min(...roots), dependent_count:[...memo.values()].filter(v=>v.ancestors.has(p.number)).length, customer_ref:p.customer, status:p.action == null ? 'open-waiting' : 'completed', T1_hours:t1, T1_dependency:dependency, T1_queue:t1-dependency};
+    }).sort((a,b)=>a.chain_root-b.chain_root || (a.number === a.chain_root ? -1 : b.number === b.chain_root ? 1 : a.number-b.number));
+    const customers = Object.create(null);
+    for (const p of rows) if (p.customer_ref != null) customers[p.customer_ref] = (customers[p.customer_ref] || 0) + p.T1_dependency;
+    const completed = rows.filter(p=>p.status === 'completed');
+    return {as_of:input.as_of, prs:rows, chains:[...map.values()].filter(p=>!p.deps.length).map(p=>({root:p.number, dependent_count:rows.find(r=>r.number===p.number).dependent_count})).sort((a,b)=>a.root-b.root), customer_blocked_hours:customers, customer_blocked_days:Object.fromEntries(Object.entries(customers).map(([k,v])=>[k,v/24])), averages: {completed_count:completed.length, T1_hours:completed.length ? completed.reduce((s,p)=>s+p.T1_hours,0)/completed.length : null, T1_dependency:completed.length ? completed.reduce((s,p)=>s+p.T1_dependency,0)/completed.length : null, T1_queue:completed.length ? completed.reduce((s,p)=>s+p.T1_queue,0)/completed.length : null}};
+  }
+  global.BlockedBehind = {analyze};
+})(globalThis);
+</script>
+<script>
+let data, report; const $=id=>document.getElementById(id), fmt=n=>n.toFixed(1);
+function show(input){try{report=BlockedBehind.analyze(input); data=input; $('error').textContent=''; render()}catch(e){$('error').textContent=e.message}}
+function element(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function render(){const rows=$('rows'), summary=$('summary');rows.replaceChildren();summary.replaceChildren();const avg=report.averages.T1_hours;summary.append(element('strong',`As of ${report.as_of} · ${report.prs.length} PRs · completed T1 average: ${avg===null?'n/a':fmt(avg)+' h'} (${report.averages.completed_count} completed)`));for(const [customer,h] of Object.entries(report.customer_blocked_hours)) summary.append(element('p',`${customer}: ${fmt(h)} blocked hours (${fmt(h/24)} days)`));const visible=report.prs.filter(p=>!$('customer').checked||p.customer_ref);const scale=Math.max(1,...visible.map(p=>p.T1_hours));for(const p of visible){const row=element('div',null,'row'), label=element('div');label.append(element('strong',`PR #${p.number} · root ${p.chain_roots.map(n=>'#'+n).join(', ')}`),element('div',`${p.dependent_count} dependents · ${p.status}`,'muted'));if(p.customer_ref)label.append(element('div',p.customer_ref,'tag'));const bar=element('div',null,'bar');for(const [kind,h] of [['dep',p.T1_dependency],['queue',p.T1_queue]]){const segment=element('span',null,kind);segment.style.width=`${100*h/scale}%`;bar.append(segment)}bar.setAttribute('aria-label',`Dependency ${fmt(p.T1_dependency)} hours, queue ${fmt(p.T1_queue)} hours`);row.append(label,bar,element('div',`${fmt(p.T1_dependency)} h blocked / ${fmt(p.T1_queue)} h queue`,'muted'));rows.append(row)}if(!visible.length) rows.append(element('p','No matching PRs.'))}
+$('file').addEventListener('change',async e=>{try{show(JSON.parse(await e.target.files[0].text()))}catch(err){$('error').textContent=err.message}});$('demo').onclick=()=>show(JSON.parse($('demo-data').textContent));$('customer').onchange=()=>{if(report)render()};show(JSON.parse(($('embedded-data')||$('demo-data')).textContent));
+</script></body></html>
