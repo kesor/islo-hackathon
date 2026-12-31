@@ -1,0 +1,74 @@
+[
+  {
+    "iid": 1,
+    "title": "Improve checkout flow",
+    "linked_issues": [
+      {
+        "id": 12,
+        "title": "Checkout customer order"
+      }
+    ],
+    "commits": [
+      {
+        "sha": "abc",
+        "subject": "Fix checkout totals"
+      }
+    ],
+    "files": [
+      {
+        "path": "checkout/cart.js",
+        "added": 8,
+        "deleted": 2
+      }
+    ],
+    "merged_at": "2026-01-06T12:00:00Z"
+  },
+  {
+    "iid": 2,
+    "title": "Improve checkout flow",
+    "linked_issues": [
+      {
+        "id": 12,
+        "title": "Checkout order"
+      }
+    ],
+    "commits": [
+      {
+        "sha": "def",
+        "subject": "Checkout totals"
+      }
+    ],
+    "files": [
+      {
+        "path": "checkout/cart.js",
+        "added": 8,
+        "deleted": 2
+      },
+      {
+        "path": "billing/invoice.js",
+        "added": 3,
+        "deleted": 2
+      },
+      {
+        "path": "billing/tax.js",
+        "added": 1,
+        "deleted": 0
+      }
+    ],
+    "merged_at": "2026-01-07T12:00:00Z"
+  },
+  {
+    "iid": 3,
+    "title": "a fix to the",
+    "linked_issues": [],
+    "commits": [],
+    "files": [
+      {
+        "path": "billing/tax.js",
+        "added": 2,
+        "deleted": 1
+      }
+    ],
+    "merged_at": "2026-01-12T12:00:00Z"
+  }
+]
