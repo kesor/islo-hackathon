@@ -1,0 +1,4 @@
+[
+  {"sha":"a1","committed_at":"2026-01-10T12:00:00Z","subject":"CUST-42 improve sign-in","files":[{"path":"app/login.js","added_lines":["const token = request.token;","return token;","showWelcome();","logSuccess();"]}]},
+  {"sha":"b2","committed_at":"2026-02-10T12:00:00Z","subject":"maintenance","files":[{"path":"app/auth/session.js","added_lines":["const secret = getSecret();","return session;"]}]}
+]

@@ -1,0 +1,17 @@
+{
+  "default_tier": "low",
+  "path_rules": [
+    {
+      "glob": "**/auth/**",
+      "tier": "high"
+    },
+    {
+      "glob": "services/**",
+      "tier": "medium"
+    }
+  ],
+  "content_markers": [
+    "\\b(password|secret|token)\\b"
+  ],
+  "customer_link_pattern": "\\b(customer|cust-[0-9]+)\\b"
+}
