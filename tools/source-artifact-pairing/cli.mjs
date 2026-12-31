@@ -69,9 +69,9 @@ export function replay(units,rules,{horizonDays=30,minN=10,repairPattern='\\b(fi
   return {value_units:values.length,repair_units:repairs.length,repaired_value_units:repaired,yield:values.length?(values.length-repaired)/values.length:null,repair_share:ordered.length?repairs.length/ordered.length:null,horizon_days:horizonDays,min_n:minN,paired,unpaired,verdict,per_rule,changes};
 }
 function historyGit(repo,since) {
-  const args=['log','--format=%H%x00%cI%x00%s%x00','-z']; if (since) args.push('--since='+since);
+  const args=['log','--format=%H%x00%cI%x00%s','-z']; if (since) args.push('--since='+since);
   const fields=git(repo,args).split('\0'); const result=[];
-  for(let i=0;i+2<fields.length;i+=3) {const id=fields[i].replace(/^\n+/,''); if (!id) continue; const files=git(repo,['diff-tree','--root','--no-commit-id','--name-only','-r','-z',id]).split('\0').filter(Boolean); result.push({id,date:fields[i+1],subject:fields[i+2],files});}
+  for(let i=0;i+2<fields.length;i+=3) {const id=fields[i].replace(/^\n+/,''); if (!id) continue; const files=git(repo,['diff-tree','--root','-m','--no-commit-id','--name-only','-r','-z',id]).split('\0').filter(Boolean); result.push({id,date:fields[i+1],subject:fields[i+2],files});}
   return result.reverse();
 }
 const usage=`Source–Artifact Pairing Gate\n  cli.mjs check --rules R (--files F | --git REPO --base REF [--head HEAD]) [--strict] [--json]\n  cli.mjs replay --rules R (--history J | --git REPO [--since D]) [--horizon-days 30] [--min-n 10] [--repair-pattern RE] [--out report.json] [--json]\n  cli.mjs --demo | --help\n--files is a JSON array or a newline-separated file of paths.\n`;
