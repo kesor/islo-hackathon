@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "docs",
+      "glob": "docs/**",
+      "tier": "low"
+    },
+    {
+      "id": "tests",
+      "glob": "tests/**",
+      "tier": "low"
+    },
+    {
+      "id": "critical",
+      "glob": "docs/security/**",
+      "tier": "high"
+    }
+  ],
+  "default_tier": "high"
+}
