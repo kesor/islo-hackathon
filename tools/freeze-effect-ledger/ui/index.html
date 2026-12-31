@@ -1,0 +1,660 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Freeze Effect Ledger</title><style>
+:root{font:16px system-ui;color:#18263b;background:#f4f7fb}body{max-width:1050px;margin:auto;padding:24px}h1{margin-bottom:.2em}p{line-height:1.5}.controls,.card{background:white;border:1px solid #d7dfeb;border-radius:12px;padding:18px;margin:16px 0}.controls{display:flex;gap:15px;align-items:end;flex-wrap:wrap}label{display:grid;gap:6px;font-weight:600}button{padding:10px 16px;background:#223d68;color:white;border:0;border-radius:6px;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.grid .card{margin:0}svg{width:100%;height:auto}small{color:#526278}#verdict{padding:10px 14px;border-radius:6px;background:#e8eef6;display:inline-block}.RELIEVED,.NO_EFFECT{color:#146436!important}.LEAKED,.INVENTORY_RELOCATED,.INSUFFICIENT_DATA{color:#a13030!important}#error{color:#a13030;white-space:pre-wrap}.strip{display:flex;gap:12px;flex-wrap:wrap}.strip span{padding:8px;background:#edf1f7;border-radius:5px}code{overflow-wrap:anywhere}
+</style></head><body><h1>Freeze Effect Ledger</h1><p>Did a declared freeze improve flow while preserving customer-linked throughput?</p><div class="controls"><label>Work items (JSON array or JSONL)<input id="items" type="file" accept=".json,.jsonl,application/json"></label><label>Freeze declaration (JSON)<input id="freeze" type="file" accept=".json,application/json"></label><button id="run">Analyze files</button><button id="demo">Load example</button></div><p id="error" role="alert"></p><main id="report" hidden><h2 id="verdict"></h2><p id="summary"></p><div class="grid"><section class="card"><h3>Little’s Law</h3><p>WIP versus merged items per day, with iso-lead-time lines (W = 2, 4, 8 days).</p><div id="triangle"></div></section><section class="card"><h3>Lead time (days)</h3><p>All items: WIP / throughput. Customer-linked: mean elapsed time of linked merges.</p><div id="bars"></div></section></div><section class="card"><h3>Frozen items at end of post window</h3><div id="fate" class="strip"></div></section><section class="card"><h3>Daily WIP and leakage</h3><p>Dots mark starts above the pre-freeze peak; the dashed line is the ceiling.</p><div id="timeline"></div></section><details class="card"><summary>Calculation receipt</summary><pre id="receipt"></pre></details></main><script>
+// Shared, dependency-free analysis; also embedded in the offline interface.
+(function (root) {
+  'use strict';
+  const DAY = 86400000;
+  const allowedItem = new Set(['id', 'start_ts', 'finish_ts', 'outcome', 'customer_link']);
+  const allowedFreeze = new Set(['declared_at', 'frozen_ids', 'window_days']);
+  function shape(obj, allowed, label) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw Error(`${label} must be an object`);
+    for (const key of Object.keys(obj)) if (!allowed.has(key)) throw Error(`Unsupported or per-person field: ${key}`);
+  }
+  function date(value, label) {
+    if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(value) || !Number.isFinite(Date.parse(value))) throw Error(`Invalid ISO-8601 timestamp: ${label}`);
+    return Date.parse(value);
+  }
+  function analyze(input, freeze, override) {
+    if (!Array.isArray(input)) throw Error('Items must be an array');
+    shape(freeze, allowedFreeze, 'Freeze');
+    const at = date(freeze.declared_at, 'declared_at');
+    const days = override ?? freeze.window_days ?? 28;
+    if (!Number.isInteger(days) || days < 1 || days > 3650) throw Error('window_days must be an integer between 1 and 3650');
+    const ids = new Set();
+    const items = input.map((item) => {
+      shape(item, allowedItem, 'Item');
+      if (typeof item.id !== 'string' || !item.id.trim() || ids.has(item.id)) throw Error('Item IDs must be unique non-empty strings');
+      ids.add(item.id);
+      const start = date(item.start_ts, 'start_ts');
+      if (!['merged', 'abandoned', 'open'].includes(item.outcome)) throw Error('Invalid outcome');
+      if (!(item.customer_link === null || (typeof item.customer_link === 'string' && item.customer_link.trim()))) throw Error('customer_link must be a non-empty string or null');
+      const end = item.finish_ts === null ? Infinity : date(item.finish_ts, 'finish_ts');
+      if ((item.outcome === 'open') !== (end === Infinity) || end < start) throw Error('Outcome and finish_ts are inconsistent');
+      return { ...item, start, end };
+    });
+    const openAt = (i, t) => i.start < t && i.end >= t;
+    const candidates = items.filter(i => openAt(i, at)).sort((a,b) => a.start-b.start || a.id.localeCompare(b.id));
+    let frozen;
+    if (freeze.frozen_ids === undefined) frozen = candidates.slice(0, Math.ceil(candidates.length * .25)).map(i => i.id);
+    else {
+      if (!Array.isArray(freeze.frozen_ids) || freeze.frozen_ids.some(id => typeof id !== 'string' || !ids.has(id)) || new Set(freeze.frozen_ids).size !== freeze.frozen_ids.length) throw Error('frozen_ids must be unique known item IDs');
+      frozen = freeze.frozen_ids;
+      if (frozen.some(id => !candidates.some(i => i.id === id))) throw Error('frozen_ids must be open at declaration');
+    }
+    const end = at + days * DAY;
+    function windowMetrics(from, to) {
+      const merged = items.filter(i => i.outcome === 'merged' && i.end >= from && i.end < to);
+      const linked = merged.filter(i => i.customer_link !== null);
+      const wip = items.reduce((sum, i) => sum + Math.max(0, Math.min(i.end, to) - Math.max(i.start, from)), 0) / (to - from);
+      const lambda = merged.length / days;
+      return { wip_avg: wip, lambda_per_day: lambda, lead_time_days: lambda ? wip / lambda : 0,
+        lead_time_days_customer_linked: linked.length ? linked.reduce((s,i) => s + (i.end-i.start)/DAY, 0) / linked.length : 0,
+        customer_linked_lambda_per_day: linked.length / days, merged_count: merged.length, customer_linked_merged_count: linked.length };
+    }
+    const pre = windowMetrics(at - days*DAY, at), post = windowMetrics(at, end);
+    // Peak WIP during the pre window, with simultaneous finishes before starts.
+    const events = items.flatMap(i => [{t:i.start, delta:1}, ...(Number.isFinite(i.end) ? [{t:i.end, delta:-1}] : [])]).sort((a,b) => a.t-b.t || a.delta-b.delta);
+    let active = 0, ceiling = 0;
+    for (const e of events) { if (e.t >= at) break; active += e.delta; if (e.t >= at-days*DAY) ceiling = Math.max(ceiling, active); }
+    ceiling = Math.max(ceiling, items.filter(i => i.start < at-days*DAY && i.end >= at-days*DAY).length);
+    let leakage = 0, starts = 0;
+    for (const e of events) {
+      if (e.t < at || e.t >= end) continue;
+      active += e.delta;
+      if (e.delta === 1) { starts++; if (active > ceiling) leakage++; }
+    }
+    const fate = { finished:0, still_open:0, abandoned:0 };
+    for (const id of frozen) { const i = items.find(x => x.id === id); if (i.end >= end) fate.still_open++; else if (i.outcome === 'merged') fate.finished++; else fate.abandoned++; }
+    const falls = (a,b,p) => a > 0 && b <= a*(1-p);
+    const customerDrop = pre.customer_linked_lambda_per_day > 0 && post.customer_linked_lambda_per_day < pre.customer_linked_lambda_per_day*.95;
+    let verdict;
+    if (pre.merged_count < 8 || post.merged_count < 8 || !pre.customer_linked_merged_count || !post.customer_linked_merged_count) verdict = 'INSUFFICIENT_DATA';
+    else if (starts && leakage / starts > .10) verdict = 'LEAKED';
+    else if (customerDrop || (falls(pre.wip_avg,post.wip_avg,.15) && !falls(pre.lead_time_days_customer_linked,post.lead_time_days_customer_linked,.05))) verdict = 'INVENTORY_RELOCATED';
+    else if (falls(pre.lead_time_days,post.lead_time_days,.15)) verdict = 'RELIEVED';
+    else verdict = 'NO_EFFECT';
+    const timeline = [];
+    for (let n = -days; n <= days; n++) { const t = at+n*DAY; timeline.push({day:n, wip:items.filter(i => i.start <= t && i.end > t).length}); }
+    const leakage_events = []; active = items.filter(i => i.start < at && i.end >= at).length;
+    for (const e of events) { if (e.t < at || e.t >= end) continue; active += e.delta; if (e.delta === 1 && active > ceiling) leakage_events.push({day:(e.t-at)/DAY, wip:active}); }
+    return {pre, post, frozen_fate:fate, leakage_starts:leakage, post_starts:starts, pre_freeze_ceiling:ceiling, verdict, timeline, leakage_events,
+      receipt:{declared_at:freeze.declared_at, window_days:days, window_bounds:'[start, end); finishes before starts at equal timestamps', frozen_selection:freeze.frozen_ids === undefined ? 'oldest 25% of open items, rounded up' : 'declared IDs', thresholds:'minimum 8 merged and 1 customer-linked merge per window; leakage >10%; W reduction >=15%; customer-linked throughput >=95%; WIP reduction >=15% with customer-linked lead-time reduction <5%', privacy:'No per-person data was read; unsupported fields are rejected.'}};
+  }
+  root.FreezeLedger = { analyze };
+})(globalThis);
+
+/* INLINE_REPORT */
+const DEMO = {
+  "items": [
+    {
+      "id": "p-50",
+      "start_ts": "2024-12-13T00:00:00Z",
+      "finish_ts": "2024-12-25T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-49",
+      "start_ts": "2024-12-14T00:00:00Z",
+      "finish_ts": "2024-12-26T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-48",
+      "start_ts": "2024-12-15T00:00:00Z",
+      "finish_ts": "2024-12-27T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-47",
+      "start_ts": "2024-12-16T00:00:00Z",
+      "finish_ts": "2024-12-28T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-46",
+      "start_ts": "2024-12-17T00:00:00Z",
+      "finish_ts": "2024-12-29T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-45",
+      "start_ts": "2024-12-18T00:00:00Z",
+      "finish_ts": "2024-12-30T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-44",
+      "start_ts": "2024-12-19T00:00:00Z",
+      "finish_ts": "2024-12-31T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-43",
+      "start_ts": "2024-12-20T00:00:00Z",
+      "finish_ts": "2025-01-01T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-42",
+      "start_ts": "2024-12-21T00:00:00Z",
+      "finish_ts": "2025-01-02T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-41",
+      "start_ts": "2024-12-22T00:00:00Z",
+      "finish_ts": "2025-01-03T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-40",
+      "start_ts": "2024-12-23T00:00:00Z",
+      "finish_ts": "2025-01-04T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-39",
+      "start_ts": "2024-12-24T00:00:00Z",
+      "finish_ts": "2025-01-05T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-38",
+      "start_ts": "2024-12-25T00:00:00Z",
+      "finish_ts": "2025-01-06T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-37",
+      "start_ts": "2024-12-26T00:00:00Z",
+      "finish_ts": "2025-01-07T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-36",
+      "start_ts": "2024-12-27T00:00:00Z",
+      "finish_ts": "2025-01-08T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-35",
+      "start_ts": "2024-12-28T00:00:00Z",
+      "finish_ts": "2025-01-09T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-34",
+      "start_ts": "2024-12-29T00:00:00Z",
+      "finish_ts": "2025-01-10T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-33",
+      "start_ts": "2024-12-30T00:00:00Z",
+      "finish_ts": "2025-01-11T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-32",
+      "start_ts": "2024-12-31T00:00:00Z",
+      "finish_ts": "2025-01-12T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-31",
+      "start_ts": "2025-01-01T00:00:00Z",
+      "finish_ts": "2025-01-13T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-30",
+      "start_ts": "2025-01-02T00:00:00Z",
+      "finish_ts": "2025-01-14T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-29",
+      "start_ts": "2025-01-03T00:00:00Z",
+      "finish_ts": "2025-01-15T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-28",
+      "start_ts": "2025-01-04T00:00:00Z",
+      "finish_ts": "2025-01-16T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-27",
+      "start_ts": "2025-01-05T00:00:00Z",
+      "finish_ts": "2025-01-17T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-26",
+      "start_ts": "2025-01-06T00:00:00Z",
+      "finish_ts": "2025-01-18T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-25",
+      "start_ts": "2025-01-07T00:00:00Z",
+      "finish_ts": "2025-01-19T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-24",
+      "start_ts": "2025-01-08T00:00:00Z",
+      "finish_ts": "2025-01-20T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-23",
+      "start_ts": "2025-01-09T00:00:00Z",
+      "finish_ts": "2025-01-21T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-22",
+      "start_ts": "2025-01-10T00:00:00Z",
+      "finish_ts": "2025-01-22T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-21",
+      "start_ts": "2025-01-11T00:00:00Z",
+      "finish_ts": "2025-01-23T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-20",
+      "start_ts": "2025-01-12T00:00:00Z",
+      "finish_ts": "2025-01-24T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-19",
+      "start_ts": "2025-01-13T00:00:00Z",
+      "finish_ts": "2025-01-25T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-18",
+      "start_ts": "2025-01-14T00:00:00Z",
+      "finish_ts": "2025-01-26T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-17",
+      "start_ts": "2025-01-15T00:00:00Z",
+      "finish_ts": "2025-01-27T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-16",
+      "start_ts": "2025-01-16T00:00:00Z",
+      "finish_ts": "2025-01-28T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-15",
+      "start_ts": "2025-01-17T00:00:00Z",
+      "finish_ts": "2025-01-29T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-14",
+      "start_ts": "2025-01-18T00:00:00Z",
+      "finish_ts": "2025-01-30T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-13",
+      "start_ts": "2025-01-19T00:00:00Z",
+      "finish_ts": "2025-01-31T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-12",
+      "start_ts": "2025-01-20T00:00:00Z",
+      "finish_ts": "2025-02-01T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-11",
+      "start_ts": "2025-01-21T00:00:00Z",
+      "finish_ts": "2025-02-02T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-10",
+      "start_ts": "2025-01-22T00:00:00Z",
+      "finish_ts": "2025-02-03T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-9",
+      "start_ts": "2025-01-23T00:00:00Z",
+      "finish_ts": "2025-02-04T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-8",
+      "start_ts": "2025-01-24T00:00:00Z",
+      "finish_ts": "2025-02-05T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-7",
+      "start_ts": "2025-01-25T00:00:00Z",
+      "finish_ts": "2025-02-06T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-6",
+      "start_ts": "2025-01-26T00:00:00Z",
+      "finish_ts": "2025-02-07T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-5",
+      "start_ts": "2025-01-27T00:00:00Z",
+      "finish_ts": "2025-02-08T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-4",
+      "start_ts": "2025-01-28T00:00:00Z",
+      "finish_ts": "2025-02-09T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-3",
+      "start_ts": "2025-01-29T00:00:00Z",
+      "finish_ts": "2025-02-10T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-2",
+      "start_ts": "2025-01-30T00:00:00Z",
+      "finish_ts": "2025-02-11T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-1",
+      "start_ts": "2025-01-31T00:00:00Z",
+      "finish_ts": "2025-02-12T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q0",
+      "start_ts": "2025-02-01T00:00:00Z",
+      "finish_ts": "2025-02-04T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q1",
+      "start_ts": "2025-02-02T00:00:00Z",
+      "finish_ts": "2025-02-05T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q2",
+      "start_ts": "2025-02-03T00:00:00Z",
+      "finish_ts": "2025-02-06T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q3",
+      "start_ts": "2025-02-04T00:00:00Z",
+      "finish_ts": "2025-02-07T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q4",
+      "start_ts": "2025-02-05T00:00:00Z",
+      "finish_ts": "2025-02-08T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q5",
+      "start_ts": "2025-02-06T00:00:00Z",
+      "finish_ts": "2025-02-09T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q6",
+      "start_ts": "2025-02-07T00:00:00Z",
+      "finish_ts": "2025-02-10T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q7",
+      "start_ts": "2025-02-08T00:00:00Z",
+      "finish_ts": "2025-02-11T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q8",
+      "start_ts": "2025-02-09T00:00:00Z",
+      "finish_ts": "2025-02-12T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q9",
+      "start_ts": "2025-02-10T00:00:00Z",
+      "finish_ts": "2025-02-13T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q10",
+      "start_ts": "2025-02-11T00:00:00Z",
+      "finish_ts": "2025-02-14T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q11",
+      "start_ts": "2025-02-12T00:00:00Z",
+      "finish_ts": "2025-02-15T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q12",
+      "start_ts": "2025-02-13T00:00:00Z",
+      "finish_ts": "2025-02-16T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q13",
+      "start_ts": "2025-02-14T00:00:00Z",
+      "finish_ts": "2025-02-17T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q14",
+      "start_ts": "2025-02-15T00:00:00Z",
+      "finish_ts": "2025-02-18T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q15",
+      "start_ts": "2025-02-16T00:00:00Z",
+      "finish_ts": "2025-02-19T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q16",
+      "start_ts": "2025-02-17T00:00:00Z",
+      "finish_ts": "2025-02-20T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q17",
+      "start_ts": "2025-02-18T00:00:00Z",
+      "finish_ts": "2025-02-21T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q18",
+      "start_ts": "2025-02-19T00:00:00Z",
+      "finish_ts": "2025-02-22T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q19",
+      "start_ts": "2025-02-20T00:00:00Z",
+      "finish_ts": "2025-02-23T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q20",
+      "start_ts": "2025-02-21T00:00:00Z",
+      "finish_ts": "2025-02-24T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q21",
+      "start_ts": "2025-02-22T00:00:00Z",
+      "finish_ts": "2025-02-25T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q22",
+      "start_ts": "2025-02-23T00:00:00Z",
+      "finish_ts": "2025-02-26T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q23",
+      "start_ts": "2025-02-24T00:00:00Z",
+      "finish_ts": "2025-02-27T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q24",
+      "start_ts": "2025-02-25T00:00:00Z",
+      "finish_ts": "2025-02-28T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q25",
+      "start_ts": "2025-02-26T00:00:00Z",
+      "finish_ts": "2025-03-01T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q26",
+      "start_ts": "2025-02-27T00:00:00Z",
+      "finish_ts": "2025-03-02T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q27",
+      "start_ts": "2025-02-28T00:00:00Z",
+      "finish_ts": "2025-03-03T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    }
+  ],
+  "freeze": {
+    "declared_at": "2025-02-01T00:00:00Z",
+    "frozen_ids": [],
+    "window_days": 28
+  }
+}
+;
+const $ = id => document.getElementById(id);
+function render(r){
+ $('report').hidden=false; $('error').textContent=''; $('verdict').className=r.verdict; $('verdict').textContent=r.verdict.replaceAll('_',' ');
+ $('summary').textContent=`${r.pre.merged_count} → ${r.post.merged_count} merged; customer-linked throughput ${r.pre.customer_linked_lambda_per_day.toFixed(2)} → ${r.post.customer_linked_lambda_per_day.toFixed(2)} per day; ${r.leakage_starts} of ${r.post_starts} starts leaked.`;
+ $('fate').replaceChildren(...Object.entries(r.frozen_fate).map(([k,v])=>{const s=document.createElement('span');s.textContent=`${k.replace('_',' ')}: ${v}`;return s}));
+ $('receipt').textContent=JSON.stringify(r.receipt,null,2);
+ const vals=[r.pre.lead_time_days,r.post.lead_time_days,r.pre.lead_time_days_customer_linked,r.post.lead_time_days_customer_linked], max=Math.max(1,...vals);
+ $('bars').innerHTML=`<svg viewBox="0 0 420 180" role="img" aria-label="Pre and post lead time bars">${vals.map((v,i)=>`<text x="5" y="${30+i*40}" font-size="13">${['All pre','All post','Linked pre','Linked post'][i]}</text><rect x="110" y="${15+i*40}" width="${v/max*250}" height="20" fill="${i%2?'#568cb4':'#93abc0'}"/><text x="${115+v/max*250}" y="${30+i*40}" font-size="12">${v.toFixed(1)}</text>`).join('')}</svg>`;
+ const xMax=Math.max(1,r.pre.lambda_per_day,r.post.lambda_per_day),yMax=Math.max(1,r.pre.wip_avg,r.post.wip_avg,8*xMax), X=x=>35+x/xMax*300,Y=y=>175-y/yMax*150;
+ $('triangle').innerHTML=`<svg viewBox="0 0 400 210" role="img" aria-label="WIP and throughput with iso-lead-time lines"><path d="M35 15V175H350" fill="none" stroke="#526278"/>${[2,4,8].map(w=>`<line x1="35" y1="175" x2="${X(xMax)}" y2="${Y(w*xMax)}" stroke="#bbc7d4"/><text x="${X(xMax)+3}" y="${Y(w*xMax)}" font-size="12">W=${w}</text>`).join('')}${[['Pre',r.pre],['Post',r.post]].map(([label,v])=>`<circle cx="${X(v.lambda_per_day)}" cy="${Y(v.wip_avg)}" r="5" fill="#315d8d"/><text x="${X(v.lambda_per_day)+8}" y="${Y(v.wip_avg)-5}" font-size="12">${label}</text>`).join('')}<text x="135" y="200" font-size="12">Merged / day →</text><text x="2" y="12" font-size="12">WIP</text></svg>`;
+ const d=r.receipt.window_days, m=Math.max(1,r.pre_freeze_ceiling,...r.timeline.map(x=>x.wip),...r.leakage_events.map(x=>x.wip)), tx=x=>35+(x+d)/(2*d)*740, ty=y=>175-y/m*150;
+ $('timeline').innerHTML=`<svg viewBox="0 0 800 210" role="img" aria-label="Daily WIP line and leakage starts"><path d="M35 15V175H775" fill="none" stroke="#526278"/><line x1="35" x2="775" y1="${ty(r.pre_freeze_ceiling)}" y2="${ty(r.pre_freeze_ceiling)}" stroke="#526278" stroke-dasharray="5 4"/><polyline points="${r.timeline.map(v=>`${tx(v.day)},${ty(v.wip)}`).join(' ')}" fill="none" stroke="#315d8d" stroke-width="2"/>${r.leakage_events.map(v=>`<circle cx="${tx(v.day)}" cy="${ty(v.wip)}" r="4" fill="#18263b"/>`).join('')}<text x="${tx(0)+3}" y="200" font-size="12">Freeze (day 0)</text><text x="35" y="200" font-size="12">-${d}</text><text x="755" y="200" font-size="12">+${d}</text><text x="2" y="12" font-size="12">WIP</text></svg>`;
+}
+$('demo').onclick=()=>{try{render(FreezeLedger.analyze(DEMO.items,DEMO.freeze))}catch(e){$('error').textContent=e.message}};
+$('run').onclick=async()=>{try{if(!$('items').files[0]||!$('freeze').files[0])throw Error('Choose both input files.');const raw=await $('items').files[0].text();let items;try{items=JSON.parse(raw)}catch{items=raw.split(/\r?\n/).filter(s=>s.trim()).map(s=>JSON.parse(s))}render(FreezeLedger.analyze(items,JSON.parse(await $('freeze').files[0].text())))}catch(e){$('report').hidden=true;$('error').textContent=e.message}};
+if(window.INLINE_REPORT)render(window.INLINE_REPORT);else $('demo').click();
+</script></body></html>
