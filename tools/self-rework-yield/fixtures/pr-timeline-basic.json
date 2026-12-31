@@ -1,0 +1,15 @@
+{
+  "prs": [
+    {"id": 1, "repository": "example/shop", "issue_links": ["https://example.test/issues/1"], "review_events": [{"type": "review_requested", "timestamp": "2026-01-03T00:00:00Z"}], "commits": [
+      {"timestamp": "2026-01-01T00:00:00Z", "patch": "diff --git a/a.txt b/a.txt\n--- a/a.txt\n+++ b/a.txt\n@@ -0,0 +1 @@\n+first\n"},
+      {"timestamp": "2026-01-02T00:00:00Z", "patch": "diff --git a/a.txt b/a.txt\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n-first\n+second\n"}
+    ]},
+    {"id": 2, "repository": "example/shop", "issue_links": [], "review_events": [{"type": "review_requested", "timestamp": "2026-01-02T00:00:00Z"}, {"type": "changes_requested", "timestamp": "2026-01-03T12:00:00Z"}], "commits": [
+      {"timestamp": "2026-01-01T00:00:00Z", "patch": "diff --git a/b.txt b/b.txt\n--- a/b.txt\n+++ b/b.txt\n@@ -0,0 +1 @@\n+first\n"},
+      {"timestamp": "2026-01-03T00:00:00Z", "patch": "diff --git a/b.txt b/b.txt\n--- a/b.txt\n+++ b/b.txt\n@@ -1 +1 @@\n-first\n+second\n"}
+    ]},
+    {"id": 3, "repository": "example/shop", "issue_links": ["https://example.test/issues/3"], "review_events": [{"type": "review_requested", "timestamp": "2026-01-02T00:00:00Z"}], "commits": [
+      {"timestamp": "2026-01-03T00:00:00Z", "patch": "diff --git a/c.txt b/c.txt\n--- a/c.txt\n+++ b/c.txt\n@@ -1 +1 @@\n-base\n+replacement\n"}
+    ]}
+  ]
+}
