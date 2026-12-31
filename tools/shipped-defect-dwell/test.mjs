@@ -1,0 +1,18 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import vm from 'node:vm';
+import './engine.js';
+const dir = new URL('./',import.meta.url);
+const fixture = f => readFileSync(new URL('fixtures/'+f,dir),'utf8');
+const commits = fixture('commits.ndjson').trim().split('\n').map(JSON.parse);
+const releases = JSON.parse(fixture('releases.json'));
+const run = (...args) => spawnSync(process.execPath,[new URL('cli.mjs',dir).pathname,...args],{encoding:'utf8'});
+const make = (c=commits,r=releases) => globalThis.dwellReport(c,r,'2026-02-01',14);
+test('golden CLI output is byte deterministic',()=>{ const a=run('--demo','--json'); assert.equal(a.status,0); assert.equal(a.stdout,fixture('expected-report.json')); assert.equal(run('--demo','--json').stdout,a.stdout); });
+test('release intervals, open and unknown origins',()=>{ const r=make(); assert.equal(r.summary.exposed_defect_days,30); assert.deepEqual(r.releases.map(x=>x.defect_days),[13,17]); assert.equal(r.summary.customer_linked_exposed_release_share,1); assert.equal(r.summary.open_defects,2); assert.equal(r.summary.unreleased_defects,1); assert.equal(r.defects[1].fixed_release,null); assert.equal(r.defects[2].dwell_days,null); });
+test('revert uses reverted SHA as origin',()=>{ const r=make([...commits,{sha:'f6',date:'2026-01-25',subject:'Revert',paths:[],trailers:{Reverts:'a1',Fixes:'c3'}}]); assert.equal(r.defects.at(-1).origin_sha,'a1'); });
+test('unknown SHAs, personal keys and dates fail with status 2',()=>{ assert.throws(()=>make(commits,[{tag:'x',date:'2026-01-01',shas:['missing']}]),/Unknown SHA/); assert.throws(()=>make([...commits,{...commits[0],sha:'z',trailers:{Fixes:'missing'}}]),/Unknown SHA/); assert.throws(()=>make([{...commits[0],metadata:{author:'private'}}],[]),/identity/); assert.equal(run('--demo','--as-of','2026-02-30').status,2); assert.equal(run('--demo','--threshold-days','invalid').status,2); });
+test('embedded engine agrees with CLI engine',()=>{ const html=readFileSync(new URL('index.html',dir),'utf8'); const script=html.match(/<script>\n([\s\S]*?)<\/script>/)[1]; const context={}; vm.runInNewContext(script,context); assert.equal(JSON.stringify(context.dwellReport(commits,releases,'2026-02-01',14)),JSON.stringify(make())); assert.doesNotMatch(JSON.stringify(make()),/author|email|name/i); });
+test('release ordering and unique value commits',()=>{ const r=make(commits,[...releases].reverse()); assert.deepEqual(r.releases.map(x=>x.value_commits),[['a1'],['c3']]); });
