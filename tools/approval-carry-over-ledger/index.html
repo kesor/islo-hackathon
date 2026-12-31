@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Approval Carry-Over Ledger</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f4f6fa;color:#17233a}main{max-width:1100px;margin:auto;padding:2rem}h1{margin-bottom:.2rem}section{background:white;border:1px solid #cad3e0;border-radius:.6rem;padding:1rem;margin:1rem 0}label{font-weight:650}input{font:inherit}#drop{border:2px dashed #60758e;padding:1.5rem;border-radius:.5rem}#drop:focus-within,#drop.hover{outline:3px solid #285cad}#error{color:#a32121;white-space:pre-wrap}.bar{display:flex;height:28px;border:1px solid #49566a}.segment{min-width:0}.clean{background:#267249}.carried{background:repeating-linear-gradient(45deg,#3676b6 0 5px,#c5def4 5px 8px)}.partial-carry{background:repeating-linear-gradient(135deg,#e09b15 0 5px,#fff0bd 5px 8px)}.re-review-full{background:repeating-linear-gradient(90deg,#ad3030 0 5px,#f9cccc 5px 8px)}.unapproved{background:repeating-linear-gradient(0deg,#677183 0 4px,#dce0e6 4px 7px)}.legend{display:flex;flex-wrap:wrap;gap:1rem}.swatch{display:inline-block;width:18px;height:18px;vertical-align:middle;border:1px solid #49566a}svg{width:100%;max-width:800px;height:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;border-bottom:1px solid #ccd5e0;padding:.5rem;vertical-align:top}pre{white-space:pre-wrap;overflow-wrap:anywhere}a:focus,input:focus,button:focus,tr:focus{outline:3px solid #285cad}small{color:#42536c}
+</style></head><body><main><h1>Approval Carry-Over Ledger</h1><p>Explore post-approval changes and customer-linked releases in a local export. The ledger measures review demand; it never changes approvals.</p><section id="drop"><label for="file">Choose a forge-export JSON file</label> <input id="file" type="file" accept="application/json,.json"><p>Or drop a JSON file here. Data stays in this browser.</p></section><p id="error" role="alert"></p><div id="output" aria-live="polite"></div></main><script>
+/* Shared, dependency-free analysis engine; also embedded in index.html. */
+(function (root) {
+  'use strict';
+  function fail(id, message) { throw new Error(`PR ${id}: ${message}`); }
+  function parseDiff(diff, id, field) {
+    const hunks = []; let h = null; let file = '';
+    for (const line of diff.replace(/\r\n/g, '\n').split('\n')) {
+      if (line.startsWith('diff --git ')) { file = line.slice(11); h = null; }
+      else if (line.startsWith('@@ ')) { h = { file, header: line, lines: [] }; hunks.push(h); }
+      else if (h && /^[+-]/.test(line)) h.lines.push(line);
+      else if (h && (line.startsWith(' ') || line === '' || line.startsWith('\\ No newline'))) { /* context */ }
+      else if (line.startsWith('GIT binary patch') || line.startsWith('Binary files ')) fail(id, `${field}: binary diffs are unsupported`);
+      else if (h && !line.startsWith('index ') && !line.startsWith('--- ') && !line.startsWith('+++ ')) fail(id, `${field}: malformed hunk`);
+      else if (!h && /^[+-]/.test(line) && !line.startsWith('--- ') && !line.startsWith('+++ ')) fail(id, `${field}: change outside a hunk`);
+    }
+    if (diff.trim() && !hunks.length) fail(id, `${field}: expected unified diff hunks`);
+    return hunks.map(x => ({...x, count: x.lines.length, exact: JSON.stringify([...x.lines].sort()), relaxed: JSON.stringify(x.lines.map(l => l[0] + l.slice(1).replace(/\s/g, '')).sort())}));
+  }
+  function validate(records) {
+    if (!Array.isArray(records)) throw new Error('Input must be a JSON array');
+    const ids = new Set();
+    return records.map((r, i) => {
+      const id = r && r.pr_id != null ? String(r.pr_id) : `(record ${i + 1})`;
+      if (!r || typeof r !== 'object' || Array.isArray(r)) fail(id, 'record must be an object');
+      if (!((typeof r.pr_id === 'string' && r.pr_id.trim()) || (Number.isSafeInteger(r.pr_id) && r.pr_id >= 0))) fail(id, 'invalid pr_id');
+      if (ids.has(id)) fail(id, 'duplicate pr_id'); ids.add(id);
+      if (typeof r.tier !== 'string' || !r.tier.trim()) fail(id, 'tier must be a nonempty string');
+      if (!Array.isArray(r.approvals)) fail(id, 'approvals must be an array');
+      if (typeof r.merged_at !== 'string' || !Number.isFinite(Date.parse(r.merged_at))) fail(id, 'invalid merged_at');
+      if (typeof r.linked_customer_outcome !== 'boolean') fail(id, 'linked_customer_outcome must be boolean');
+      for (const a of r.approvals) {
+        if (!a || typeof a.at !== 'string' || !Number.isFinite(Date.parse(a.at)) || Date.parse(a.at) > Date.parse(r.merged_at) || typeof a.head_sha !== 'string' || !/^[a-f0-9]{7,64}$/i.test(a.head_sha) || typeof a.reviewer_key !== 'string' || !/^[a-f0-9]{16,128}$/i.test(a.reviewer_key)) fail(id, 'approval requires an at timestamp no later than merge, head_sha, and opaque hexadecimal reviewer_key');
+      }
+      for (const k of ['approved_diff', 'merged_diff']) if (typeof r[k] !== 'string') fail(id, `${k} must be a string`);
+      return { record: r, approved: parseDiff(r.approved_diff, id, 'approved_diff'), merged: parseDiff(r.merged_diff, id, 'merged_diff') };
+    });
+  }
+  function analyze(records, options = {}) {
+    const parsed = validate(records);
+    const days = options.windowDays;
+    if (days != null && (!Number.isInteger(days) || days <= 0)) throw new Error('window-days must be a positive integer');
+    const rate = options.linesPerHour;
+    if (rate != null && (!Number.isFinite(rate) || rate <= 0)) throw new Error('lines-per-hour must be positive');
+    const end = parsed.length ? Math.max(...parsed.map(x => Date.parse(x.record.merged_at))) : null;
+    const start = end == null ? null : days ? end - days * 86400000 : Math.min(...parsed.map(x => Date.parse(x.record.merged_at)));
+    const rows = parsed.filter(x => Date.parse(x.record.merged_at) >= start).map(({record:r, approved, merged}) => {
+      const total = merged.reduce((n, h) => n + h.count, 0);
+      const used = new Set(); let whitespace = false; const unmatched = []; let carried = 0;
+      for (const h of merged) {
+        let j = approved.findIndex((a, i) => !used.has(i) && a.exact === h.exact);
+        if (j < 0) { j = approved.findIndex((a, i) => !used.has(i) && a.relaxed === h.relaxed); if (j >= 0) whitespace = true; }
+        if (j >= 0) { used.add(j); carried += h.count; } else unmatched.push(h);
+      }
+      const removed = approved.filter((_, i) => !used.has(i)).reduce((n, h) => n + h.count, 0);
+      const changed = unmatched.reduce((n,h) => n+h.count, 0);
+      const delta = changed + removed;
+      let status;
+      if (!r.approvals.length) status = 'unapproved';
+      else if (r.approved_diff === r.merged_diff) status = 'clean';
+      else if (!delta) status = 'carried';
+      else if (!carried || delta > total / 2) status = 're-review-full';
+      else status = 'partial-carry';
+      const review = status === 'unapproved' || status === 're-review-full' ? total : status === 'partial-carry' ? changed : 0;
+      const carryLines = status === 'unapproved' || status === 're-review-full' ? 0 : carried;
+      return { pr_id:r.pr_id, tier:r.tier, status, delta_lines:status === 'clean' ? 0 : delta, carried_lines:carryLines, re_review_lines:review, avoidable_review_lines:carryLines, whitespace_only:whitespace && delta === 0 && status === 'carried', linked_customer_outcome:r.linked_customer_outcome, hunks_needing_review:(status === 'partial-carry' ? unmatched : status === 're-review-full' || status === 'unapproved' ? merged : []).map(h => ({file:h.file, header:h.header, lines:h.lines})) };
+    });
+    const tiers = [...new Set(rows.map(r => r.tier))].sort().map(tier => {
+      const rs = rows.filter(r => r.tier === tier); const avoidable = rs.reduce((n,r) => n+r.avoidable_review_lines, 0);
+      return {tier, pr_count:rs.length, carried_share:rs.filter(r => r.status === 'clean' || r.status === 'carried').length / rs.length, avoidable_review_lines:avoidable, avoidable_review_hours:rate ? avoidable/rate : null, customer_linked_share:rs.filter(r => r.linked_customer_outcome).length/rs.length};
+    });
+    return {window:{from:start == null ? null : new Date(start).toISOString(), to:end == null ? null : new Date(end).toISOString(), pr_count:rows.length}, lines_per_hour:rate ?? null, prs:rows, tiers};
+  }
+  root.Ledger = { analyze };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.Ledger;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>
+'use strict';
+const file = document.getElementById('file'), drop = document.getElementById('drop'), out = document.getElementById('output'), error = document.getElementById('error');
+const statuses = ['clean','carried','partial-carry','re-review-full','unapproved'];
+const esc = x => String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = x => (x*100).toFixed(1)+'%';
+async function load(f) {
+  if (!f) return;
+  try { const result = Ledger.analyze(JSON.parse(await f.text())); error.textContent=''; render(result); }
+  catch(e) { out.textContent=''; error.textContent=e.message; }
+}
+function render(r) {
+  const legend = statuses.map(s=>`<span><i class="swatch ${s}"></i> ${s}</span>`).join('');
+  const bars = r.tiers.map(t=>{const rows=r.prs.filter(p=>p.tier===t.tier);return `<h3>${esc(t.tier)} (${t.pr_count} PRs)</h3><div class="bar" role="img" aria-label="${statuses.map(s=>`${s}: ${rows.filter(p=>p.status===s).length}`).join(', ')}">${statuses.map(s=>`<span class="segment ${s}" style="width:${100*rows.filter(p=>p.status===s).length/rows.length}%"></span>`).join('')}</div><p>Fully carried: ${pct(t.carried_share)} · Customer linked: ${pct(t.customer_linked_share)} · Avoidable review lines: ${t.avoidable_review_lines}</p>`}).join('');
+  const maxX=Math.max(1,...r.prs.map(p=>p.delta_lines)),maxY=Math.max(1,...r.prs.map(p=>p.avoidable_review_lines));
+  const points=r.prs.map(p=>`<circle cx="${50+650*p.delta_lines/maxX}" cy="${250-200*p.avoidable_review_lines/maxY}" r="6" fill="url(#${p.status})" stroke="#17233a" tabindex="0"><title>PR ${esc(p.pr_id)}: ${p.delta_lines} delta lines, ${p.avoidable_review_lines} avoidable lines (${p.status})</title></circle>`).join('');
+  const defs=statuses.map(s=>`<pattern id="${s}" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" class="${s}" fill="${{clean:'#267249',carried:'#3676b6','partial-carry':'#e09b15','re-review-full':'#ad3030',unapproved:'#677183'}[s]}"/><path d="M0 6 L6 0" stroke="white" stroke-width="${s==='clean'?0:1.5}"/></pattern>`).join('');
+  const table=r.prs.filter(p=>p.status==='partial-carry').flatMap(p=>p.hunks_needing_review.map(h=>`<tr tabindex="0"><td>${esc(p.pr_id)}</td><td>${esc(p.tier)}</td><td><pre>${esc(h.file)}\n${esc(h.header)}\n${esc(h.lines.join('\n'))}</pre></td></tr>`)).join('');
+  out.innerHTML=`<p>Merge window: ${esc(r.window.from ?? '—')} to ${esc(r.window.to ?? '—')} · ${r.window.pr_count} PRs</p><section><h2>Risk tiers</h2><div class="legend">${legend}</div>${bars || '<p>No PRs in this export.</p>'}</section><section><h2>Delta versus avoidable review</h2><p>Each point represents a PR; focus a point for its details.</p><svg viewBox="0 0 760 300" role="img" aria-label="Scatter plot: horizontal axis delta lines, vertical axis avoidable review lines"><defs>${defs}</defs><path d="M50 30 V250 H710" fill="none" stroke="#17233a"/>${points}<text x="350" y="285">Delta lines (0–${maxX})</text><text x="55" y="20">Avoidable review lines (0–${maxY})</text></svg></section><section><h2>Unmatched hunks in partial carry</h2><table><thead><tr><th>PR</th><th>Tier</th><th>Hunk</th></tr></thead><tbody>${table || '<tr><td colspan="3">No partially carried hunks.</td></tr>'}</tbody></table></section><p><small>Hunk matching ignores context and whitespace and cannot prove semantic equivalence. Review policy decisions remain with your team.</small></p>`;
+}
+file.addEventListener('change',()=>load(file.files[0]));
+for (const event of ['dragenter','dragover']) drop.addEventListener(event,e=>{e.preventDefault();drop.classList.add('hover')});
+for (const event of ['dragleave','drop']) drop.addEventListener(event,e=>{e.preventDefault();drop.classList.remove('hover')});
+drop.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
+
+</script></body></html>
