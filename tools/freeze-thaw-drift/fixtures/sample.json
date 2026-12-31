@@ -1,0 +1,13 @@
+{
+  "as_of": "2026-12-31T12:00:00Z",
+  "items": [
+    {"id":"WIP-1","customer_link":null,"started_at":"2026-12-30","progress":0.1,"lines_changed":180,"files":["src/a.js"],"main_churn_lines":{"src/a.js":90,"src/other.js":500}},
+    {"id":"WIP-2","customer_link":null,"started_at":"2026-12-29","progress":0.2,"lines_changed":70,"files":["src/b.js"],"main_churn_lines":{"src/b.js":30}},
+    {"id":"WIP-3","customer_link":"request-3","started_at":"2026-12-28","progress":0.3,"lines_changed":30,"files":["src/c.js"],"main_churn_lines":{}},
+    {"id":"WIP-4","customer_link":"request-4","started_at":"2026-12-27","progress":0.4,"lines_changed":90,"files":["src/d.js"],"main_churn_lines":{}},
+    {"id":"WIP-5","customer_link":"request-5","started_at":"2026-12-26","progress":0.5,"lines_changed":110,"files":["src/e.js"],"main_churn_lines":{}},
+    {"id":"WIP-6","customer_link":"request-6","started_at":"2026-12-25","progress":0.6,"lines_changed":40,"files":["src/f.js"],"main_churn_lines":{}},
+    {"id":"WIP-7","customer_link":"request-7","started_at":"2026-12-24","progress":0.8,"lines_changed":60,"files":["src/g.js"],"main_churn_lines":{}},
+    {"id":"WIP-8","customer_link":"request-8","started_at":"2026-12-23","progress":0.9,"lines_changed":20,"files":["src/h.js"],"main_churn_lines":{}}
+  ]
+}
