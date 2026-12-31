@@ -1,0 +1,299 @@
+[
+  {
+    "id": 1,
+    "author_kind": "human",
+    "author": "fixture-author",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "linked_issue_labels": [
+      "customer"
+    ],
+    "title": "Improve flow",
+    "branch": "change-1",
+    "state": "open",
+    "events": [
+      {
+        "at": "2026-01-01T01:00:00Z",
+        "kind": "check",
+        "actor_kind": "bot",
+        "login": "fixture-bot"
+      },
+      {
+        "at": "2026-01-01T04:00:00Z",
+        "kind": "review",
+        "actor_kind": "human",
+        "login": "fixture-reviewer"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "author_kind": "human",
+    "author": "fixture-author",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "linked_issue_labels": [
+      "customer"
+    ],
+    "title": "Improve flow",
+    "branch": "change-2",
+    "state": "open",
+    "events": [
+      {
+        "at": "2026-01-01T02:00:00Z",
+        "kind": "ready_for_review",
+        "actor_kind": "author"
+      },
+      {
+        "at": "2026-01-01T01:00:00Z",
+        "kind": "check",
+        "actor_kind": "bot",
+        "login": "fixture-bot"
+      },
+      {
+        "at": "2026-01-01T05:00:00Z",
+        "kind": "review",
+        "actor_kind": "human",
+        "login": "fixture-reviewer"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "author_kind": "human",
+    "author": "fixture-author",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "linked_issue_labels": [
+      "bug"
+    ],
+    "title": "Fix error",
+    "branch": "change-3",
+    "state": "open",
+    "events": [
+      {
+        "at": "2026-01-01T01:00:00Z",
+        "kind": "check",
+        "actor_kind": "bot",
+        "login": "fixture-bot"
+      },
+      {
+        "at": "2026-01-01T06:00:00Z",
+        "kind": "review",
+        "actor_kind": "human",
+        "login": "fixture-reviewer"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "author_kind": "human",
+    "author": "fixture-author",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "linked_issue_labels": [
+      "customer"
+    ],
+    "title": "Improve flow",
+    "branch": "change-4",
+    "state": "open",
+    "events": [
+      {
+        "at": "2026-01-01T01:00:00Z",
+        "kind": "check",
+        "actor_kind": "bot",
+        "login": "fixture-bot"
+      },
+      {
+        "at": "2026-01-01T07:00:00Z",
+        "kind": "review",
+        "actor_kind": "human",
+        "login": "fixture-reviewer"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "author_kind": "human",
+    "author": "fixture-author",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "linked_issue_labels": [
+      "customer"
+    ],
+    "title": "Improve flow",
+    "branch": "change-5",
+    "state": "open",
+    "events": [
+      {
+        "at": "2026-01-01T01:00:00Z",
+        "kind": "check",
+        "actor_kind": "bot",
+        "login": "fixture-bot"
+      },
+      {
+        "at": "2026-01-01T08:00:00Z",
+        "kind": "review",
+        "actor_kind": "human",
+        "login": "fixture-reviewer"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "author_kind": "human",
+    "author": "fixture-author",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "linked_issue_labels": [
+      "bug"
+    ],
+    "title": "Fix error",
+    "branch": "change-6",
+    "state": "open",
+    "events": [
+      {
+        "at": "2026-01-01T01:00:00Z",
+        "kind": "check",
+        "actor_kind": "bot",
+        "login": "fixture-bot"
+      },
+      {
+        "at": "2026-01-01T09:00:00Z",
+        "kind": "review",
+        "actor_kind": "human",
+        "login": "fixture-reviewer"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "author_kind": "human",
+    "author": "fixture-author",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "linked_issue_labels": [
+      "customer"
+    ],
+    "title": "Improve flow",
+    "branch": "change-7",
+    "state": "open",
+    "events": [
+      {
+        "at": "2026-01-01T01:00:00Z",
+        "kind": "check",
+        "actor_kind": "bot",
+        "login": "fixture-bot"
+      },
+      {
+        "at": "2026-01-01T10:00:00Z",
+        "kind": "review",
+        "actor_kind": "human",
+        "login": "fixture-reviewer"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "author_kind": "human",
+    "author": "fixture-author",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "linked_issue_labels": [],
+    "title": "Improve flow",
+    "branch": "change-8",
+    "state": "open",
+    "events": [
+      {
+        "at": "2026-01-01T01:00:00Z",
+        "kind": "check",
+        "actor_kind": "bot",
+        "login": "fixture-bot"
+      },
+      {
+        "at": "2026-01-01T11:00:00Z",
+        "kind": "review",
+        "actor_kind": "human",
+        "login": "fixture-reviewer"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "author_kind": "human",
+    "author": "fixture-author",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "linked_issue_labels": [
+      "bug"
+    ],
+    "title": "Fix error",
+    "branch": "change-9",
+    "state": "open",
+    "events": [
+      {
+        "at": "2026-01-01T01:00:00Z",
+        "kind": "check",
+        "actor_kind": "bot",
+        "login": "fixture-bot"
+      },
+      {
+        "at": "2026-01-01T12:00:00Z",
+        "kind": "review",
+        "actor_kind": "human",
+        "login": "fixture-reviewer"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "author_kind": "human",
+    "author": "fixture-author",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "linked_issue_labels": [
+      "customer"
+    ],
+    "title": "Improve flow",
+    "branch": "change-10",
+    "state": "open",
+    "events": [
+      {
+        "at": "2026-01-01T01:00:00Z",
+        "kind": "check",
+        "actor_kind": "bot",
+        "login": "fixture-bot"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "author_kind": "human",
+    "author": "fixture-author",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "linked_issue_labels": [
+      "customer"
+    ],
+    "title": "Improve flow",
+    "branch": "change-11",
+    "state": "open",
+    "events": [
+      {
+        "at": "2026-01-01T01:00:00Z",
+        "kind": "check",
+        "actor_kind": "bot",
+        "login": "fixture-bot"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "author_kind": "human",
+    "author": "fixture-author",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "linked_issue_labels": [
+      "bug"
+    ],
+    "title": "Fix error",
+    "branch": "change-12",
+    "state": "open",
+    "events": [
+      {
+        "at": "2026-01-01T01:00:00Z",
+        "kind": "check",
+        "actor_kind": "bot",
+        "login": "fixture-bot"
+      }
+    ]
+  }
+]
