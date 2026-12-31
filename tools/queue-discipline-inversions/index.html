@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Queue discipline inversions</title><style>
+body{font:16px system-ui,sans-serif;max-width:1100px;margin:auto;padding:1.5rem;color:#172434;background:#f7f8fa}h1,h2{line-height:1.2}section{background:white;padding:1rem;margin:1rem 0;border:1px solid #bbc5d1;border-radius:.4rem}button,input{font:inherit;margin:.3rem;padding:.35rem}#drop{border:2px dashed #365c80;padding:1rem}#drop.active{background:#dcebf8}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.5rem;border-bottom:1px solid #c9d2dd} .scroll{overflow-x:auto}.bar{height:1em;background:#14649a;display:inline-block;min-width:0}.bar.unjustified{background:#b65f00}.bars li{margin:.5rem 0}#error{color:#9b2600;font-weight:bold}small{color:#34475b}
+</style></head><body><h1>Queue discipline inversions</h1><p>Compare first-touch order within each area. No personal information is displayed or sent anywhere.</p><section id="drop"><label>Choose PR JSON <input type="file" id="file" accept=".json,application/json"></label> or drop a JSON file here. <button id="demo" type="button">Load sample</button><p><label>Minimum pairs <input id="min" type="number" min="0" step="1" value="5"></label><label>Breach rate (0–1) <input id="rate" type="number" min="0" max="1" step="0.01" value="0.2"></label></p><p id="error" role="alert"></p></section><div id="results" hidden><section><h2>Area verdicts</h2><div class="scroll"><table><thead><tr><th>Area</th><th>Verdict</th><th>PRs</th><th>Waiting</th><th>Pairs</th><th>Inversions</th><th>Unjustified rate</th><th>Head-of-line hours</th></tr></thead><tbody id="rows"></tbody></table></div></section><section><h2>Inversions by area</h2><p><small>Blue: justified; orange: unjustified. Counts are also labeled.</small></p><ul class="bars" id="bars"></ul></section><section><h2>Head-of-line hours, highest first</h2><ol id="hours"></ol><p><small>Pairwise wait overlaps can be counted more than once; these are exposure hours, not proven causal savings.</small></p></section></div><script>
+function analyze(input, {minPairs = 5, breachRate = 0.2} = {}) {
+  if (!Number.isSafeInteger(minPairs) || minPairs < 0 || !Number.isFinite(breachRate) || breachRate < 0 || breachRate > 1) throw new Error('Invalid rule: minPairs must be a non-negative integer and breachRate must be between 0 and 1');
+  if (!input || !Array.isArray(input.prs)) throw new Error('Expected an object with a prs array');
+  const rank = {value: 0, failure: 1, expedite: 2};
+  const groups = new Map();
+  for (const [i, p] of input.prs.entries()) {
+    if (!p || typeof p !== 'object' || !['string', 'number'].includes(typeof p.id) || String(p.id).trim() === '' || typeof p.area !== 'string' || !p.area.trim() || !Object.hasOwn(rank, p.priority)) throw new Error(`Invalid PR at index ${i}: id, area and priority are required`);
+    const parse = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? Date.parse(value) : NaN;
+    const opened = parse(p.opened_at), touched = p.first_touch_at === null ? null : parse(p.first_touch_at);
+    if (!Number.isFinite(opened) || (touched !== null && (!Number.isFinite(touched) || touched < opened))) throw new Error(`Invalid timestamps at PR index ${i}`);
+    if (!groups.has(p.area)) groups.set(p.area, []);
+    groups.get(p.area).push({opened, touched, priority: p.priority});
+  }
+  const areas = [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([area, prs]) => {
+    let comparable_pairs = 0, inversions = 0, justified_inversions = 0, unjustified_inversions = 0, wait = 0;
+    for (let i = 0; i < prs.length; i++) for (let j = i + 1; j < prs.length; j++) {
+      let a = prs[i], b = prs[j];
+      if (a.touched === null || b.touched === null || a.opened === b.opened) continue;
+      if (a.opened > b.opened) [a, b] = [b, a];
+      if (b.opened > a.touched) continue;
+      comparable_pairs++;
+      if (b.touched < a.touched) {
+        inversions++;
+        if (rank[b.priority] > rank[a.priority]) justified_inversions++;
+        else { unjustified_inversions++; wait += a.touched - b.touched; }
+      }
+    }
+    const unjustified_rate = comparable_pairs ? unjustified_inversions / comparable_pairs : 0;
+    return {area, prs: prs.length, open_waiting: prs.filter(p => p.touched === null).length, comparable_pairs, inversions, justified_inversions, unjustified_inversions, unjustified_rate, head_of_line_wait_hours: wait / 3600000, verdict: comparable_pairs < minPairs ? 'insufficient-data' : unjustified_rate > breachRate ? 'discipline-breach' : 'order-holds'};
+  });
+  return {areas, rule: {minPairs, breachRate}};
+}
+
+const sample = {"prs":[
+  {"id":1,"area":"payments","opened_at":"2026-01-01T00:00:00Z","first_touch_at":"2026-01-03T00:00:00Z","priority":"expedite"},
+  {"id":2,"area":"payments","opened_at":"2026-01-01T01:00:00Z","first_touch_at":"2026-01-02T14:00:00Z","priority":"value"},
+  {"id":3,"area":"payments","opened_at":"2026-01-01T02:00:00Z","first_touch_at":"2026-01-02T03:00:00Z","priority":"failure"},
+  {"id":4,"area":"web","opened_at":"2026-01-01T00:00:00Z","first_touch_at":"2026-01-02T00:00:00Z","priority":"value"},
+  {"id":5,"area":"web","opened_at":"2026-01-01T01:00:00Z","first_touch_at":"2026-01-02T01:00:00Z","priority":"value"},
+  {"id":6,"area":"web","opened_at":"2026-01-01T02:00:00Z","first_touch_at":"2026-01-02T02:00:00Z","priority":"value"},
+  {"id":7,"area":"web","opened_at":"2026-01-01T03:00:00Z","first_touch_at":"2026-01-02T03:00:00Z","priority":"value"},
+  {"id":8,"area":"web","opened_at":"2026-01-01T04:00:00Z","first_touch_at":null,"priority":"value"}
+]}
+;
+let input;
+const $ = id => document.getElementById(id);
+function el(tag, text) { const n = document.createElement(tag); n.textContent = text; return n; }
+function render() {
+ if (!input) return;
+ try {
+  const minValue = $('min').value, rateValue = $('rate').value;
+  if (minValue === '' || rateValue === '') throw Error('Both rule values are required');
+  const report = analyze(input, {minPairs:Number(minValue), breachRate:Number(rateValue)});
+  $('error').textContent = ''; $('results').hidden = false;
+  for (const id of ['rows','bars','hours']) $(id).replaceChildren();
+  const max = Math.max(1, ...report.areas.map(a => a.inversions));
+  for (const a of report.areas) {
+   const tr = document.createElement('tr');
+   for (const value of [a.area,a.verdict,a.prs,a.open_waiting,a.comparable_pairs,a.inversions,(100*a.unjustified_rate).toFixed(1)+'%',a.head_of_line_wait_hours.toFixed(2)]) tr.append(el('td',String(value)));
+   $('rows').append(tr);
+   const li = el('li', a.area + ': ');
+   for (const [kind,count] of [['justified',a.justified_inversions],['unjustified',a.unjustified_inversions]]) { const label = el('span', kind+' '+count+' '); const bar = el('span',''); bar.className = 'bar '+kind; bar.style.width = (count/max*120)+'px'; bar.setAttribute('aria-hidden','true'); li.append(label,bar,document.createTextNode(' ')); }
+   $('bars').append(li);
+  }
+  for (const a of [...report.areas].sort ( (a,b) => b.head_of_line_wait_hours-a.head_of_line_wait_hours || a.area.localeCompare(b.area))) $('hours').append(el('li',a.area+': '+a.head_of_line_wait_hours.toFixed(2)+' hours'));
+ } catch(e) { $('error').textContent=e.message; $('results').hidden=true; }
+}
+async function read(file) { if (!file) return; try { input=JSON.parse(await file.text()); render(); } catch(e) { input=null; $('results').hidden=true; $('error').textContent='Could not read JSON: '+e.message; } }
+$('file').addEventListener('change', e => read(e.target.files[0]));
+$('demo').addEventListener('click', () => { input=sample; render(); });
+for (const id of ['min','rate']) $(id).addEventListener('input',render);
+for (const event of ['dragenter','dragover']) $('drop').addEventListener(event,e=>{e.preventDefault();$('drop').classList.add('active');});
+for (const event of ['dragleave','drop']) $('drop').addEventListener(event,e=>{e.preventDefault();$('drop').classList.remove('active');});
+$('drop').addEventListener('drop',e=>read(e.dataTransfer.files[0]));
+</script></body></html>
