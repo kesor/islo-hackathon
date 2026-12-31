@@ -1,0 +1,108 @@
+{
+  "additions": [
+    {
+      "file": "other.js",
+      "commit": "1111111111111111111111111111111111111111",
+      "date": "2026-01-01T12:00:00.000Z",
+      "kind": "inline",
+      "agent": false,
+      "first_release": null
+    },
+    {
+      "file": "app.js",
+      "commit": "2222222222222222222222222222222222222222",
+      "date": "2026-01-15T12:00:00.000Z",
+      "kind": "inline",
+      "agent": true,
+      "first_release": null
+    },
+    {
+      "file": "app.js",
+      "commit": "2222222222222222222222222222222222222222",
+      "date": "2026-01-15T12:00:00.000Z",
+      "kind": "inline",
+      "agent": true,
+      "first_release": null
+    },
+    {
+      "file": "config.yml",
+      "commit": "4444444444444444444444444444444444444444",
+      "date": "2026-03-10T12:00:00.000Z",
+      "kind": "path-exclude",
+      "agent": false,
+      "first_release": null
+    }
+  ],
+  "headline": {
+    "stock_trend": [
+      3,
+      2,
+      3
+    ],
+    "agent_share_of_adds": 0.5,
+    "reason_coverage_ratio": 0.5,
+    "net_erosion_rate": 1
+  },
+  "windows": [
+    {
+      "window_id": "2026-01",
+      "window_end": "2026-01-31T23:59:59.999Z",
+      "active_stock": 3,
+      "adds": 3,
+      "removes": 0,
+      "agent_adds": 2,
+      "adds_without_reason": 1,
+      "adds_without_scope": 0,
+      "customer_exposed_suppression_days": 0,
+      "areas": [
+        {
+          "area": "unowned",
+          "stock": 3,
+          "adds": 3,
+          "removes": 0
+        }
+      ]
+    },
+    {
+      "window_id": "2026-02",
+      "window_end": "2026-02-28T23:59:59.999Z",
+      "active_stock": 2,
+      "adds": 0,
+      "removes": 1,
+      "agent_adds": 0,
+      "adds_without_reason": 0,
+      "adds_without_scope": 0,
+      "customer_exposed_suppression_days": 0,
+      "areas": [
+        {
+          "area": "unowned",
+          "stock": 2,
+          "adds": 0,
+          "removes": 1
+        }
+      ]
+    },
+    {
+      "window_id": "2026-03",
+      "window_end": "2026-03-31T23:59:59.999Z",
+      "active_stock": 3,
+      "adds": 1,
+      "removes": 0,
+      "agent_adds": 0,
+      "adds_without_reason": 1,
+      "adds_without_scope": 0,
+      "customer_exposed_suppression_days": 0,
+      "areas": [
+        {
+          "area": "unowned",
+          "stock": 3,
+          "adds": 1,
+          "removes": 0
+        }
+      ]
+    }
+  ],
+  "releases": [],
+  "reintroduced": [],
+  "failure_demand": []
+}
