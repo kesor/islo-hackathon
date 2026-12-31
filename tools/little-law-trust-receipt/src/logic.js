@@ -36,7 +36,7 @@
       seen.add(r.pr_id);
       const fields = ['opened_at', 'first_human_action_at', 'approved_at', 'merged_at', 'closed_at'];
       const t = {};
-      for (const f of fields) { t[f] = r[f] ? Date.parse(r[f]) : null; if ((f === 'opened_at' && !r[f]) || (r[f] && !Number.isFinite(t[f]))) failures.invalid_timestamp++; }
+      for (const f of fields) { t[f] = r[f] ? (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/i.test(r[f]) ? Date.parse(r[f]) : NaN) : null; if ((f === 'opened_at' && !r[f]) || (r[f] && !Number.isFinite(t[f]))) failures.invalid_timestamp++; }
       if (!Number.isFinite(t.opened_at)) continue;
       const after = fields.slice(1).some(f => t[f] !== null && Number.isFinite(t[f]) && t[f] < t.opened_at);
       if (after) failures.opened_after_lifecycle++;
