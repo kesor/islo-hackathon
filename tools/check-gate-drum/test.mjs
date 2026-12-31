@@ -1,0 +1,18 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+import './core.js';
+const dir=path.dirname(fileURLToPath(import.meta.url));
+const read=n=>JSON.parse(fs.readFileSync(path.join(dir,'fixtures',n+'.json')));
+const calc=globalThis.CheckGateDrum.calculate;
+const ci=read('ci'),prs=read('prs'),rules=read('rules');
+test('sample sole, overlap, customer delay, buffer and shares',()=>{const r=calc(ci,prs,rules);assert.equal(r.drum,'lint');assert.equal(r.rules[0].sole_blocker_hours,4);assert.equal(r.rules[1].sole_blocker_hours,1);assert.equal(r.overlap_hours,2);assert.equal(r.blocked_hours,7);assert.equal(r.codified_share,0.8);assert.equal(r.unlinked_share,3/7);assert.deepEqual(r.customer_delay_hours_by_rule,{lint:1,test:1});assert.equal(r.buffer.median_rerun_hours,1);assert.equal(r.buffer.consumed_hours,6);assert.equal(r.rope.agent_pr_starts_per_day,null)});
+test('overlap only has no drum or sole attribution',()=>{const data=[ci[0],{...ci[1],finished_at:ci[0].finished_at},ci[2],{...ci[3],finished_at:ci[2].finished_at,started_at:ci[2].started_at}];const r=calc(data,[prs[0]],rules);assert.equal(r.drum,null);assert.equal(r.overlap_hours,3);assert.deepEqual(r.rules,[])});
+test('empty and missing rule and unknown reference',()=>{const r=calc([],[]);assert.equal(r.drum,null);assert.ok(r.warnings.length);assert.throws(()=>calc([{...ci[0],rule_id:''}],prs),/run 1/);assert.throws(()=>calc([{...ci[0],pr_number:99}],prs),/Unknown PR/)});
+test('unresolved red uses explicit end or now, and warns',()=>{let r=calc([ci[0]],[{...prs[0],merged_at:null,closed_at:null}],rules,{now:'2026-01-01T03:00:00Z'});assert.equal(r.blocked_hours,2);assert.match(r.warnings.join(),/Open PR/);assert.throws(()=>calc([ci[0]],[{...prs[0],merged_at:null,closed_at:null}],rules),/requires --now/);r=calc([ci[0]],[{...prs[0],merged_at:null,closed_at:'2026-01-01T04:00:00Z'}]);assert.equal(r.blocked_hours,3)});
+test('rerun success ends red and window clips intervals',()=>{const r=calc([ci[0],ci[2]],[prs[0]],rules,{now:'2026-01-02T03:00:00Z',windowDays:1});assert.equal(r.blocked_hours,1);assert.throws(()=>calc(ci,prs,rules,{windowDays:1}),/requires --now/)});
+test('source identities are never copied into report',()=>{const r=calc(ci.map(c=>({...c,author:'secret'})),prs.map(p=>({...p,author:'secret',user:{name:'secret'}})),rules);assert.ok(!JSON.stringify(r).includes('secret'));assert.equal(JSON.stringify(r),JSON.stringify(calc(ci,prs,rules)))});
+test('CLI demo, help, error status, markdown and offline HTML',()=>{const run=(...args)=>spawnSync(process.execPath,[path.join(dir,'cli.mjs'),...args],{encoding:'utf8'});assert.equal(run('--demo').status,0);assert.equal(JSON.parse(run('--demo','--json').stdout).drum,'lint');assert.equal(run('--help').status,0);assert.equal(run('--ci','bad','--prs','bad').status,2);assert.match(run('--demo','--format','md').stdout,/# Check Gate Drum/);const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');assert.doesNotMatch(html,/https?:\/\//);assert.match(html,/CheckGateDrum\.calculate/)});
