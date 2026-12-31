@@ -1,0 +1,15 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const dir=dirname(fileURLToPath(import.meta.url)), cli=join(dir,'cli.mjs'), fixture=join(dir,'fixtures/create-repo.mjs');
+let repo, events;
+const run=(...args)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8'});
+before(()=>{repo=mkdtempSync(join(tmpdir(),'review-delta-'));execFileSync(process.execPath,[fixture,repo]);events=join(repo,'review_events.json')});
+after(()=>rmSync(repo,{recursive:true,force:true}));
+test('golden three rounds, reindent and no bounce',()=>{const p=run('--repo',repo,'--events',events);assert.equal(p.status,0,p.stderr);const report=JSON.parse(p.stdout), golden=JSON.parse(readFileSync(join(dir,'fixtures/golden.json')));assert.deepEqual(report,golden);assert.deepEqual(report.prs[0].rounds.map(r=>[r.fresh_added_lines,r.resurfaced_added_lines]),[[1,0],[0,1],[1,1]]);assert.equal(report.prs[1].rework_yield,1);assert.equal(report.prs[0].rework_yield,0.25);});
+test('identity fields are discarded and unknown SHAs identify the round',()=>{const input=JSON.parse(readFileSync(events));input.prs[0].author='secret';input.prs[0].rounds[0].reviewer={login:'secret'};const altered=join(repo,'altered.json');writeFileSync(altered,JSON.stringify(input));let p=run('--repo',repo,'--events',altered);assert.equal(p.status,0,p.stderr);assert.doesNotMatch(p.stdout,/"(?:author|reviewer|login)"|secret/);input.prs[0].rounds[1].head_sha='deadbeef';writeFileSync(altered,JSON.stringify(input));p=run('--repo',repo,'--events',altered);assert.equal(p.status,2);assert.match(p.stderr,/PR 42 round 2.*deadbeef/)});
+test('area prefix map, HTML output and demo',()=>{const owners=join(repo,'owners.json'), output=join(repo,'report.html');writeFileSync(owners,JSON.stringify({'app':'Mapped'}));let p=run('--repo',repo,'--events',events,'--codeowners',owners,'--format','html','--out',output);assert.equal(p.status,0,p.stderr);assert.match(readFileSync(output,'utf8'),/window.EMBEDDED_REPORT =/);p=run('--demo','--json');assert.equal(p.status,0,p.stderr);assert.deepEqual(JSON.parse(p.stdout),JSON.parse(readFileSync(join(dir,'fixtures/golden.json'))));assert.equal(run('--help').status,0);assert.equal(run('--format','invalid').status,2)});

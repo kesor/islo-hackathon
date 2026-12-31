@@ -42,7 +42,8 @@ function rememberHead(repo, head, seen) {
 }
 function aggregate(rows) {
   const initial = rows.reduce((s, x) => s + x.initial_lines, 0), rework = rows.reduce((s, x) => s + x.rework_lines, 0);
-  return { pr_count: rows.length, initial_lines: initial, rework_lines: rework, rolled_rework_yield: ratio(initial, initial + rework), mean_observed_lead_hours: rows.length ? rows.reduce((s, x) => s + x.observed_lead_hours, 0) / rows.length : null };
+  const fresh = rows.reduce((s, pr) => s + pr.rounds.reduce((n, r) => n + r.fresh_added_lines, 0), 0), resurfaced = rows.reduce((s, pr) => s + pr.rounds.reduce((n, r) => n + r.resurfaced_added_lines, 0), 0);
+  return { pr_count: rows.length, initial_lines: initial, rework_lines: rework, fresh_added_lines: fresh, resurfaced_added_lines: resurfaced, resurface_share: fresh + resurfaced ? resurfaced / (fresh + resurfaced) : 0, rolled_rework_yield: ratio(initial, initial + rework), mean_observed_lead_hours: rows.length ? rows.reduce((s, x) => s + x.observed_lead_hours, 0) / rows.length : null };
 }
 export function buildReport(repo, input, owners = {}) {
   const prs = Array.isArray(input) ? input : input?.prs ?? input?.PRs;

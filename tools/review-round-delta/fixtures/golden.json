@@ -107,6 +107,9 @@
       "pr_count": 1,
       "initial_lines": 1,
       "rework_lines": 3,
+      "fresh_added_lines": 2,
+      "resurfaced_added_lines": 2,
+      "resurface_share": 0.5,
       "rolled_rework_yield": 0.25,
       "mean_observed_lead_hours": 48
     },
@@ -114,6 +117,9 @@
       "pr_count": 1,
       "initial_lines": 1,
       "rework_lines": 0,
+      "fresh_added_lines": 1,
+      "resurfaced_added_lines": 0,
+      "resurface_share": 0,
       "rolled_rework_yield": 1,
       "mean_observed_lead_hours": 1
     }
