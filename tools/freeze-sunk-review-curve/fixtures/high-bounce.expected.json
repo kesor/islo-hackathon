@@ -1,0 +1,89 @@
+{
+  "as_of": "2026-02-01T00:00:00Z",
+  "streams_total": 20,
+  "sweep": [
+    {
+      "freeze_fraction": 0,
+      "frozen_count": 0,
+      "frozen_sunk_rounds": 0,
+      "frozen_customer_share": null,
+      "active_customer_share": 0.6
+    },
+    {
+      "freeze_fraction": 5,
+      "frozen_count": 1,
+      "frozen_sunk_rounds": 4,
+      "frozen_customer_share": 1,
+      "active_customer_share": 0.5789473684210527
+    },
+    {
+      "freeze_fraction": 10,
+      "frozen_count": 2,
+      "frozen_sunk_rounds": 8,
+      "frozen_customer_share": 1,
+      "active_customer_share": 0.5555555555555556
+    },
+    {
+      "freeze_fraction": 15,
+      "frozen_count": 3,
+      "frozen_sunk_rounds": 12,
+      "frozen_customer_share": 1,
+      "active_customer_share": 0.5294117647058824
+    },
+    {
+      "freeze_fraction": 20,
+      "frozen_count": 4,
+      "frozen_sunk_rounds": 16,
+      "frozen_customer_share": 1,
+      "active_customer_share": 0.5
+    },
+    {
+      "freeze_fraction": 25,
+      "frozen_count": 5,
+      "frozen_sunk_rounds": 20,
+      "frozen_customer_share": 1,
+      "active_customer_share": 0.4666666666666667
+    },
+    {
+      "freeze_fraction": 30,
+      "frozen_count": 6,
+      "frozen_sunk_rounds": 24,
+      "frozen_customer_share": 1,
+      "active_customer_share": 0.42857142857142855
+    },
+    {
+      "freeze_fraction": 35,
+      "frozen_count": 7,
+      "frozen_sunk_rounds": 28,
+      "frozen_customer_share": 1,
+      "active_customer_share": 0.38461538461538464
+    },
+    {
+      "freeze_fraction": 40,
+      "frozen_count": 8,
+      "frozen_sunk_rounds": 32,
+      "frozen_customer_share": 1,
+      "active_customer_share": 0.3333333333333333
+    },
+    {
+      "freeze_fraction": 45,
+      "frozen_count": 9,
+      "frozen_sunk_rounds": 36,
+      "frozen_customer_share": 1,
+      "active_customer_share": 0.2727272727272727
+    },
+    {
+      "freeze_fraction": 50,
+      "frozen_count": 10,
+      "frozen_sunk_rounds": 40,
+      "frozen_customer_share": 1,
+      "active_customer_share": 0.2
+    }
+  ],
+  "knee_fraction": 25,
+  "notes": [
+    "Sunk rounds count changes_requested events; remaining cost proxy is 1 + lines_changed/100 + sunk rounds.",
+    "Customer shares are proportions of frozen and active streams respectively; an empty group has no share.",
+    "Protected complete-kit streams above threshold: 8."
+  ]
+}

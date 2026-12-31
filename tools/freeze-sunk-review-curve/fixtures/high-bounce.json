@@ -1,0 +1,537 @@
+{
+  "as_of": "2026-02-01T00:00:00Z",
+  "streams": [
+    {
+      "stream_id": "S01",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": "CUSTOMER-0",
+      "kit_complete": false,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S02",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": "CUSTOMER-1",
+      "kit_complete": false,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S03",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": "CUSTOMER-2",
+      "kit_complete": false,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S04",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": "CUSTOMER-3",
+      "kit_complete": false,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S05",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": "CUSTOMER-4",
+      "kit_complete": false,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S06",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": "CUSTOMER-5",
+      "kit_complete": false,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S07",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": "CUSTOMER-6",
+      "kit_complete": false,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S08",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": "CUSTOMER-7",
+      "kit_complete": false,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S09",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": "CUSTOMER-8",
+      "kit_complete": false,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S10",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": "CUSTOMER-9",
+      "kit_complete": false,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S11",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": "CUSTOMER-10",
+      "kit_complete": false,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S12",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": "CUSTOMER-11",
+      "kit_complete": false,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S13",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": null,
+      "kit_complete": true,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S14",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": null,
+      "kit_complete": true,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S15",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": null,
+      "kit_complete": true,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S16",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": null,
+      "kit_complete": true,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S17",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": null,
+      "kit_complete": true,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S18",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": null,
+      "kit_complete": true,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S19",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": null,
+      "kit_complete": true,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    },
+    {
+      "stream_id": "S20",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "lines_changed": 100,
+      "customer_ref": null,
+      "kit_complete": true,
+      "review_events": [
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        },
+        {
+          "at": "2026-01-02T00:00:00Z",
+          "kind": "changes_requested"
+        }
+      ]
+    }
+  ]
+}
