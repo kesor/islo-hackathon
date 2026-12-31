@@ -3,7 +3,7 @@
 <style>
 :root{color-scheme:light; font:16px system-ui,sans-serif;color:#183044;background:#f3f7fa}body{max-width:1050px;margin:auto;padding:1.5rem}h1{margin-bottom:.2rem}p{line-height:1.5}.card{background:white;border:1px solid #d7e1e8;border-radius:12px;padding:1.2rem;margin:1rem 0}.controls{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}button,input{font:inherit;padding:.45rem;border:1px solid #aabcc9;border-radius:5px}button{cursor:pointer;background:#eaf2f8}button[aria-selected=true]{background:#184e70;color:white}#status{font-weight:bold;color:#9a3412}.stats{display:flex;gap:1rem;flex-wrap:wrap}.stats span{background:#edf5f9;padding:.8rem;border-radius:6px}svg{width:100%;height:auto}text{font:12px system-ui;fill:#254052}.note{color:#536a7a} [hidden]{display:none!important}
 </style></head><body><h1>Constraint Buffer Fever Chart</h1><p>Keep the review constraint supplied without flooding the queue.</p>
-<div class="card"><div class="controls"><label>PR events JSONL <input type="file" id="file" accept=".jsonl,.json,text/plain"></label><button id="demo">Load example</button><label>As of (UTC) <input type="date" id="date"></label><button id="prev" aria-label="Previous day">←</button><button id="next" aria-label="Next day">→</button></div><p id="status" role="status"></p><p class="note">Dates are evaluated at 00:00 UTC. Only PR event timestamps and outcome links are used; data stays in this page.</p></div>
+<div class="card"><div class="controls"><label>PR events JSONL <input type="file" id="file" accept=".jsonl,.json,text/plain"></label><button id="demo">Load example</button><label>As of (UTC) <input type="datetime-local" step="1" id="date"></label><button id="prev" aria-label="Previous day">←</button><button id="next" aria-label="Next day">→</button></div><p id="status" role="status"></p><p class="note">Dates and times are evaluated in UTC. Only PR event timestamps and outcome links are used; data stays in this page.</p></div>
 <div class="card"><div class="stats" id="stats"></div><p id="guidance"></p><div role="tablist" aria-label="Chart"><button role="tab" id="fevertab" aria-selected="true" aria-controls="fever">Buffer fever</button> <button role="tab" id="valuetab" aria-selected="false" aria-controls="value">Customer links</button></div><div id="fever" role="tabpanel" aria-labelledby="fevertab"><svg id="chart" viewBox="0 0 800 350" role="img" aria-label="Weekly buffer days, with starvation and flood bands"></svg><p class="note">Gaps indicate no throughput, not zero buffer. The green band spans 0.5 to 2 times the target.</p></div><div id="value" role="tabpanel" aria-labelledby="valuetab" hidden><svg id="bars" viewBox="0 0 800 350" role="img" aria-label="Weekly share of merges linked to customer outcomes"></svg><p class="note">Each bar is a trailing window; a missing bar means no merges. A link is a proxy, not proof of customer value.</p></div></div>
 <script>
 /* Pure calculations shared by the CLI and the standalone page. */
@@ -55,7 +55,7 @@ const $ = id => document.getElementById(id);
 function svgElement(type, attributes, content) { const el = document.createElementNS('http://www.w3.org/2000/svg',type); for (const [key,val] of Object.entries(attributes)) el.setAttribute(key,val); if(content !== undefined) el.textContent=content; return el; }
 function draw() {
  try {
-  const date = $('date').value + 'T00:00:00Z', r = Fever.calculate(events,date,opts), points=Fever.series(events,date,opts);
+  const date = $('date').value + 'Z', r = Fever.calculate(events,date,opts), points=Fever.series(events,date,opts);
   $('status').textContent='';
   $('stats').replaceChildren(...[`${r.zone.toUpperCase()}`,`Queue: ${r.queue_now}`,`Merge rate: ${r.merge_rate_per_day.toFixed(2)} / day`,`Buffer: ${r.buffer_days===null?'unavailable':r.buffer_days.toFixed(1)+' days'}`,`Customer-linked: ${r.customer_linked_share===null?'unavailable':(100*r.customer_linked_share).toFixed(0)+'%'}`].map(s=>{const e=document.createElement('span');e.textContent=s;return e;}));
   $('guidance').textContent=`Release ${r.release_new_starts} new starts; freeze ${r.freeze_open_items} open items. ${r.reason === 'no_throughput' ? 'No throughput in the window.' : ''} Value-bearing signal ${r.value_bearing_signal ? 'above' : 'not above'} ${(100*opts.threshold).toFixed(0)}% threshold.`;
@@ -69,9 +69,9 @@ function draw() {
 }
 function load(text){try{events=Fever.parse(text);draw();}catch(e){$('status').textContent=e.message;}}
 $('file').addEventListener('change',async e=>{if(e.target.files[0])load(await e.target.files[0].text());});
-$('demo').onclick=()=>{opts={windowDays:28,target:3,threshold:.3};$('date').value='2026-01-29';load(demoText);};
-for(const [id,delta] of [['prev',-1],['next',1]]) $(id).onclick=()=>{const d=new Date($('date').value+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+delta);$('date').value=d.toISOString().slice(0,10);draw();};
+$('demo').onclick=()=>{opts={windowDays:28,target:3,threshold:.3};$('date').value='2026-01-29T00:00:00';load(demoText);};
+for(const [id,delta] of [['prev',-1],['next',1]]) $(id).onclick=()=>{const d=new Date($('date').value+'Z');d.setUTCDate(d.getUTCDate()+delta);$('date').value=d.toISOString().slice(0,19);draw();};
 $('date').onchange=draw;
 for(const [tab,panel,otherTab,otherPanel] of [['fevertab','fever','valuetab','value'],['valuetab','value','fevertab','fever']]) $(tab).onclick=()=>{$(tab).setAttribute('aria-selected','true');$(otherTab).setAttribute('aria-selected','false');$(panel).hidden=false;$(otherPanel).hidden=true;};
-if(globalThis.CLI_DATA){events=CLI_DATA.events;opts=CLI_DATA.options;$('date').value=CLI_DATA.asOf.slice(0,10);draw();}else $('demo').click();
+if(globalThis.CLI_DATA){events=CLI_DATA.events;opts=CLI_DATA.options;$('date').value=new Date(CLI_DATA.asOf).toISOString().slice(0,19);draw();}else $('demo').click();
 </script></body></html>
