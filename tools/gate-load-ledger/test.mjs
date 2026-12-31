@@ -1,0 +1,17 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { report } from './cli.mjs';
+const dir=fileURLToPath(new URL('.',import.meta.url));
+const input=readFileSync(dir+'fixtures/changes.jsonl','utf8');
+const policy=JSON.parse(readFileSync(dir+'fixtures/tier-policy.json','utf8'));
+const run=(...args)=>spawnSync(process.execPath,[dir+'cli.mjs',...args],{encoding:'utf8'});
+test('demo totals, tiers, verdict and identity suppression',()=>{const r=report(input,policy);assert.equal(r.schema,'gate-load-ledger/v1');assert.equal(r.totals.changes,10);assert.equal(r.totals.gate_hours,88);assert.equal(r.totals.identity_fields_dropped,5);assert.deepEqual(r.tiers.map(t=>[t.changes,t.gate_hours]),[[4,21],[3,7],[3,60]]);assert.equal(r.tiers[0].repair_rate,1/3);assert.equal(r.tiers[2].repair_rate,0.5);assert.equal(r.verdicts[0].code,'low-tier-leaks-repairs');assert.doesNotMatch(JSON.stringify(r),/Example Person|Example Reviewer|example/);});
+test('longest path prefix per path and highest tier across paths',()=>{const row={id:'x',merged_at:'2026-01-02T00:00:00Z',paths:['docs/a','src/security/a'],approved_at:null};const r=report(JSON.stringify(row),policy);assert.equal(r.tiers[2].changes,1);assert.equal(r.totals.gate_hours,0);});
+test('repair window counts distinct originals only and respects time order',()=>{const rows=[{id:'a',merged_at:'2026-01-01T00:00:00Z',paths:['docs/a']},{id:'b',merged_at:'2026-01-03T00:00:00Z',paths:['docs/a'],repairs:'a'},{id:'c',merged_at:'2026-01-04T00:00:00Z',paths:['docs/a'],repairs:'a'},{id:'d',merged_at:'2025-12-31T00:00:00Z',paths:['docs/a'],repairs:'a'}].map(JSON.stringify).join('\n');assert.equal(report(rows,policy,1).tiers[0].repair_rate,0);assert.equal(report(rows,policy,2).tiers[0].repair_rate,1);});
+test('line numbers identify malformed and invalid input',()=>{assert.throws(()=>report('\n{}',policy),/line 2:/);assert.throws(()=>report('\n{',policy),/line 2:/);});
+test('customer share and load ratio use all gate hours',()=>{const r=report(input,policy),low=r.tiers[0];assert.equal(low.customer_gate_hour_share,10/88);assert.equal(low.load_ratio,(21/88)/(4/10));});
+test('CLI emits text and JSON schema and help',()=>{assert.match(run('--demo').stdout,/gate-load-ledger\/v1/);const json=run('--demo','--json');assert.equal(json.status,0);assert.equal(JSON.parse(json.stdout).schema,'gate-load-ledger/v1');assert.match(run('--help').stdout,/Usage:/);});
+test('CLI rejects bad options and invalid inputs with status 2',()=>{assert.equal(run('--bogus').status,2);assert.equal(run('--demo','--repair-window-days','-1').status,2);assert.equal(run('--changes','missing','--policy','missing').status,2);});
