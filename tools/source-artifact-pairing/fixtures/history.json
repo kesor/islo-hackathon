@@ -245,9 +245,11 @@
   {
     "id": "r8",
     "subject": "Fix page 18",
-    "date": "2026-01-20T00:00:00Z",
+    "date": "2026-01-22T00:00:00Z",
     "files": [
-      "src/page18.md"
+      "src/page18.md",
+      "src/page19.md",
+      "src/page20.md"
     ]
   }
 ]
