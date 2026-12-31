@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync, spawnSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {ledger, parseEvents} from './ledger.mjs';
+const dir=fileURLToPath(new URL('.',import.meta.url));
+const cli=dir+'cli.mjs', fixture=name=>dir+'fixtures/'+name;
+const run=(...args)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8'});
+const now=Date.parse('2025-01-03T00:00:00Z');
+const row=(event,at,other={})=>JSON.stringify({pr:1,repo:'repo',pool:'pool',event,at,actor_role:'author',...other});
+test('demo matches golden and court totals balance',()=>{const actual=JSON.parse(execFileSync(process.execPath,[cli,'--demo','--json']));assert.deepEqual(actual,JSON.parse(readFileSync(fixture('expected-basic.json'))));assert.ok(Math.abs(actual.totals.pr_hours-actual.totals.reviewer_court_hours-actual.totals.author_court_hours)<1e-6);assert.equal(actual.by_repo.length,3);assert.equal(actual.by_pool.length,2)});
+test('court transitions and clipped window',()=>{const events=[row('opened','2025-01-01T00:00:00Z'),row('changes_requested','2025-01-01T04:00:00Z'),row('commit_pushed','2025-01-01T10:00:00Z'),row('approved','2025-01-01T15:00:00Z')].join('\n');const x=ledger(parseEvents(events),{now,start:Date.parse('2025-01-01T02:00:00Z')});assert.equal(x.totals.reviewer_court_hours,7);assert.equal(x.totals.author_court_hours,6);assert.equal(x.totals.open_hours,0);assert.equal(x.rounds_distribution['1'],1)});
+test('bad line and timestamp exits 2; empty succeeds',()=>{const bad=run('--events',fixture('events-malformed.jsonl'));assert.equal(bad.status,2);assert.match(bad.stderr,/line 4, at/);const empty=run('--events',fixture('events-empty.jsonl'),'--now','2025-01-03T00:00:00Z');assert.equal(empty.status,0);assert.equal(JSON.parse(empty.stdout).totals.pr_hours,0)});
+test('reject identifying keys even nested',()=>{for(const key of ['actor','login'])assert.throws(()=>parseEvents(row('opened','2025-01-01T01:00:00Z',{[key]:'fixture-secret'})),/forbidden/);assert.doesNotMatch(run('--demo','--json').stdout,/fixture-secret/)});
+test('staleness is current uninterrupted reviewer court',()=>{const rows=parseEvents(row('opened','2025-01-01T01:00:00Z'));assert.equal(ledger(rows,{now,stale:48}).stale_blockers.length,0);assert.equal(ledger(rows,{now,stale:24}).stale_blockers[0].hours_waiting,47)});
+test('bounce-heavy fixture counts rounds',()=>{const x=ledger(parseEvents(readFileSync(fixture('events-bounce-heavy.jsonl'),'utf8')),{now});assert.equal(x.rounds_distribution['2'],1);assert.equal(x.totals.author_court_hours,5);assert.equal(x.totals.reviewer_court_hours,3)});
+test('UI is self-contained and html format embeds data safely',()=>{for(const name of ['index.html','ui/index.html'])assert.doesNotMatch(readFileSync(dir+name,'utf8'),/https?:\/\//i);const html=run('--demo','--format','html');assert.equal(html.status,0);assert.match(html.stdout,/loadReport\(\{/)});
