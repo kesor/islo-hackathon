@@ -1,0 +1,4 @@
+[
+ {"id":"M-1","merged_at":"2026-12-17T00:00:00Z","customer_links":["request-1"],"lines_changed":25,"tier":"standard"},
+ {"id":"M-2","merged_at":"2026-12-24T00:00:00Z","customer_links":[],"lines_changed":10,"tier":"standard"}
+]

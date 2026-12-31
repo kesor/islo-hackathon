@@ -1,0 +1,6 @@
+[
+ {"id":"PR-1","kind":"pr","opened_at":"2026-11-01T00:00:00Z","last_activity_at":"2026-11-10T00:00:00Z","kit_complete":false,"customer_links":[],"lines_changed":460,"review_wait_hours":72,"area":"api"},
+ {"id":"PR-2","kind":"pr","opened_at":"2026-12-01T00:00:00Z","last_activity_at":"2026-12-20T00:00:00Z","kit_complete":true,"customer_links":[],"lines_changed":220,"review_wait_hours":25,"area":"ui"},
+ {"id":"PR-3","kind":"pr","opened_at":"2026-12-01T00:00:00Z","last_activity_at":"2026-12-18T00:00:00Z","kit_complete":true,"customer_links":["request-5"],"lines_changed":300,"review_wait_hours":40,"area":"api"},
+ {"id":"BR-4","kind":"branch","opened_at":"2026-12-25T00:00:00Z","last_activity_at":"2026-12-29T00:00:00Z","kit_complete":true,"customer_links":[],"lines_changed":12,"review_wait_hours":0,"area":"ui"}
+]
