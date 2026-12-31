@@ -17,12 +17,12 @@ export function analyze(timeline, checks, owners, links=[], windowDays=null) {
   const mapping = owners.split(/\r?\n/).map(l=>l.replace(/\s+#.*$/, '').trim()).filter(l=>l&&!l.startsWith('#')).map((line,i)=>{const p=line.split(/\s+/); if(p.length!==2 || !p[0].startsWith('/') || p[1].startsWith('@')) fail(`CODEOWNERS line ${i+1}: expected /prefix area`); return p;});
   if(!mapping.length) fail('CODEOWNERS: no areas');
   const areas = new Set(mapping.map(x=>x[1]));
-  checks.forEach((c,i)=>{sha(c.head_sha,`checks[${i}].head_sha`);time(c.completed_at,`checks[${i}].completed_at`);if(typeof c.name!=='string'||typeof c.conclusion!=='string')fail(`checks[${i}]: missing name or conclusion`);});
+  checks.forEach((c,i)=>{if(!c || typeof c !== 'object')fail(`checks[${i}]: expected object`);sha(c.head_sha,`checks[${i}].head_sha`);time(c.completed_at,`checks[${i}].completed_at`);if(typeof c.name!=='string'||typeof c.conclusion!=='string')fail(`checks[${i}]: missing name or conclusion`);});
   const linked = new Set(links.map((l,i)=>{if(!l || l.pr === undefined || !['issue','changelog'].includes(l.type))fail(`links[${i}]: expected pr and issue/changelog type`);return String(l.pr);}));
   const prs = timeline.map((p,i)=>{
     if(!p || p.pr === undefined)fail(`timeline[${i}]: missing pr`);
-    arr(p.events,`timeline[${i}].events`).forEach((e,j)=>{let w=`timeline[${i}].events[${j}]`;time(e.timestamp,w);if(!['push','review_request','review','label','link'].includes(e.type))fail(`${w}: invalid type`);if(e.type==='push')sha(e.sha,w);if(e.type==='review_request' && !areas.has(e.area))fail(`${w}: area must be in CODEOWNERS`);if(e.type==='review' && !['APPROVED','CHANGES_REQUESTED'].includes(e.state))fail(`${w}: invalid review state`);});
-    arr(p.diffs ?? [],`timeline[${i}].diffs`).forEach((d,j)=>{sha(d.from,`diffs[${j}].from`);sha(d.to,`diffs[${j}].to`);if(!Number.isInteger(d.lines)||d.lines<0)fail(`diffs[${j}]: invalid lines`);});
+    arr(p.events,`timeline[${i}].events`).forEach((e,j)=>{let w=`timeline[${i}].events[${j}]`;if(!e || typeof e !== 'object')fail(`${w}: expected object`);time(e.timestamp,w);if(!['push','review_request','review','label','link'].includes(e.type))fail(`${w}: invalid type`);if(e.type==='push')sha(e.sha,w);if(e.type==='review_request' && !areas.has(e.area))fail(`${w}: area must be in CODEOWNERS`);if(e.type==='review' && !['APPROVED','CHANGES_REQUESTED'].includes(e.state))fail(`${w}: invalid review state`);});
+    arr(p.diffs ?? [],`timeline[${i}].diffs`).forEach((d,j)=>{if(!d || typeof d !== 'object')fail(`diffs[${j}]: expected object`);sha(d.from,`diffs[${j}].from`);sha(d.to,`diffs[${j}].to`);if(!Number.isInteger(d.lines)||d.lines<0)fail(`diffs[${j}]: invalid lines`);});
     return p;
   });
   let latest = Math.max(...prs.flatMap(p=>p.events.map(e=>Date.parse(e.timestamp))),0);
