@@ -1,0 +1,63 @@
+{
+  "as_of": "2026-02-01",
+  "threshold_days": 14,
+  "defects": [
+    {
+      "fix_sha": "b2",
+      "origin_sha": "a1",
+      "origin_release": "v1",
+      "fixed_release": "v2",
+      "dwell_days": 13,
+      "exposures": [
+        "v1"
+      ],
+      "over_threshold": false
+    },
+    {
+      "fix_sha": "d4",
+      "origin_sha": "c3",
+      "origin_release": "v2",
+      "fixed_release": null,
+      "dwell_days": 17,
+      "exposures": [
+        "v2"
+      ],
+      "over_threshold": true
+    },
+    {
+      "fix_sha": "e5",
+      "origin_sha": null,
+      "origin_release": null,
+      "fixed_release": null,
+      "dwell_days": null,
+      "exposures": [],
+      "over_threshold": null
+    }
+  ],
+  "releases": [
+    {
+      "tag": "v1",
+      "date": "2026-01-02",
+      "value_commits": [
+        "a1"
+      ],
+      "live_defects": 1,
+      "defect_days": 13
+    },
+    {
+      "tag": "v2",
+      "date": "2026-01-15",
+      "value_commits": [
+        "c3"
+      ],
+      "live_defects": 1,
+      "defect_days": 17
+    }
+  ],
+  "summary": {
+    "exposed_defect_days": 30,
+    "customer_linked_exposed_release_share": 1,
+    "unreleased_defects": 1,
+    "open_defects": 2
+  }
+}
