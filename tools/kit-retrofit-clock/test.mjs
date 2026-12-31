@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync,spawnSync} from 'node:child_process';
+import {readFileSync,mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import './engine.js';
+const {analyze,complete}=globalThis.KitRetrofitClock;
+const events=JSON.parse(readFileSync(new URL('./fixtures/events.json',import.meta.url)));
+const config=JSON.parse(readFileSync(new URL('./fixtures/config.json',import.meta.url)));
+test('arrival, retrofit, unknown, not requested and nearest rank',()=>{const r=analyze(events,{config});assert.equal(r.review_requested,8);assert.equal(r.complete_on_arrival,4);assert.equal(r.rolled_kit_yield,.5);assert.deepEqual(r.retrofit_lag,{p50:2,p90:4,n:4});assert.equal(r.unknown,2);assert.equal(r.merge_requests[4].lag_hours,1);assert.equal(r.merge_requests[4].rounds_before_kit,1);assert.equal(r.merge_requests[8].status,'not-requested');assert.equal(r.by_value_class['failure-demand'].review_requested,4);});
+test('only latest revision at request counts, fences and placeholders do not',()=>{const kit='## Intent\nReal\n## Blast radius\nSmall\n## Verification\nTests';assert.equal(complete(kit),true);assert.equal(complete('```\n'+kit+'\n```'),false);assert.equal(complete('Intent\nTODO\nBlast radius\nn/a\nVerification\nTBD'),false);let m=structuredClone(events[0]);m.body_revisions.push({at:'2026-01-01T02:00:00Z',body:'## Intent\nTBD'});assert.equal(analyze([m]).merge_requests[0].status,'never-complete');});
+test('window uses latest request and filters older requested items',()=>{let m=structuredClone(events[0]);m.first_review_request_at='2025-12-01T00:00:00Z';assert.equal(analyze([m,events[1]],{windowDays:2}).review_requested,1);});
+test('CLI privacy, errors and standalone report',()=>{const cli=new URL('./cli.mjs',import.meta.url).pathname;const json=execFileSync(process.execPath,[cli,'--demo','--json'],{encoding:'utf8'});assert.doesNotMatch(json,/"(?:author|username|email)"\s*:/i);const invalid=spawnSync(process.execPath,[cli,'--events',new URL('./fixtures/config.json',import.meta.url).pathname],{encoding:'utf8'});assert.equal(invalid.status,2);assert.match(invalid.stderr,/events/);const dir=mkdtempSync(join(tmpdir(),'kit-clock-'));const path=join(dir,'report.html');execFileSync(process.execPath,[cli,'--demo','--html',path]);const html=readFileSync(path,'utf8');assert.match(html,/const embeddedReport = /);assert.doesNotMatch(html,/<(?:script|link)\b[^>]*(?:src|href)=["']https?:/i);});
+test('missing required fields report their names',()=>{const x=structuredClone(events[0]);delete x.review_rounds;assert.throws(()=>analyze([x]),/review_rounds/);});

@@ -1,0 +1,15 @@
+{
+  "customer-linked value": {
+    "labels": [
+      "^value$"
+    ]
+  },
+  "failure-demand": {
+    "labels": [
+      "^fix$"
+    ],
+    "title": [
+      "\\b(fix|revert|rework)\\b"
+    ]
+  }
+}
