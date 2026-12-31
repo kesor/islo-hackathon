@@ -1,0 +1,125 @@
+{
+  "window_end": "2026-03-01T00:00:00Z",
+  "requests": [
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+  ],
+  "changes": [
+    {
+      "sha": "v1",
+      "merged_at": "2026-01-15T00:00:00Z",
+      "subject": "Feature",
+      "body": "Customer-Request: R1"
+    },
+    {
+      "sha": "v2",
+      "merged_at": "2026-01-17T00:00:00Z",
+      "subject": "Feature",
+      "body": "Customer-Request: R2"
+    },
+    {
+      "sha": "v3",
+      "merged_at": "2026-01-22T10:04:48Z",
+      "subject": "Feature",
+      "body": "Customer-Request: R3"
+    },
+    {
+      "sha": "v4",
+      "merged_at": "2026-01-03T00:00:00Z",
+      "subject": "Feature",
+      "body": "Customer-Request: R4"
+    },
+    {
+      "sha": "v5",
+      "merged_at": "2026-01-05T10:04:48Z",
+      "subject": "Feature",
+      "body": "Customer-Request: MISSING"
+    },
+    {
+      "sha": "f1",
+      "merged_at": "2026-01-23T00:00:00Z",
+      "subject": "Fix: issue",
+      "body": "Customer-Request: R1"
+    },
+    {
+      "sha": "f2",
+      "merged_at": "2026-01-30T00:00:00Z",
+      "subject": "Improve",
+      "body": "Rework-Of: v1\nCustomer-Request: R2"
+    },
+    {
+      "sha": "f3",
+      "merged_at": "2026-02-08T00:00:00Z",
+      "subject": "Improve",
+      "body": "Demand: failure\nCustomer-Request: R3"
+    },
+    {
+      "sha": "u1",
+      "merged_at": "2026-01-24T00:00:00Z",
+      "subject": "Maintenance",
+      "body": "Customer-Request: none"
+    },
+    {
+      "sha": "u2",
+      "merged_at": "2026-01-31T00:00:00Z",
+      "subject": "Maintenance",
+      "body": "Customer-Request: none"
+    },
+    {
+      "sha": "iv1",
+      "merged_at": "2026-02-21T22:04:48Z",
+      "subject": "Feature",
+      "body": "Customer-Request: R1"
+    },
+    {
+      "sha": "iv2",
+      "merged_at": "2026-02-21T22:04:48Z",
+      "subject": "Feature",
+      "body": "Demand: value"
+    },
+    {
+      "sha": "iu1",
+      "merged_at": "2026-02-22T10:04:48Z",
+      "subject": "Maintenance",
+      "body": ""
+    },
+    {
+      "sha": "future",
+      "merged_at": "2026-03-02T00:00:00Z",
+      "subject": "Feature",
+      "body": "Customer-Request: R1"
+    }
+  ],
+  "releases": [
+    {
+      "name": "v1",
+      "released_at": "2026-01-25T00:00:00Z",
+      "shas": [
+        "v1",
+        "v4",
+        "f1",
+        "u1"
+      ]
+    },
+    {
+      "name": "v2",
+      "released_at": "2026-02-01T00:00:00Z",
+      "shas": [
+        "v2",
+        "v5",
+        "f2",
+        "u2"
+      ]
+    },
+    {
+      "name": "v3",
+      "released_at": "2026-02-10T00:00:00Z",
+      "shas": [
+        "v3",
+        "f3"
+      ]
+    }
+  ]
+}
