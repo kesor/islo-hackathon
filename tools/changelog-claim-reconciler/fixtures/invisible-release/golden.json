@@ -1,0 +1,97 @@
+{
+  "version": "1.0.0",
+  "verdict": "UNTRACED_VALUE",
+  "thresholds": {
+    "minClaimYield": 0.9,
+    "maxInvisibleShare": 0.2
+  },
+  "stats": {
+    "claims": 1,
+    "traced": 1,
+    "phantom": 0,
+    "claimYield": 1,
+    "valueCommits": 5,
+    "invisible": 4,
+    "invisibleShare": 0.8,
+    "excluded": 3,
+    "unknown": 0
+  },
+  "claims": [
+    {
+      "line": 6,
+      "text": "Add faster search #12",
+      "status": "traced",
+      "commit": "a001",
+      "match": "reference",
+      "score": 1
+    }
+  ],
+  "invisible": [
+    {
+      "hash": "a002",
+      "subject": "feat: add dark mode",
+      "paths": [
+        "ui/theme.js"
+      ]
+    },
+    {
+      "hash": "a003",
+      "subject": "fix: repair login",
+      "paths": [
+        "auth/login.js"
+      ]
+    },
+    {
+      "hash": "a004",
+      "subject": "feat: add export",
+      "paths": [
+        "export/file.js"
+      ]
+    },
+    {
+      "hash": "a005",
+      "subject": "fix: repair import",
+      "paths": [
+        "export/import.js"
+      ]
+    }
+  ],
+  "invisibleByPath": [
+    {
+      "path": "export",
+      "count": 2
+    },
+    {
+      "path": "auth",
+      "count": 1
+    },
+    {
+      "path": "ui",
+      "count": 1
+    }
+  ],
+  "excluded": [
+    {
+      "hash": "a006",
+      "subject": "docs: update guide",
+      "paths": [
+        "docs/guide.md"
+      ]
+    },
+    {
+      "hash": "a007",
+      "subject": "chore: update build",
+      "paths": [
+        "build.js"
+      ]
+    },
+    {
+      "hash": "a008",
+      "subject": "test: add tests",
+      "paths": [
+        "test.js"
+      ]
+    }
+  ],
+  "unknown": []
+}

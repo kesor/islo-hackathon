@@ -1,0 +1,8 @@
+{"hash":"a001","subject":"feat: add faster search #12","paths":["search/query.js"]}
+{"hash":"a002","subject":"feat: add dark mode","paths":["ui/theme.js"]}
+{"hash":"a003","subject":"fix: repair login","paths":["auth/login.js"]}
+{"hash":"a004","subject":"feat: add export","paths":["export/file.js"]}
+{"hash":"a005","subject":"fix: repair import","paths":["export/import.js"]}
+{"hash":"a006","subject":"docs: update guide","paths":["docs/guide.md"]}
+{"hash":"a007","subject":"chore: update build","paths":["build.js"]}
+{"hash":"a008","subject":"test: add tests","paths":["test.js"]}

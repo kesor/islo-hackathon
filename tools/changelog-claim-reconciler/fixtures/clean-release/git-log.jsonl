@@ -1,0 +1,2 @@
+{"hash":"a001","subject":"feat: add faster search #12","paths":["search/query.js"]}
+{"hash":"a002","subject":"fix: fix broken export #13","paths":["export/file.js"]}
