@@ -1,0 +1,4 @@
+{"sha":"a1","pr":101,"merged_at":"2026-10-10T00:00:00Z","customer_ref":"REQ-1"}
+{"sha":"b2","pr":102,"merged_at":"2026-11-01T00:00:00Z","customer_ref":null}
+{"sha":"c3","pr":103,"merged_at":"2026-12-01T02:00:00+02:00","customer_ref":"REQ-2"}
+{"sha":"d4","pr":104,"merged_at":"2026-06-01T00:00:00Z","customer_ref":null}
