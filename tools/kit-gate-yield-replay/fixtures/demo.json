@@ -1,0 +1,365 @@
+{
+  "window": {
+    "from": "2026-01-01T00:00:00Z",
+    "to": "2026-01-31T23:59:59Z"
+  },
+  "prs": [
+    {
+      "opened_at": "2026-01-01T00:00:00Z",
+      "first_review_requested_at": "2026-01-02T00:00:00Z",
+      "merged_at": "2026-01-04T00:00:00Z",
+      "body_sections": {
+        "intent": true,
+        "blast_radius": true
+      },
+      "declared_verification_checks": [
+        "CI"
+      ],
+      "files": [
+        {
+          "path": "src/a.js",
+          "additions": 4,
+          "deletions": 0
+        },
+        {
+          "path": "src/a.test.js",
+          "additions": 2,
+          "deletions": 0
+        }
+      ],
+      "check_runs": [
+        {
+          "name": "CI",
+          "head_sha": "abc",
+          "conclusion": "success",
+          "completed_at": "2026-01-01T12:00:00Z"
+        }
+      ],
+      "head_sha": "abc",
+      "reviews": [
+        {
+          "state": "APPROVED",
+          "submitted_at": "2026-01-02T01:00:00Z",
+          "commit_id": "abc",
+          "is_bot": false
+        }
+      ],
+      "tracker_link": null,
+      "id": "01"
+    },
+    {
+      "opened_at": "2026-01-01T00:00:00Z",
+      "first_review_requested_at": "2026-01-02T00:00:00Z",
+      "merged_at": "2026-01-04T00:00:00Z",
+      "body_sections": {
+        "intent": false,
+        "blast_radius": true
+      },
+      "declared_verification_checks": [
+        "CI"
+      ],
+      "files": [
+        {
+          "path": "src/a.js",
+          "additions": 4,
+          "deletions": 0
+        },
+        {
+          "path": "src/a.test.js",
+          "additions": 2,
+          "deletions": 0
+        }
+      ],
+      "check_runs": [
+        {
+          "name": "CI",
+          "head_sha": "abc",
+          "conclusion": "success",
+          "completed_at": "2026-01-01T12:00:00Z"
+        }
+      ],
+      "head_sha": "abc",
+      "reviews": [
+        {
+          "state": "CHANGES_REQUESTED",
+          "submitted_at": "2026-01-02T01:00:00Z",
+          "commit_id": "abc",
+          "is_bot": false
+        },
+        {
+          "state": "APPROVED",
+          "submitted_at": "2026-01-02T02:00:00Z",
+          "commit_id": "abc",
+          "is_bot": false
+        }
+      ],
+      "tracker_link": "https://example.org/issue/1",
+      "id": "02"
+    },
+    {
+      "opened_at": "2026-01-01T00:00:00Z",
+      "first_review_requested_at": "2026-01-02T00:00:00Z",
+      "merged_at": "2026-01-04T00:00:00Z",
+      "body_sections": {
+        "intent": false,
+        "blast_radius": true
+      },
+      "declared_verification_checks": [
+        "CI"
+      ],
+      "files": [
+        {
+          "path": "src/a.js",
+          "additions": 4,
+          "deletions": 0
+        },
+        {
+          "path": "src/a.test.js",
+          "additions": 2,
+          "deletions": 0
+        }
+      ],
+      "check_runs": [
+        {
+          "name": "CI",
+          "head_sha": "abc",
+          "conclusion": "success",
+          "completed_at": "2026-01-01T12:00:00Z"
+        }
+      ],
+      "head_sha": "abc",
+      "reviews": [
+        {
+          "state": "APPROVED",
+          "submitted_at": "2026-01-02T01:00:00Z",
+          "commit_id": "abc",
+          "is_bot": false
+        }
+      ],
+      "tracker_link": null,
+      "id": "03"
+    },
+    {
+      "opened_at": "2026-01-01T00:00:00Z",
+      "first_review_requested_at": "2026-01-02T00:00:00Z",
+      "merged_at": "2026-01-04T00:00:00Z",
+      "body_sections": {
+        "intent": true,
+        "blast_radius": true
+      },
+      "declared_verification_checks": [
+        "CI"
+      ],
+      "files": [
+        {
+          "path": "src/a.js",
+          "additions": 4,
+          "deletions": 0
+        },
+        {
+          "path": "src/a.test.js",
+          "additions": 2,
+          "deletions": 0
+        }
+      ],
+      "check_runs": [
+        {
+          "name": "CI",
+          "head_sha": "abc",
+          "conclusion": "success",
+          "completed_at": "2026-01-01T12:00:00Z"
+        }
+      ],
+      "head_sha": "abc",
+      "reviews": [
+        {
+          "state": "CHANGES_REQUESTED",
+          "submitted_at": "2026-01-02T01:00:00Z",
+          "commit_id": "abc",
+          "is_bot": false
+        },
+        {
+          "state": "APPROVED",
+          "submitted_at": "2026-01-02T02:00:00Z",
+          "commit_id": "abc",
+          "is_bot": false
+        }
+      ],
+      "tracker_link": null,
+      "id": "04"
+    },
+    {
+      "opened_at": "2026-01-01T00:00:00Z",
+      "first_review_requested_at": "2026-01-02T00:00:00Z",
+      "merged_at": "2026-01-04T00:00:00Z",
+      "body_sections": {
+        "intent": true,
+        "blast_radius": true
+      },
+      "declared_verification_checks": [
+        "CI"
+      ],
+      "files": [
+        {
+          "path": "src/a.js",
+          "additions": 4,
+          "deletions": 0
+        },
+        {
+          "path": "src/a.test.js",
+          "additions": 2,
+          "deletions": 0
+        }
+      ],
+      "check_runs": [
+        {
+          "name": "CI",
+          "head_sha": "old",
+          "conclusion": "success",
+          "completed_at": "2026-01-01T12:00:00Z"
+        }
+      ],
+      "head_sha": "abc",
+      "reviews": [
+        {
+          "state": "CHANGES_REQUESTED",
+          "submitted_at": "2026-01-02T01:00:00Z",
+          "commit_id": "abc",
+          "is_bot": false
+        },
+        {
+          "state": "APPROVED",
+          "submitted_at": "2026-01-02T02:00:00Z",
+          "commit_id": "abc",
+          "is_bot": false
+        }
+      ],
+      "tracker_link": null,
+      "id": "05"
+    },
+    {
+      "opened_at": "2026-01-01T00:00:00Z",
+      "first_review_requested_at": "2026-01-02T00:00:00Z",
+      "merged_at": "2026-01-04T00:00:00Z",
+      "body_sections": {
+        "intent": true,
+        "blast_radius": true
+      },
+      "declared_verification_checks": [
+        "CI"
+      ],
+      "files": [
+        {
+          "path": "src/a.js",
+          "additions": 4,
+          "deletions": 0
+        },
+        {
+          "path": "src/a.test.js",
+          "additions": 2,
+          "deletions": 0
+        }
+      ],
+      "check_runs": [
+        {
+          "name": "CI",
+          "head_sha": "abc",
+          "conclusion": "success",
+          "completed_at": "2026-01-01T12:00:00Z"
+        }
+      ],
+      "head_sha": "abc",
+      "reviews": [
+        {
+          "state": "APPROVED",
+          "submitted_at": "2026-01-02T01:00:00Z",
+          "commit_id": "abc",
+          "is_bot": true
+        }
+      ],
+      "tracker_link": null,
+      "id": "06"
+    },
+    {
+      "opened_at": "2026-01-01T00:00:00Z",
+      "first_review_requested_at": null,
+      "merged_at": "2026-01-04T00:00:00Z",
+      "body_sections": {
+        "intent": true,
+        "blast_radius": true
+      },
+      "declared_verification_checks": [
+        "CI"
+      ],
+      "files": [
+        {
+          "path": "src/a.js",
+          "additions": 4,
+          "deletions": 0
+        },
+        {
+          "path": "src/a.test.js",
+          "additions": 2,
+          "deletions": 0
+        }
+      ],
+      "check_runs": [
+        {
+          "name": "CI",
+          "head_sha": "abc",
+          "conclusion": "success",
+          "completed_at": "2026-01-01T12:00:00Z"
+        }
+      ],
+      "head_sha": "abc",
+      "reviews": [
+        {
+          "state": "APPROVED",
+          "submitted_at": "2026-01-02T01:00:00Z",
+          "commit_id": "abc",
+          "is_bot": false
+        }
+      ],
+      "tracker_link": null,
+      "id": "07"
+    },
+    {
+      "opened_at": "2026-01-01T00:00:00Z",
+      "first_review_requested_at": "2026-01-02T00:00:00Z",
+      "merged_at": "2026-01-04T00:00:00Z",
+      "body_sections": {
+        "intent": true,
+        "blast_radius": true
+      },
+      "declared_verification_checks": [
+        "CI"
+      ],
+      "files": [
+        {
+          "path": "tests/a.js",
+          "additions": 2,
+          "deletions": 0
+        }
+      ],
+      "check_runs": [
+        {
+          "name": "CI",
+          "head_sha": "abc",
+          "conclusion": "success",
+          "completed_at": "2026-01-01T12:00:00Z"
+        }
+      ],
+      "head_sha": "abc",
+      "reviews": [
+        {
+          "state": "APPROVED",
+          "submitted_at": "2026-01-02T01:00:00Z",
+          "commit_id": "abc",
+          "is_bot": false
+        }
+      ],
+      "tracker_link": null,
+      "id": "08"
+    }
+  ]
+}
