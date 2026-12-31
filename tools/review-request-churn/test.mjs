@@ -1,0 +1,17 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {dirname,join} from 'node:path';
+import {build} from './cli.mjs';
+const dir=dirname(fileURLToPath(import.meta.url));
+const fixture=n=>JSON.parse(readFileSync(join(dir,'fixtures',n+'.json')));
+const cli=(...args)=>spawnSync(process.execPath,[join(dir,'cli.mjs'),...args],{encoding:'utf8'});
+test('clean, reassigned and withdrawn requests',()=>{let r=build(fixture('clean-single-hop'));assert.equal(r.prs[0].hops,0);assert.equal(r.prs[0].churn_hours,0);r=build(fixture('three-hop-reassign'));assert.equal(r.prs[0].hops,2);assert.equal(r.prs[0].churn_hours,2.75);assert.equal(r.prs[0].t1_hours,3.75);assert.equal(r.areas.find(a=>a.area==='Platform').p90_churn_hours,2.75);r=build(fixture('withdrawn-then-reopened'));assert.equal(r.prs[0].hops,1);assert.equal(r.prs[0].churn_hours,1);assert.equal(r.prs[0].t1_hours,1.5)});
+test('draft time and author/bot actions are excluded',()=>{const p=fixture('draft-period');p.author='alice';p.events.splice(1,0,{type:'commented',at:'2026-01-01T09:15:00Z',actor:'alice'},{type:'commented',at:'2026-01-01T09:20:00Z',actor:'robot',is_bot:true});assert.equal(build(p).prs[0].t1_hours,1)});
+test('unknown classifications and area sums',()=>{const r=build(fixture('unknown-tracker'));assert.equal(r.areas[0].customer_linked_churn_hours,null);assert.equal(r.areas[0].unknown_count,1);assert.equal(r.areas.reduce((s,a)=>s+a.total_churn_hours,0),r.headline.total_churn_hours);const c=build(fixture('unknown-tracker'),{tracker:{5:{customer_linked:true,kind:'failure'}}});assert.equal(c.areas[0].customer_linked_churn_hours,1);assert.equal(c.areas[0].failure_churn_hours,1)});
+test('censored requests do not fabricate completed T1',()=>{const p=fixture('clean-single-hop');p.events.pop();assert.equal(build(p).prs.length,0)});
+test('CLI output is deterministic and never prints identities',()=>{const path=join(dir,'fixtures','clean-single-hop.json');const a=cli('--events',path,'--json','--salt','a'),b=cli('--events',path,'--json','--salt','b');assert.equal(a.status,0);assert.equal(a.stdout,b.stdout);assert.equal(a.stdout,cli('--events',path,'--json','--salt','a').stdout);const p=fixture('clean-single-hop');p.author='secret-login';p.events[1].actor='other-secret';assert.ok(!JSON.stringify(build(p,{salt:'a'})).includes('secret'))});
+test('schema error names field without echoing data',()=>{const r=cli('--events',join(dir,'fixtures','clean-single-hop.json'),'--format','secret');assert.equal(r.status,2);assert.match(r.stderr,/format/);assert.doesNotMatch(r.stderr,/secret/)});
+test('demo and HTML output',()=>{assert.equal(cli('--demo').status,0);const html=cli('--demo','--format','html');assert.equal(html.status,0);assert.match(html.stdout,/loadReport\(\{/)});

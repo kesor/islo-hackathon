@@ -1,0 +1,27 @@
+{
+  "pr_number": 2,
+  "opened_at": "2026-01-01T09:00:00Z",
+  "ready_at": "2026-01-01T09:00:00Z",
+  "author_area": "Platform",
+  "events": [
+    {
+      "type": "review_requested",
+      "at": "2026-01-01T09:00:00Z",
+      "requested_area": "Platform"
+    },
+    {
+      "type": "review_requested",
+      "at": "2026-01-01T10:15:00Z",
+      "requested_area": "Platform"
+    },
+    {
+      "type": "review_requested",
+      "at": "2026-01-01T11:45:00Z",
+      "requested_area": "Product"
+    },
+    {
+      "type": "reviewed",
+      "at": "2026-01-01T12:45:00Z"
+    }
+  ]
+}
