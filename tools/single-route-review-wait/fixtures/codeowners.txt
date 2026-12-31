@@ -1,0 +1,3 @@
+/a/ @example/alpha
+/b/ @example/beta
+/shared/ @example/alpha @example/beta
