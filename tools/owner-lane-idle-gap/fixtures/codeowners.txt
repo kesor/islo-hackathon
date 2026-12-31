@@ -1,0 +1,3 @@
+* @factory/general
+/api/ @factory/api
+/web/ @factory/web
