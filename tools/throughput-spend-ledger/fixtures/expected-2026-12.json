@@ -1,0 +1,21 @@
+{
+  "period": "2026-12",
+  "cleared_requests": 2,
+  "commits": {
+    "value": 3,
+    "failure": 1,
+    "unlinked": 1
+  },
+  "oe_usd": 200,
+  "oe_by_bucket_usd": {
+    "value": 160,
+    "failure": 20,
+    "unlinked": 20
+  },
+  "cost_per_cleared_request_usd": 100,
+  "failure_oe_share": 0.1,
+  "unlinked_oe_share": 0.1,
+  "late_requests": 1,
+  "cleared_value_minus_oe_usd": 800,
+  "overproduction_index": 1.5
+}
