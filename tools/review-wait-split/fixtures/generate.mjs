@@ -1,0 +1,10 @@
+import {writeFileSync} from 'node:fs';
+const base=Date.parse('2026-11-02T00:00:00Z'), day=86400000, at=(n)=>new Date(base+n*day).toISOString();
+const pr=(id,dayCreated,merged=null,events=[])=>({id,created_at:at(dayCreated),author:'author',author_is_bot:false,labels:['outcome:customer'],body:'',title:'Change',merged_at:merged===null?null:at(merged),closed_at:merged===null?null:at(merged),reviewer_group_at_creation:'platform-review',events});
+const ev=(type,d,actor='reviewer',extra={})=>({type,at:at(d),actor,actor_is_bot:false,...extra});
+const save=(name,rows)=>writeFileSync(new URL(name+'.json',import.meta.url),JSON.stringify(rows,null,2)+'\n');
+save('clean-queue',Array.from({length:40},(_,i)=>{let d=Math.floor(i/8)*7; return pr(i+1,d,d+1,[ev('review_requested',d),ev('approval',d+.25)]);}));
+const counts=[8,10,14,22,28,35], cliff=[]; let id=1, previous=0; for(let w=0;w<6;w++){let d=w*7; for(let j=0;j<counts[w]-previous+2;j++) cliff.push(pr(id++,d)); const open=cliff.filter(p=>!p.merged_at); for(let j=0;j<2;j++){open[j].merged_at=at(d+1);open[j].closed_at=at(d+1);} previous=counts[w];} save('wip-cliff',cliff);
+save('stale-blockers',Array.from({length:5},(_,i)=>pr(i+1,0)));
+save('assignment-lag',Array.from({length:30},(_,i)=>{let p=pr(i+1,0,5,[ev('assign',i<15?0:3),ev('approval',i<15?1:4)]);p.reviewer_group_at_creation=null;return p;}));
+save('bot-and-self-review',[pr(1,0,4,[ev('review_requested',1),ev('comment',1.1,'author'),ev('comment',1.2,'robot',{actor_is_bot:true}),ev('review',2),ev('approval',3)])]);

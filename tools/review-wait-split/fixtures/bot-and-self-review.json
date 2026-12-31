@@ -1,0 +1,48 @@
+[
+  {
+    "id": 1,
+    "created_at": "2026-11-02T00:00:00.000Z",
+    "author": "author",
+    "author_is_bot": false,
+    "labels": [
+      "outcome:customer"
+    ],
+    "body": "",
+    "title": "Change",
+    "merged_at": "2026-11-06T00:00:00.000Z",
+    "closed_at": "2026-11-06T00:00:00.000Z",
+    "reviewer_group_at_creation": "platform-review",
+    "events": [
+      {
+        "type": "review_requested",
+        "at": "2026-11-03T00:00:00.000Z",
+        "actor": "reviewer",
+        "actor_is_bot": false
+      },
+      {
+        "type": "comment",
+        "at": "2026-11-03T02:24:00.000Z",
+        "actor": "author",
+        "actor_is_bot": false
+      },
+      {
+        "type": "comment",
+        "at": "2026-11-03T04:48:00.000Z",
+        "actor": "robot",
+        "actor_is_bot": true
+      },
+      {
+        "type": "review",
+        "at": "2026-11-04T00:00:00.000Z",
+        "actor": "reviewer",
+        "actor_is_bot": false
+      },
+      {
+        "type": "approval",
+        "at": "2026-11-05T00:00:00.000Z",
+        "actor": "reviewer",
+        "actor_is_bot": false
+      }
+    ]
+  }
+]
