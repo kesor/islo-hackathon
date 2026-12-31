@@ -1,0 +1,19 @@
+{
+  "merges": [
+    {
+      "merge_sha": "a1",
+      "base_sha": "b0",
+      "parents": [
+        "b0"
+      ],
+      "approved_sha": "a1",
+      "tested_sha": "a1",
+      "tier": "low",
+      "changed_paths": [
+        "docs/guide.md"
+      ],
+      "ci_passed": true,
+      "post_approval_commits": []
+    }
+  ]
+}
