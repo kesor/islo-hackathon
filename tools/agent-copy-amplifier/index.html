@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agent Copy Amplifier</title><style>
+:root{font:16px system-ui;color:#1b2837;background:#f3f6f8}body{max-width:960px;margin:auto;padding:2rem}h1{margin-bottom:.3rem}p{line-height:1.5}button,.upload{display:inline-block;background:#185a75;color:white;border:0;border-radius:.4rem;padding:.7rem 1rem;font:inherit;cursor:pointer;margin:.3rem .4rem .3rem 0}input{max-width:16rem}section{background:white;border-radius:.7rem;padding:1.3rem;margin-top:1rem;box-shadow:0 2px 12px #1232}.metric{font-size:2rem;font-weight:bold;color:#185a75}.bar{background:#dae8ed;height:1rem;border-radius:1rem;overflow:hidden}.fill{background:#d56c31;height:100%}.row{margin:1.1rem 0}.rowhead{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}.muted{color:#536574;font-size:.9rem}#error{color:#9f2525;white-space:pre-wrap}table{width:100%;border-collapse:collapse}td,th{text-align:left;border-bottom:1px solid #ddd;padding:.5rem} .scroll{overflow:auto}
+</style></head><body><h1>Agent Copy Amplifier</h1><p>Find repeated workarounds that generate review correction demand. Load machine-derived JSON locally; nothing is uploaded.</p><button id="demo">Use sample</button><label class="upload">Load JSON <input id="file" type="file" accept="application/json,.json"></label><p id="error" role="alert"></p><main id="results" hidden><section><div class="muted">Agent copy correction rate</div><div class="metric" id="rate"></div><p id="counts"></p></section><section><h2>Failure demand by signature</h2><p class="muted">One unit per corrected copy; amplification is the count of later matching commits.</p><div id="chart"></div></section><section><h2>Details</h2><div class="scroll"><table><thead><tr><th>Signature</th><th>Source</th><th>Agent copies</th><th>Human copies</th><th>Amplification</th><th>Failure units</th></tr></thead><tbody id="rows"></tbody></table></div></section></main><script>
+// Shared, dependency-free analysis; input names are never inspected.
+(function (root) {
+  function analyze(data) {
+    if (!data || !Array.isArray(data.signatures) || !Array.isArray(data.commits) || !Array.isArray(data.corrections)) throw new Error('Expected signatures, commits, and corrections arrays');
+    const ids = new Set();
+    const commits = data.commits.map(c => {
+      if (typeof c.sha !== 'string' || !c.sha || typeof c.date !== 'string' || !Number.isFinite(Date.parse(c.date)) || !Array.isArray(c.added_lines)) throw new Error('Each commit needs a sha, valid date, and added_lines');
+      if (c.author_kind != null && !['agent', 'human'].includes(c.author_kind)) throw new Error('author_kind must be agent or human');
+      return {sha:c.sha, date:Date.parse(c.date), kind:c.author_kind || (/^\s*(?:Co-Authored-By:\s*Claude\b|Generated with Claude Code\b)/im.test(c.message || '') ? 'agent' : 'human'), lines:c.added_lines.map(l => typeof l.text === 'string' ? l.text : '')};
+    }).sort((a,b) => a.date-b.date || a.sha.localeCompare(b.sha));
+    if (new Set(commits.map(c=>c.sha)).size !== commits.length) throw new Error('Duplicate commit sha');
+    const corrections = new Set(data.corrections.map(c => JSON.stringify([c.signature_id,c.sha])));
+    const rows = [];
+    for (const s of data.signatures) {
+      if (typeof s.id !== 'string' || !s.id.trim() || typeof s.pattern !== 'string' || !s.pattern) throw new Error('Each signature needs an id and pattern');
+      if (ids.has(s.id)) throw new Error('Duplicate signature id');
+      ids.add(s.id);
+      let pattern;
+      try { pattern = new RegExp(s.pattern); } catch { throw new Error('Invalid pattern for signature ' + s.id); }
+      const matches = commits.filter(c => c.lines.some(line => pattern.test(line)));
+      if (!matches.length) continue;
+      const copies = matches.slice(1);
+      const agent = copies.filter(c => c.kind === 'agent');
+      const corrected = copies.filter(c => corrections.has(JSON.stringify([s.id,c.sha])));
+      rows.push({signature:s.id, label:typeof s.label === 'string' ? s.label : s.id, source:matches[0].sha, agent_copies:agent.length, human_copies:copies.length-agent.length, amplification:copies.length, corrected_agent_copies:agent.filter(c => corrections.has(JSON.stringify([s.id,c.sha]))).length, failure_demand_units:corrected.length});
+    }
+    rows.sort((a,b) => b.failure_demand_units-a.failure_demand_units || a.signature.localeCompare(b.signature));
+    const totals = rows.reduce((t,r) => { for (const k of Object.keys(t)) t[k] += r[k]; return t; }, {agent_copies:0,human_copies:0,amplification:0,corrected_agent_copies:0,failure_demand_units:0});
+    return {schema:'agent-copy-amplifier/v1', totals, agent_copy_correction_rate:totals.agent_copies ? totals.corrected_agent_copies/totals.agent_copies : null, rows};
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = {analyze};
+  else root.AgentCopyAmplifier = {analyze};
+})(globalThis);
+
+const sample = {
+  "signatures": [
+    {"id":"sleep-retry","label":"Sleep before retry","pattern":"sleep\\(1000\\)"},
+    {"id":"any-cast","label":"Unsafe any cast","pattern":"as any"},
+    {"id":"unused","label":"Unseen pattern","pattern":"never-present"}
+  ],
+  "commits": [
+    {"sha":"a1","date":"2026-01-01T09:00:00Z","message":"Work around timing","added_lines":[{"text":"await sleep(1000)"}]},
+    {"sha":"b2","date":"2026-01-02T09:00:00Z","message":"Bypass type check","added_lines":[{"text":"value as any"}]},
+    {"sha":"c3","date":"2026-01-03T09:00:00Z","message":"Retry\n\nCo-Authored-By: Claude <noreply@example.com>","added_lines":[{"text":"await sleep(1000)"},{"text":"item as any"}]},
+    {"sha":"d4","date":"2026-01-04T09:00:00Z","message":"Port workaround","author_kind":"human","added_lines":[{"text":"result as any"}]}
+  ],
+  "corrections": [{"signature_id":"sleep-retry","sha":"c3"},{"signature_id":"any-cast","sha":"c3"}]
+}
+;
+const $ = id => document.getElementById(id);
+function render(data) {
+ try {
+  const r=AgentCopyAmplifier.analyze(data); $('error').textContent=''; $('results').hidden=false;
+  $('rate').textContent=r.agent_copy_correction_rate === null ? 'No agent copies' : (r.agent_copy_correction_rate*100).toFixed(1)+'%';
+  $('counts').textContent=`${r.totals.corrected_agent_copies} corrected agent copies / ${r.totals.agent_copies} agent copies · ${r.totals.failure_demand_units} total failure units`;
+  $('chart').replaceChildren(); $('rows').replaceChildren();
+  const max=Math.max(1,...r.rows.map(x=>x.failure_demand_units));
+  if (!r.rows.length) $('chart').textContent='No signatures matched.';
+  for (const row of r.rows) {
+   const wrap=document.createElement('div'); wrap.className='row'; const head=document.createElement('div'); head.className='rowhead';
+   const name=document.createElement('strong'); name.textContent=row.label; const desc=document.createElement('span'); desc.textContent=`${row.failure_demand_units} failure units · ${row.amplification} copies`; head.append(name,desc);
+   const bar=document.createElement('div'); bar.className='bar'; const fill=document.createElement('div'); fill.className='fill'; fill.style.width=(100*row.failure_demand_units/max)+'%'; bar.append(fill); wrap.append(head,bar); $('chart').append(wrap);
+   const tr=document.createElement('tr'); for(const value of [row.signature,row.source,row.agent_copies,row.human_copies,row.amplification,row.failure_demand_units]) {const td=document.createElement('td');td.textContent=value;tr.append(td)} $('rows').append(tr);
+  }
+ } catch(e) { $('results').hidden=true; $('error').textContent='Could not analyze input: '+e.message; }
+}
+$('demo').addEventListener('click',()=>render(sample));
+$('file').addEventListener('change',async e=>{try {if(e.target.files[0]) render(JSON.parse(await e.target.files[0].text()));} catch(error) {$('results').hidden=true;$('error').textContent='Could not read JSON: '+error.message;}});
+render(sample);
+</script></body></html>
