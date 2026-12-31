@@ -1,0 +1,1 @@
+{"version":1,"causes":[{"code":"intent","pattern":"intent|scope","description":"Missing intent or scope"},{"code":"verification","pattern":"test|verification","description":"Missing verification"}]}

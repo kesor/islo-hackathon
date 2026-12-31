@@ -1,0 +1,2 @@
+{"item_id":"A","owner_area":"One","starts":[{"started_at":"2026-01-02","outcome":"returned"}],"reviews":[{"at":"2026-01-03","verdict":"changes_requested","reason_text":"intent"}],"landed_at":null}
+{"item_id":"B","owner_area":"Two","starts":[{"started_at":"2026-01-22","outcome":"returned"}],"reviews":[{"at":"2026-01-23","verdict":"changes_requested","reason_text":"test"}],"landed_at":null}
