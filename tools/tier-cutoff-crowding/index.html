@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tier Cutoff Crowding</title>
+<style>
+:root{font:16px system-ui;color:#17243b;background:#f2f5f8}body{max-width:960px;margin:2rem auto;padding:0 1rem}h1{margin-bottom:.2rem}p{line-height:1.5}section{background:white;border:1px solid #d9e1ea;border-radius:10px;padding:1rem 1.3rem;margin:1rem 0}.controls{display:flex;gap:1rem;flex-wrap:wrap;align-items:end}label{display:grid;gap:.3rem;font-weight:600}input,button{font:inherit;padding:.45rem;max-width:15rem}button{cursor:pointer;background:#164b79;color:white;border:0;border-radius:4px}.bars{display:grid;gap:.6rem}.barrow{display:grid;grid-template-columns:12rem 1fr 3rem;align-items:center;gap:.5rem}.track{height:1.5rem;background:#e8edf2}.bar{height:100%;background:#5288aa}.bar.flag{background:#d27520}.status{font-weight:700}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border-bottom:1px solid #ddd;padding:.5rem;text-align:left;overflow-wrap:anywhere}#error{color:#a12424}small{color:#45566b}@media(max-width:600px){.barrow{grid-template-columns:8rem 1fr 2rem}table{display:block;overflow:auto}}</style></head>
+<body><h1>Tier Cutoff Crowding</h1><p>Spot concentration just below a size gate and possible split series. These are signals for review, not proof of intent or customer risk.</p>
+<section><div class="controls"><button id="demo">Load demo</button><label>Load merged changes JSON<input id="file" type="file" accept=".json,application/json"></label><label>Cutoff (lines)<input id="cutoff" type="number" min="1" step="1" value="40"></label><label>Band (fraction)<input id="band" type="number" min="0.01" max="1" step="0.01" value="0.25"></label><label>Sibling window (hours)<input id="hours" type="number" min="0" step="any" value="48"></label><button id="run">Analyze</button></div><p><small>Analysis stays in this browser. Input must be a JSON array of merged changes; see the README for its format and rules.</small></p><p id="error" role="alert"></p></section>
+<section id="output" hidden><h2>Density around the cutoff</h2><p id="status" class="status"></p><div id="bars" class="bars" aria-label="Change size histogram"></div><p id="excluded"></p><h2>Possible split series</h2><div id="series"></div><h2>Classified changes</h2><div id="changes"></div></section>
+<script>/* Shared, dependency-free analysis for Node and the browser. */
+(function (root) {
+  'use strict';
+  const sensitive = /(^|\/)(?:security|auth|authentication|authorization|permissions?|crypto|migrations?)(?:\/|\.|$)/i;
+  function analyze(input, options = {}) {
+    const cutoff = options.cutoff ?? 40, band = options.band ?? 0.25, siblingHours = options.siblingHours ?? 48;
+    if (!Number.isSafeInteger(cutoff) || cutoff <= 0) throw new Error('cutoff must be a positive integer');
+    if (typeof band !== 'number' || !Number.isFinite(band) || band <= 0 || band > 1) throw new Error('band must be greater than 0 and at most 1');
+    if (typeof siblingHours !== 'number' || !Number.isFinite(siblingHours) || siblingHours < 0) throw new Error('sibling-hours must be a nonnegative number');
+    if (!Array.isArray(input)) throw new Error('input must be an array of merged changes');
+    const ids = new Set();
+    const changes = input.map((c, i) => {
+      if (!c || typeof c !== 'object' || Array.isArray(c) || !(['string', 'number'].includes(typeof c.id)) || String(c.id).trim() === '' || (typeof c.id === 'number' && !Number.isSafeInteger(c.id))) throw new Error(`change ${i}: invalid id`);
+      const id = String(c.id);
+      if (ids.has(id)) throw new Error(`duplicate id: ${id}`); ids.add(id);
+      if (typeof c.merged_at !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(c.merged_at) || !Number.isFinite(Date.parse(c.merged_at))) throw new Error(`change ${id}: invalid merged_at (use ISO timestamp with timezone)`);
+      if (!Array.isArray(c.files) || !c.files.length) throw new Error(`change ${id}: files must be a nonempty array`);
+      let size = 0; const paths = new Set();
+      for (const f of c.files) {
+        if (!f || typeof f.path !== 'string' || !f.path.trim() || paths.has(f.path) || !Number.isSafeInteger(f.added) || f.added < 0 || !Number.isSafeInteger(f.deleted) || f.deleted < 0) throw new Error(`change ${id}: invalid or duplicate file`);
+        paths.add(f.path); size += f.added + f.deleted;
+        if (!Number.isSafeInteger(size)) throw new Error(`change ${id}: size is too large`);
+      }
+      const files = [...paths].sort();
+      const isSensitive = files.some(p => sensitive.test(p));
+      return {id, merged_at: new Date(c.merged_at).toISOString(), size, sensitive: isSensitive, tier: size < cutoff && !isSensitive ? 'low' : 'standard', files};
+    }).sort((a, b) => a.merged_at.localeCompare(b.merged_at) || a.id.localeCompare(b.id, 'en'));
+    const width = cutoff * band, lower = cutoff - width, upper = cutoff + width;
+    const eligible = changes.filter(c => !c.sensitive);
+    const below = eligible.filter(c => c.size >= lower && c.size < cutoff).length;
+    const above = eligible.filter(c => c.size >= cutoff && c.size < upper).length;
+    // Require at least three observations and a two-to-one imbalance.
+    const crowded = below >= 3 && below >= 2 * Math.max(1, above);
+    const low = changes.filter(c => c.tier === 'low');
+    const parent = low.map((_, i) => i);
+    function find(i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; }
+    for (let i = 0; i < low.length; i++) for (let j = i + 1; j < low.length; j++) {
+      if (Date.parse(low[j].merged_at) - Date.parse(low[i].merged_at) > siblingHours * 3600000) break;
+      if (low[i].files.some(p => low[j].files.includes(p))) parent[find(j)] = find(i);
+    }
+    const groups = new Map(); low.forEach((c, i) => { const k = find(i); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); });
+    const series = [...groups.values()].filter(g => g.length > 1).map(g => ({ids: g.map(c => c.id), start: g[0].merged_at, end: g[g.length - 1].merged_at, total_size: g.reduce((n, c) => n + c.size, 0), shared_files: [...new Set(g.flatMap(c => c.files).filter(p => g.filter(c => c.files.includes(p)).length > 1))].sort()}));
+    return {parameters: {cutoff, band, sibling_hours: siblingHours}, density: {lower, cutoff, upper, below, above, crowded, excluded_sensitive: changes.length - eligible.length}, changes, series};
+  }
+  root.TierCutoffCrowding = {analyze};
+})(globalThis);
+</script><script>
+const demo = [
+  {"id":"101","merged_at":"2026-01-01T09:00:00Z","files":[{"path":"src/catalog.js","added":32,"deleted":2}]},
+  {"id":"102","merged_at":"2026-01-02T09:00:00Z","files":[{"path":"src/catalog.js","added":35,"deleted":2}]},
+  {"id":"103","merged_at":"2026-01-03T09:00:00Z","files":[{"path":"src/cart.js","added":38,"deleted":1}]},
+  {"id":"104","merged_at":"2026-01-04T09:00:00Z","files":[{"path":"src/search.js","added":42,"deleted":2}]},
+  {"id":"105","merged_at":"2026-01-05T09:00:00Z","files":[{"path":"auth/login.js","added":12,"deleted":1}]}
+]
+;
+let data = demo;
+const $ = id => document.getElementById(id);
+function cell(row, tag, text){const el=document.createElement(tag); el.textContent=text; row.appendChild(el)}
+function table(container, heads, rows){container.replaceChildren(); if(!rows.length){container.textContent='None.';return} const t=document.createElement('table'), h=t.insertRow(); heads.forEach(x=>cell(h,'th',x)); rows.forEach(values=>{const r=t.insertRow();values.forEach(x=>cell(r,'td',String(x)))});container.appendChild(t)}
+function run(){try {const result=TierCutoffCrowding.analyze(data,{cutoff:Number($('cutoff').value),band:Number($('band').value),siblingHours:Number($('hours').value)}), d=result.density; $('error').textContent=''; $('output').hidden=false; $('status').textContent=d.crowded?'Crowding flagged below cutoff':'No crowding flagged'; $('excluded').textContent=`${d.excluded_sensitive} sensitive changes excluded from density; equal-width bands [${d.lower}, ${d.cutoff}) and [${d.cutoff}, ${d.upper}).`;
+const eligible=result.changes.filter(c=>!c.sensitive), bins=[['Below band',eligible.filter(c=>c.size<d.lower).length],['Below cutoff',d.below],['At / above cutoff',d.above],['Above band',eligible.filter(c=>c.size>=d.upper).length]], max=Math.max(1,...bins.map(b=>b[1])); $('bars').replaceChildren(); bins.forEach(([name,n],i)=>{const row=document.createElement('div');row.className='barrow';const label=document.createElement('span');label.textContent=name;const track=document.createElement('div');track.className='track';const bar=document.createElement('div');bar.className='bar'+(i===1?' flag':'');bar.style.width=(100*n/max)+'%';track.appendChild(bar);const count=document.createElement('span');count.textContent=n;row.append(label,track,count);$('bars').appendChild(row)});
+table($('series'),['Change IDs','First merge','Last merge','Total lines','Shared files'],result.series.map(s=>[s.ids.join(', '),s.start,s.end,s.total_size,s.shared_files.join(', ')]));table($('changes'),['ID','Merged','Lines','Tier','Sensitive'],result.changes.map(c=>[c.id,c.merged_at,c.size,c.tier,c.sensitive?'yes':'no']));}catch(e){$('error').textContent=e.message;$('output').hidden=true}}
+$('file').addEventListener('change',async e=>{try{if(!e.target.files.length)return;data=JSON.parse(await e.target.files[0].text());run()}catch(err){$('error').textContent=err.message;$('output').hidden=true}});$('demo').onclick=()=>{data=demo;$('file').value='';run()};$('run').onclick=run;run();
+</script></body></html>
