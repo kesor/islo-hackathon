@@ -19,7 +19,9 @@ try {
   const report=globalThis.BlockedBehind.analyze(data);
   if (output) {
     const template=await readFile(new URL('index.html',dir),'utf8');
-    const safe=JSON.stringify(data).replace(/</g,'\\u003c');
+    const fields=['number','depends_on','customer_ref','review_request_at','first_human_action_at','approved_at','merged_at','closed_at'];
+    const sanitized={as_of:data.as_of, prs:data.prs.map(p=>Object.fromEntries(fields.filter(k=>Object.hasOwn(p,k)).map(k=>[k,p[k]])))};
+    const safe=JSON.stringify(sanitized).replace(/</g,'\\u003c');
     await writeFile(output, template.replace('<!-- EMBEDDED_DATA -->', `<script id="embedded-data" type="application/json">${safe}</script>`));
   }
   if (json) console.log(JSON.stringify(report,null,2));
