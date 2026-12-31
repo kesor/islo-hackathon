@@ -1,0 +1,9 @@
+{
+  "date": "2026-06-01T00:00:00Z",
+  "treated_slot": "intent",
+  "control_slots": [
+    "verification"
+  ],
+  "min_n": 5,
+  "threshold_hours": 2
+}
