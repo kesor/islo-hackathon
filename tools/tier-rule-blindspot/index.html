@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tier Rule Blindspot</title><style>
+:root{font:16px system-ui,sans-serif;color:#17283a;background:#f2f6f7}body{max-width:1000px;margin:auto;padding:1.5rem}h1{margin-bottom:.3rem}p{line-height:1.5}textarea{box-sizing:border-box;width:100%;min-height:13rem;font:14px monospace;padding:.7rem;border:1px solid #8a9ca7;border-radius:5px}button{background:#155e68;color:white;border:0;border-radius:5px;padding:.7rem 1rem;font:inherit;cursor:pointer}button:focus-visible,textarea:focus-visible{outline:3px solid #e5a521;outline-offset:2px}.card{background:white;padding:1rem;margin:1rem 0;border-radius:7px;box-shadow:0 1px 4px #0002;overflow-x:auto}.badge{display:inline-block;background:#e1eff0;padding:.35rem .65rem;border-radius:1rem;font-weight:bold}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:.55rem;border-bottom:1px solid #dbe4e6}th{white-space:nowrap}#error{color:#a32424}code{overflow-wrap:anywhere}.metrics{display:flex;gap:1.5rem;flex-wrap:wrap}.metrics p{margin:.2rem 0}
+</style></head><body><h1>Tier Rule Blindspot</h1><p>See where added high-risk content falls outside high-tier paths. Generate a report with the CLI, then paste it here.</p><label for="input">Report JSON</label><textarea id="input" spellcheck="false" placeholder="Paste CLI JSON report"></textarea><button id="show">Show report</button><p id="error" role="alert"></p><main id="result" hidden><section class="card"><h2>Verdict</h2><span class="badge" id="verdict"></span><div class="metrics" id="summary"></div></section><section class="card"><h2>Monthly windows</h2><table><thead><tr><th>Month</th><th>Changes</th><th>Added lines</th><th>Blind-spot lines</th><th>Customer-linked blind-spot share</th></tr></thead><tbody id="months"></tbody></table></section><section class="card"><h2>Top blind-spot files</h2><table><thead><tr><th>File</th><th>Blind-spot lines</th><th>Customer-linked blind-spot lines</th></tr></thead><tbody id="files"></tbody></table></section><section class="card"><h2>Suggested path globs</h2><p>Review these exact paths before changing a policy.</p><ul id="globs"></ul></section></main><script>
+'use strict';
+const $ = id => document.getElementById(id);
+const percent = n => n == null ? '—' : `${(n * 100).toFixed(2)}%`;
+function rows(id, data, fields) { const target = $(id); target.replaceChildren(); for (const item of data) { const tr = document.createElement('tr'); for (const field of fields) { const td = document.createElement('td'); td.textContent = field(item); tr.append(td); } target.append(tr); } }
+$('show').addEventListener('click', () => {
+  try {
+    const report = JSON.parse($('input').value);
+    if (!report || typeof report.verdict !== 'string' || !report.summary || !Array.isArray(report.monthly_windows) || !Array.isArray(report.top_blindspot_files) || !Array.isArray(report.suggested_path_globs)) throw new Error('Expected a Tier Rule Blindspot report.');
+    $('verdict').textContent = report.verdict.replaceAll('_', ' ');
+    const s = report.summary;
+    $('summary').replaceChildren();
+    for (const value of [`${s.changes} changes`, `${s.changed_lines} added lines`, `${s.blindspot_lines} blind-spot lines`, `${percent(s.customer_linked_share)} of added lines customer-linked`, `${percent(s.customer_linked_blindspot_share)} of blind-spot lines customer-linked`]) { const p = document.createElement('p'); p.textContent = value; $('summary').append(p); }
+    rows('months', report.monthly_windows, [r=>r.month, r=>r.changes, r=>r.changed_lines, r=>r.blindspot_lines, r=>percent(r.customer_linked_blindspot_share)]);
+    rows('files', report.top_blindspot_files, [r=>r.path, r=>r.blindspot_lines, r=>r.customer_linked_blindspot_lines]);
+    $('globs').replaceChildren(); for (const glob of report.suggested_path_globs) { const li = document.createElement('li'), code = document.createElement('code'); code.textContent = glob; li.append(code); $('globs').append(li); }
+    $('error').textContent = ''; $('result').hidden = false;
+  } catch (error) { $('result').hidden = true; $('error').textContent = `Could not display report: ${error.message}`; }
+});
+</script></body></html>
