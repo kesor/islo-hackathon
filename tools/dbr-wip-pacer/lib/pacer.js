@@ -19,7 +19,7 @@
     if (!Number.isFinite(windowDays) || windowDays <= 0 || !Number.isFinite(staleDays) || staleDays < 0) throw new Error('Invalid windowDays or staleDays');
     const buffer = Math.ceil(capacity / 7 * bufferDays);
     const cap = input.wipCap === undefined ? buffer + capacity : input.wipCap;
-    if (!Number.isInteger(cap) || cap < 0) throw new Error('Invalid wipCap');
+    if (!Number.isFinite(cap) || cap < 0 || (input.wipCap !== undefined && !Number.isInteger(cap))) throw new Error('Invalid wipCap');
     if (!Array.isArray(items)) throw new Error('Invalid items');
     const constraintIndex = stages.indexOf(constraint), active = [], skipped = [];
     let delivered = 0, deliveredWithOutcome = 0;
