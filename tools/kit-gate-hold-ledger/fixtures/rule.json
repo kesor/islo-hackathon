@@ -1,0 +1,10 @@
+{
+  "required": [
+    "declared_intent",
+    "test_delta_present",
+    "verification_artifact_fresh",
+    "blast_radius_covers_paths"
+  ],
+  "reviewer_minutes_per_round": 30,
+  "clean_hold_minutes_cap": 120
+}
