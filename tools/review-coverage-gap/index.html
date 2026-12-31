@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Review Coverage Gap</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#18202f;background:#f4f6fa}body{max-width:1000px;margin:auto;padding:1.5rem}h1{margin-bottom:.2rem}p{line-height:1.5}section,details{background:white;border:1px solid #dce2ea;border-radius:.6rem;padding:1rem;margin:1rem 0}.tiles{display:flex;gap:.7rem;flex-wrap:wrap}.tile{background:#f2f5fa;padding:.8rem;border-radius:.5rem;min-width:13rem;line-height:1.7}.row{display:grid;grid-template-columns:10rem 1fr 7rem;align-items:center;gap:1rem;margin:.6rem 0}.bar{height:1.2rem;display:flex;background:#e8edf3;border-radius:.3rem;overflow:hidden}.gap{background:#dd6c33}.queue{background:#8493a5}label{margin-right:1rem}textarea{box-sizing:border-box;width:100%;min-height:10rem;font:12px monospace}button,input{font:inherit}button{padding:.5rem .8rem}#error{color:#a12424;white-space:pre-wrap}.legend span{display:inline-block;width:.8rem;height:.8rem;margin-right:.3rem}@media(max-width:600px){.row{grid-template-columns:5rem 1fr 4rem;gap:.4rem}}
+</style></head><body><h1>Review Coverage Gap</h1><p>First-review wait split between closed coverage and open queue time. Pool totals describe flow, not people.</p>
+<details><summary>Paste input JSON</summary><p>Use the same PR array and calendar object as the CLI. An observation time is required for censored PRs.</p><label for="prs">PRs</label><textarea id="prs"></textarea><label for="calendar">Calendar</label><textarea id="calendar"></textarea><label>As of <input id="asof" value="2024-03-12T18:00:00Z"></label><button id="run">Calculate</button><p id="error" role="alert"></p></details>
+<section><label><input type="checkbox" id="customer"> Customer-linked only</label><label><input type="checkbox" id="minimum"> Pools with at least 5 PRs</label></section>
+<section><h2>Pools</h2><div class="tiles" id="tiles"></div></section><section><h2>First-review wait</h2><p class="legend"><span class="gap"></span>Gap <span class="queue"></span>Queue</p><div id="rows"></div></section>
+<script type="module">
+// Pure calculation shared with the standalone browser page.
+class InputError extends Error {}
+const fail = message => { throw new InputError(message); };
+const forbidden = /(?:author|reviewer|login|username|user_id|assignee|person)/i;
+function checkKeys(value, id) {
+  if (!value || typeof value !== 'object') return;
+  for (const [key, v] of Object.entries(value)) {
+    if (forbidden.test(key)) fail(`Forbidden key ${key} in record ${id}`);
+    checkKeys(v, id);
+  }
+}
+function instant(s, label) {
+  if (typeof s !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d{1,3})?)?(?:Z|[+-]\d\d:\d\d)$/.test(s) || !Number.isFinite(Date.parse(s))) fail(`Invalid timestamp ${label}`);
+  return Date.parse(s);
+}
+const round = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const cmp = (a,b) => a < b ? -1 : a > b ? 1 : 0;
+const weekdays = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function minute(s, end = false) {
+  if (typeof s !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d$|^24:00$/.test(s)) fail('Invalid shift time');
+  const [h,m] = s.split(':').map(Number);
+  if (h === 24 && !end) fail('Invalid shift start');
+  return h * 60 + m;
+}
+function prepare(calendar) {
+  if (!calendar || !Array.isArray(calendar.pools)) fail('calendar.pools must be an array');
+  checkKeys(calendar, 'calendar');
+  const pools = new Map();
+  for (const pool of calendar.pools) {
+    if (!pool || typeof pool.pool !== 'string' || !pool.pool.trim() || pools.has(pool.pool) || !Array.isArray(pool.bands) || !pool.bands.length) fail('Invalid or duplicate calendar pool');
+    const bands = pool.bands.map(b => {
+      if (!b || typeof b.timezone !== 'string' || !Array.isArray(b.days) || !b.days.length || b.days.some(d => !weekdays.includes(d))) fail(`Invalid band in ${pool.pool}`);
+      const start = minute(b.start), end = minute(b.end, true);
+      if (end <= start) fail('Shift end must follow start on the same day');
+      let formatter;
+      try { formatter = new Intl.DateTimeFormat('en-US', {timeZone:b.timezone, weekday:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}); formatter.format(0); } catch { fail(`Invalid timezone ${b.timezone}`); }
+      return {start,end,days:new Set(b.days),formatter};
+    });
+    pools.set(pool.pool, bands);
+  }
+  return pools;
+}
+function isOpen(t, bands) {
+  return bands.some(b => {
+    const p = Object.fromEntries(b.formatter.formatToParts(t).map(x => [x.type,x.value]));
+    const m = Number(p.hour)*60+Number(p.minute);
+    return b.days.has(p.weekday) && m >= b.start && m < b.end;
+  });
+}
+function openMillis(start, end, bands) {
+  let total = 0;
+  // Bands are minute-aligned in local time; UTC minute boundaries preserve DST transitions.
+  for (let t=start; t<end;) {
+    const next = Math.min(end, Math.floor(t/60000)*60000+60000);
+    if (isOpen(t,bands)) total += next-t;
+    t=next;
+  }
+  return total;
+}
+function analyze(prs, calendar, asOf) {
+  if (!Array.isArray(prs)) fail('PRs must be an array');
+  const pools = prepare(calendar);
+  const cutoff = asOf === undefined ? null : instant(asOf,'as-of');
+  const seen = new Set();
+  const rows = prs.map(pr => {
+    const id = pr && pr.id;
+    checkKeys(pr, String(id ?? '?'));
+    if (!pr || !['string','number'].includes(typeof id) || String(id).trim() === '' || seen.has(String(id))) fail(`Invalid or duplicate PR id ${id}`);
+    seen.add(String(id));
+    if (typeof pr.pool !== 'string' || !pools.has(pr.pool)) fail(`Unknown pool in record ${id}`);
+    if (!(pr.customer_link === null || typeof pr.customer_link === 'string' || typeof pr.customer_link === 'boolean')) fail(`Invalid customer_link in record ${id}`);
+    const start = instant(pr.review_requested_at, `request in ${id}`);
+    if (pr.first_human_action_at !== null && typeof pr.first_human_action_at !== 'string') fail(`Invalid first action in record ${id}`);
+    const action = pr.first_human_action_at === null ? null : instant(pr.first_human_action_at, `action in ${id}`);
+    const merged = pr.merged_at === null ? null : instant(pr.merged_at, `merge in ${id}`);
+    if ((action !== null && action < start) || (merged !== null && (merged < start || (action !== null && merged < action)))) fail(`Reversed timestamps in record ${id}`);
+    if (action === null && cutoff === null) fail(`as-of is required for censored record ${id}`);
+    const end = action ?? cutoff;
+    if (end < start) fail(`Reversed timestamps in record ${id}`);
+    if (end-start > 366*5*86400000) fail(`Wait exceeds five years in record ${id}`);
+    const wall = round((end-start)/3600000), queue = round(openMillis(start,end,pools.get(pr.pool))/3600000);
+    const gap = round(wall-queue), share = wall ? round(gap/wall) : 0;
+    return {id, pool:pr.pool, customer_linked:!!pr.customer_link, censored:action===null, t1_wall_h:wall, t1_queue_h:queue, t1_gap_h:gap, gap_share:share, class:action===null?'censored':gap > queue?'calendar_bound':'queue_bound'};
+  }).sort((a,b)=>cmp(a.pool,b.pool)||cmp(String(a.id),String(b.id)));
+  const summaries = [...new Set(rows.map(r=>r.pool))].map(pool => {
+    const group = rows.filter(r=>r.pool===pool), completed = group.filter(r=>!r.censored).map(r=>r.t1_wall_h).sort((a,b)=>a-b), n=completed.length;
+    const wall=group.reduce((s,r)=>s+r.t1_wall_h,0), gap=group.reduce((s,r)=>s+r.t1_gap_h,0);
+    return {pool,n:group.length,censored:group.length-n,median_t1_h:n?round(n%2?completed[(n-1)/2]:(completed[n/2-1]+completed[n/2])/2):null,gap_share:wall?round(gap/wall):0,customer_linked_gap_days:round(group.filter(r=>r.customer_linked).reduce((s,r)=>s+r.t1_gap_h,0)/24)};
+  });
+  return {pools:summaries, prs:rows};
+}
+
+const samplePRs = [
+  {
+    "id": 1,
+    "pool": "Pacific",
+    "customer_link": "https://example.test/request/1",
+    "review_requested_at": "2024-03-09T01:30:00Z",
+    "first_human_action_at": "2024-03-11T16:15:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 2,
+    "pool": "Pacific",
+    "customer_link": null,
+    "review_requested_at": "2024-03-11T16:00:00Z",
+    "first_human_action_at": "2024-03-11T17:00:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 3,
+    "pool": "Pacific",
+    "customer_link": null,
+    "review_requested_at": "2024-03-08T20:00:00Z",
+    "first_human_action_at": "2024-03-11T17:00:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 4,
+    "pool": "Pacific",
+    "customer_link": "https://example.test/request/1",
+    "review_requested_at": "2024-03-10T09:30:00Z",
+    "first_human_action_at": "2024-03-11T18:00:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 5,
+    "pool": "Berlin",
+    "customer_link": null,
+    "review_requested_at": "2024-03-09T01:30:00Z",
+    "first_human_action_at": "2024-03-11T16:15:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 6,
+    "pool": "Berlin",
+    "customer_link": null,
+    "review_requested_at": "2024-03-11T16:00:00Z",
+    "first_human_action_at": "2024-03-11T17:00:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 7,
+    "pool": "Berlin",
+    "customer_link": "https://example.test/request/1",
+    "review_requested_at": "2024-03-08T20:00:00Z",
+    "first_human_action_at": "2024-03-11T17:00:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 8,
+    "pool": "Berlin",
+    "customer_link": null,
+    "review_requested_at": "2024-03-10T09:30:00Z",
+    "first_human_action_at": "2024-03-11T18:00:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 9,
+    "pool": "UTC",
+    "customer_link": null,
+    "review_requested_at": "2024-03-09T01:30:00Z",
+    "first_human_action_at": "2024-03-11T16:15:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 10,
+    "pool": "UTC",
+    "customer_link": "https://example.test/request/1",
+    "review_requested_at": "2024-03-11T16:00:00Z",
+    "first_human_action_at": "2024-03-11T17:00:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 11,
+    "pool": "UTC",
+    "customer_link": null,
+    "review_requested_at": "2024-03-08T20:00:00Z",
+    "first_human_action_at": "2024-03-11T17:00:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 12,
+    "pool": "UTC",
+    "customer_link": null,
+    "review_requested_at": "2024-03-10T09:30:00Z",
+    "first_human_action_at": null,
+    "merged_at": null
+  }
+]
+;
+const sampleCalendar = {
+  "pools": [
+    {
+      "pool": "Pacific",
+      "bands": [
+        {
+          "timezone": "America/Los_Angeles",
+          "days": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri"
+          ],
+          "start": "09:00",
+          "end": "17:00"
+        }
+      ]
+    },
+    {
+      "pool": "Berlin",
+      "bands": [
+        {
+          "timezone": "Europe/Berlin",
+          "days": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri"
+          ],
+          "start": "09:00",
+          "end": "17:00"
+        }
+      ]
+    },
+    {
+      "pool": "UTC",
+      "bands": [
+        {
+          "timezone": "UTC",
+          "days": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri"
+          ],
+          "start": "09:00",
+          "end": "17:00"
+        }
+      ]
+    }
+  ]
+}
+;
+const $ = id => document.getElementById(id);
+$('prs').value=JSON.stringify(samplePRs,null,2); $('calendar').value=JSON.stringify(sampleCalendar,null,2);
+let sourcePRs=samplePRs, sourceCalendar=sampleCalendar, cutoff=$('asof').value;
+function render(){
+  try {
+    const all=analyze(sourcePRs,sourceCalendar,cutoff || undefined);
+    const allowed=new Set(all.pools.filter(p=>!$('minimum').checked||p.n>=5).map(p=>p.pool));
+    const selected=sourcePRs.filter(p=>allowed.has(p.pool)&&(!$('customer').checked||!!p.customer_link));
+    const result=analyze(selected,sourceCalendar,cutoff || undefined);
+    $('tiles').replaceChildren(); $('rows').replaceChildren(); $('error').textContent='';
+    for(const p of result.pools){const tile=document.createElement('div');tile.className='tile';tile.textContent=`${p.pool} · n=${p.n} · censored=${p.censored} | median T1 ${p.median_t1_h===null?'—':p.median_t1_h.toFixed(2)+' h'} | gap ${(p.gap_share*100).toFixed(0)}% | customer gap ${p.customer_linked_gap_days.toFixed(2)} days`; $('tiles').append(tile);}
+    for(const r of result.prs){const row=document.createElement('div');row.className='row';const name=document.createElement('span');name.textContent=`${r.pool} #${r.id}`;const bar=document.createElement('div');bar.className='bar';bar.title=`PR ${r.id} · ${r.pool} · gap ${r.t1_gap_h.toFixed(2)} h · queue ${r.t1_queue_h.toFixed(2)} h · T1 ${r.t1_wall_h.toFixed(2)} h`;bar.setAttribute('aria-label',bar.title);for(const [kind,h] of [['gap',r.t1_gap_h],['queue',r.t1_queue_h]]){const part=document.createElement('span');part.className=kind;part.style.width=(r.t1_wall_h?100*h/r.t1_wall_h:0)+'%';bar.append(part);}const time=document.createElement('span');time.textContent=r.t1_wall_h.toFixed(2)+' h';row.append(name,bar,time);$('rows').append(row);}
+  } catch(e){$('tiles').replaceChildren();$('rows').replaceChildren();$('error').textContent=e.message;}
+}
+$('run').addEventListener('click',()=>{try{sourcePRs=JSON.parse($('prs').value);sourceCalendar=JSON.parse($('calendar').value);cutoff=$('asof').value;render();}catch(e){$('tiles').replaceChildren();$('rows').replaceChildren();$('error').textContent=e.message;}});
+$('customer').addEventListener('change',render);$('minimum').addEventListener('change',render);render();
+</script></body></html>
