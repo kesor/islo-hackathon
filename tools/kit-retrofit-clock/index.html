@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kit Retrofit Clock</title><style>
+body{font:16px system-ui,sans-serif;max-width:1050px;margin:auto;padding:1.5rem;color:#20302b;background:#f4f7f4}h1,h2{color:#184c3d}label{display:block;margin:.8rem 0}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #d56a20;outline-offset:3px}.stats{display:flex;gap:1rem;flex-wrap:wrap}.card,section{background:white;border:1px solid #cfddd5;border-radius:8px;padding:1rem;margin:.75rem 0}.card{flex:1;min-width:130px;margin:0}table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid #ddd;padding:.5rem}tr:focus{outline:3px solid #d56a20}.bar{height:1rem;background:#238062}.track{background:#e3eae6;max-width:400px}.muted{color:#53655c}#error{color:#9a2217}dialog{max-width:650px;width:80%;border:1px solid #888;border-radius:8px}
+</style></head><body><h1>Kit Retrofit Clock</h1><p>Measure full-kit arrival at the review constraint and the time spent retrofitting.</p><label>Events JSON <input id="file" type="file" accept="application/json,.json"></label><label>Optional classification config JSON <input id="config" type="file" accept="application/json,.json"></label><p id="error" role="alert"></p><div id="stats" class="stats"></div><section><h2>Yield by demand class</h2><div id="bars"></div></section><section><h2>Retrofit lag distribution</h2><div id="hist"></div></section><section><h2>Merge requests</h2><p class="muted">Focus a row and press Enter to open its revision timeline.</p><table><thead><tr><th>IID</th><th>Status</th><th>Lag (hours)</th><th>Rounds before kit</th></tr></thead><tbody id="rows"></tbody></table></section><dialog id="timeline"><h2>Revision timeline</h2><div id="timeline-content"></div><form method="dialog"><button>Close</button></form></dialog><script>
+(function (root) {
+'use strict';
+const defaults = ['Intent', 'Blast radius', 'Verification'];
+function error(field) { throw new Error('Invalid or missing field: ' + field); }
+function timestamp(v, field) { if (v === null) return null; if (typeof v !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(v) || !Number.isFinite(Date.parse(v))) error(field); return Date.parse(v); }
+function validate(data) {
+ if (!Array.isArray(data)) error('events');
+ data.forEach((m,i) => { const p = `events[${i}]`; if (!m || typeof m !== 'object') error(p);
+  if (!Number.isInteger(m.iid) || m.iid < 0) error(p+'.iid');
+  for (const f of ['opened_at','first_review_request_at']) { if (!(f in m)) error(p+'.'+f); timestamp(m[f],p+'.'+f); }
+  if (typeof m.title !== 'string') error(p+'.title');
+  if (!Array.isArray(m.labels) || m.labels.some(x=>typeof x!=='string')) error(p+'.labels');
+  for (const [f,fields] of Object.entries({body_revisions:['body'],commits:['sha'],review_rounds:['state']})) {
+   if (!Array.isArray(m[f])) error(p+'.'+f);
+   m[f].forEach((x,j)=>{ const q=`${p}.${f}[${j}]`; if (!x || typeof x !== 'object') error(q); if (!('at' in x)) error(q+'.at'); timestamp(x.at,q+'.at'); for (const k of fields) if(typeof x[k]!=='string') error(q+'.'+k); });
+  }
+ });
+}
+function complete(body, sections=defaults) {
+ let fence=null, active=null; const content = new Map();
+ for (const line of body.split(/\r?\n/)) {
+  const f=line.match(/^\s*(`{3,}|~{3,})/); if(f){ if(!fence) fence=f[1]; else if(f[1][0]===fence[0] && f[1].length>=fence.length) fence=null; continue; } if(fence) continue;
+  const heading=line.match(/^\s*(#{1,6})\s+(.+?)\s*#*\s*$/);
+  const plain=sections.find(s=>line.trim().replace(/:$/, '').toLowerCase()===s.toLowerCase());
+  if(heading || plain) { const name=(heading ? heading[2].replace(/:$/, '') : plain).trim().toLowerCase(); active=sections.find(s=>s.toLowerCase()===name) || null; if(active && !content.has(active)) content.set(active, []); continue; }
+  if(active) content.get(active).push(line);
+ }
+ return sections.every(s => (content.get(s)||[]).some(line => { const t=line.replace(/^\s*[-*+\d.)\[\] ]+/, '').trim(); return t && !/^(?:tbd|todo|n\/?a|none|\.{3}|-+)(?:[.!:]*)$/i.test(t); }));
+}
+function compile(config) { const result={}; for(const name of ['customer-linked value','failure-demand']) { const rule=config[name] || {}; if (!rule || typeof rule!=='object' || Array.isArray(rule)) error('config.'+name); result[name]={}; for(const field of ['labels','title']) { let v=rule[field] ?? []; if(typeof v==='string') v=[v]; if(!Array.isArray(v)||v.some(x=>typeof x!=='string')) error('config.'+name+'.'+field); try { result[name][field]=v.map(x=>new RegExp(x,'i')); } catch { error('config.'+name+'.'+field); } } } return result; }
+function aggregate(rows) { const requested=rows.filter(x=>!['not-requested','unknown'].includes(x.status)); const lags=requested.filter(x=>x.status==='retrofitted').map(x=>x.lag_hours).sort((a,b)=>a-b); const rounds=requested.map(x=>x.rounds_before_kit).filter(x=>x!==null); const rank=p=>lags.length?lags[Math.ceil(p*lags.length)-1]:null; return {review_requested:requested.length,complete_on_arrival:requested.filter(x=>x.status==='complete-on-arrival').length,rolled_kit_yield:requested.length?requested.filter(x=>x.status==='complete-on-arrival').length/requested.length:null,retrofit_lag:{p50:rank(.5),p90:rank(.9),n:lags.length},mean_rounds_before_kit:rounds.length?rounds.reduce((a,b)=>a+b,0)/rounds.length:null,unknown:rows.filter(x=>x.status==='unknown').length}; }
+function analyze(data, options={}) {
+ validate(data); const sections=options.sections || defaults; if(!Array.isArray(sections)||!sections.length||sections.some(s=>typeof s!=='string'||!s.trim())) error('sections'); const rules=compile(options.config || {});
+ if(options.windowDays!==undefined && (!Number.isFinite(options.windowDays)||options.windowDays<=0)) error('window-days');
+ const requests=data.map(x=>x.first_review_request_at && Date.parse(x.first_review_request_at)).filter(x=>x!==null && x!==false); const max=requests.length?Math.max(...requests):null;
+ const rows=data.filter(m=>!options.windowDays || !m.first_review_request_at || Date.parse(m.first_review_request_at)>=max-options.windowDays*86400000).map(m=>{
+  const cls=['failure-demand','customer-linked value'].find(c=>rules[c].title.some(r=>r.test(m.title)) || m.labels.some(l=>rules[c].labels.some(r=>r.test(l)))) || 'unclassified';
+  let status='unknown',lag=null,rounds=null; const req=m.first_review_request_at===null?null:Date.parse(m.first_review_request_at);
+  if(req===null) status='not-requested';
+  else if(m.opened_at!==null && m.body_revisions.every(x=>x.at!==null) && m.review_rounds.every(x=>x.at!==null) && m.commits.every(x=>x.at!==null)) {
+   const rev=[...m.body_revisions].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)); const before=rev.filter(x=>Date.parse(x.at)<=req).at(-1); const after=rev.find(x=>Date.parse(x.at)>req && complete(x.body,sections));
+   if(before && complete(before.body,sections)){status='complete-on-arrival'; lag=0; rounds=0;}
+   else if(after){status='retrofitted'; lag=(Date.parse(after.at)-req)/3600000; rounds=m.review_rounds.filter(x=>Date.parse(x.at)>=req && Date.parse(x.at)<Date.parse(after.at)).length;}
+   else {status='never-complete'; rounds=m.review_rounds.filter(x=>Date.parse(x.at)>=req).length;}
+  }
+  return {iid:m.iid,status,lag_hours:lag,rounds_before_kit:rounds,value_class:cls};
+ }).sort((a,b)=>a.iid-b.iid);
+ return {...aggregate(rows),by_value_class:Object.fromEntries(['customer-linked value','failure-demand','unclassified'].map(c=>[c,aggregate(rows.filter(r=>r.value_class===c))])),merge_requests:rows};
+}
+root.KitRetrofitClock={analyze,complete,defaults};
+})(typeof globalThis==='object'?globalThis:this);
+
+/* EMBEDDED_REPORT */
+let events=null, config={}; const $=id=>document.getElementById(id); const add=(parent,tag,text)=>{const e=document.createElement(tag);e.textContent=text;parent.appendChild(e);return e};
+function render(r){for(const id of ['stats','bars','hist','rows']) $(id).replaceChildren(); const pct=x=>x===null?'n/a':(100*x).toFixed(1)+'%'; for(const [label,value] of [['Requests',r.review_requested],['Arrival yield',pct(r.rolled_kit_yield)],['Retrofit p50',r.retrofit_lag.p50===null?'n/a':r.retrofit_lag.p50+' h'],['Unknown',r.unknown]]){let d=add($('stats'),'div','');d.className='card';add(d,'strong',label);add(d,'div',String(value))} for(const name of ['customer-linked value','failure-demand','unclassified']){let a=r.by_value_class[name],d=add($('bars'),'div',''); add(d,'p',name+': '+pct(a.rolled_kit_yield)+' (n='+a.review_requested+')');let t=add(d,'div','');t.className='track';let b=add(t,'div','');b.className='bar';b.style.width=(100*(a.rolled_kit_yield||0))+'%'} let bins=[0,0,0,0,0]; for(const m of r.merge_requests) if(m.status==='retrofitted') bins[m.lag_hours<1?0:m.lag_hours<4?1:m.lag_hours<16?2:m.lag_hours<64?3:4]++; ['<1 h','1–<4 h','4–<16 h','16–<64 h','≥64 h'].forEach((label,i)=>add($('hist'),'p',label+': '+ '▮'.repeat(bins[i])+' '+bins[i])); for(const m of r.merge_requests){let tr=add($('rows'),'tr','');tr.tabIndex=0;tr.setAttribute('aria-label','Merge request '+m.iid+', '+m.status+'. Press Enter for timeline');for(const v of [m.iid,m.status,m.lag_hours??'—',m.rounds_before_kit??'—'])add(tr,'td',String(v));const open=()=>{let box=$('timeline-content');box.replaceChildren();add(box,'h3','#'+m.iid);let source=events?.find(x=>x.iid===m.iid);if(!source)add(box,'p','Load the events file to view revision timing.');else {add(box,'p','First review request: '+(source.first_review_request_at??'not recorded'));for(const x of [...source.body_revisions].sort((a,b)=>String(a.at).localeCompare(String(b.at))))add(box,'p',(x.at??'Time unknown')+' — '+(KitRetrofitClock.complete(x.body)?'complete kit':'incomplete kit'));} $('timeline').showModal()};tr.addEventListener('click',open);tr.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();open()}})}}
+async function update(){try{if($('config').files[0])config=JSON.parse(await $('config').files[0].text());if($('file').files[0])events=JSON.parse(await $('file').files[0].text());if(events)render(KitRetrofitClock.analyze(events,{config}));$('error').textContent=''}catch(e){$('error').textContent=e.message}}
+$('file').addEventListener('change',update);$('config').addEventListener('change',update);if(typeof embeddedReport!=='undefined')render(embeddedReport);
+</script></body></html>
