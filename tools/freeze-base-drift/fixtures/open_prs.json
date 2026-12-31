@@ -1,0 +1,254 @@
+[
+  {
+    "number": 1,
+    "is_draft": false,
+    "created_at": "2026-11-01T00:00:00Z",
+    "head_sha": "head-1",
+    "base_sha": "commit-01",
+    "files": [
+      {
+        "path": "src/file0.js",
+        "added": 10,
+        "deleted": 2
+      }
+    ],
+    "labels": [],
+    "kit_fields": {
+      "intent": true,
+      "verification": true,
+      "blast_radius": true
+    },
+    "customer_link": ""
+  },
+  {
+    "number": 2,
+    "is_draft": false,
+    "created_at": "2026-11-01T00:00:00Z",
+    "head_sha": "head-2",
+    "base_sha": "commit-01",
+    "files": [
+      {
+        "path": "src/hot.js",
+        "added": 11,
+        "deleted": 2
+      }
+    ],
+    "labels": [],
+    "kit_fields": {
+      "intent": true,
+      "verification": true,
+      "blast_radius": true
+    },
+    "customer_link": ""
+  },
+  {
+    "number": 3,
+    "is_draft": false,
+    "created_at": "2026-11-01T00:00:00Z",
+    "head_sha": "head-3",
+    "base_sha": "commit-01",
+    "files": [
+      {
+        "path": "src/file2.js",
+        "added": 12,
+        "deleted": 2
+      }
+    ],
+    "labels": [],
+    "kit_fields": {
+      "intent": true,
+      "verification": true,
+      "blast_radius": true
+    },
+    "customer_link": ""
+  },
+  {
+    "number": 4,
+    "is_draft": false,
+    "created_at": "2026-11-01T00:00:00Z",
+    "head_sha": "head-4",
+    "base_sha": "commit-01",
+    "files": [
+      {
+        "path": "src/hot.js",
+        "added": 13,
+        "deleted": 2
+      }
+    ],
+    "labels": [],
+    "kit_fields": {
+      "intent": true,
+      "verification": true,
+      "blast_radius": true
+    },
+    "customer_link": ""
+  },
+  {
+    "number": 5,
+    "is_draft": false,
+    "created_at": "2026-11-01T00:00:00Z",
+    "head_sha": "head-5",
+    "base_sha": "commit-01",
+    "files": [
+      {
+        "path": "src/file0.js",
+        "added": 14,
+        "deleted": 2
+      }
+    ],
+    "labels": [],
+    "kit_fields": {
+      "intent": true,
+      "verification": true,
+      "blast_radius": true
+    },
+    "customer_link": ""
+  },
+  {
+    "number": 6,
+    "is_draft": false,
+    "created_at": "2026-11-01T00:00:00Z",
+    "head_sha": "head-6",
+    "base_sha": "commit-01",
+    "files": [
+      {
+        "path": "src/hot.js",
+        "added": 15,
+        "deleted": 2
+      }
+    ],
+    "labels": [],
+    "kit_fields": {
+      "intent": true,
+      "verification": true,
+      "blast_radius": true
+    },
+    "customer_link": ""
+  },
+  {
+    "number": 7,
+    "is_draft": false,
+    "created_at": "2026-11-01T00:00:00Z",
+    "head_sha": "head-7",
+    "base_sha": "commit-01",
+    "files": [
+      {
+        "path": "src/file2.js",
+        "added": 16,
+        "deleted": 2
+      }
+    ],
+    "labels": [],
+    "kit_fields": {
+      "intent": true,
+      "verification": true,
+      "blast_radius": true
+    },
+    "customer_link": ""
+  },
+  {
+    "number": 8,
+    "is_draft": false,
+    "created_at": "2026-11-01T00:00:00Z",
+    "head_sha": "head-8",
+    "base_sha": "commit-01",
+    "files": [
+      {
+        "path": "src/hot.js",
+        "added": 17,
+        "deleted": 2
+      }
+    ],
+    "labels": [],
+    "kit_fields": {
+      "intent": true,
+      "verification": true,
+      "blast_radius": true
+    },
+    "customer_link": ""
+  },
+  {
+    "number": 9,
+    "is_draft": false,
+    "created_at": "2026-11-01T00:00:00Z",
+    "head_sha": "head-9",
+    "base_sha": "commit-01",
+    "files": [
+      {
+        "path": "src/file0.js",
+        "added": 18,
+        "deleted": 2
+      }
+    ],
+    "labels": [],
+    "kit_fields": {
+      "intent": true,
+      "verification": true,
+      "blast_radius": true
+    },
+    "customer_link": ""
+  },
+  {
+    "number": 10,
+    "is_draft": true,
+    "created_at": "2026-11-01T00:00:00Z",
+    "head_sha": "head-10",
+    "base_sha": "commit-01",
+    "files": [
+      {
+        "path": "src/hot.js",
+        "added": 19,
+        "deleted": 2
+      }
+    ],
+    "labels": [],
+    "kit_fields": {
+      "intent": true,
+      "verification": true,
+      "blast_radius": true
+    },
+    "customer_link": "customer:42"
+  },
+  {
+    "number": 11,
+    "is_draft": true,
+    "created_at": "2026-11-01T00:00:00Z",
+    "head_sha": "head-11",
+    "base_sha": "commit-01",
+    "files": [
+      {
+        "path": "src/file2.js",
+        "added": 20,
+        "deleted": 2
+      }
+    ],
+    "labels": [
+      "fix"
+    ],
+    "kit_fields": {
+      "intent": true,
+      "verification": true,
+      "blast_radius": true
+    },
+    "customer_link": ""
+  },
+  {
+    "number": 12,
+    "is_draft": true,
+    "created_at": "2026-11-01T00:00:00Z",
+    "head_sha": "head-12",
+    "base_sha": "commit-01",
+    "files": [
+      {
+        "path": "src/hot.js",
+        "added": 21,
+        "deleted": 2
+      }
+    ],
+    "labels": [],
+    "kit_fields": {
+      "intent": true
+    },
+    "customer_link": ""
+  }
+]
