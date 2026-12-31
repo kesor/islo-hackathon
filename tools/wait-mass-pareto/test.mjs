@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {dirname,join} from 'node:path';
+import {report} from './cli.mjs';
+const root=dirname(fileURLToPath(import.meta.url)), fixture=n=>readFileSync(join(root,'fixtures',n),'utf8'), run=(...args)=>spawnSync(process.execPath,[join(root,'cli.mjs'),...args],{encoding:'utf8'});
+test('golden report and shares',()=>{let r=report(fixture('sample-prs.jsonl'));assert.deepEqual(r,JSON.parse(fixture('expected-report.json')));assert.ok(Math.abs(r.segments.reduce((s,x)=>s+x.wait_mass_share,0)-1)<1e-9);assert.equal(r.counts.total,60);assert.equal(r.counts.open_unreviewed,3)});
+test('empty request window and exclusive end',()=>{let r=report(fixture('sample-prs.jsonl'),{start:'2027-01-01T00:00:00Z'});assert.equal(r.counts.total,0);assert.equal(r.tail_decile,null);assert.deepEqual(r.segments,[])});
+test('all bad clock lines are reported without output',()=>{let r=run('--input',join(root,'fixtures/bad-clock.jsonl'),'--json');assert.equal(r.status,2);assert.match(r.stderr,/1, 2/);assert.equal(r.stdout,'')});
+test('P90 ties included',()=>{let row=JSON.parse(fixture('sample-prs.jsonl').split('\n')[0]);let input=Array.from({length:10},(_,i)=>JSON.stringify({...row,first_human_touch_at:`2026-01-01T${i<7?'01':'02'}:00:00Z`})).join('\n');let r=report(input);assert.equal(r.tail_decile.p90_hours,2);assert.equal(r.tail_decile.count,3)});
+test('person fields and references are never copied to output',()=>{let x=JSON.parse(fixture('sample-prs.jsonl').split('\n')[0]);Object.assign(x,{author:'secret-person',reviewer:'secret-reviewer',login:'secret-login',email:'secret@example.com',pr_ref:'secret-ref'});let result=JSON.stringify(report(JSON.stringify(x)));for(let secret of ['author','reviewer','login','email','secret'])assert.ok(!result.includes(secret))});
+test('zero mass, malformed input, and invalid options',()=>{let x=JSON.parse(fixture('sample-prs.jsonl').split('\n')[0]);x.first_human_touch_at=x.requested_at;let r=report(JSON.stringify(x));assert.equal(r.segments[0].wait_mass_share,0);assert.equal(r.tail_decile.mass_share,0);assert.throws(()=>report('{bad}\n{}'),/1, 2/);assert.equal(run('--demo','--by','person').status,2)});
+test('CLI wrappers and self-contained HTML',()=>{assert.equal(run('--demo').status,0);assert.equal(run('--help').status,0);let p=spawnSync(process.execPath,[join(root,'bin/wait-mass-pareto.mjs'),'--demo','--format','json'],{encoding:'utf8'});assert.equal(p.status,0);assert.deepEqual(JSON.parse(p.stdout),JSON.parse(fixture('expected-report.json')));let html=readFileSync(join(root,'index.html'),'utf8');assert.doesNotMatch(html,/(?:src|href)\s*=\s*["']https?:/i)});
