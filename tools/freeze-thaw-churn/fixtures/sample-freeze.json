@@ -1,0 +1,14 @@
+{
+  "freeze": {"at": "2026-01-01T00:00:00Z", "keys": ["F1", "F2", "F3", "F4"]},
+  "until": "2026-01-31T23:59:59Z",
+  "constraint": {"name": "Review"},
+  "streams": [
+    {"key":"F1", "opened_at":"2025-12-01T00:00:00Z", "closed_at":"2026-01-10T00:00:00Z", "state":"merged", "events":[{"type":"push","at":"2026-01-02T00:00:00Z"},{"type":"approval","at":"2026-01-09T00:00:00Z"}]},
+    {"key":"F2", "opened_at":"2025-12-01T00:00:00Z", "closed_at":"2026-01-11T00:00:00Z", "state":"closed", "events":[{"type":"reopen","at":"2026-01-03T00:00:00Z"},{"type":"approval","at":"2026-01-09T00:00:00Z"}]},
+    {"key":"F3", "opened_at":"2025-12-01T00:00:00Z", "closed_at":"2026-01-12T00:00:00Z", "state":"abandoned", "events":[{"type":"push","at":"2026-01-04T00:00:00Z"},{"type":"approval","at":"2026-01-09T00:00:00Z"}]},
+    {"key":"F4", "opened_at":"2025-12-01T00:00:00Z", "state":"open", "events":[{"type":"push","at":"2025-12-30T00:00:00Z"}]},
+    {"key":"N1", "opened_at":"2026-01-05T00:00:00Z", "state":"open", "events":[{"type":"approval","at":"2026-01-09T00:00:00Z"}]},
+    {"key":"N2", "opened_at":"2026-01-06T00:00:00Z", "state":"open", "events":[]},
+    {"key":"N3", "opened_at":"2026-01-07T00:00:00Z", "state":"open", "events":[]}
+  ]
+}

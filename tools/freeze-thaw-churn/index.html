@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Freeze Thaw Churn</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#182c3b;background:#f2f6f8}body{max-width:1050px;margin:2rem auto;padding:0 1rem}h1{margin-bottom:.25rem}p{line-height:1.5}button,.file{display:inline-block;background:#165c70;color:white;border:0;border-radius:.4rem;padding:.65rem 1rem;font:inherit;cursor:pointer}input{max-width:16rem}.file{background:#385665}#error{color:#9d2525;white-space:pre-wrap}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.7rem;margin:1.5rem 0}.tile{background:white;border:1px solid #d3e0e5;border-radius:.5rem;padding:1rem}.tile strong{display:block;font-size:1.6rem}.chip{display:inline-block;background:#ffebc7;border-radius:2rem;padding:.3rem .7rem;margin:.2rem}.table-wrap{overflow:auto}table{border-collapse:collapse;background:white;width:100%;margin-top:1rem}th,td{text-align:left;padding:.7rem;border-bottom:1px solid #d3e0e5}th{background:#e4eef1}
+</style></head><body><h1>Freeze Thaw Churn</h1><p>See whether frozen streams restarted and reached a merged outcome, alongside the pace of new starts and constraint approvals.</p>
+<button id="sample">Load sample</button> <label class="file">Load JSON <input id="file" type="file" accept="application/json,.json"></label><p id="status" role="status"></p><p id="error" role="alert"></p><div id="tiles" class="tiles"></div><div id="flags"></div><div class="table-wrap"><table id="table" hidden><thead><tr><th>Stream</th><th>Frozen</th><th>Thawed</th><th>Outcome</th></tr></thead><tbody></tbody></table></div>
+<script type="module">
+import {analyze} from './freeze-thaw-churn.mjs';
+const $ = id => document.getElementById(id);
+function render(data, label) {
+  const r = analyze(data); $('error').textContent = ''; $('status').textContent = `${label} · ${r.constraint ?? 'Unspecified constraint'} · ${r.window.at} to ${r.window.until ?? 'latest available'}`;
+  $('tiles').replaceChildren();
+  for (const [name, value] of [['Frozen',r.frozen],['Thawed',r.thawed],['Merged value',r.value],['Wasted',r.wasted],['New starts',r.starts],['Approvals',r.approvals],['Starts / approval',r.ratio === null ? 'n/a' : r.ratio.toFixed(2)]]) { const tile=document.createElement('div'), number=document.createElement('strong'); tile.className='tile'; number.textContent=value; tile.append(number,document.createTextNode(name)); $('tiles').append(tile); }
+  $('flags').replaceChildren(); for (const flag of r.flags.length ? r.flags : ['No flags']) { const chip=document.createElement('span'); chip.className='chip'; chip.textContent=flag.replaceAll('_',' '); $('flags').append(chip); }
+  const body=$('table').tBodies[0]; body.replaceChildren(); for (const stream of r.streams) { const row=body.insertRow(); for (const value of [stream.key,stream.frozen?'Yes':'No',stream.thawed?'Yes':'No',stream.outcome]) row.insertCell().textContent=value; } $('table').hidden=false;
+}
+function fail(e) { $('error').textContent=e.message; $('status').textContent=''; $('tiles').replaceChildren(); $('flags').replaceChildren(); $('table').hidden=true; }
+$('sample').addEventListener('click', async () => { try { const response=await fetch('./fixtures/sample-freeze.json'); if(!response.ok) throw Error(`Sample could not be loaded (${response.status})`); render(await response.json(),'Sample'); } catch(e) {fail(e);} });
+$('file').addEventListener('change', async e => { const file=e.target.files[0]; if(!file) return; try {render(JSON.parse(await file.text()),file.name);} catch(e) {fail(e);} });
+</script></body></html>
