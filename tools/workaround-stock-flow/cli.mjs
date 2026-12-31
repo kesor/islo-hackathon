@@ -47,7 +47,7 @@ function main() {
   for(const key of ['trailers','branch_prefixes','author_emails']) if(!Array.isArray(markers?.[key])||markers[key].some(v=>typeof v!=='string'||!v.trim())) throw new InputError(`Invalid agent markers: ${key}`);
   const since=dateArg(opts.since), until=dateArg(opts.until,true); if(since!==null&&until!==null&&since>until) throw new InputError('since must not be after until');
   let crtMap=null; if(opts['crt-map']) crtMap=parseJSON(opts['crt-map']);
-  const raw=git(opts.repo,['log','--first-parent','--no-merges','--format=%H%x00%cI%x00%ae%x00%B%x00','HEAD']);
+  const raw=git(opts.repo,['log','--first-parent','--format=%H%x00%cI%x00%ae%x00%B%x00','HEAD']);
   const commits=[]; const re=/([0-9a-f]{40,64})\x00([^\x00]+)\x00([^\x00]+)\x00([\s\S]*?)\x00/g; let m;
   while((m=re.exec(raw))) {const time=Date.parse(m[2]); if((since===null||time>=since)&&(until===null||time<=until)) commits.push({sha:m[1],time,email:m[3],message:m[4]});}
   const end=until??(commits.length?Math.max(...commits.map(c=>c.time)):null); const start=since??(commits.length?Math.min(...commits.map(c=>c.time)):null);
@@ -55,14 +55,14 @@ function main() {
   const stats=sigs.map(s=>({id:s.id,label:s.label,stock:0,human_inflow:0,agent_inflow:0,value_inflow:0,failure_inflow:0,human_failure_inflow:0,agent_failure_inflow:0,unclassified_inflow:0,outflow:0,last_four_week_inflow:0,last_four_week_outflow:0,last_four_week_agent_inflow:0,retire_target_weeks:s.retire_target_weeks,agent_share_threshold:s.threshold}));
   if(commits.length) {
     const files=git(opts.repo,['ls-tree','-rz','--full-tree','HEAD']);
-    for(const item of files.split('\0')) {if(!item)continue; const match=/^\d+ blob [0-9a-f]+\t([\s\S]+)$/.exec(item); if(!match)continue; const path=match[1]; const selected=sigs.map((s,i)=>s.glob.test(path)?i:-1).filter(i=>i>=0); if(!selected.length)continue; const content=git(opts.repo,['show',`HEAD:${path}`],null); if(content.includes(0))continue; for(const i of selected) stats[i].stock+=count(sigs[i],content.toString('utf8'));}
+    for(const item of files.split('\0')) {if(!item)continue; const match=/^\d+ blob [0-9a-f]+\t([\s\S]+)$/.exec(item); if(!match)continue; const path=match[1]; const selected=sigs.map((s,i)=>s.glob.test(path)?i:-1).filter(i=>i>=0); if(!selected.length)continue; const content=git(opts.repo,['show',`HEAD:${path}`],null); if(content.includes(0))continue; for(const i of selected) stats[i].stock+=content.toString('utf8').split('\n').reduce((n,line)=>n+count(sigs[i],line),0);}
   }
   const refs=git(opts.repo,['for-each-ref','--format=%(refname:short)','refs/heads','refs/remotes']).trim().split('\n').filter(Boolean);
   for(const c of commits) {
     const agent=markers.author_emails.some(x=>x.toLowerCase()===c.email.toLowerCase()) || markers.trailers.some(x=>c.message.split(/\r?\n/).some(line=>line.trim().toLowerCase()===x.toLowerCase())) || refs.some(ref=>markers.branch_prefixes.some(prefix=>ref.startsWith(prefix)) && (()=>{try {execFileSync('git',['-C',opts.repo,'merge-base','--is-ancestor',c.sha,ref],{stdio:'ignore'});return true;}catch{return false;}})());
     const failure=/\b(remediat\w*|fix(?:es|ed|ing)?|repair\w*|rework|defect|bug)\b/i.test(c.message.split('\n')[0]);
     const value=/^customer-request:\s*\S/im.test(c.message);
-    const patch=git(opts.repo,['show','--format=','--no-ext-diff','--no-renames','--unified=0',c.sha,'--']); let path=null;
+    const patch=git(opts.repo,['show','--first-parent','-m','--format=','--no-ext-diff','--no-renames','--unified=0',c.sha,'--']); let path=null;
     for(const line of patch.split('\n')) {
       if(line.startsWith('diff --git ')) {path=null; continue;}
       if(line.startsWith('+++ ')) {const p=line.slice(4); if(p!=='/dev/null') path=p.startsWith('b/')?p.slice(2):p; continue;}
