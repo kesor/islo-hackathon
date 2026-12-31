@@ -1,0 +1,22 @@
+[
+  {
+    "id": "0-0",
+    "branch": "feature/customer",
+    "title": "feature customer",
+    "opened_at": "2026-01-05T00:00:00Z",
+    "ready_at": "2026-01-05T00:00:00Z",
+    "merged_at": "2026-01-05T00:00:00Z",
+    "lines_changed": 10,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "1-0",
+    "branch": "feature/customer",
+    "title": "feature customer",
+    "opened_at": "2026-01-12T00:00:00Z",
+    "ready_at": "2026-01-12T00:00:00Z",
+    "merged_at": "2026-01-12T00:00:00Z",
+    "lines_changed": 10,
+    "author_hash": "anonymous"
+  }
+]

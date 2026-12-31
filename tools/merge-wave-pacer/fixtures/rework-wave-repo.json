@@ -1,0 +1,222 @@
+[
+  {
+    "id": "0-0",
+    "branch": "feature/customer",
+    "title": "feature customer",
+    "opened_at": "2026-01-05T00:00:00Z",
+    "ready_at": "2026-01-05T00:00:00Z",
+    "merged_at": "2026-01-05T00:00:00Z",
+    "lines_changed": 10,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "0-1",
+    "branch": "feature/customer",
+    "title": "feature customer",
+    "opened_at": "2026-01-06T00:00:00Z",
+    "ready_at": "2026-01-06T00:00:00Z",
+    "merged_at": "2026-01-06T00:00:00Z",
+    "lines_changed": 10,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "1-0",
+    "branch": "feature/customer",
+    "title": "feature customer",
+    "opened_at": "2026-01-12T00:00:00Z",
+    "ready_at": "2026-01-12T00:00:00Z",
+    "merged_at": "2026-01-12T00:00:00Z",
+    "lines_changed": 10,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "1-1",
+    "branch": "feature/customer",
+    "title": "feature customer",
+    "opened_at": "2026-01-13T00:00:00Z",
+    "ready_at": "2026-01-13T00:00:00Z",
+    "merged_at": "2026-01-13T00:00:00Z",
+    "lines_changed": 10,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "2-0",
+    "branch": "feature/customer",
+    "title": "feature customer",
+    "opened_at": "2026-01-19T00:00:00Z",
+    "ready_at": "2026-01-19T00:00:00Z",
+    "merged_at": "2026-01-19T00:00:00Z",
+    "lines_changed": 10,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "2-1",
+    "branch": "feature/customer",
+    "title": "feature customer",
+    "opened_at": "2026-01-20T00:00:00Z",
+    "ready_at": "2026-01-20T00:00:00Z",
+    "merged_at": "2026-01-20T00:00:00Z",
+    "lines_changed": 10,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "3-0",
+    "branch": "feature/customer",
+    "title": "feature customer",
+    "opened_at": "2026-01-26T00:00:00Z",
+    "ready_at": "2026-01-26T00:00:00Z",
+    "merged_at": "2026-01-26T00:00:00Z",
+    "lines_changed": 10,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "3-1",
+    "branch": "feature/customer",
+    "title": "feature customer",
+    "opened_at": "2026-01-27T00:00:00Z",
+    "ready_at": "2026-01-27T00:00:00Z",
+    "merged_at": "2026-01-27T00:00:00Z",
+    "lines_changed": 10,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "4-0",
+    "branch": "feature/customer",
+    "title": "hotfix repair",
+    "opened_at": "2026-02-02T00:00:00Z",
+    "ready_at": "2026-02-02T00:00:00Z",
+    "merged_at": "2026-02-02T00:00:00Z",
+    "lines_changed": 100,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "4-1",
+    "branch": "feature/customer",
+    "title": "hotfix repair",
+    "opened_at": "2026-02-03T00:00:00Z",
+    "ready_at": "2026-02-03T00:00:00Z",
+    "merged_at": "2026-02-03T00:00:00Z",
+    "lines_changed": 100,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "4-2",
+    "branch": "feature/customer",
+    "title": "hotfix repair",
+    "opened_at": "2026-02-04T00:00:00Z",
+    "ready_at": "2026-02-04T00:00:00Z",
+    "merged_at": "2026-02-04T00:00:00Z",
+    "lines_changed": 100,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "4-3",
+    "branch": "feature/customer",
+    "title": "hotfix repair",
+    "opened_at": "2026-02-05T00:00:00Z",
+    "ready_at": "2026-02-05T00:00:00Z",
+    "merged_at": "2026-02-05T00:00:00Z",
+    "lines_changed": 100,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "4-4",
+    "branch": "feature/customer",
+    "title": "hotfix repair",
+    "opened_at": "2026-02-06T00:00:00Z",
+    "ready_at": "2026-02-06T00:00:00Z",
+    "merged_at": "2026-02-06T00:00:00Z",
+    "lines_changed": 100,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "4-5",
+    "branch": "feature/customer",
+    "title": "hotfix repair",
+    "opened_at": "2026-02-02T00:00:00Z",
+    "ready_at": "2026-02-02T00:00:00Z",
+    "merged_at": "2026-02-02T00:00:00Z",
+    "lines_changed": 100,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "4-6",
+    "branch": "feature/customer",
+    "title": "hotfix repair",
+    "opened_at": "2026-02-03T00:00:00Z",
+    "ready_at": "2026-02-03T00:00:00Z",
+    "merged_at": "2026-02-03T00:00:00Z",
+    "lines_changed": 100,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "4-7",
+    "branch": "feature/customer",
+    "title": "hotfix repair",
+    "opened_at": "2026-02-04T00:00:00Z",
+    "ready_at": "2026-02-04T00:00:00Z",
+    "merged_at": "2026-02-04T00:00:00Z",
+    "lines_changed": 100,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "5-0",
+    "branch": "feature/customer",
+    "title": "feature customer",
+    "opened_at": "2026-02-09T00:00:00Z",
+    "ready_at": "2026-02-09T00:00:00Z",
+    "merged_at": "2026-02-09T00:00:00Z",
+    "lines_changed": 10,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "5-1",
+    "branch": "feature/customer",
+    "title": "feature customer",
+    "opened_at": "2026-02-10T00:00:00Z",
+    "ready_at": "2026-02-10T00:00:00Z",
+    "merged_at": "2026-02-10T00:00:00Z",
+    "lines_changed": 10,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "6-0",
+    "branch": "feature/customer",
+    "title": "feature customer",
+    "opened_at": "2026-02-16T00:00:00Z",
+    "ready_at": "2026-02-16T00:00:00Z",
+    "merged_at": "2026-02-16T00:00:00Z",
+    "lines_changed": 10,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "6-1",
+    "branch": "feature/customer",
+    "title": "feature customer",
+    "opened_at": "2026-02-17T00:00:00Z",
+    "ready_at": "2026-02-17T00:00:00Z",
+    "merged_at": "2026-02-17T00:00:00Z",
+    "lines_changed": 10,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "7-0",
+    "branch": "feature/customer",
+    "title": "feature customer",
+    "opened_at": "2026-02-23T00:00:00Z",
+    "ready_at": "2026-02-23T00:00:00Z",
+    "merged_at": "2026-02-23T00:00:00Z",
+    "lines_changed": 10,
+    "author_hash": "anonymous"
+  },
+  {
+    "id": "7-1",
+    "branch": "feature/customer",
+    "title": "feature customer",
+    "opened_at": "2026-02-24T00:00:00Z",
+    "ready_at": "2026-02-24T00:00:00Z",
+    "merged_at": "2026-02-24T00:00:00Z",
+    "lines_changed": 10,
+    "author_hash": "anonymous"
+  }
+]
