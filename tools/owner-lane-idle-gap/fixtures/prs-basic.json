@@ -1,0 +1,120 @@
+[
+  {
+    "id": 1,
+    "opened_at": "2026-01-01T00:00:00Z",
+    "draft_intervals": [],
+    "changed_paths": [
+      "api/a.js"
+    ],
+    "review_requests": [
+      {
+        "team_or_lane": "@factory/api",
+        "at": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "first_human_touch_at": null,
+    "approved_at": null,
+    "merged_at": null,
+    "linked_issue_refs": [
+      "#100"
+    ]
+  },
+  {
+    "id": 2,
+    "opened_at": "2026-01-01T00:00:00Z",
+    "draft_intervals": [],
+    "changed_paths": [
+      "api/a.js"
+    ],
+    "review_requests": [
+      {
+        "team_or_lane": "@factory/api",
+        "at": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "first_human_touch_at": null,
+    "approved_at": null,
+    "merged_at": null,
+    "linked_issue_refs": [
+      "#100"
+    ]
+  },
+  {
+    "id": 3,
+    "opened_at": "2026-01-01T00:00:00Z",
+    "draft_intervals": [],
+    "changed_paths": [
+      "api/a.js"
+    ],
+    "review_requests": [
+      {
+        "team_or_lane": "@factory/api",
+        "at": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "first_human_touch_at": null,
+    "approved_at": null,
+    "merged_at": null,
+    "linked_issue_refs": [
+      "#100"
+    ]
+  },
+  {
+    "id": 4,
+    "opened_at": "2026-01-01T00:00:00Z",
+    "draft_intervals": [],
+    "changed_paths": [
+      "api/a.js"
+    ],
+    "review_requests": [
+      {
+        "team_or_lane": "@factory/api",
+        "at": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "first_human_touch_at": null,
+    "approved_at": null,
+    "merged_at": null,
+    "linked_issue_refs": [
+      "#100"
+    ]
+  },
+  {
+    "id": 5,
+    "opened_at": "2026-01-01T00:00:00Z",
+    "draft_intervals": [],
+    "changed_paths": [
+      "web/a.js"
+    ],
+    "review_requests": [
+      {
+        "team_or_lane": "@factory/web",
+        "at": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "first_human_touch_at": "2026-01-01T12:00:00Z",
+    "approved_at": null,
+    "merged_at": null,
+    "linked_issue_refs": [
+      "#100"
+    ]
+  },
+  {
+    "id": 6,
+    "opened_at": "2026-01-01T00:00:00Z",
+    "draft_intervals": [],
+    "changed_paths": [
+      "other.txt"
+    ],
+    "review_requests": [
+      {
+        "team_or_lane": "@factory/general",
+        "at": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "first_human_touch_at": "2026-01-02T00:00:00Z",
+    "approved_at": null,
+    "merged_at": null,
+    "linked_issue_refs": []
+  }
+]

@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "from": "2026-01-01T00:00:00.000Z",
+  "to": "2026-01-03T00:00:00.000Z",
+  "lanes": [
+    {
+      "lane": "@factory/api",
+      "arrivals": 4,
+      "first_touches": 0,
+      "mean_T1_hours": null,
+      "avg_queue_depth_L": 4,
+      "implied_W_hours_littles_law": null,
+      "idle_approver_hours": 48,
+      "idle_gap_hours": 48,
+      "customer_linked_queue_share": 1,
+      "gap_rank": 1,
+      "queue_sparkline": [
+        {
+          "at": "2026-01-01T00:00:00.000Z",
+          "depth": 4
+        },
+        {
+          "at": "2026-01-03T00:00:00.000Z",
+          "depth": 4
+        }
+      ]
+    },
+    {
+      "lane": "@factory/general",
+      "arrivals": 1,
+      "first_touches": 1,
+      "mean_T1_hours": 24,
+      "avg_queue_depth_L": 0.5,
+      "implied_W_hours_littles_law": 24,
+      "idle_approver_hours": 24,
+      "idle_gap_hours": 0,
+      "customer_linked_queue_share": 0,
+      "gap_rank": 2,
+      "queue_sparkline": [
+        {
+          "at": "2026-01-01T00:00:00.000Z",
+          "depth": 1
+        },
+        {
+          "at": "2026-01-02T00:00:00.000Z",
+          "depth": 0
+        },
+        {
+          "at": "2026-01-03T00:00:00.000Z",
+          "depth": 0
+        }
+      ]
+    },
+    {
+      "lane": "@factory/web",
+      "arrivals": 1,
+      "first_touches": 1,
+      "mean_T1_hours": 12,
+      "avg_queue_depth_L": 0.25,
+      "implied_W_hours_littles_law": 12,
+      "idle_approver_hours": 36,
+      "idle_gap_hours": 0,
+      "customer_linked_queue_share": 1,
+      "gap_rank": 3,
+      "queue_sparkline": [
+        {
+          "at": "2026-01-01T00:00:00.000Z",
+          "depth": 1
+        },
+        {
+          "at": "2026-01-01T12:00:00.000Z",
+          "depth": 0
+        },
+        {
+          "at": "2026-01-03T00:00:00.000Z",
+          "depth": 0
+        }
+      ]
+    }
+  ]
+}
