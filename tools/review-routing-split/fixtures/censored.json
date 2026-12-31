@@ -1,0 +1,173 @@
+{
+  "snapshot": "2026-01-08T00:00:00Z",
+  "records": [
+    {
+      "created_at": "2026-01-01T00:00:00Z",
+      "merged_at": null,
+      "approved_at": null,
+      "author_kind": "human",
+      "size_lines": 20,
+      "requested_events": [
+        {
+          "at": "2026-01-01T00:00:00Z",
+          "mode": "single"
+        }
+      ],
+      "touch_events": []
+    },
+    {
+      "created_at": "2026-01-01T00:00:00Z",
+      "merged_at": null,
+      "approved_at": null,
+      "author_kind": "human",
+      "size_lines": 20,
+      "requested_events": [
+        {
+          "at": "2026-01-01T00:00:00Z",
+          "mode": "single"
+        }
+      ],
+      "touch_events": []
+    },
+    {
+      "created_at": "2026-01-01T00:00:00Z",
+      "merged_at": null,
+      "approved_at": null,
+      "author_kind": "human",
+      "size_lines": 20,
+      "requested_events": [
+        {
+          "at": "2026-01-01T00:00:00Z",
+          "mode": "single"
+        }
+      ],
+      "touch_events": []
+    },
+    {
+      "created_at": "2026-01-01T00:00:00Z",
+      "merged_at": null,
+      "approved_at": null,
+      "author_kind": "human",
+      "size_lines": 20,
+      "requested_events": [
+        {
+          "at": "2026-01-01T00:00:00Z",
+          "mode": "single"
+        }
+      ],
+      "touch_events": []
+    },
+    {
+      "created_at": "2026-01-01T00:00:00Z",
+      "merged_at": null,
+      "approved_at": null,
+      "author_kind": "human",
+      "size_lines": 20,
+      "requested_events": [
+        {
+          "at": "2026-01-01T00:00:00Z",
+          "mode": "single"
+        }
+      ],
+      "touch_events": []
+    },
+    {
+      "created_at": "2026-01-01T00:00:00Z",
+      "merged_at": null,
+      "approved_at": null,
+      "author_kind": "human",
+      "size_lines": 20,
+      "requested_events": [
+        {
+          "at": "2026-01-01T00:00:00Z",
+          "mode": "single"
+        }
+      ],
+      "touch_events": []
+    },
+    {
+      "created_at": "2026-01-01T00:00:00Z",
+      "merged_at": null,
+      "approved_at": null,
+      "author_kind": "human",
+      "size_lines": 20,
+      "requested_events": [
+        {
+          "at": "2026-01-01T00:00:00Z",
+          "mode": "single"
+        }
+      ],
+      "touch_events": []
+    },
+    {
+      "created_at": "2026-01-01T00:00:00Z",
+      "merged_at": null,
+      "approved_at": null,
+      "author_kind": "human",
+      "size_lines": 20,
+      "requested_events": [
+        {
+          "at": "2026-01-01T00:00:00Z",
+          "mode": "single"
+        }
+      ],
+      "touch_events": []
+    },
+    {
+      "created_at": "2026-01-01T00:00:00Z",
+      "merged_at": null,
+      "approved_at": null,
+      "author_kind": "human",
+      "size_lines": 20,
+      "requested_events": [
+        {
+          "at": "2026-01-01T00:00:00Z",
+          "mode": "single"
+        }
+      ],
+      "touch_events": []
+    },
+    {
+      "created_at": "2026-01-01T00:00:00Z",
+      "merged_at": null,
+      "approved_at": null,
+      "author_kind": "human",
+      "size_lines": 20,
+      "requested_events": [
+        {
+          "at": "2026-01-01T00:00:00Z",
+          "mode": "single"
+        }
+      ],
+      "touch_events": []
+    },
+    {
+      "created_at": "2026-01-01T00:00:00Z",
+      "merged_at": null,
+      "approved_at": null,
+      "author_kind": "human",
+      "size_lines": 20,
+      "requested_events": [
+        {
+          "at": "2026-01-01T00:00:00Z",
+          "mode": "single"
+        }
+      ],
+      "touch_events": []
+    },
+    {
+      "created_at": "2026-01-01T00:00:00Z",
+      "merged_at": null,
+      "approved_at": null,
+      "author_kind": "human",
+      "size_lines": 20,
+      "requested_events": [
+        {
+          "at": "2026-01-01T00:00:00Z",
+          "mode": "single"
+        }
+      ],
+      "touch_events": []
+    }
+  ]
+}
