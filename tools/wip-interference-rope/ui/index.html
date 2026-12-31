@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WIP Interference Rope</title><style>
+:root{color-scheme:light dark;font:16px system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem;line-height:1.5}textarea{box-sizing:border-box;width:100%;min-height:10rem;font:0.9rem monospace}button{padding:.55rem 1rem;margin:.5rem 0;cursor:pointer}#error{color:#c33}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.75rem}.tile,section{border:1px solid #8888;border-radius:.5rem;padding:1rem}.tile strong{display:block;font-size:1.5rem}section{margin:1rem 0;overflow:auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:.5rem;border-bottom:1px solid #8886}th{white-space:nowrap}.hint{opacity:.8}@media(prefers-color-scheme:dark){#error{color:#ff9d9d}}
+</style></head><body><h1>WIP Interference Rope</h1><p>See which streams share files and which work to hold. Generate a report with <code>node cli.mjs --demo --json</code> or analyze your own data.</p><label for="input">Paste CLI JSON report</label><textarea id="input" spellcheck="false"></textarea><button id="show">Show report</button><p id="error" role="alert"></p><main id="report" aria-live="polite"></main><script>
+const input = document.querySelector('#input'), report = document.querySelector('#report'), error = document.querySelector('#error');
+const node = (tag, text) => { const el = document.createElement(tag); el.textContent = text; return el; };
+document.querySelector('#show').addEventListener('click', () => {
+  try {
+    const data = JSON.parse(input.value), s = data.summary;
+    if (!s || !Array.isArray(data.clusters) || !Array.isArray(data.independent) || !['streams','independent','held_share','held_value_linked','untraced','overlap_churn'].every(k => typeof s[k] === 'number') || !data.clusters.every(c => c.admit && Array.isArray(c.hold))) throw new Error('Expected a CLI JSON report with summary, clusters and independent streams.');
+    const fragment = document.createDocumentFragment(), tiles = node('div',''); tiles.className = 'tiles';
+    for (const [label, value] of [['Streams',s.streams],['Independent',s.independent],['Held share',`${(s.held_share * 100).toFixed(1)}%`],['Held value-linked',s.held_value_linked],['Held untraced',s.untraced],['Overlap churn',s.overlap_churn]]) { const tile = node('div',''); tile.className = 'tile'; tile.append(node('span',label),node('strong',String(value))); tiles.append(tile); } fragment.append(tiles);
+    if (!data.clusters.length) fragment.append(node('p','No interfering clusters at this threshold.'));
+    data.clusters.forEach((c,i) => { const section = node('section',''); section.append(node('h2',`Cluster ${i+1}`)); const table = node('table',''), head = node('tr',''); for (const t of ['Decision','Stream','State','Age (days)','Value link','Overlap churn']) head.append(node('th',t)); table.append(head); for (const [decision, stream] of [['Admit',c.admit],...c.hold.map(x => ['Hold',x])]) { const row = node('tr',''); for (const v of [decision,stream.id,stream.state,Number(stream.age_days).toFixed(1),stream.value_link || 'Untraced',stream.overlap_churn]) row.append(node('td',String(v))); table.append(row); } section.append(table); fragment.append(section); });
+    fragment.append(node('p',`Independent streams: ${data.independent.map(x => x.id).join(', ') || 'none'}`)); report.replaceChildren(fragment); error.textContent = '';
+  } catch (e) { report.replaceChildren(); error.textContent = `Unable to display report: ${e.message}`; }
+});
+</script></body></html>
