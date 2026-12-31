@@ -1,0 +1,7 @@
+[
+  {
+    "id": "timeout-review",
+    "pattern": "set a timeout",
+    "pathGlob": "src/**"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "id": "unsafe-timeout",
+  "description": "Require bounded request timeouts",
+  "codifies": [
+    "timeout-review"
+  ],
+  "pathGlob": "src/**",
+  "pattern": "timeout: 0",
+  "preRegisteredAt": "2026-01-01T00:00:00Z",
+  "specSha256": "a1e7bf5cd72768c4f6b749311f46a7b80145e279bd338c123b8f899d43888557"
+}
