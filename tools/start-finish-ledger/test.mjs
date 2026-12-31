@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {buildLedger} from './ledger.mjs';
+const fixture=n=>JSON.parse(readFileSync(new URL(`./fixtures/${n}.json`,import.meta.url)));
+const cli=(...args)=>spawnSync(process.execPath,[new URL('./cli.mjs',import.meta.url).pathname,...args],{encoding:'utf8'});
+test('small repository counts and restart effort',()=>{const out=buildLedger(fixture('small-repo'));assert.equal(out.items.length,12);assert.equal(out.items.reduce((n,i)=>n+i.starts,0),31);assert.equal(out.items.reduce((n,i)=>n+i.landings,0),9);assert.equal(out.summary.open_starts,22);const first=out.items.find(i=>i.key==='WK-1');assert.equal(first.starts,6);assert.equal(first.restart_review_minutes,45);assert.equal(out.restart_ranking[0],'WK-1');});
+test('Little law with complete stationary population',()=>{const o=buildLedger(fixture('little-law'));assert.equal(o.summary.residual_status,'within tolerance');assert.ok(Math.abs(o.summary.residual)<0.001);assert.equal(o.summary.open_starts,0);});
+test('unkeyed events excluded and not freeze candidates',()=>{const o=buildLedger(fixture('no-key'));assert.equal(o.unkeyed.events,1);assert.deepEqual(o.freeze_candidates,['WK-1']);});
+test('reopening adds a start; surplus merges do not create negative WIP',()=>{const f=fixture('no-key');f.events=[{type:'merged',key:'WK-1',timestamp:'2026-01-02Z'},{type:'opened',key:'WK-1',timestamp:'2026-01-03Z'},{type:'reopened',key:'WK-1',timestamp:'2026-01-04Z'}];const o=buildLedger(f);assert.equal(o.items[0].open_starts,1);assert.equal(o.summary.open_starts,1);});
+test('CLI demo, privacy, determinism and failure statuses',()=>{const a=cli('--demo','--json'),b=cli('--demo','--json');assert.equal(a.status,0,a.stderr);assert.equal(a.stdout,b.stdout);assert.doesNotMatch(a.stdout,/author|committer/i);assert.equal(cli('--events',new URL('./fixtures/small-repo.json',import.meta.url).pathname).status,2);assert.equal(cli('--demo','--since','bad').status,1);assert.equal(cli('--help').status,0);});

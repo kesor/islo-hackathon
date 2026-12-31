@@ -29,7 +29,7 @@ export function buildLedger(input, options = {}) {
     if (start) { item.starts++; if (item.starts > item.landings) { item.queue.push(e.time); wip++; } }
     if (e.type === 'merged') {
       item.landings++;
-      if (e.customer_linked === true) item.customer_linked_landings++;
+      if (e.customer_linked === true && e.repair !== true) item.customer_linked_landings++;
       if (e.repair === true) item.repair_landings++;
       const begun = item.queue.shift();
       if (begun !== undefined) wip--;
