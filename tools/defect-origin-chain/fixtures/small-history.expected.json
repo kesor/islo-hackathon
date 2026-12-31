@@ -1,0 +1,40 @@
+{
+  "window": {
+    "since": "2026-01-01",
+    "until": "2026-01-31",
+    "windowDays": 14
+  },
+  "rule": "Failure demand: a subject starting Revert, fix, hotfix, or regress (case-insensitive), or a Reverts: trailer, with removed lines traced to an origin merge within the window. Exception: a Reverts: trailer alone also counts; a bare Revert without tracked recent origins does not. Other commits are value demand.",
+  "totals": {
+    "commits": 4,
+    "valueDemand": 3,
+    "failureDemand": 1,
+    "failureShare": 0.25
+  },
+  "defectLatencyDaysMedian": 13,
+  "reworkHalfLifeByArea": [
+    {
+      "area": "shop",
+      "medianDays": 13,
+      "repairs": 1
+    }
+  ],
+  "originMerges": [
+    {
+      "originMergeSha": "a111",
+      "paths": [
+        "shop/checkout.js"
+      ],
+      "customerFacing": true,
+      "repairCommits": 1,
+      "repairedLines": 1,
+      "originLines": 10,
+      "repairRatio": 0.1,
+      "repairSha": [
+        "b222"
+      ]
+    }
+  ],
+  "customerVisibleRepairs": 1,
+  "redaction": "No author, email or committer field emitted."
+}
