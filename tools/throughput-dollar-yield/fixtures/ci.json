@@ -1,0 +1,110 @@
+[
+  {
+    "id": "run1",
+    "ref": "main",
+    "started_at": "2026-01-02T15:00:00Z",
+    "duration_seconds": 600,
+    "billed_minutes": 10,
+    "trigger_commit": "a1",
+    "status": "success"
+  },
+  {
+    "id": "run2",
+    "ref": "main",
+    "started_at": "2026-01-03T15:00:00Z",
+    "duration_seconds": 600,
+    "billed_minutes": 10,
+    "trigger_commit": "a2",
+    "status": "success"
+  },
+  {
+    "id": "run3",
+    "ref": "main",
+    "started_at": "2026-01-04T15:00:00Z",
+    "duration_seconds": 600,
+    "billed_minutes": 10,
+    "trigger_commit": "a3",
+    "status": "success"
+  },
+  {
+    "id": "run4",
+    "ref": "main",
+    "started_at": "2026-01-05T15:00:00Z",
+    "duration_seconds": 600,
+    "billed_minutes": 10,
+    "trigger_commit": "r1",
+    "status": "success"
+  },
+  {
+    "id": "run5",
+    "ref": "main",
+    "started_at": "2026-01-06T15:00:00Z",
+    "duration_seconds": 600,
+    "billed_minutes": 10,
+    "trigger_commit": "f1",
+    "status": "success"
+  },
+  {
+    "id": "run6",
+    "ref": "main",
+    "started_at": "2026-01-12T15:00:00Z",
+    "duration_seconds": 600,
+    "billed_minutes": 10,
+    "trigger_commit": "b1",
+    "status": "success"
+  },
+  {
+    "id": "run7",
+    "ref": "main",
+    "started_at": "2026-01-13T15:00:00Z",
+    "duration_seconds": 600,
+    "billed_minutes": 10,
+    "trigger_commit": "b2",
+    "status": "success"
+  },
+  {
+    "id": "run8",
+    "ref": "main",
+    "started_at": "2026-01-14T15:00:00Z",
+    "duration_seconds": 600,
+    "billed_minutes": 10,
+    "trigger_commit": "r2",
+    "status": "success"
+  },
+  {
+    "id": "run9",
+    "ref": "main",
+    "started_at": "2026-01-22T15:00:00Z",
+    "duration_seconds": 600,
+    "billed_minutes": 10,
+    "trigger_commit": "c1",
+    "status": "success"
+  },
+  {
+    "id": "run10",
+    "ref": "main",
+    "started_at": "2026-01-23T15:00:00Z",
+    "duration_seconds": 600,
+    "billed_minutes": 10,
+    "trigger_commit": "c2",
+    "status": "success"
+  },
+  {
+    "id": "run11",
+    "ref": "main",
+    "started_at": "2026-01-24T15:00:00Z",
+    "duration_seconds": 600,
+    "billed_minutes": 10,
+    "trigger_commit": "f2",
+    "status": "success"
+  },
+  {
+    "id": "run12",
+    "ref": "main",
+    "started_at": "2026-01-25T15:00:00Z",
+    "duration_seconds": 600,
+    "billed_minutes": 10,
+    "trigger_commit": "c2",
+    "status": "success"
+  }
+]

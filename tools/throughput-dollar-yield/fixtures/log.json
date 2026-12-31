@@ -1,0 +1,102 @@
+{
+  "releases": [
+    {
+      "tag": "v1.0",
+      "at": "2026-01-10T23:59:59Z",
+      "changelog": "Shipped C-1 and H-2.",
+      "changes": [
+        {
+          "id": "a1",
+          "at": "2026-01-02T12:00:00Z",
+          "subject": "Add export",
+          "message": "Add export\n\nCustomer: C-1",
+          "merged": true
+        },
+        {
+          "id": "a2",
+          "at": "2026-01-03T12:00:00Z",
+          "subject": "Add view",
+          "message": "Add view\n\nHypothesis: H-2",
+          "merged": true
+        },
+        {
+          "id": "a3",
+          "at": "2026-01-04T12:00:00Z",
+          "subject": "Internal work",
+          "message": "Internal work\n\n",
+          "merged": true
+        },
+        {
+          "id": "r1",
+          "at": "2026-01-05T12:00:00Z",
+          "subject": "Revert export",
+          "message": "Revert export\n\n",
+          "merged": false
+        },
+        {
+          "id": "f1",
+          "at": "2026-01-06T12:00:00Z",
+          "subject": "Fix broken export",
+          "message": "Fix broken export\n\n",
+          "merged": false
+        }
+      ]
+    },
+    {
+      "tag": "v2.0",
+      "at": "2026-01-20T23:59:59Z",
+      "changelog": "Shipped C-3.",
+      "changes": [
+        {
+          "id": "b1",
+          "at": "2026-01-12T12:00:00Z",
+          "subject": "Add filter",
+          "message": "Add filter\n\nCustomer: C-3",
+          "merged": true
+        },
+        {
+          "id": "b2",
+          "at": "2026-01-13T12:00:00Z",
+          "subject": "Fix unrelated glitch",
+          "message": "Fix unrelated glitch\n\n",
+          "merged": true
+        },
+        {
+          "id": "r2",
+          "at": "2026-01-14T12:00:00Z",
+          "subject": "Revert filter",
+          "message": "Revert filter\n\n",
+          "merged": false
+        }
+      ]
+    },
+    {
+      "tag": "v3.0",
+      "at": "2026-01-30T23:59:59Z",
+      "changelog": "Shipped C-4 and C-5.",
+      "changes": [
+        {
+          "id": "c1",
+          "at": "2026-01-22T12:00:00Z",
+          "subject": "Add search",
+          "message": "Add search\n\nCustomer: C-4",
+          "merged": true
+        },
+        {
+          "id": "c2",
+          "at": "2026-01-23T12:00:00Z",
+          "subject": "Add alerts",
+          "message": "Add alerts\n\nCustomer: C-5",
+          "merged": true
+        },
+        {
+          "id": "f2",
+          "at": "2026-01-24T12:00:00Z",
+          "subject": "Hotfix search",
+          "message": "Hotfix search\n\nRepairs: c1",
+          "merged": false
+        }
+      ]
+    }
+  ]
+}
