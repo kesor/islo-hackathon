@@ -1,0 +1,172 @@
+{
+  "changes": [
+    {
+      "id": 1,
+      "merged_at": "2026-01-01T00:00:00Z",
+      "base_sha": "base1",
+      "head_sha": "head1",
+      "files": [
+        {
+          "path": ".eslintrc.json",
+          "additions": 1,
+          "deletions": 0,
+          "patch_excerpt": "+  \"rule\": \"off\""
+        }
+      ],
+      "checks_before": [
+        {
+          "name": "lint",
+          "conclusion": "failure"
+        }
+      ],
+      "checks_after": [
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "labels": [],
+      "release_tag": "v1"
+    },
+    {
+      "id": 2,
+      "merged_at": "2026-01-02T00:00:00Z",
+      "base_sha": "base2",
+      "head_sha": "head2",
+      "files": [
+        {
+          "path": "src/a.js",
+          "additions": 1,
+          "deletions": 0,
+          "patch_excerpt": "+// eslint-disable-next-line no-alert"
+        }
+      ],
+      "checks_before": [
+        {
+          "name": "lint",
+          "conclusion": "failure"
+        }
+      ],
+      "checks_after": [
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "labels": [],
+      "release_tag": "v1"
+    },
+    {
+      "id": 3,
+      "merged_at": "2026-01-03T00:00:00Z",
+      "base_sha": "base3",
+      "head_sha": "head3",
+      "files": [
+        {
+          "path": "tests/a.test.js",
+          "additions": 1,
+          "deletions": 0,
+          "patch_excerpt": "+expect(true).toBe(true)"
+        }
+      ],
+      "checks_before": [
+        {
+          "name": "lint",
+          "conclusion": "failure"
+        }
+      ],
+      "checks_after": [
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "labels": [],
+      "release_tag": "v1"
+    },
+    {
+      "id": 4,
+      "merged_at": "2026-01-04T00:00:00Z",
+      "base_sha": "base4",
+      "head_sha": "head4",
+      "files": [
+        {
+          "path": "src/b.js",
+          "additions": 1,
+          "deletions": 0,
+          "patch_excerpt": "+// disable the feature"
+        }
+      ],
+      "checks_before": [
+        {
+          "name": "lint",
+          "conclusion": "failure"
+        }
+      ],
+      "checks_after": [
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "labels": [],
+      "release_tag": "v2"
+    },
+    {
+      "id": 5,
+      "merged_at": "2026-01-05T00:00:00Z",
+      "base_sha": "base5",
+      "head_sha": "head5",
+      "files": [
+        {
+          "path": "src/c.js",
+          "additions": 1,
+          "deletions": 0,
+          "patch_excerpt": "+const x = 1"
+        }
+      ],
+      "checks_before": [
+        {
+          "name": "lint",
+          "conclusion": "failure"
+        }
+      ],
+      "checks_after": [
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "labels": [],
+      "release_tag": "v2"
+    },
+    {
+      "id": 6,
+      "merged_at": "2026-01-06T00:00:00Z",
+      "base_sha": "base6",
+      "head_sha": "head6",
+      "files": [
+        {
+          "path": "src/d.js",
+          "additions": 1,
+          "deletions": 0,
+          "patch_excerpt": "+const y = 2"
+        }
+      ],
+      "checks_before": [
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "checks_after": [
+        {
+          "name": "lint",
+          "conclusion": "success"
+        }
+      ],
+      "labels": [],
+      "release_tag": "v2"
+    }
+  ]
+}
