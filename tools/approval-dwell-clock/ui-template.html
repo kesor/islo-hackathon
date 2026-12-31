@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Approval Dwell Clock</title><style>
+:root{font-family:system-ui,sans-serif;color:#202a38;background:#f5f7fa}body{max-width:1100px;margin:auto;padding:1.5rem}h1{margin-bottom:.3rem}p{line-height:1.5}section{background:white;border:1px solid #d9e0e9;border-radius:.65rem;padding:1.2rem;margin:1rem 0}label{display:inline-block;margin:.5rem 1rem .5rem 0}input,button,select{font:inherit;padding:.4rem}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1769aa;outline-offset:2px}.drop{border:2px dashed #7591aa;padding:1rem;border-radius:.5rem}.drop.active{background:#e7f1fa}.bar{display:flex;height:2rem;overflow:hidden;border-radius:.25rem;background:#eee}.bar span{min-width:0}.legend{display:flex;flex-wrap:wrap;gap:1rem}.swatch{display:inline-block;width:.8rem;height:.8rem;margin-right:.3rem}.metrics{display:flex;gap:2rem;flex-wrap:wrap}.metrics strong{display:block;font-size:1.5rem}table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:.6rem;border-bottom:1px solid #d9e0e9}th button{border:0;background:none;font-weight:bold;text-decoration:underline;padding:0}.scroll{overflow-x:auto}#message{white-space:pre-wrap}small{color:#435366}
+</style></head><body>
+<header><h1>Approval Dwell Clock</h1><p>See where merged work waited, and which approved changes are still waiting to merge.</p></header>
+<section><h2>Timeline export</h2><div class="drop" id="drop"><label for="file">Choose a JSON export</label><input id="file" type="file" accept="application/json,.json"><span>or drop it here.</span></div><p><button id="demo" type="button">Load sample</button></p><label>As of (UTC) <input type="datetime-local" id="asof" value="2026-01-10T00:00"></label><label>Window (days) <input type="number" id="days" min="0.01" step="any" value="30"></label><label>Stale after (hours) <input type="number" id="stale" min="0" step="any" value="24"></label><p id="message" role="status" aria-live="polite">Sample loaded. Choose a file to analyze your own timeline.</p></section>
+<section><h2>Merged lead time</h2><p>Share of total lead time across classified merges in the window.</p><div class="bar" id="bar" aria-hidden="true"></div><div class="legend" id="legend"></div><p id="lead"></p></section>
+<section><h2>Little’s Law</h2><div class="metrics"><div><strong id="rate">0</strong>merges per day</div><div><strong id="wip">0</strong>A2 average WIP estimate</div><div><strong id="dwell">0</strong>A2 mean hours</div></div><p><small>Cohort estimate: merge rate × mean dwell in days. Assumes stable flow; it is not a direct queue snapshot.</small></p></section>
+<section><h2>Stale approved work <span id="count"></span></h2><p>Time since the current approval includes any CI wait. Select a heading to sort.</p><div class="scroll"><table><thead><tr><th><button data-sort="iid">PR number</button></th><th><button data-sort="idle_h">Idle hours</button></th><th><button data-sort="blocker_kind">Blocker</button></th></tr></thead><tbody id="rows"></tbody></table></div><p id="empty"></p></section>
+<section><h2>Coverage</h2><p id="coverage"></p></section>
+<script>
+'use strict';
+/* INLINE_CLOCK */
+const sample = /* INLINE_FIXTURE */;
+let data = sample, sortKey = 'idle_h', direction = -1;
+const $ = id => document.getElementById(id);
+const colors = {T1:'#3567a8', T2:'#7a4fa3', A1:'#bf5b40', A2:'#16806a', CI:'#a16e0c'};
+const labels = {T1:'Reviewer queue',T2:'Review iteration',A1:'Rework',A2:'Approved idle',CI:'CI wait'};
+function render() {
+  try {
+    const value = $('asof').value;
+    const result = analyze(data,{asOf:value && value+'Z',windowDays:Number($('days').value),staleHours:Number($('stale').value)});
+    $('bar').replaceChildren(); $('legend').replaceChildren();
+    for (const [key, state] of Object.entries(result.states)) {
+      const segment = document.createElement('span'); segment.style.width=state.share_pct+'%'; segment.style.background=colors[key]; $('bar').append(segment);
+      const item = document.createElement('span'), swatch = document.createElement('span'); swatch.className='swatch'; swatch.style.background=colors[key]; item.append(swatch,document.createTextNode(`${key} ${labels[key]}: ${state.share_pct.toFixed(1)}%`)); $('legend').append(item);
+    }
+    $('lead').textContent=`Median lead time ${result.merged_lead_time.p50_h.toFixed(1)} h; p85 ${result.merged_lead_time.p85_h.toFixed(1)} h. Approved idle: ${result.merged_lead_time.approved_idle_share_pct.toFixed(1)}%.`;
+    $('rate').textContent=result.littles_law.arrival_rate_per_day.toFixed(3); $('wip').textContent=result.littles_law.avg_wip_by_state.A2.toFixed(3); $('dwell').textContent=result.littles_law.avg_dwell_h.A2.toFixed(1);
+    const entries = [...result.approved_idle_board].sort((a,b)=>direction*(typeof a[sortKey]==='number' ? a[sortKey]-b[sortKey] : a[sortKey].localeCompare(b[sortKey])) || a.iid-b.iid);
+    $('rows').replaceChildren(); for(const entry of entries) { const tr=document.createElement('tr'); for(const text of [`#${entry.iid}`,entry.idle_h.toFixed(1),entry.blocker_kind]) {const td=document.createElement('td');td.textContent=text;tr.append(td)} $('rows').append(tr) }
+    $('count').textContent=`(${entries.length})`; $('empty').textContent=entries.length ? '' : 'No approved work meets this threshold.';
+    $('coverage').textContent=`Unclassified: ${result.unclassified_count}. ${result.notes.join(' ')}`;
+    $('message').textContent='Analysis updated.';
+  } catch (error) { $('message').textContent=`Could not analyze: ${error.message}`; }
+}
+async function load(file) { try { data=JSON.parse(await file.text()); render(); } catch (error) { $('message').textContent=`Could not read JSON: ${error.message}`; } }
+$('file').addEventListener('change', e => { if(e.target.files[0]) load(e.target.files[0]); });
+$('demo').addEventListener('click',()=>{data=sample;$('asof').value='2026-01-10T00:00';render()});
+for(const id of ['asof','days','stale']) $(id).addEventListener('input',render);
+document.querySelectorAll('[data-sort]').forEach(button=>button.addEventListener('click',()=>{ if(sortKey===button.dataset.sort) direction*=-1; else {sortKey=button.dataset.sort; direction=sortKey==='idle_h'?-1:1} render() }));
+for(const name of ['dragenter','dragover']) $('drop').addEventListener(name,e=>{e.preventDefault();$('drop').classList.add('active')});
+for(const name of ['dragleave','drop']) $('drop').addEventListener(name,e=>{e.preventDefault();$('drop').classList.remove('active');if(name==='drop' && e.dataTransfer.files[0])load(e.dataTransfer.files[0])});
+render();
+</script></body></html>
