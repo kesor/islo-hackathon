@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import {execFileSync, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -45,7 +46,12 @@ function report(log, window = null) {
   out.items.sort((a,b)=>a.merge_sha < b.merge_sha ? -1 : a.merge_sha > b.merge_sha ? 1 : 0);
   return out;
 }
-function gitLog(repo, ciFile, approvalFile, range) {
+function gitLog(sourceRepo, ciFile, approvalFile, range) {
+  // merge-tree writes objects, so run it in a disposable shared clone.
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'binding-'));
+  try {
+  const repo = path.join(temp, 'repo');
+  execFileSync('git',['clone','--quiet','--shared','--no-checkout','--',path.resolve(sourceRepo),repo],{stdio:'pipe'});
   const git = (...args) => execFileSync('git',['-C',repo,...args],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
   const ci = read(ciFile), approvals = read(approvalFile);
   const runs = Array.isArray(ci) ? ci : ci.runs; const apps = Array.isArray(approvals) ? approvals : approvals.approvals;
@@ -77,6 +83,7 @@ function gitLog(repo, ciFile, approvalFile, range) {
     merges.push({merge_sha:sha,base_sha:parents[0],parents,approved_sha:approved,tested_sha:tested,tier:app?.tier ?? 'low',changed_paths:changed,ci_passed:run?.ci_passed === true,post_approval_commits:post,approved_is_ancestor:approved ? ancestor : undefined,merge_tree_covered:parents.length >= 2 ? covered : undefined,delta_paths:delta});
   }
   return {merges};
+  } finally { fs.rmSync(temp,{recursive:true,force:true}); }
 }
 function opts(args, allowed) {
   const result = {};

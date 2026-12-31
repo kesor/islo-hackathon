@@ -1,0 +1,22 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync,spawnSync} from 'node:child_process';
+import {mkdtempSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const dir=path.dirname(fileURLToPath(import.meta.url)), cli=path.join(dir,'cli.mjs');
+const run=(...args)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8'});
+const fixture=name=>path.join(dir,'fixtures',name+'.json');
+const result=name=>{const p=run('from-log',fixture(name));assert.equal(p.status,0,p.stderr);return JSON.parse(p.stdout)};
+test('fixtures classify binding, missing CI, deltas and tier escalation',()=>{
+ let r=result('clean-ff');assert.equal(r.cleared_verified,1);assert.equal(r.items[0].binding,'BOUND');
+ r=result('rebased-after-approval');assert.equal(r.unverified_shipped,1);assert.ok(r.items[0].types.includes('TESTED_NOT_MERGED'));
+ r=result('conflict-resolved-by-hand');assert.ok(r.items[0].types.includes('POST_APPROVAL_DELTA'));assert.deepEqual(r.items[0].delta_paths,['docs/guide.md']);
+ r=result('ci-missing');assert.ok(r.items[0].types.includes('UNTESTED'));
+ r=result('tier-mismatch');assert.ok(r.items[0].types.includes('TIER_RECOMPUTED_HIGHER'));assert.equal(r.items[0].recomputed_tier,'high');
+});
+test('deterministic and no person identifiers',()=>{const a=run('from-log',fixture('clean-ff'),'--window','30d'),b=run('from-log',fixture('clean-ff'),'--window','30d');assert.equal(a.stdout,b.stdout);assert.doesNotMatch(a.stdout,/"(?:author|reviewer|login)"/i)});
+test('thresholds and input errors',()=>{const tmp=mkdtempSync(path.join(os.tmpdir(),'receipt-test-'));try{const file=path.join(tmp,'r.json');assert.equal(run('from-log',fixture('rebased-after-approval'),'--out',file).status,0);assert.equal(run('check',file,'--max-broken-share','0.05','--max-high-tier-broken','0').status,1);assert.equal(run('check',file,'--max-broken-share','1','--max-high-tier-broken','0').status,0);assert.equal(run('check',file,'--max-broken-share','bad','--max-high-tier-broken','0').status,2)}finally{rmSync(tmp,{recursive:true,force:true})}});
+test('git detects rebased approval offline',()=>{const tmp=mkdtempSync(path.join(os.tmpdir(),'receipt-git-'));try{const repo=path.join(tmp,'repo');execFileSync('git',['init','-q',repo]);const git=(...a)=>execFileSync('git',['-C',repo,...a],{encoding:'utf8'}).trim();git('config','user.name','Test');git('config','user.email','test@example.invalid');writeFileSync(path.join(repo,'base.md'),'base');git('add','.');git('commit','-qm','base');const base=git('rev-parse','HEAD');writeFileSync(path.join(repo,'change.md'),'one');git('add','.');git('commit','-qm','approved');const approved=git('rev-parse','HEAD');git('reset','--hard',base);writeFileSync(path.join(repo,'other.md'),'base update');git('add','.');git('commit','-qm','base update');const updated=git('rev-parse','HEAD');writeFileSync(path.join(repo,'change.md'),'one');git('add','.');git('commit','-qm','rebased');const landed=git('rev-parse','HEAD');const ci=path.join(tmp,'ci.json'),ap=path.join(tmp,'ap.json');writeFileSync(ci,JSON.stringify({runs:[{merge_sha:landed,tested_sha:approved,ci_passed:true}]}));writeFileSync(ap,JSON.stringify({approvals:[{merge_sha:landed,approved_sha:approved,tier:'low'}]}));const p=run('from-git',repo,'--ci',ci,'--approvals',ap,'--range',`${updated}..${landed}`);assert.equal(p.status,0,p.stderr);const r=JSON.parse(p.stdout);assert.equal(r.items[0].binding,'BROKEN');assert.ok(r.items[0].types.includes('TESTED_NOT_MERGED'));assert.ok(r.items[0].types.includes('APPROVED_NOT_ANCESTOR'))}finally{rmSync(tmp,{recursive:true,force:true})}});
+test('HTML export embeds a receipt',()=>{const tmp=mkdtempSync(path.join(os.tmpdir(),'receipt-html-'));try{const h=path.join(tmp,'report.html');assert.equal(run('from-log',fixture('clean-ff'),'--html',h).status,0);assert.match(readFileSync(h,'utf8'),/const embeddedReport =/)}finally{rmSync(tmp,{recursive:true,force:true})}});
