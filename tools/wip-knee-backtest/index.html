@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WIP Knee Backtest</title>
+<style>
+:root{font:16px system-ui;color:#14253b;background:#f4f7fa}body{max-width:1080px;margin:auto;padding:1.5rem}h1{margin-bottom:.2rem}p{line-height:1.5}section{background:white;border:1px solid #ccd7e2;border-radius:.6rem;padding:1rem;margin:1rem 0}label{display:inline-block;margin:.4rem .8rem .4rem 0}input{font:inherit;max-width:15rem}button{font:inherit;padding:.4rem .8rem}#stats{display:flex;gap:.75rem;flex-wrap:wrap}.tile{background:#eaf1f7;padding:.8rem;min-width:8rem;border-radius:.4rem}.tile strong{display:block;font-size:1.4rem}svg{width:100%;height:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid #ccd7e2;padding:.5rem}#message{color:#793100}small{color:#42566b}
+</style></head><body><h1>WIP Knee Backtest</h1><p>Explore the lowest supported WIP band near peak value throughput. Load an existing pull request JSON export; data stays in this browser.</p>
+<section><label>Export <input id="file" type="file" accept=".json,application/json"></label><label>As of (UTC) <input id="asof" type="datetime-local"></label><label>Minimum weeks <input id="min" type="number" min="3" value="3"></label><label>Threshold <input id="threshold" type="number" min="0.01" max="1" step="0.05" value="0.9"></label><label>Failure pattern <input id="pattern" value="\b(fix|bug|regression|revert|hotfix|defect)\b"></label><button id="run">Analyze</button><p id="message" role="status">Choose a JSON export to begin.</p></section>
+<section><div id="stats"></div><h2>Weekly WIP and value throughput</h2><svg id="chart" viewBox="0 0 760 340" role="img" aria-label="Scatter plot of weekly average WIP against value merges per week"></svg><p><small>Hollow circles mark weeks past the cap; the dashed line marks the cap.</small></p></section>
+<section><h2>WIP bands</h2><table><thead><tr><th scope="col">WIP band</th><th scope="col">Weeks</th><th scope="col">Mean value merges/week</th><th scope="col">Evidence</th><th scope="col">Past knee</th></tr></thead><tbody id="bands"></tbody></table></section>
+<script>
+/* EMBEDDED_RESULT */
+/* Shared, dependency-free analysis for Node and the offline browser UI. */
+(function (root) {
+  const DAY = 86400000, WEEK = 7 * DAY;
+  const DEFAULT_PATTERN = '\\b(fix|bug|regression|revert|hotfix|defect)\\b';
+  function date(value, label, optional = false) {
+    if (optional && (value === null || value === undefined || value === '')) return null;
+    if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d{1,3})?)?(?:Z|[+-]\d\d:\d\d)$/.test(value) || !Number.isFinite(Date.parse(value))) throw Error(`Invalid ${label}`);
+    return Date.parse(value);
+  }
+  function monday(t) { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - (d.getUTCDay() + 6) % 7); }
+  function analyze(input, options = {}) {
+    if (!Array.isArray(input)) throw Error('Input must be a JSON array');
+    const asOf = date(options.asOf || new Date().toISOString(), 'as-of');
+    const minWeeks = options.minWeeks === undefined ? 3 : Number(options.minWeeks);
+    const threshold = options.threshold === undefined ? 0.9 : Number(options.threshold);
+    if (!Number.isInteger(minWeeks) || minWeeks < 3) throw Error('min-weeks must be an integer of at least 3');
+    if (!(threshold > 0 && threshold <= 1)) throw Error('threshold must be greater than 0 and at most 1');
+    let pattern;
+    try { pattern = new RegExp(options.failurePattern === undefined ? DEFAULT_PATTERN : options.failurePattern, 'i'); } catch { throw Error('Invalid failure-pattern regex'); }
+    const items = input.map((p, i) => {
+      if (!p || typeof p !== 'object' || Array.isArray(p) || !Number.isInteger(p.number) || typeof p.title !== 'string') throw Error(`Invalid item at index ${i}`);
+      const label = `item #${p.number}`;
+      const created = date(p.createdAt, `${label} createdAt`), merged = date(p.mergedAt, `${label} mergedAt`, true), closed = date(p.closedAt, `${label} closedAt`, true);
+      if (merged !== null && merged < created) throw Error(`${label}: mergedAt precedes createdAt`);
+      if (closed !== null && closed < created) throw Error(`${label}: closedAt precedes createdAt`);
+      if (merged !== null && closed !== null && closed < merged) throw Error(`${label}: closedAt precedes mergedAt`);
+      return { created, merged, closed, failure: pattern.test(p.title) };
+    });
+    const end = monday(asOf); // Only complete Monday–Sunday weeks have comparable exposure.
+    const first = items.length ? monday(Math.min(...items.map(p => p.created))) : end;
+    if ((end - first) / WEEK > 10000) throw Error('Date range is too large');
+    const weeks = [];
+    for (let start = first; start < end; start += WEEK) {
+      let total = 0;
+      for (let d = 0; d < 7; d++) { const t = start + d * DAY; total += items.filter(p => p.created <= t && (p.merged === null || p.merged > t) && (p.closed === null || p.closed > t)).length; }
+      const merged = items.filter(p => p.merged !== null && p.merged >= start && p.merged < start + WEEK);
+      const failures = merged.filter(p => p.failure).length;
+      weeks.push({week: new Date(start).toISOString().slice(0, 10), average_wip: total / 7, band: Math.round(total / 7), value_merges: merged.length - failures, failure_merges: failures, mean_lead_days: merged.length ? merged.reduce((sum, p) => sum + (p.merged - p.created) / DAY, 0) / merged.length : null});
+    }
+    const map = new Map();
+    for (const w of weeks) { if (!map.has(w.band)) map.set(w.band, []); map.get(w.band).push(w); }
+    const bands = [...map].sort((a,b) => a[0]-b[0]).map(([band, entries]) => ({band, weeks: entries.length, mean_value_throughput: entries.reduce((s,w) => s+w.value_merges,0)/entries.length, eligible: entries.length >= minWeeks}));
+    const eligible = bands.filter(b => b.eligible), peak = eligible.length ? Math.max(...eligible.map(b => b.mean_value_throughput)) : 0;
+    const cap = peak > 0 ? eligible.find(b => b.mean_value_throughput >= threshold * peak).band : null;
+    for (const w of weeks) w.past_knee = cap !== null && w.band > cap;
+    for (const b of bands) b.past_knee = cap !== null && b.band > cap;
+    const currentWip = items.filter(p => p.created <= asOf && (p.merged === null || p.merged > asOf) && (p.closed === null || p.closed > asOf)).length;
+    const value = weeks.reduce((s,w) => s+w.value_merges,0), failure = weeks.reduce((s,w) => s+w.failure_merges,0);
+    return {status: cap === null ? 'insufficient-evidence' : 'ok', as_of: new Date(asOf).toISOString(), min_weeks: minWeeks, threshold, current_wip: currentWip, cap, starts_to_hold: cap === null ? null : Math.max(0,currentWip-cap), past_knee_weeks: cap === null ? null : weeks.filter(w => w.past_knee).length, failure_share: value+failure ? failure/(value+failure) : null, weeks, bands};
+  }
+  root.WipKnee = { analyze, DEFAULT_PATTERN };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+let raw=null; const $=id=>document.getElementById(id);
+function show(r){
+ $('message').textContent=r.status==='ok'?'Cap computed from supported bands.':'Insufficient evidence: no cap. Supported bands need positive value throughput.';
+ const values=[['Current WIP',r.current_wip],['Cap',r.cap],['Starts to hold',r.starts_to_hold],['Past-knee weeks',r.past_knee_weeks],['Failure share',r.failure_share===null?null:(100*r.failure_share).toFixed(1)+'%']];
+ $('stats').replaceChildren(...values.map(([label,value])=>{const e=document.createElement('div');e.className='tile';const s=document.createElement('strong');s.textContent=value===null?'—':value;e.append(s,document.createTextNode(label));return e}));
+ $('bands').replaceChildren(...r.bands.map(b=>{const tr=document.createElement('tr');for(const v of [b.band,b.weeks,b.mean_value_throughput.toFixed(2),b.eligible?'Supported':'Too few weeks',b.past_knee?'Yes':'No']){const td=document.createElement('td');td.textContent=v;tr.append(td)}return tr}));
+ const maxX=Math.max(1,r.cap||0,...r.weeks.map(w=>w.average_wip)),maxY=Math.max(1,...r.weeks.map(w=>w.value_merges));const x=v=>65+v/maxX*640,y=v=>280-v/maxY*230;
+ let chart='<path d="M65 30V280H705" fill="none" stroke="#243b53"/><text x="320" y="325">Average WIP (daily UTC samples)</text><text x="8" y="20">Value merges/week</text><text x="50" y="298">0</text><text x="680" y="298">'+maxX.toFixed(1)+'</text><text x="25" y="55">'+maxY+'</text>';
+ if(r.cap!==null)chart+='<line x1="'+x(r.cap)+'" x2="'+x(r.cap)+'" y1="30" y2="280" stroke="#a34813" stroke-width="2" stroke-dasharray="7 5"/><text x="'+(x(r.cap)-4)+'" y="25" text-anchor="end">Cap '+r.cap+'</text>';
+ for(const w of r.weeks)chart+='<circle cx="'+x(w.average_wip)+'" cy="'+y(w.value_merges)+'" r="6" fill="'+(w.past_knee?'white':'#14659a')+'" stroke="#14659a" stroke-width="2"><title>'+w.week+': WIP '+w.average_wip.toFixed(2)+', value merges '+w.value_merges+(w.past_knee?', past knee':'')+'</title></circle>';
+ $('chart').innerHTML=chart;
+}
+$('file').addEventListener('change',async e=>{try{raw=JSON.parse(await e.target.files[0].text());$('message').textContent='Export loaded. Select Analyze.'}catch(e){raw=null;$('message').textContent='Could not read JSON: '+e.message}});
+$('run').addEventListener('click',()=>{try{if(!raw)throw Error('Choose a JSON export first');show(WipKnee.analyze(raw,{asOf:$('asof').value?new Date($('asof').value+'Z').toISOString():undefined,minWeeks:$('min').value,threshold:$('threshold').value,failurePattern:$('pattern').value}))}catch(e){$('message').textContent=e.message}});
+if(window.EMBEDDED_RESULT)show(window.EMBEDDED_RESULT);
+</script></body></html>
