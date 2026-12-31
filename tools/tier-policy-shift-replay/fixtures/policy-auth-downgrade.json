@@ -1,0 +1,23 @@
+{
+  "rules": [
+    {
+      "glob": "config/policy.json",
+      "tier": "low"
+    },
+    {
+      "glob": "src/auth/**",
+      "tier": "low"
+    },
+    {
+      "glob": "docs/**",
+      "tier": "low"
+    }
+  ],
+  "default_tier": "standard",
+  "policy_path_globs": [
+    "config/policy.json"
+  ],
+  "low_tier_requires": {
+    "automated-checks": 1
+  }
+}
