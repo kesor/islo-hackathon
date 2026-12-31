@@ -1,0 +1,12 @@
+{
+  "requests": [{"id":"R1","opened_at":"2026-01-01T00:00:00Z"},{"id":"R2","opened_at":"2026-01-01T00:00:00Z"},{"id":"R3","opened_at":"2026-01-02T00:00:00Z"}],
+  "changes": [
+    {"id":"v1","request_id":"R1","opened_at":"2026-01-01T01:00:00Z","first_touch_at":"2026-01-01T11:00:00Z","merged_at":"2026-01-01T12:00:00Z","queue_station":"review","kind":"value"},
+    {"id":"f1","opened_at":"2026-01-01T05:00:00Z","first_touch_at":"2026-01-01T07:00:00Z","merged_at":"2026-01-01T08:00:00Z","queue_station":"review","kind":"fix","fixes_sha":"old"},
+    {"id":"v2","request_id":"R2","opened_at":"2026-01-01T02:00:00Z","first_touch_at":"2026-01-01T04:00:00Z","merged_at":"2026-01-01T08:00:00Z","queue_station":"review","kind":"value"},
+    {"id":"v3","request_id":"R3","opened_at":"2026-01-02T01:00:00Z","first_touch_at":"2026-01-02T03:00:00Z","merged_at":"2026-01-02T04:00:00Z","queue_station":"review","kind":"value"},
+    {"id":"v4","request_id":"R3","opened_at":"2026-01-02T02:00:00Z","first_touch_at":"2026-01-02T03:00:00Z","merged_at":"2026-01-02T04:00:00Z","queue_station":"docs","kind":"value"},
+    {"id":"v5","request_id":"R2","opened_at":"2026-01-01T03:00:00Z","first_touch_at":"2026-01-01T05:00:00Z","merged_at":"2026-01-01T06:00:00Z","queue_station":"docs","kind":"value"}
+  ],
+  "releases": [{"tag":"v1","released_at":"2026-01-02T00:00:00Z","contains_changes":["v1","f1","v2","v5"]},{"tag":"v2","released_at":"2026-01-03T00:00:00Z","contains_changes":["v1","f1","v2","v3","v4","v5"]}]
+}

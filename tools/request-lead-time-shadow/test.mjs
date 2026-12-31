@@ -1,0 +1,16 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,mkdtempSync,writeFileSync} from 'node:fs';
+import {execFileSync,spawnSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createRequire} from 'node:module';
+const {analyze}=createRequire(import.meta.url)('./lib/core.js');
+const dir=new URL('.',import.meta.url).pathname, cli=dir+'cli.mjs';
+const sample=()=>JSON.parse(readFileSync(dir+'fixtures/export-small.json'));
+const run=(...args)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8'});
+test('same station overlap, other station, and union',()=>{const x=sample();let r=analyze(x).requests.find(r=>r.id==='R1');assert.equal(r.shadow_hours,2);x.changes[1].queue_station='docs';assert.equal(analyze(x).requests.find(r=>r.id==='R1').shadow_hours,0);x.changes[1].queue_station='review';x.changes.push({...x.changes[1],id:'f2'});assert.equal(analyze(x).requests.find(r=>r.id==='R1').shadow_hours,2);});
+test('clock reconciles and output excludes personal fields',()=>{const x=sample();x.changes[0].author='secret';x.changes[0].reviewer='secret';const out=analyze(x);for(const r of out.requests)assert.ok(Math.abs(r.lead_time_days*24-r.pre_start_days*24-r.value_touch_hours-r.shadow_hours)<1e-9);assert.doesNotMatch(JSON.stringify(out),/author|email|reviewer|login|secret/i);assert.equal(out.totals.untraced_changes,1);});
+test('deterministic output, release filter, and empty input',()=>{let a=run('--demo','--json'),b=run('--demo','--json');assert.equal(a.status,0);assert.equal(a.stdout,b.stdout);assert.equal(JSON.parse(run('--demo','--json','--release','v2').stdout).requests.length,3);let empty=run('--input',dir+'fixtures/export-empty.json');assert.equal(empty.status,3);assert.match(empty.stderr,/No traceable/);assert.equal(run('--nonsense').status,2);});
+test('git mode traces trailers and counts revert without request',()=>{const repo=mkdtempSync(join(tmpdir(),'rlts-'));const git=(...a)=>execFileSync('git',['-C',repo,...a],{encoding:'utf8'}).trim();git('init','-q');git('config','user.name','Example');git('config','user.email','example@example.invalid');writeFileSync(join(repo,'a'),'a');git('add','a');git('commit','-qm','value\n\nRequest: R1');const sha=git('rev-parse','HEAD');writeFileSync(join(repo,'a'),'b');git('commit','-qam',`Revert\n\nThis reverts commit ${sha}.`);git('tag','v1');const result=run('--git',repo,'--since','2000-01-01','--json');assert.equal(result.status,0,result.stderr);const o=JSON.parse(result.stdout);assert.equal(o.totals.failure_changes,1);assert.equal(o.totals.untraced_changes,1);assert.equal(o.requests[0].id,'R1');assert.equal(o.requests[0].shadow_hours,0);});
+test('offline UI contains the three views and no network URLs',()=>{const html=readFileSync(dir+'ui/index.html','utf8');assert.doesNotMatch(html,/https?:\/\//i);for(const id of ['bars','scatter','rows'])assert.match(html,new RegExp(`id="${id}"`));});
