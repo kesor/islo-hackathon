@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-01-01T00:00:00Z",
+  "cohorts": {
+    "no-claims": {"first_round_yield": 0.6666666666666666, "mean_rounds": 1, "merged": 2, "n": 4},
+    "unwitnessed": {"first_round_yield": 0.6666666666666666, "mean_rounds": 1, "merged": 2, "n": 4},
+    "witnessed": {"first_round_yield": 0.6666666666666666, "mean_rounds": 1, "merged": 2, "n": 4}
+  },
+  "holds": [
+    {"area": "web", "pr_id": 4, "unwitnessed_claims": []},
+    {"area": "web", "pr_id": 8, "unwitnessed_claims": ["npm test"]},
+    {"area": "web", "pr_id": 12, "unwitnessed_claims": []}
+  ],
+  "totals": {"claims": 8, "prs": 12, "unwitnessed_claim_rate": 0.5, "witnessed_claims": 4}
+}

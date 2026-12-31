@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kit Claim Witness</title><style>
+:root{font:16px system-ui;color-scheme:light dark;--bg:#f4f7fa;--panel:#fff;--ink:#16283b;--accent:#176d68;--line:#b4c4cc} @media(prefers-color-scheme:dark){:root{--bg:#101c24;--panel:#1d2e39;--ink:#eef8fa;--accent:#63d8ca;--line:#526976}} *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main{max-width:1100px;margin:auto;padding:2rem}h1{margin-bottom:.2em}.intro{max-width:70ch} .upload,.card,.tablewrap{background:var(--panel);border:1px solid var(--line);border-radius:.7rem;padding:1.2rem;margin:1rem 0}.upload{border-style:dashed} .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}.card{margin:0}.card h2{font-size:1.1rem}svg{width:100%;height:16px}.barbg{fill:var(--line)}.bar{fill:var(--accent)}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.7rem;border-bottom:1px solid var(--line)}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}input{max-width:100%}#error{color:#c74444} .tablewrap{overflow:auto}
+</style></head><body><main><h1>Kit Claim Witness</h1><p class="intro">See whether verification claims have a successful CI record on the head reviewers will read. Compare review yield and find open requests with missing evidence.</p><div class="upload" id="drop"><label for="file">Choose a PR and CI JSON file</label> <input id="file" type="file" accept=".json,application/json"><p>Or drop a JSON file here. Processing stays in this browser.</p></div><p id="error" role="alert"></p><section id="results" hidden><p id="overview"></p><div class="cards" id="cards"></div><div class="tablewrap" tabindex="0" role="region" aria-label="Open pull request holds"><h2>Open requests</h2><table><thead><tr><th scope="col">PR</th><th scope="col">Area</th><th scope="col">Unwitnessed claims</th></tr></thead><tbody id="holds"></tbody></table><p id="empty" hidden>No open requests.</p></div></section></main><script>
+const norm = s => s.trim().toLowerCase().replace(/\s+/g, ' ');
+const fail = field => { throw new Error(field); };
+const string = (v, field) => { if (typeof v !== 'string' || !v.trim()) fail(field); };
+const date = (v, field) => { string(v, field); if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(v) || !Number.isFinite(Date.parse(v))) fail(field); };
+const id = (v, field) => { if (!(typeof v === 'string' && v.trim()) && !(Number.isSafeInteger(v) && v >= 0)) fail(field); };
+const enumValue = (v, options, field) => { if (!options.includes(v)) fail(field); };
+const claimsIn = body => {
+  let active = false; const claims = [];
+  for (const line of body.split(/\r?\n/)) {
+    if (/^#{1,2}\s/.test(line)) { active = /^##\s+Verification\s*$/i.test(line); continue; }
+    if (active) { const m = /^- verify: (.+)$/.exec(line); if (m && norm(m[1])) claims.push(norm(m[1])); }
+  }
+  return claims;
+};
+function analyze(input, asOf) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) fail('input');
+  if (!Array.isArray(input.prs)) fail('prs');
+  if (!Array.isArray(input.ci_runs)) fail('ci_runs');
+  if (asOf !== undefined) date(asOf, 'as_of');
+  const ids = new Set();
+  input.prs.forEach((p, i) => {
+    const f = `prs[${i}]`; if (!p || typeof p !== 'object' || Array.isArray(p)) fail(f);
+    id(p.id, `${f}.id`); if (ids.has(String(p.id))) fail(`${f}.id`); ids.add(String(p.id));
+    enumValue(p.state, ['open','merged','closed'], `${f}.state`); string(p.area, `${f}.area`); string(p.head_sha, `${f}.head_sha`);
+    if (typeof p.body !== 'string') fail(`${f}.body`); date(p.opened_at, `${f}.opened_at`);
+    if (!Array.isArray(p.rounds)) fail(`${f}.rounds`);
+    p.rounds.forEach((r,j) => { if (!r || typeof r !== 'object') fail(`${f}.rounds[${j}]`); enumValue(r.decision, ['approved','changes_requested','commented'], `${f}.rounds[${j}].decision`); date(r.at, `${f}.rounds[${j}].at`); });
+  });
+  let latest = null;
+  input.ci_runs.forEach((r,i) => { const f = `ci_runs[${i}]`; if (!r || typeof r !== 'object') fail(f); id(r.pr_id, `${f}.pr_id`); string(r.name, `${f}.name`); string(r.head_sha, `${f}.head_sha`); enumValue(r.conclusion, ['success','failure','cancelled'], `${f}.conclusion`); date(r.completed_at, `${f}.completed_at`); if (latest === null || Date.parse(r.completed_at) > Date.parse(latest) || (Date.parse(r.completed_at) === Date.parse(latest) && r.completed_at < latest)) latest = r.completed_at; });
+  const cohorts = {}; const groups = {};
+  for (const k of ['no-claims','unwitnessed','witnessed']) groups[k] = [];
+  const holds = []; let total = 0, witnessed = 0;
+  for (const p of input.prs) {
+    const claims = claimsIn(p.body); const missing = [];
+    for (const claim of claims) { total++; if (input.ci_runs.some(r => r.pr_id === p.id && r.head_sha === p.head_sha && r.conclusion === 'success' && norm(r.name) === claim)) witnessed++; else missing.push(claim); }
+    const status = !claims.length ? 'no-claims' : missing.length ? 'unwitnessed' : 'witnessed'; groups[status].push(p);
+    if (p.state === 'open') holds.push({area:p.area, pr_id:p.id, unwitnessed_claims:missing.sort()});
+  }
+  for (const k of Object.keys(groups)) { const ps = groups[k]; const eligible = ps.filter(p => p.state !== 'open' && p.rounds.length); cohorts[k] = {first_round_yield: eligible.length ? eligible.filter(p => p.rounds[0].decision === 'approved').length / eligible.length : null, mean_rounds: ps.length ? ps.reduce((n,p) => n + p.rounds.length, 0) / ps.length : null, merged: ps.filter(p => p.state === 'merged').length, n: ps.length}; }
+  holds.sort((a,b) => typeof a.pr_id === 'number' && typeof b.pr_id === 'number' ? a.pr_id-b.pr_id : String(a.pr_id).localeCompare(String(b.pr_id), 'en'));
+  return {as_of:asOf ?? latest, cohorts, holds, totals:{claims:total, prs:input.prs.length, unwitnessed_claim_rate:total ? (total-witnessed)/total : null, witnessed_claims:witnessed}};
+}
+const file = document.getElementById('file'), drop = document.getElementById('drop'), error = document.getElementById('error');
+const el = (tag, text) => { const e=document.createElement(tag); e.textContent=text; return e; };
+const pct = n => n === null ? 'Not available' : (n*100).toFixed(1)+'%';
+function show(data) {
+ const r=analyze(data); const cards=document.getElementById('cards'); cards.replaceChildren();
+ document.getElementById('overview').textContent=`${r.totals.prs} pull requests · ${pct(r.totals.unwitnessed_claim_rate)} of ${r.totals.claims} claims unwitnessed · As of ${r.as_of ?? 'unknown'}`;
+ for(const [name,c] of Object.entries(r.cohorts)) { const card=el('article',''); card.className='card'; card.append(el('h2',name),el('p',`${c.n} PRs · ${c.merged} merged`),el('p',`First-round yield: ${pct(c.first_round_yield)}`)); const svg=document.createElementNS(String.fromCharCode(104,116,116,112,58,47,47)+'www.w3.org/2000/svg','svg'); svg.setAttribute('viewBox','0 0 100 10'); svg.setAttribute('aria-hidden','true'); for(const [cls,w] of [['barbg',100],['bar',(c.first_round_yield??0)*100]]) {const rect=document.createElementNS(String.fromCharCode(104,116,116,112,58,47,47)+'www.w3.org/2000/svg','rect'); rect.setAttribute('class',cls); rect.setAttribute('width',w); rect.setAttribute('height','10'); svg.append(rect);} card.append(svg,el('p',`Mean rounds: ${c.mean_rounds === null ? 'Not available' : c.mean_rounds.toFixed(2)}`)); cards.append(card); }
+ const tbody=document.getElementById('holds'); tbody.replaceChildren(); for(const h of r.holds){const tr=document.createElement('tr'); for(const v of [h.pr_id,h.area,h.unwitnessed_claims.join(', ') || 'None']) tr.append(el('td',v)); tbody.append(tr);} document.getElementById('empty').hidden=!!r.holds.length; document.getElementById('results').hidden=false;
+}
+async function load(f){ if(!f)return; try{show(JSON.parse(await f.text()));error.textContent='';}catch(e){document.getElementById('results').hidden=true;error.textContent='Unable to read file: '+e.message;} }
+file.addEventListener('change',()=>load(file.files[0])); drop.addEventListener('dragover',e=>e.preventDefault()); drop.addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer.files[0]);});
+</script></body></html>

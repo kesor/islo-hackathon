@@ -1,0 +1,228 @@
+{
+  "prs": [
+    {
+      "id": 1,
+      "state": "merged",
+      "area": "api",
+      "head_sha": "head1",
+      "body": "## Verification\n- verify: npm test",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "rounds": [
+        {
+          "decision": "approved",
+          "at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "author": "must-not-appear"
+    },
+    {
+      "id": 2,
+      "state": "merged",
+      "area": "web",
+      "head_sha": "head2",
+      "body": "## Verification\n- verify:   NPM   test ",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "rounds": [
+        {
+          "decision": "approved",
+          "at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "state": "closed",
+      "area": "api",
+      "head_sha": "head3",
+      "body": "## Verification\n- verify: npm test",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "rounds": [
+        {
+          "decision": "changes_requested",
+          "at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "decision": "approved",
+          "at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "state": "open",
+      "area": "web",
+      "head_sha": "head4",
+      "body": "## Verification\n- verify: npm test",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "rounds": []
+    },
+    {
+      "id": 5,
+      "state": "merged",
+      "area": "api",
+      "head_sha": "head5",
+      "body": "## Verification\n- verify: npm test",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "rounds": [
+        {
+          "decision": "approved",
+          "at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "state": "closed",
+      "area": "web",
+      "head_sha": "head6",
+      "body": "## Verification\n- verify: npm test",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "rounds": [
+        {
+          "decision": "changes_requested",
+          "at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "decision": "approved",
+          "at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "state": "merged",
+      "area": "api",
+      "head_sha": "head7",
+      "body": "## Verification\n- verify: npm test",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "rounds": [
+        {
+          "decision": "approved",
+          "at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "state": "open",
+      "area": "web",
+      "head_sha": "head8",
+      "body": "## Verification\n- verify: npm test",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "rounds": []
+    },
+    {
+      "id": 9,
+      "state": "closed",
+      "area": "api",
+      "head_sha": "head9",
+      "body": "No verification",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "rounds": [
+        {
+          "decision": "changes_requested",
+          "at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "decision": "approved",
+          "at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "state": "merged",
+      "area": "web",
+      "head_sha": "head10",
+      "body": "No verification",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "rounds": [
+        {
+          "decision": "approved",
+          "at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "state": "merged",
+      "area": "api",
+      "head_sha": "head11",
+      "body": "No verification",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "rounds": [
+        {
+          "decision": "approved",
+          "at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "state": "open",
+      "area": "web",
+      "head_sha": "head12",
+      "body": "No verification",
+      "opened_at": "2026-01-01T00:00:00Z",
+      "rounds": []
+    }
+  ],
+  "ci_runs": [
+    {
+      "pr_id": 1,
+      "name": "npm test",
+      "head_sha": "head1",
+      "conclusion": "success",
+      "completed_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "pr_id": 2,
+      "name": "npm test",
+      "head_sha": "head2",
+      "conclusion": "success",
+      "completed_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "pr_id": 3,
+      "name": "npm test",
+      "head_sha": "head3",
+      "conclusion": "success",
+      "completed_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "pr_id": 4,
+      "name": "npm test",
+      "head_sha": "head4",
+      "conclusion": "success",
+      "completed_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "pr_id": 5,
+      "name": "npm test",
+      "head_sha": "old",
+      "conclusion": "success",
+      "completed_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "pr_id": 6,
+      "name": "npm test",
+      "head_sha": "old",
+      "conclusion": "success",
+      "completed_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "pr_id": 7,
+      "name": "npm test",
+      "head_sha": "old",
+      "conclusion": "success",
+      "completed_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "pr_id": 8,
+      "name": "npm test",
+      "head_sha": "old",
+      "conclusion": "success",
+      "completed_at": "2026-01-01T00:00:00Z"
+    }
+  ]
+}
