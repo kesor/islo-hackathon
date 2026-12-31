@@ -1,0 +1,17 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+import {report,coverage,classify} from './src/report.mjs';
+const root=path.dirname(fileURLToPath(import.meta.url)), fixture=path.join(root,'fixtures');
+const read=n=>JSON.parse(fs.readFileSync(path.join(fixture,n),'utf8'));
+const comments=read('comments.json'),prs=read('prs.json'),lexicon=read('lexicon.json');
+const keys=coverage(path.join(fixture,'config-prettier-ruff'));
+const run=(...args)=>spawnSync(process.execPath,[path.join(root,'cli.mjs'),...args],{encoding:'utf8'});
+const options={codifiedOn:'2026-11-15'};
+test('report is deterministic under 1000 permutations',()=>{const expected=JSON.stringify(report(comments,prs,lexicon,keys,options));let state=42;for(let i=0;i<1000;i++){const shuffle=a=>{a=[...a];for(let j=a.length-1;j>0;j--){state=(Math.imul(state,1664525)+1013904223)>>>0;const k=state%(j+1);[a[j],a[k]]=[a[k],a[j]]}return a};assert.equal(JSON.stringify(report(shuffle(comments),shuffle(prs),lexicon,keys,options)),expected)}});
+test('coverage, suppression, customer links and before-after',()=>{const r=report(comments,prs,lexicon,keys,{...options,minN:8});const empty=report(comments,prs,lexicon,coverage(path.join(fixture,'config-empty')),{minN:1});const full=report(comments,prs,lexicon,keys,{minN:1});assert.equal(full.categories.find(c=>c.category==='mechanical.format').covered,true);assert.equal(empty.categories.find(c=>c.category==='mechanical.format').covered,false);assert.ok(r.suppressed_categories.comment_count>0);assert.equal(r.customer_linked.linked.comments,comments.filter(c=>c.pr_iid%2===0).length);assert.equal(r.codified_before_after.before+r.codified_before_after.after,r.totals.comments);assert.equal(r.customer_linked.linked.comments+r.customer_linked.unlinked.comments,r.totals.comments)});
+test('precision fixture classifications',()=>{const examples=read('precision-100.json');assert.equal(examples.length,100);assert.equal(examples.filter(c=>classify(c,lexicon)===c.expected).length,100)});
+test('CLI repeatability, privacy, formats and schema errors',()=>{const a=run('--demo'),b=run('--demo');assert.equal(a.status,0);assert.equal(a.stdout,b.stdout);assert.ok(JSON.parse(a.stdout).no_identities);assert.ok(!a.stdout.includes('src/example.js'));for(const field of ['thread_id','created_at']){const tmp=path.join(root,`invalid-${field}.json`);try{const broken=structuredClone(comments);delete broken[0][field];fs.writeFileSync(tmp,JSON.stringify(broken));const p=run('--demo','--comments',tmp);assert.equal(p.status,3);assert.match(p.stderr,/comments index 0/);assert.ok(!p.stderr.includes('example'))}finally{fs.unlinkSync(tmp)}}const html=run('--demo','--format','html');assert.equal(html.status,0);assert.doesNotMatch(html.stdout,/\bsrc\s*=|href\s*=\s*["']https?:|@import/i);assert.equal(run('--help').status,0);assert.equal(run('--bad').status,2)});
