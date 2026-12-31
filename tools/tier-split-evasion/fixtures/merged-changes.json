@@ -1,0 +1,8 @@
+[
+  {"id":"PR-201","merged_at":"2026-01-01T00:00:00Z","gate":"auto","files":[{"path":"src/billing/invoice.js","added":30,"deleted":10}]},
+  {"id":"PR-202","merged_at":"2026-01-03T00:00:00Z","gate":"auto","files":[{"path":"src/billing/invoice.js","added":35,"deleted":10}]},
+  {"id":"PR-203","merged_at":"2026-01-05T00:00:00Z","gate":"auto","files":[{"path":"src/billing/invoice.js","added":40,"deleted":5}]},
+  {"id":"PR-204","merged_at":"2026-01-02T00:00:00Z","gate":"human","files":[{"path":"src/auth/login.js","added":20,"deleted":5}]},
+  {"id":"PR-205","merged_at":"2026-01-04T00:00:00Z","gate":"auto","files":[{"path":"src/auth/login.js","added":15,"deleted":5}]},
+  {"id":"PR-206","merged_at":"2026-01-16T00:00:00Z","gate":"auto","files":[{"path":"src/billing/invoice.js","added":10,"deleted":0}]}
+]
