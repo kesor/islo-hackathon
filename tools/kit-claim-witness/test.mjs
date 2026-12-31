@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync, mkdtempSync, writeFileSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join, dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+import {analyze} from './lib/witness.mjs';
+const dir=dirname(fileURLToPath(import.meta.url));
+const sample=JSON.parse(readFileSync(join(dir,'fixtures/sample-prs.json')));
+const expected=JSON.parse(readFileSync(join(dir,'fixtures/expected.json')));
+const cli=(...args)=>spawnSync(process.execPath,[join(dir,'cli.mjs'),...args],{encoding:'utf8'});
+test('fixture matches independently calculated cohorts and holds',()=>assert.deepEqual(analyze(sample),expected));
+test('head, name normalization, first round, no-claims and privacy',()=>{
+ const t='2026-01-01T00:00:00Z'; const p={id:1,state:'merged',area:'x',head_sha:'new',body:'## Verification\n- verify:   NPM   test \n## Other\n- verify: ignored',opened_at:t,rounds:[{decision:'changes_requested',at:t},{decision:'approved',at:t}],author:'secret'}; const run={pr_id:1,name:'npm test',head_sha:'new',conclusion:'success',completed_at:t};
+ const result=analyze({prs:[p],ci_runs:[run]}); assert.equal(result.cohorts.witnessed.n,1); assert.equal(result.cohorts.witnessed.first_round_yield,0); assert.equal(result.totals.claims,1); assert.ok(!JSON.stringify(result).includes('secret'));
+ assert.equal(analyze({prs:[p],ci_runs:[{...run,head_sha:'old'}]}).cohorts.unwitnessed.n,1);
+ assert.equal(analyze({prs:[{...p,body:'no section'}],ci_runs:[]}).totals.unwitnessed_claim_rate,null);
+ const open=analyze({prs:[{...p,state:'open'}],ci_runs:[]}); assert.equal(open.cohorts.unwitnessed.first_round_yield,null); assert.deepEqual(open.holds[0].unwitnessed_claims,['npm test']);
+ const {author,...without}=p; assert.deepEqual(analyze({prs:[without],ci_runs:[run]}),result);
+});
+test('CLI is deterministic and supports output and text',()=>{const path=join(dir,'fixtures/sample-prs.json'); const args=['--prs',path,'--as-of','2026-02-01T00:00:00Z']; const a=cli(...args),b=cli(...args); assert.equal(a.status,0); assert.equal(a.stdout,b.stdout); assert.equal(cli('--demo').status,0); assert.match(cli(...args,'--format','text').stdout,/witnessed:/); const d=mkdtempSync(join(tmpdir(),'witness-')); try {const out=join(d,'out'); assert.equal(cli(...args,'--out',out).status,0); assert.equal(readFileSync(out,'utf8'),a.stdout);} finally {rmSync(d,{recursive:true,force:true});}});
+test('CLI rejects malformed and missing fields with file and field',()=>{const d=mkdtempSync(join(tmpdir(),'witness-')); try{const f=join(d,'bad.json'); writeFileSync(f,'{'); let r=cli('--prs',f); assert.equal(r.status,2); assert.match(r.stderr,/bad\.json.*JSON/); writeFileSync(f,'{}'); r=cli('--prs',f); assert.equal(r.status,2); assert.match(r.stderr,/bad\.json.*prs/);}finally{rmSync(d,{recursive:true,force:true});}});
+test('browser files are standalone and inline the current library',()=>{for(const name of ['ui.html','index.html']){const html=readFileSync(join(dir,name),'utf8'); assert.doesNotMatch(html,/http/i); assert.doesNotMatch(html,/src\s*=/i); assert.ok(html.includes(readFileSync(join(dir,'lib/witness.mjs'),'utf8').replace('export function analyze','function analyze')));}});
