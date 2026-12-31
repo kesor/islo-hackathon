@@ -1,0 +1,11 @@
+{
+  "tiers": ["low", "medium", "high"],
+  "default_tier": "medium",
+  "path_rules": [
+    {"prefix": "docs/", "tier": "low"},
+    {"prefix": "src/", "tier": "medium"},
+    {"prefix": "src/security/", "tier": "high"}
+  ],
+  "repair_window_days": 30,
+  "low_tier_repair_rate_ceiling": 0.2
+}
