@@ -11,10 +11,15 @@
           "ids": [
             "C-1"
           ]
+        },
+        {
+          "change": "a2",
+          "ids": [
+            "H-2"
+          ]
         }
       ],
       "unlinked_merges": [
-        "a2",
         "a3"
       ],
       "reverts": [
@@ -23,28 +28,34 @@
       "oe_usd": 15,
       "repair_oe_usd": 2,
       "repair_share": 0.1333,
-      "items_per_kusd": 66.6667,
-      "revenue_usd": 100,
-      "revenue_yield": 6.6667
+      "items_per_kusd": 133.3333,
+      "revenue_usd": 300,
+      "revenue_yield": 20
     },
     {
       "tag": "v2.0",
       "window_start": "2026-01-10T23:59:59.000Z",
       "window_end": "2026-01-20T23:59:59.000Z",
-      "linked_items": [],
+      "linked_items": [
+        {
+          "change": "b1",
+          "ids": [
+            "C-3"
+          ]
+        }
+      ],
       "unlinked_merges": [
-        "b1",
         "b2"
       ],
       "reverts": [
         "r2"
       ],
       "oe_usd": 13,
-      "repair_oe_usd": 1,
-      "repair_share": 0.0769,
-      "items_per_kusd": 0,
-      "revenue_usd": 0,
-      "revenue_yield": 0
+      "repair_oe_usd": 2,
+      "repair_share": 0.1538,
+      "items_per_kusd": 76.9231,
+      "revenue_usd": 300,
+      "revenue_yield": 23.0769
     },
     {
       "tag": "v3.0",
@@ -56,24 +67,28 @@
           "ids": [
             "C-4"
           ]
+        },
+        {
+          "change": "c2",
+          "ids": [
+            "C-5"
+          ]
         }
       ],
-      "unlinked_merges": [
-        "c2"
-      ],
+      "unlinked_merges": [],
       "reverts": [],
       "oe_usd": 14,
       "repair_oe_usd": 1,
       "repair_share": 0.0714,
-      "items_per_kusd": 71.4286,
-      "revenue_usd": 400,
-      "revenue_yield": 28.5714
+      "items_per_kusd": 142.8571,
+      "revenue_usd": 900,
+      "revenue_yield": 64.2857
     }
   ],
   "summary": {
-    "median_items_per_kusd": 66.6667,
-    "yield_trend": 4.7619,
-    "unlinked_share": 0.7143,
+    "median_items_per_kusd": 133.3333,
+    "yield_trend": 9.5238,
+    "unlinked_share": 0.2857,
     "repair_trend": -0.0619,
     "data_quality_notes": [
       "Token spend is allocated by time overlap; repair token spend is unavailable and excluded from repair expense."

@@ -17,7 +17,7 @@ const round = n => n == null ? null : Math.round((n + Number.EPSILON) * 10000) /
 const median = a => { a = a.filter(x => x != null).sort((x,y) => x-y); return a.length ? round(a.length % 2 ? a[(a.length-1)/2] : (a[a.length/2-1]+a[a.length/2])/2) : null; };
 const trend = a => { a = a.filter(x => x != null); return a.length < 2 ? null : round(a.at(-1)-a[0]); };
 const ids = text => [...text.matchAll(/^(?:Customer(?:-Request)?|Request|Hypothesis):\s*([^\s,;]+)/gim)].map(m => m[1]);
-const matches = (text, id) => text.split(/[^A-Za-z0-9_.-]+/).includes(id);
+const matches = (text, id) => { const escaped=id.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&'); return new RegExp('(^|[^A-Za-z0-9_-])' + escaped + '(?=$|[^A-Za-z0-9_-])').test(text); };
 const glob = s => new RegExp('^' + s.split('*').map(x => x.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')).join('.*') + '$');
 function git(repo, ...args) { try { return execFileSync('git', ['-C', repo, ...args], {encoding:'utf8', stdio:['ignore','pipe','pipe']}); } catch(e) { throw Error(`${repo}: git ${args[0]}: ${e.stderr?.toString().trim() || e.message}`); } }
 function gitLog(repo, pattern) {
