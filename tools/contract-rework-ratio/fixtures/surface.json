@@ -1,0 +1,1 @@
+{"surfaces":[{"surface":"api","glob":"api.js","extractor":"js-exports"},{"surface":"config","glob":"config.json","extractor":"json-keys"},{"surface":"cli","glob":"help.txt","extractor":"cli-help"}]}

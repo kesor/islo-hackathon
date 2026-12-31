@@ -1,0 +1,100 @@
+[
+  {
+    "tag": "v1",
+    "surfaces": {
+      "api": {
+        "alpha": "export const alpha = 1;"
+      },
+      "config": {
+        "color": "\"red\""
+      },
+      "cli": {
+        "--quiet": "--quiet  suppress output"
+      }
+    },
+    "changelog": "# Changelog\n\n## [v1]\n### Added\n- alpha, color and --quiet\n"
+  },
+  {
+    "tag": "v2",
+    "surfaces": {
+      "api": {
+        "alpha": "export const alpha = 1;",
+        "beta": "export const beta = 1;"
+      },
+      "config": {
+        "color": "\"red\""
+      },
+      "cli": {
+        "--quiet": "--quiet  suppress output"
+      }
+    },
+    "changelog": "# Changelog\n\n## [v2]\n### Added\n- beta\n\n## [v1]\n### Added\n- alpha, color and --quiet\n"
+  },
+  {
+    "tag": "v3",
+    "surfaces": {
+      "api": {
+        "alpha": "export const alpha = 2;",
+        "beta": "export const beta = 1;"
+      },
+      "config": {
+        "color": "\"red\""
+      },
+      "cli": {
+        "--quiet": "--quiet  suppress output"
+      }
+    },
+    "changelog": "# Changelog\n\n## [v3]\n### Changed\n- alpha\n\n## [v2]\n### Added\n- beta\n\n## [v1]\n### Added\n- alpha, color and --quiet\n"
+  },
+  {
+    "tag": "v4",
+    "surfaces": {
+      "api": {
+        "alpha": "export const alpha = 3;",
+        "beta": "export const beta = 1;",
+        "gamma": "export const gamma = 1;"
+      },
+      "config": {
+        "color": "\"red\""
+      },
+      "cli": {
+        "--quiet": "--quiet  suppress output"
+      }
+    },
+    "changelog": "# Changelog\n\n## [v4]\n### Changed\n- alpha\n### Added\n- gamma\n\n## [v3]\n### Changed\n- alpha\n\n## [v2]\n### Added\n- beta\n\n## [v1]\n### Added\n- alpha, color and --quiet\n"
+  },
+  {
+    "tag": "v5",
+    "surfaces": {
+      "api": {
+        "alpha": "export const alpha = 3;",
+        "beta": "export const beta = 2;",
+        "gamma": "export const gamma = 1;"
+      },
+      "config": {
+        "color": "\"red\""
+      },
+      "cli": {
+        "--quiet": "--quiet  suppress output"
+      }
+    },
+    "changelog": "# Changelog\n\n## [v5]\n### Fixed\n- beta\n\n## [v4]\n### Changed\n- alpha\n### Added\n- gamma\n\n## [v3]\n### Changed\n- alpha\n\n## [v2]\n### Added\n- beta\n\n## [v1]\n### Added\n- alpha, color and --quiet\n"
+  },
+  {
+    "tag": "v6",
+    "surfaces": {
+      "api": {
+        "alpha": "export const alpha = 3;",
+        "beta": "export const beta = 2;",
+        "delta": "export const delta = 1;"
+      },
+      "config": {
+        "color": "\"red\""
+      },
+      "cli": {
+        "--quiet": "--quiet  suppress output"
+      }
+    },
+    "changelog": "# Changelog\n\n## [v6]\n### Removed\n- gamma\n### Added\n- delta\n\n## [v5]\n### Fixed\n- beta\n\n## [v4]\n### Changed\n- alpha\n### Added\n- gamma\n\n## [v3]\n### Changed\n- alpha\n\n## [v2]\n### Added\n- beta\n\n## [v1]\n### Added\n- alpha, color and --quiet\n"
+  }
+]
