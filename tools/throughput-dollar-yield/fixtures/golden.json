@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "releases": [
+    {
+      "tag": "v1.0",
+      "window_start": null,
+      "window_end": "2026-01-10T23:59:59.000Z",
+      "linked_items": [
+        {
+          "change": "a1",
+          "ids": [
+            "C-1"
+          ]
+        }
+      ],
+      "unlinked_merges": [
+        "a2",
+        "a3"
+      ],
+      "reverts": [
+        "r1"
+      ],
+      "oe_usd": 15,
+      "repair_oe_usd": 2,
+      "repair_share": 0.1333,
+      "items_per_kusd": 66.6667,
+      "revenue_usd": 100,
+      "revenue_yield": 6.6667
+    },
+    {
+      "tag": "v2.0",
+      "window_start": "2026-01-10T23:59:59.000Z",
+      "window_end": "2026-01-20T23:59:59.000Z",
+      "linked_items": [],
+      "unlinked_merges": [
+        "b1",
+        "b2"
+      ],
+      "reverts": [
+        "r2"
+      ],
+      "oe_usd": 13,
+      "repair_oe_usd": 1,
+      "repair_share": 0.0769,
+      "items_per_kusd": 0,
+      "revenue_usd": 0,
+      "revenue_yield": 0
+    },
+    {
+      "tag": "v3.0",
+      "window_start": "2026-01-20T23:59:59.000Z",
+      "window_end": "2026-01-30T23:59:59.000Z",
+      "linked_items": [
+        {
+          "change": "c1",
+          "ids": [
+            "C-4"
+          ]
+        }
+      ],
+      "unlinked_merges": [
+        "c2"
+      ],
+      "reverts": [],
+      "oe_usd": 14,
+      "repair_oe_usd": 1,
+      "repair_share": 0.0714,
+      "items_per_kusd": 71.4286,
+      "revenue_usd": 400,
+      "revenue_yield": 28.5714
+    }
+  ],
+  "summary": {
+    "median_items_per_kusd": 66.6667,
+    "yield_trend": 4.7619,
+    "unlinked_share": 0.7143,
+    "repair_trend": -0.0619,
+    "data_quality_notes": [
+      "Token spend is allocated by time overlap; repair token spend is unavailable and excluded from repair expense."
+    ]
+  }
+}
