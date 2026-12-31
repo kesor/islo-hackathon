@@ -1,0 +1,5 @@
+[
+  {"glob":"security/**","tier":"high"},
+  {"glob":"docs/**","tier":"low"},
+  {"glob":"**","tier":"standard"}
+]

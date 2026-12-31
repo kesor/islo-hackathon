@@ -1,0 +1,4 @@
+1:  aaaa333 ! 1:  bbbb333 Resolve conflict
+    @@ security/auth.js
+    -+old rule
+    ++new rule
