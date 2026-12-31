@@ -51,8 +51,8 @@ function main() {
   const commits=[]; const re=/([0-9a-f]{40,64})\x00([^\x00]+)\x00([^\x00]+)\x00([\s\S]*?)\x00/g; let m;
   while((m=re.exec(raw))) {const time=Date.parse(m[2]); if((since===null||time>=since)&&(until===null||time<=until)) commits.push({sha:m[1],time,email:m[3],message:m[4]});}
   const end=until??(commits.length?Math.max(...commits.map(c=>c.time)):null); const start=since??(commits.length?Math.min(...commits.map(c=>c.time)):null);
-  const duration=start!==null&&end!==null?Math.max((end-start)/week,1/7):null;
-  const stats=sigs.map(s=>({id:s.id,label:s.label,stock:0,human_inflow:0,agent_inflow:0,value_inflow:0,failure_inflow:0,unclassified_inflow:0,outflow:0,last_four_week_inflow:0,last_four_week_outflow:0,last_four_week_agent_inflow:0,retire_target_weeks:s.retire_target_weeks,agent_share_threshold:s.threshold}));
+  const duration=start!==null&&end!==null?Math.max((end-start+(opts.until && /^\d{4}-\d\d-\d\d$/.test(opts.until)?1:0))/week,1/7):null;
+  const stats=sigs.map(s=>({id:s.id,label:s.label,stock:0,human_inflow:0,agent_inflow:0,value_inflow:0,failure_inflow:0,human_failure_inflow:0,agent_failure_inflow:0,unclassified_inflow:0,outflow:0,last_four_week_inflow:0,last_four_week_outflow:0,last_four_week_agent_inflow:0,retire_target_weeks:s.retire_target_weeks,agent_share_threshold:s.threshold}));
   if(commits.length) {
     const files=git(opts.repo,['ls-tree','-rz','--full-tree','HEAD']);
     for(const item of files.split('\0')) {if(!item)continue; const match=/^\d+ blob [0-9a-f]+\t([\s\S]+)$/.exec(item); if(!match)continue; const path=match[1]; const selected=sigs.map((s,i)=>s.glob.test(path)?i:-1).filter(i=>i>=0); if(!selected.length)continue; const content=git(opts.repo,['show',`HEAD:${path}`],null); if(content.includes(0))continue; for(const i of selected) stats[i].stock+=count(sigs[i],content.toString('utf8'));}
@@ -68,7 +68,7 @@ function main() {
       if(line.startsWith('+++ ')) {const p=line.slice(4); if(p!=='/dev/null') path=p.startsWith('b/')?p.slice(2):p; continue;}
       if(line.startsWith('--- ')) {const p=line.slice(4); if(p!=='/dev/null') path=p.startsWith('a/')?p.slice(2):p; continue;}
       if(!path||!/^[-+]/.test(line))continue;
-      for(let i=0;i<sigs.length;i++) {const s=sigs[i], t=stats[i]; if(!s.glob.test(path))continue; const n=count(s,line.slice(1)); if(!n)continue; const recent=c.time>=(end-4*week); if(line[0]==='+') {t[agent?'agent_inflow':'human_inflow']+=n; t[failure?'failure_inflow':value?'value_inflow':'unclassified_inflow']+=n; if(recent){t.last_four_week_inflow+=n;if(agent)t.last_four_week_agent_inflow+=n;}} else {t.outflow+=n;if(recent)t.last_four_week_outflow+=n;}}
+      for(let i=0;i<sigs.length;i++) {const s=sigs[i], t=stats[i]; if(!s.glob.test(path))continue; const n=count(s,line.slice(1)); if(!n)continue; const recent=c.time>=(end-4*week); if(line[0]==='+') {t[agent?'agent_inflow':'human_inflow']+=n; t[failure?'failure_inflow':value?'value_inflow':'unclassified_inflow']+=n; if(failure)t[agent?'agent_failure_inflow':'human_failure_inflow']+=n; if(recent){t.last_four_week_inflow+=n;if(agent)t.last_four_week_agent_inflow+=n;}} else {t.outflow+=n;if(recent)t.last_four_week_outflow+=n;}}
     }
   }
   for(const t of stats) {const inflow=t.human_inflow+t.agent_inflow; t.inflow=inflow; t.agent_share=inflow?t.agent_inflow/inflow:null; t.failure_share=inflow?t.failure_inflow/inflow:null; t.residence_weeks=inflow?t.stock/(inflow/duration):null; t.weeks_to_retire=t.outflow?t.stock/(t.outflow/duration):null; const recentShare=t.last_four_week_inflow?t.last_four_week_agent_inflow/t.last_four_week_inflow:0; t.verdict=t.last_four_week_outflow>t.last_four_week_inflow?'draining':t.last_four_week_inflow>t.last_four_week_outflow&&recentShare>=t.agent_share_threshold?'accreting':'stable';}
