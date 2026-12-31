@@ -1,0 +1,76 @@
+{
+  "as_of": "2024-05-01",
+  "buckets": [
+    {
+      "release": "v1",
+      "released_at": "2024-01-03",
+      "value_items": 3,
+      "witnessed": 2,
+      "unwitnessed": 1,
+      "median_days_to_witness": 12,
+      "past_sunset_unwitnessed": 1,
+      "no_deadline": 0
+    },
+    {
+      "release": "v2",
+      "released_at": "2024-02-03",
+      "value_items": 2,
+      "witnessed": 0,
+      "unwitnessed": 2,
+      "median_days_to_witness": null,
+      "past_sunset_unwitnessed": 0,
+      "no_deadline": 2
+    },
+    {
+      "release": "v3",
+      "released_at": "2024-03-02",
+      "value_items": 1,
+      "witnessed": 0,
+      "unwitnessed": 1,
+      "median_days_to_witness": null,
+      "past_sunset_unwitnessed": 0,
+      "no_deadline": 1
+    }
+  ],
+  "failure_demand": [
+    {
+      "feature": 1,
+      "fix_commits": 1
+    },
+    {
+      "feature": 2,
+      "fix_commits": 1
+    }
+  ],
+  "unvalidated_inventory": {
+    "items": 4,
+    "oldest_age_days": 119
+  },
+  "inventory": [
+    {
+      "number": 3,
+      "release": "v1",
+      "age_days": 119,
+      "past_sunset": true
+    },
+    {
+      "number": 4,
+      "release": "v2",
+      "age_days": 88,
+      "past_sunset": false
+    },
+    {
+      "number": 5,
+      "release": "v2",
+      "age_days": 88,
+      "past_sunset": false
+    },
+    {
+      "number": 6,
+      "release": "v3",
+      "age_days": 60,
+      "past_sunset": false
+    }
+  ],
+  "notes": []
+}
