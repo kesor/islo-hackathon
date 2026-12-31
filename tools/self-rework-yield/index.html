@@ -39,15 +39,17 @@
       const request = requests.length ? Math.min(...requests) : Infinity;
       const files = new Map(); let pre = 0, post = 0, reviewed = 0;
       for (const commit of p.commits) {
-        let reworked = false, file = null, oldLine = 0, newLine = 0, delta = 0, inHunk = false, oldRemaining = 0, newRemaining = 0, original = null, oldOffset = 0;
+        let reworked = false, file = null, oldLine = 0, newLine = 0, delta = 0, inHunk = false, oldRemaining = 0, newRemaining = 0, original = null, oldOffset = 0, oldFile = null;
         const lines = commit.patch.split('\n');
         function endHunk() { if (inHunk && (oldRemaining !== 0 || newRemaining !== 0)) fail(p.path + '.commits.patch', 'hunk line counts do not match'); inHunk = false; }
         for (const line of lines) {
-          if (line.startsWith('diff --git ')) { endHunk(); file = null; delta = 0; continue; }
+          if (line.startsWith('diff --git ')) { endHunk(); file = null; oldFile = null; delta = 0; continue; }
+          if (line.startsWith('rename from ') || line.startsWith('rename to ') || line.startsWith('Binary files ') || line === 'GIT binary patch') fail(p.path + '.commits.patch', 'renames and binary patches are not supported');
+          if (line.startsWith('--- ')) { const name = line.slice(4).split('\t')[0]; oldFile = name.startsWith('a/') ? name.slice(2) : name; continue; }
           if (line.startsWith('+++ ')) {
             const name = line.slice(4).split('\t')[0];
-            if (name === '/dev/null') { file = null; continue; }
-            file = name.startsWith('b/') ? name.slice(2) : name;
+            file = name === '/dev/null' ? oldFile : (name.startsWith('b/') ? name.slice(2) : name);
+            if (!file || file === '/dev/null') fail(p.path + '.commits.patch', 'invalid file header');
             if (!files.has(file)) files.set(file, new Set());
             continue;
           }
@@ -62,7 +64,7 @@
             for (const n of tracked) { if (n >= start + oldCount) shifted.add(n + newCount - oldCount); else if (n < start) shifted.add(n); }
             files.set(file, shifted); delta += newCount - oldCount; inHunk = true; continue;
           }
-          if (!inHunk) continue;
+          if (!inHunk) { if (line.startsWith('@@')) fail(p.path + '.commits.patch', 'invalid hunk header'); continue; }
           if (oldRemaining === 0 && newRemaining === 0) { inHunk = false; continue; }
           const tracked = files.get(file);
           if (line[0] === ' ') { if (original.has(oldLine + oldOffset)) tracked.add(newLine); oldLine++; newLine++; oldRemaining--; newRemaining--; }

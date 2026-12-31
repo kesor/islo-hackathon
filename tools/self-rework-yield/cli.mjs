@@ -27,7 +27,7 @@ try {
   try { data = JSON.parse(source); } catch (e) { throw new Error(`line ${source.slice(0, Number(/position (\d+)/.exec(e.message)?.[1] || 0)).split('\n').length}: invalid JSON: ${e.message}`); }
   let result;
   try { result = globalThis.SelfReworkYield.analyze(data, { window }); }
-  catch (e) { const key = /\.([a-z_]+)(?:\[\d+\])?:/.exec(e.message)?.[1]; const index = key ? source.indexOf(`"${key}"`) : -1; const line = index < 0 ? 1 : source.slice(0, index).split('\n').length; throw new Error(`line ${line}: ${e.message}`); }
+  catch (e) { const key = /\.([a-z_]+)(?:\[\d+\])?:/.exec(e.message)?.[1]; let index = key ? source.indexOf(`"${key}"`) : -1; if (index < 0) { const prIndex = /\$\.prs\[(\d+)\]/.exec(e.message)?.[1]; const repository = data.prs?.[Number(prIndex)]?.repository; if (typeof repository === 'string') index = source.indexOf(JSON.stringify(repository)); } const line = index < 0 ? 1 : source.slice(0, index).split('\n').length; throw new Error(`line ${line}: ${e.message}`); }
   let text = JSON.stringify(result, null, 2) + '\n';
   if (format === 'html') {
     const template = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
