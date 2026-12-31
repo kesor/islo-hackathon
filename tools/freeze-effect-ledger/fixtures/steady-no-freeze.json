@@ -1,0 +1,555 @@
+{
+  "items": [
+    {
+      "id": "p-50",
+      "start_ts": "2024-12-13T00:00:00Z",
+      "finish_ts": "2024-12-18T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-49",
+      "start_ts": "2024-12-14T00:00:00Z",
+      "finish_ts": "2024-12-19T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-48",
+      "start_ts": "2024-12-15T00:00:00Z",
+      "finish_ts": "2024-12-20T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-47",
+      "start_ts": "2024-12-16T00:00:00Z",
+      "finish_ts": "2024-12-21T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-46",
+      "start_ts": "2024-12-17T00:00:00Z",
+      "finish_ts": "2024-12-22T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-45",
+      "start_ts": "2024-12-18T00:00:00Z",
+      "finish_ts": "2024-12-23T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-44",
+      "start_ts": "2024-12-19T00:00:00Z",
+      "finish_ts": "2024-12-24T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-43",
+      "start_ts": "2024-12-20T00:00:00Z",
+      "finish_ts": "2024-12-25T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-42",
+      "start_ts": "2024-12-21T00:00:00Z",
+      "finish_ts": "2024-12-26T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-41",
+      "start_ts": "2024-12-22T00:00:00Z",
+      "finish_ts": "2024-12-27T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-40",
+      "start_ts": "2024-12-23T00:00:00Z",
+      "finish_ts": "2024-12-28T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-39",
+      "start_ts": "2024-12-24T00:00:00Z",
+      "finish_ts": "2024-12-29T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-38",
+      "start_ts": "2024-12-25T00:00:00Z",
+      "finish_ts": "2024-12-30T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-37",
+      "start_ts": "2024-12-26T00:00:00Z",
+      "finish_ts": "2024-12-31T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-36",
+      "start_ts": "2024-12-27T00:00:00Z",
+      "finish_ts": "2025-01-01T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-35",
+      "start_ts": "2024-12-28T00:00:00Z",
+      "finish_ts": "2025-01-02T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-34",
+      "start_ts": "2024-12-29T00:00:00Z",
+      "finish_ts": "2025-01-03T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-33",
+      "start_ts": "2024-12-30T00:00:00Z",
+      "finish_ts": "2025-01-04T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-32",
+      "start_ts": "2024-12-31T00:00:00Z",
+      "finish_ts": "2025-01-05T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-31",
+      "start_ts": "2025-01-01T00:00:00Z",
+      "finish_ts": "2025-01-06T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-30",
+      "start_ts": "2025-01-02T00:00:00Z",
+      "finish_ts": "2025-01-07T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-29",
+      "start_ts": "2025-01-03T00:00:00Z",
+      "finish_ts": "2025-01-08T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-28",
+      "start_ts": "2025-01-04T00:00:00Z",
+      "finish_ts": "2025-01-09T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-27",
+      "start_ts": "2025-01-05T00:00:00Z",
+      "finish_ts": "2025-01-10T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-26",
+      "start_ts": "2025-01-06T00:00:00Z",
+      "finish_ts": "2025-01-11T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-25",
+      "start_ts": "2025-01-07T00:00:00Z",
+      "finish_ts": "2025-01-12T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-24",
+      "start_ts": "2025-01-08T00:00:00Z",
+      "finish_ts": "2025-01-13T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-23",
+      "start_ts": "2025-01-09T00:00:00Z",
+      "finish_ts": "2025-01-14T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-22",
+      "start_ts": "2025-01-10T00:00:00Z",
+      "finish_ts": "2025-01-15T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-21",
+      "start_ts": "2025-01-11T00:00:00Z",
+      "finish_ts": "2025-01-16T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-20",
+      "start_ts": "2025-01-12T00:00:00Z",
+      "finish_ts": "2025-01-17T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-19",
+      "start_ts": "2025-01-13T00:00:00Z",
+      "finish_ts": "2025-01-18T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-18",
+      "start_ts": "2025-01-14T00:00:00Z",
+      "finish_ts": "2025-01-19T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-17",
+      "start_ts": "2025-01-15T00:00:00Z",
+      "finish_ts": "2025-01-20T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-16",
+      "start_ts": "2025-01-16T00:00:00Z",
+      "finish_ts": "2025-01-21T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-15",
+      "start_ts": "2025-01-17T00:00:00Z",
+      "finish_ts": "2025-01-22T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-14",
+      "start_ts": "2025-01-18T00:00:00Z",
+      "finish_ts": "2025-01-23T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-13",
+      "start_ts": "2025-01-19T00:00:00Z",
+      "finish_ts": "2025-01-24T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-12",
+      "start_ts": "2025-01-20T00:00:00Z",
+      "finish_ts": "2025-01-25T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-11",
+      "start_ts": "2025-01-21T00:00:00Z",
+      "finish_ts": "2025-01-26T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-10",
+      "start_ts": "2025-01-22T00:00:00Z",
+      "finish_ts": "2025-01-27T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-9",
+      "start_ts": "2025-01-23T00:00:00Z",
+      "finish_ts": "2025-01-28T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-8",
+      "start_ts": "2025-01-24T00:00:00Z",
+      "finish_ts": "2025-01-29T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-7",
+      "start_ts": "2025-01-25T00:00:00Z",
+      "finish_ts": "2025-01-30T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-6",
+      "start_ts": "2025-01-26T00:00:00Z",
+      "finish_ts": "2025-01-31T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-5",
+      "start_ts": "2025-01-27T00:00:00Z",
+      "finish_ts": "2025-02-01T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-4",
+      "start_ts": "2025-01-28T00:00:00Z",
+      "finish_ts": "2025-02-02T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-3",
+      "start_ts": "2025-01-29T00:00:00Z",
+      "finish_ts": "2025-02-03T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-2",
+      "start_ts": "2025-01-30T00:00:00Z",
+      "finish_ts": "2025-02-04T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "p-1",
+      "start_ts": "2025-01-31T00:00:00Z",
+      "finish_ts": "2025-02-05T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q0",
+      "start_ts": "2025-02-01T00:00:00Z",
+      "finish_ts": "2025-02-06T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q1",
+      "start_ts": "2025-02-02T00:00:00Z",
+      "finish_ts": "2025-02-07T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q2",
+      "start_ts": "2025-02-03T00:00:00Z",
+      "finish_ts": "2025-02-08T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q3",
+      "start_ts": "2025-02-04T00:00:00Z",
+      "finish_ts": "2025-02-09T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q4",
+      "start_ts": "2025-02-05T00:00:00Z",
+      "finish_ts": "2025-02-10T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q5",
+      "start_ts": "2025-02-06T00:00:00Z",
+      "finish_ts": "2025-02-11T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q6",
+      "start_ts": "2025-02-07T00:00:00Z",
+      "finish_ts": "2025-02-12T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q7",
+      "start_ts": "2025-02-08T00:00:00Z",
+      "finish_ts": "2025-02-13T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q8",
+      "start_ts": "2025-02-09T00:00:00Z",
+      "finish_ts": "2025-02-14T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q9",
+      "start_ts": "2025-02-10T00:00:00Z",
+      "finish_ts": "2025-02-15T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q10",
+      "start_ts": "2025-02-11T00:00:00Z",
+      "finish_ts": "2025-02-16T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q11",
+      "start_ts": "2025-02-12T00:00:00Z",
+      "finish_ts": "2025-02-17T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q12",
+      "start_ts": "2025-02-13T00:00:00Z",
+      "finish_ts": "2025-02-18T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q13",
+      "start_ts": "2025-02-14T00:00:00Z",
+      "finish_ts": "2025-02-19T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q14",
+      "start_ts": "2025-02-15T00:00:00Z",
+      "finish_ts": "2025-02-20T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q15",
+      "start_ts": "2025-02-16T00:00:00Z",
+      "finish_ts": "2025-02-21T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q16",
+      "start_ts": "2025-02-17T00:00:00Z",
+      "finish_ts": "2025-02-22T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q17",
+      "start_ts": "2025-02-18T00:00:00Z",
+      "finish_ts": "2025-02-23T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q18",
+      "start_ts": "2025-02-19T00:00:00Z",
+      "finish_ts": "2025-02-24T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q19",
+      "start_ts": "2025-02-20T00:00:00Z",
+      "finish_ts": "2025-02-25T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q20",
+      "start_ts": "2025-02-21T00:00:00Z",
+      "finish_ts": "2025-02-26T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q21",
+      "start_ts": "2025-02-22T00:00:00Z",
+      "finish_ts": "2025-02-27T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q22",
+      "start_ts": "2025-02-23T00:00:00Z",
+      "finish_ts": "2025-02-28T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q23",
+      "start_ts": "2025-02-24T00:00:00Z",
+      "finish_ts": "2025-03-01T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q24",
+      "start_ts": "2025-02-25T00:00:00Z",
+      "finish_ts": "2025-03-02T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q25",
+      "start_ts": "2025-02-26T00:00:00Z",
+      "finish_ts": "2025-03-03T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q26",
+      "start_ts": "2025-02-27T00:00:00Z",
+      "finish_ts": "2025-03-04T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    },
+    {
+      "id": "q27",
+      "start_ts": "2025-02-28T00:00:00Z",
+      "finish_ts": "2025-03-05T00:00:00Z",
+      "outcome": "merged",
+      "customer_link": "request"
+    }
+  ],
+  "freeze": {
+    "declared_at": "2025-02-01T00:00:00Z",
+    "frozen_ids": [],
+    "window_days": 28
+  }
+}
