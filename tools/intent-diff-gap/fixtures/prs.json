@@ -1,0 +1,11 @@
+[
+  {"id":"PR-101","files":["src/a.js"],"intent":{"paths":["src/"]},"change_requests":0,"author":"Private Person"},
+  {"id":"PR-102","files":["README.md"],"intent":{"paths":["README.md"]},"change_requests":0},
+  {"id":"PR-103","files":["test/a.test.js"],"intent":{"paths":["test/"]},"change_requests":0},
+  {"id":"PR-104","files":["src/b.js"],"intent":{"paths":["src/b.js"]},"change_requests":0},
+  {"id":"PR-105","files":["src/a.js","test/a.js"],"intent":{"paths":["src/"]},"change_requests":2},
+  {"id":"PR-106","files":["src/a.js"],"intent":{"paths":["src/","docs/"]},"change_requests":2},
+  {"id":"PR-107","files":["test/a.js"],"intent":{"paths":["src/"]},"change_requests":2},
+  {"id":"PR-108","files":["src/a.js"],"intent":null,"change_requests":1},
+  {"id":"PR-109","files":["docs/a.md","src/a.js"],"intent":{"paths":["docs/"]},"change_requests":0}
+]
