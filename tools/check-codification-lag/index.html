@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Check Codification Lag</title><style>
+body{font:16px system-ui,sans-serif;max-width:1100px;margin:auto;padding:1.5rem;color:#172033;background:#f6f8fb}h1{margin-bottom:.2rem}section{background:white;border:1px solid #ccd5e1;border-radius:.5rem;padding:1rem;margin:1rem 0}label{display:inline-block;margin:.5rem 1rem .5rem 0}input,button{font:inherit}button{padding:.5rem}#drop{border:2px dashed #64748b;padding:1rem}#status{color:#8b1d1d;white-space:pre-wrap}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.5rem;border-bottom:1px solid #ddd}tr:focus{outline:3px solid #2563eb}progress{width:90px}#stack{display:flex;height:1.5rem}#stack span{min-width:0} .legend{display:flex;gap:1em;flex-wrap:wrap}.details{font-size:.9em;color:#334155} @media(max-width:700px){.scroll{overflow:auto}}
+</style></head><body><h1>Check Codification Lag</h1><p>See repeated review corrections waiting for executable checks and escapes after checks land.</p><section id="drop"><strong>Load exported JSON</strong><p>Choose both files, or drop files named review-comments.json and commits.json here. Data stays in this browser.</p><label>Review comments <input type="file" id="comments" accept=".json,application/json"></label><label>Commits <input type="file" id="commits" accept=".json,application/json"></label><button id="run">Analyze</button><p id="status" role="status"></p></section><section><h2>Correction classes</h2><div id="stack" aria-hidden="true"></div><p id="legend" class="legend"></p><div class="scroll"><table><thead><tr><th>Fingerprint</th><th>First seen</th><th>Codified</th><th>Lag days</th><th>Escapes</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div><p>Use arrow keys to move between rows and Enter to show or hide PRs.</p><button id="download" disabled>Download diagram.json</button></section><script>
+/* Shared, dependency-free analysis; also embedded in index.html for file:// use. */
+(function (root) {
+'use strict';
+const stop = new Set('a an and are as at be been but by for from had has have in into is it its of on or our should that the their this to was we were with you your please can could would will must'.split(' '));
+function fingerprint(body) {
+  const words = body.toLowerCase().replace(/`[^`]*`/g, ' code ').replace(/(?:[\w.-]+\/)+[\w.\/-]+/g, ' path ').replace(/\d+/g, ' number ').match(/[a-z]+/g) || [];
+  const counts = new Map(); for (const word of words) if (!stop.has(word)) counts.set(word, (counts.get(word) || 0) + 1);
+  return [...counts].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0], 'en')).slice(0,6).map(x => x[0]).sort().join('-');
+}
+function fail(where, field) { throw new Error(`${where}: missing or invalid ${field}`); }
+function date(value, where, field) { if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(value) || !Number.isFinite(Date.parse(value))) fail(where,field); return Date.parse(value); }
+function requiredString(value, where, field) { if (typeof value !== 'string' || !value.trim()) fail(where,field); }
+function analyze(comments, commits, options = {}) {
+  if (!Array.isArray(comments)) fail('comments','array'); if (!Array.isArray(commits)) fail('commits','array');
+  const now = options.now || new Date().toISOString(); const nowMs = date(now,'options','now'); const marker = options.marker || 'correction-class'; requiredString(marker,'options','marker');
+  const groups = new Map();
+  comments.forEach((c,i) => { const w=`comments[${i}]`; if (!c || typeof c !== 'object') fail(w,'object'); if (!(typeof c.pr === 'string' && c.pr.trim()) && !(Number.isSafeInteger(c.pr) && c.pr > 0)) fail(w,'pr'); const time=date(c.merged_at,w,'merged_at'); requiredString(c.body,w,'body'); requiredString(c.path,w,'path'); const fp=fingerprint(c.body); if (!fp) fail(w,'body fingerprint'); if (time > nowMs) return; if (!groups.has(fp)) groups.set(fp,[]); groups.get(fp).push({pr:String(c.pr), time}); });
+  const normalized = commits.map((c,i) => { const w=`commits[${i}]`; if (!c || typeof c !== 'object') fail(w,'object'); requiredString(c.sha,w,'sha'); requiredString(c.subject,w,'subject'); const time=date(c.committed_at,w,'committed_at'); if (!Array.isArray(c.files)) fail(w,'files'); c.files.forEach((f,j) => {const fw=`${w}.files[${j}]`; if (!f || typeof f !== 'object') fail(fw,'object'); requiredString(f.path,fw,'path'); requiredString(f.status,fw,'status'); for(const k of ['added','removed']) if (!Number.isFinite(f[k]) || f[k]<0) fail(fw,k);}); if (!Array.isArray(c.check_marker_lines) || c.check_marker_lines.some(x => typeof x !== 'string')) fail(w,'check_marker_lines'); return {...c,time}; }).filter(c=>c.time<=nowMs).sort((a,b)=>a.time-b.time || a.sha.localeCompare(b.sha,'en'));
+  const classes=[];
+  for (const [fp, events] of [...groups].sort((a,b)=>a[0].localeCompare(b[0],'en'))) {
+    events.sort((a,b)=>a.time-b.time || a.pr.localeCompare(b.pr,'en')); const prs=new Set(events.map(e=>e.pr)); if(prs.size<2) continue;
+    const first=events[0].time; let seen=new Set(), arrival=first; for(const e of events) {seen.add(e.pr); if(seen.size===2){arrival=e.time;break;}}
+    let codified=null, weakened=false;
+    for(const c of normalized) { if(c.time<arrival) continue; const escapedMarker=marker.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); const re=new RegExp('(?:^|[^a-z0-9_-])'+escapedMarker+'\\s*:\\s*'+fp.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-z0-9-])','i'); if(!c.check_marker_lines.some(line=>re.test(line))) continue;
+      const checkPath = p => /(^|[\/_.-])(tests?|specs?|checks?)([\/_.-]|$)/i.test(p);
+      const checkAdded=c.files.some(f=>checkPath(f.path) && f.added>0 && !/^(d|deleted|delete)$/i.test(f.status));
+      const damaged=c.files.some(f=>checkPath(f.path) && (/^(d|deleted|delete)$/i.test(f.status) || (f.removed>0 && f.added===0))) || c.check_marker_lines.some(line=>/\b(?:skip|skipped|disabled|xfail)\b|\.skip\s*\(/i.test(line));
+      if(damaged){weakened=true; continue;} if(checkAdded && codified===null) codified=c.time;
+    }
+    const after = codified===null ? [] : events.filter(e=>e.time>codified); const recurrences=new Set(after.map(e=>e.pr)).size;
+    const status=weakened?'weakened-check':codified===null?'uncodified':recurrences?'escaped':'codified';
+    const days=(end,start)=>Number(((end-start)/86400000).toFixed(3));
+    const weeks={}; for(const e of after) {const d=new Date(e.time); const day=(d.getUTCDay()+6)%7; d.setUTCDate(d.getUTCDate()-day); const key=d.toISOString().slice(0,10); if(!weeks[key]) weeks[key]=new Set(); weeks[key].add(e.pr);}
+    classes.push({fingerprint:fp,first_seen:new Date(first).toISOString(),arrival_at:new Date(arrival).toISOString(),codified_at:codified===null?null:new Date(codified).toISOString(),lag_days:days(codified===null?nowMs:codified,first),queue_wait_days:days(codified===null?nowMs:codified,arrival),recurrences_after_codification:recurrences,recurrences_per_week:Object.fromEntries(Object.entries(weeks).sort().map(([k,v])=>[k,v.size])),status,prs:[...prs].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))});
+  }
+  const counts={uncodified:0,codified:0,escaped:0,'weakened-check':0}; for(const c of classes) counts[c.status]++;
+  const node=(id,header,text,x,y,kind='default',fill='#ffffff')=>({id,type:'card',x,y,text,header,width:null,fill,headerFill:'#64748b',border:null,source:null,references:[],falseIf:'',touched:false,kind,kindChoice:null,styleMode:'auto',gateKind:null,predicted:false,acceptedFrom:null});
+  const share=classes.length?counts.escaped/classes.length:0; const shade=Math.round(255-135*share).toString(16).padStart(2,'0');
+  const nodes=[node(1,'C20','Agent debt amplification',0,0,'default',`#ff${shade}${shade}`),node(2,'E10','Repeated corrections remain uncodified',320,0),node(3,'E11','Escaped corrections consume capacity',640,0),node(4,'C21','Codify corrections into checks',0,240),node(5,'U13','Review rework',640,240),node(6,'E15','Incomplete review preparation',320,240)];
+  nodes[0].styleMode='manual';
+  const kinds={uncodified:'constraint',codified:'condition',escaped:'ude','weakened-check':'effect'};
+  classes.forEach((c,i)=>nodes.push({...node(7+i,c.fingerprint,`${c.status}; ${c.recurrences_after_codification} post-check recurrences`,i*240,480,kinds[c.status]),status:c.status}));
+  const link=(id,source,target,crtKey,text)=>({id,source,target,color:'#555',crtKey,claim:{ifText:text,because:''},loop:false,references:[],acceptedFrom:null});
+  const pending=classes.filter(c=>c.status==='uncodified'||c.status==='weakened-check').map(c=>c.fingerprint).join(', ') || 'none'; const escapes=classes.map(c=>`${c.fingerprint}: ${c.recurrences_after_codification}`).join(', ') || 'none';
+  const links=[link(1,1,2,'E10',`Uncodified classes: ${pending}`),link(2,2,3,'E11',`Post-check recurrences: ${escapes}`),link(3,6,5,'U13','Incomplete preparation creates review rework'),link(4,4,2,'C21','Checks can drain the correction queue')];
+  classes.forEach((c,i)=>links.push(link(5+i,2,7+i,'E10',`${c.fingerprint}: ${c.status}`)));
+  return {summary:{as_of:new Date(nowMs).toISOString(),counts,classes},diagram:{version:6,schemaVersion:6,nodes,links,reservations:[],threads:[],proposals:[],checks:[],nextNodeId:7+classes.length,nextLinkId:5+classes.length,nextReservationId:1,nextCheckId:1,nextThreadId:1,nextReferenceId:1,nextProposalId:1,deleted:[]}};
+}
+root.CheckCodificationLag={fingerprint,analyze};
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+</script><script>
+'use strict';
+const files={}; let result; const $=id=>document.getElementById(id); const colors={'uncodified':'#e8a83e','codified':'#48a879','escaped':'#d75b5b','weakened-check':'#8b6bb6'};
+for(const id of ['comments','commits']) $(id).addEventListener('change',e=>{files[id]=e.target.files[0]});
+const drop=$('drop'); for(const ev of ['dragenter','dragover']) drop.addEventListener(ev,e=>e.preventDefault()); drop.addEventListener('drop',e=>{e.preventDefault();for(const f of e.dataTransfer.files){if(f.name==='review-comments.json') files.comments=f; if(f.name==='commits.json') files.commits=f;} $('status').textContent='Loaded: '+Object.keys(files).join(', ')});
+$('run').addEventListener('click',async()=>{try{if(!files.comments||!files.commits) throw Error('Choose both input files.'); result=CheckCodificationLag.analyze(JSON.parse(await files.comments.text()),JSON.parse(await files.commits.text())); render(); $('status').textContent='Analysis complete.'; $('download').disabled=false;}catch(e){result=null;$('download').disabled=true;$('status').textContent=e.message;}});
+function render(){const rows=$('rows');rows.replaceChildren();const classes=result.summary.classes; const max=Math.max(1,...classes.map(c=>c.lag_days)); for(const c of classes){const tr=document.createElement('tr');tr.tabIndex=0;tr.setAttribute('aria-expanded','false');const cells=[c.fingerprint,c.first_seen.slice(0,10),c.codified_at?c.codified_at.slice(0,10):'—',String(c.lag_days),String(c.recurrences_after_codification),c.status]; for(const text of cells){const td=document.createElement('td');td.textContent=text;tr.append(td)}const bar=document.createElement('progress');bar.max=max;bar.value=c.lag_days;bar.setAttribute('aria-label','Lag in days');tr.cells[3].append(' ',bar);const detail=document.createElement('tr');detail.hidden=true;const cell=document.createElement('td');cell.colSpan=6;cell.className='details';cell.textContent='PRs: '+c.prs.join(', ');detail.append(cell);tr.addEventListener('keydown',e=>{const all=[...rows.querySelectorAll('tr[tabindex]')],i=all.indexOf(tr);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();all[Math.max(0,Math.min(all.length-1,i+(e.key==='ArrowDown'?1:-1)))].focus()}if(e.key==='Enter'){detail.hidden=!detail.hidden;tr.setAttribute('aria-expanded',String(!detail.hidden))}});rows.append(tr,detail)}
+$('stack').replaceChildren();$('legend').replaceChildren();for(const [name,count] of Object.entries(result.summary.counts)){const part=document.createElement('span');part.style.background=colors[name];part.style.flex=String(count);$('stack').append(part);const label=document.createElement('span');label.textContent=`${name}: ${count}`;label.style.color=colors[name];$('legend').append(label)}}
+$('download').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(result.diagram,null,2)+'\n'],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='diagram.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+</script></body></html>

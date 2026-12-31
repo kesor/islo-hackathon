@@ -1,0 +1,10 @@
+[
+ {"pr":1,"merged_at":"2026-01-01T00:00:00Z","body":"Validate null response","path":"src/a.js","author":"fixture-secret-author","email":"private@example.test","login":"secret-login"},
+ {"pr":2,"merged_at":"2026-01-03T00:00:00Z","body":"Validate null response","path":"src/a.js"},
+ {"pr":3,"merged_at":"2026-01-15T00:00:00Z","body":"Validate null response","path":"src/a.js"},
+ {"pr":4,"merged_at":"2026-01-02T00:00:00Z","body":"Handle empty input","path":"src/b.js"},
+ {"pr":5,"merged_at":"2026-01-04T00:00:00Z","body":"Handle empty input","path":"src/b.js"},
+ {"pr":6,"merged_at":"2026-01-02T00:00:00Z","body":"Reject invalid state","path":"src/c.js"},
+ {"pr":7,"merged_at":"2026-01-05T00:00:00Z","body":"Reject invalid state","path":"src/c.js"},
+ {"pr":8,"merged_at":"2026-01-05T00:00:00Z","body":"Unique unrelated observation","path":"src/d.js"}
+]

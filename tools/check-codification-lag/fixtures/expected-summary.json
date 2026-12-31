@@ -1,0 +1,59 @@
+{
+  "as_of": "2026-02-01T00:00:00.000Z",
+  "counts": {
+    "uncodified": 1,
+    "codified": 0,
+    "escaped": 1,
+    "weakened-check": 1
+  },
+  "classes": [
+    {
+      "fingerprint": "empty-handle-input",
+      "first_seen": "2026-01-02T00:00:00.000Z",
+      "arrival_at": "2026-01-04T00:00:00.000Z",
+      "codified_at": null,
+      "lag_days": 30,
+      "queue_wait_days": 28,
+      "recurrences_after_codification": 0,
+      "recurrences_per_week": {},
+      "status": "weakened-check",
+      "prs": [
+        "4",
+        "5"
+      ]
+    },
+    {
+      "fingerprint": "invalid-reject-state",
+      "first_seen": "2026-01-02T00:00:00.000Z",
+      "arrival_at": "2026-01-05T00:00:00.000Z",
+      "codified_at": null,
+      "lag_days": 30,
+      "queue_wait_days": 27,
+      "recurrences_after_codification": 0,
+      "recurrences_per_week": {},
+      "status": "uncodified",
+      "prs": [
+        "6",
+        "7"
+      ]
+    },
+    {
+      "fingerprint": "null-response-validate",
+      "first_seen": "2026-01-01T00:00:00.000Z",
+      "arrival_at": "2026-01-03T00:00:00.000Z",
+      "codified_at": "2026-01-11T00:00:00.000Z",
+      "lag_days": 10,
+      "queue_wait_days": 8,
+      "recurrences_after_codification": 1,
+      "recurrences_per_week": {
+        "2026-01-12": 1
+      },
+      "status": "escaped",
+      "prs": [
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  ]
+}
