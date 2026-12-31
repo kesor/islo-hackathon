@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  const stop = new Set('a an and are as at be by change changes for from in into is it of on or the this to update with'.split(' '));
+  const stop = new Set('a an and are as at be by change changes fix for from in into is it of on or the this to update with'.split(' '));
   const tokens = s => String(s).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   const sorted = values => [...new Set(values)].sort();
   function rejectPeople(value, path = '$') {
