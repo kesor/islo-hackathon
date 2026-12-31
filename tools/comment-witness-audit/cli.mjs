@@ -18,8 +18,8 @@ function live(repo, since, max) {
     const [id, subject] = header.split('\x1f');
     let path = ''; const changes = [];
     for (const line of lines) {
-      if (line.startsWith('+++ b/')) path = line.slice(6);
-      else if (line.startsWith('+++ /dev/null')) path = '';
+      if (line.startsWith('diff --git a/')) { const match = line.match(/^diff --git a\/(.*?) b\/(.*)$/); path = match ? match[2] : ''; }
+      else if (line.startsWith('+++ b/')) path = line.slice(6);
       else if (path && line.startsWith('+') && !line.startsWith('+++')) changes.push({ path, line: line.slice(1) });
       else if (path && line.startsWith('@@')) changes.push({ path, line: '' });
     }
