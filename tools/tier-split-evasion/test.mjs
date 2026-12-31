@@ -1,0 +1,14 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { analyze } from './src/analyze.mjs';
+const dir=dirname(fileURLToPath(import.meta.url)), changes=readFileSync(join(dir,'fixtures/merged-changes.json')), policy=readFileSync(join(dir,'fixtures/tier-policy.json'));
+const cli=(...args)=>spawnSync(process.execPath,[join(dir,'cli.mjs'),...args],{encoding:'utf8'});
+test('fixture clusters, gate, and denominator',()=>{const r=analyze(changes,policy);assert.equal(r.clusters.length,2);const [billing,auth]=r.clusters;assert.deepEqual(billing.member_ids,['PR-201','PR-202','PR-203']);assert.equal(billing.aggregate_lines,130);assert.equal(billing.aggregate_tier,'standard');assert.equal(billing.verdict,'EVASION_SUSPECT');assert.equal(auth.aggregate_tier,'high');assert.equal(auth.verdict,'NO_SUSPECT');assert.ok(!JSON.stringify(r.clusters).includes('PR-206'));assert.equal(r.evaded_lines_share,130/185);assert.ok(!/author|committer/i.test(JSON.stringify(r)));});
+test('stable bytes and policy hash reflects raw bytes',()=>{const a=JSON.stringify(analyze(changes,policy));assert.equal(a,JSON.stringify(analyze(changes,policy)));assert.notEqual(analyze(changes,policy).policy_sha256,analyze(changes,Buffer.concat([policy,Buffer.from(' ')])).policy_sha256);});
+test('CLI statuses, validation, and offline HTML',()=>{const temp=mkdtempSync(join(tmpdir(),'tier-split-'));const c=join(temp,'changes.json'),p=join(temp,'policy.json'),html=join(temp,'report.html');writeFileSync(c,changes);writeFileSync(p,policy);const args=['analyze','--changes',c,'--policy',p];const result=cli(...args,'--html',html);assert.equal(result.status,2,result.stderr);const output=readFileSync(html,'utf8');assert.ok(output.includes('EVASION_SUSPECT'));assert.doesNotMatch(output,/<script[^>]+src\s*=|https?:\/\//i);const records=JSON.parse(changes);records[0].gate='human';writeFileSync(c,JSON.stringify(records));assert.equal(cli(...args).status,0);writeFileSync(p,'{}');assert.equal(cli(...args).status,1);assert.equal(cli('--demo').status,0);assert.equal(cli('--help').status,0);});
+test('transitive links and boundary',()=>{const f=(id,day,path)=>({id,merged_at:`2026-01-${String(day).padStart(2,'0')}T00:00:00Z`,gate:'auto',files:[{path,added:25,deleted:0}]});const rows=[f('a',1,'x'),{...f('b',8,'x'),files:[{path:'x',added:25,deleted:0},{path:'y',added:0,deleted:0}]},f('c',15,'y'),f('d',23,'y')];const r=analyze(Buffer.from(JSON.stringify(rows)),policy);assert.deepEqual(r.clusters[0].member_ids,['a','b','c']);assert.deepEqual(r.clusters[0].shared_paths,['x','y']);assert.equal(r.clusters[0].verdict,'EVASION_SUSPECT');});
