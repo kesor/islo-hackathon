@@ -1,0 +1,3 @@
+[
+  {"id":"check-1","correction_id":"correction-1","kind":"literal","pattern":"unsafeCall(user)","scope_glob":"src/**/*.js"}
+]

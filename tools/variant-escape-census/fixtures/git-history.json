@@ -1,0 +1,4 @@
+[
+  {"id":"before","merged_at":"2025-12-31T12:00:00Z","release":"v0","customer_linked":false,"gate_hours":1,"files":[{"path":"src/app.js","added_lines":["unsafeCall(user);"],"removed_lines":[]}]},
+  {"id":"after","merged_at":"2026-01-02T12:00:00Z","release":"v1","customer_linked":true,"gate_hours":2.5,"files":[{"path":"src/app.js","added_lines":["unsafeCall(user);","unsafeCall(account);","return 1;"],"removed_lines":[]},{"path":"test/app.js","added_lines":["unsafeCall(other);"],"removed_lines":[]}]}
+]

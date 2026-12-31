@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Variant Escape Census</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:70rem;margin:2rem auto;padding:0 1rem;color:#19283a;background:#f3f6fa}h1{line-height:1.1}section{background:white;border:1px solid #cbd5e1;border-radius:.6rem;padding:1rem;margin:1rem 0}label{display:block;margin:.6rem 0}button,input{font:inherit}button{padding:.5rem 1rem;margin:.5rem .5rem .5rem 0;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6fa;padding:1rem}.error{color:#a21414}</style>
+<h1>Variant Escape Census</h1><p>See whether corrected shapes recur outside a check’s matcher. All data stays in this browser.</p>
+<section><h2>Load artifacts</h2><p>Choose the three machine-readable JSON exports described in the README, or explore the built-in sample.</p>
+<label>Corrections <input id="corrections" type="file" accept="application/json,.json"></label><label>Checks <input id="checks" type="file" accept="application/json,.json"></label><label>Git history <input id="history" type="file" accept="application/json,.json"></label><label>Days after codification <input id="days" type="number" min="1" step="1" value="90"></label><button id="run">Analyze files</button><button id="demo">Load sample</button><p id="status" role="status"></p></section><main id="results"></main>
+<script>(function (root) {
+'use strict';
+const DAY = 86400000;
+function fail(s) { throw new Error(s); }
+function validatePeople(value, id) {
+  if (!value || typeof value !== 'object') return;
+  for (const [key, v] of Object.entries(value)) {
+    if (/^(author|authors|author_.*|.*_author)$/i.test(key)) fail(`author-bearing record ${id}`);
+    validatePeople(v, id);
+  }
+}
+function date(s, id) { if (typeof s !== 'string' || !/^\d{4}-\d\d-\d\d(?:T.*Z)?$/.test(s) || !Number.isFinite(Date.parse(s))) fail(`invalid date in ${id}`); return Date.parse(s); }
+function str(v, field, id) { if (typeof v !== 'string' || !v.trim()) fail(`invalid ${field} in ${id}`); }
+function glob(pattern) {
+  let out = '^';
+  for (let i=0; i<pattern.length; i++) {
+    const c=pattern[i];
+    if (c==='*' && pattern[i+1]==='*') { i++; if (pattern[i+1]==='/') { i++; out+='(?:.*/)?'; } else out+='.*'; }
+    else if (c==='*') out+='[^/]*'; else if (c==='?') out+='[^/]'; else out+=c.replace(/[\\^$+?.()|{}\[\]]/g,'\\$&');
+  }
+  return new RegExp(out+'$');
+}
+// A deliberately language-neutral lexer: comments, strings, numbers, identifiers, operators.
+function shape(line) {
+  const tokens = line.match(/\/\/.*|\/\*[\s\S]*?\*\/|#.*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|[A-Za-z_$][\w$]*|===|!==|=>|==|!=|<=|>=|&&|\|\||\S/g) || [];
+  return tokens.filter(t=>!t.startsWith('//')&&!t.startsWith('/*')&&!t.startsWith('#')).map(t=>/^["'`]/.test(t)||/^\d/.test(t)?'$LIT':/^[A-Za-z_$]/.test(t)?'$ID':t);
+}
+function contains(hay, needle) { return needle.length>0 && hay.some((_,i)=>needle.every((t,j)=>hay[i+j]===t)); }
+function census(input, windowDays=90) {
+  if (!Number.isInteger(windowDays)||windowDays<1) fail('window-days must be a positive integer');
+  for (const name of ['corrections','checks','history']) if (!Array.isArray(input[name])) fail(`${name} must be an array`);
+  for (const name of ['corrections','checks','history']) {
+    const ids=new Set();
+    for (const r of input[name]) { if (!r || typeof r !== 'object' || Array.isArray(r)) fail(`invalid ${name} record`); str(r.id,'id',name); validatePeople(r,r.id); if(ids.has(r.id)) fail(`duplicate id ${r.id}`); ids.add(r.id); }
+  }
+  const corrections=new Map(input.corrections.map(c=>{ date(c.codified_at,c.id); if (!Array.isArray(c.removed_lines)||!c.removed_lines.length||c.removed_lines.some(x=>typeof x!=='string')||!c.removed_lines.some(x=>shape(x).length)) fail(`invalid removed_lines in ${c.id}`); return [c.id,c]; }));
+  for (const h of input.history) {
+    date(h.merged_at,h.id); str(h.release,'release',h.id);
+    if(typeof h.customer_linked!=='boolean'||!Array.isArray(h.files)) fail(`invalid history ${h.id}`);
+    if(h.gate_hours!==undefined && (typeof h.gate_hours!=='number'||!Number.isFinite(h.gate_hours)||h.gate_hours<0)) fail(`invalid gate_hours in ${h.id}`);
+    for (const f of h.files) { str(f.path,'path',h.id); if(!Array.isArray(f.added_lines)||f.added_lines.some(x=>typeof x!=='string')||!Array.isArray(f.removed_lines)||f.removed_lines.some(x=>typeof x!=='string')) fail(`invalid lines in ${h.id}`); }
+  }
+  const releases=new Map();
+  for (const h of input.history) {
+    let r=releases.get(h.release); if(!r) releases.set(h.release,r={release:h.release, merged_lines:0, escaped_lines:0, gate_hours:0, gate_hours_missing:0, customer_linked_commits:0, merged_commits:0, escaped_rework_share:null});
+    r.merged_commits++; if(h.customer_linked) r.customer_linked_commits++; if(h.gate_hours===undefined) r.gate_hours_missing++; else r.gate_hours+=h.gate_hours;
+    r.merged_lines+=h.files.reduce((n,f)=>n+f.added_lines.length,0);
+  }
+  const escapedKeys=new Set();
+  const checks=input.checks.map(ch=>{
+    str(ch.correction_id,'correction_id',ch.id); str(ch.pattern,'pattern',ch.id); str(ch.scope_glob,'scope_glob',ch.id);
+    const correction=corrections.get(ch.correction_id); if(!correction) fail(`unknown correction in ${ch.id}`);
+    if(!['literal','regex'].includes(ch.kind)) fail(`invalid matcher kind in ${ch.id}`);
+    let matcher; try { matcher=ch.kind==='regex'?new RegExp(ch.pattern):null; } catch { fail(`invalid regex in ${ch.id}`); }
+    const scope=glob(ch.scope_glob), start=date(correction.codified_at,correction.id), shapes=correction.removed_lines.map(shape).filter(x=>x.length);
+    const caught=[], escaped=[], out_of_scope=[];
+    input.history.forEach(h=>{ const t=date(h.merged_at,h.id); if(t<=start||t>start+windowDays*DAY) return;
+      h.files.forEach(f=>f.added_lines.forEach((line,i)=>{
+        if(!shapes.some(s=>contains(shape(line),s))) return;
+        const item={commit_id:h.id,release:h.release,path:f.path,line_number:i+1,line};
+        if(!scope.test(f.path)) out_of_scope.push(item);
+        else if(ch.kind==='literal'?line.includes(ch.pattern):matcher.test(line)) caught.push(item);
+        else { escaped.push(item); escapedKeys.add(JSON.stringify([h.id,f.path,i])); }
+      }));
+    });
+    const sample_size=caught.length+escaped.length;
+    return {id:ch.id,correction_id:ch.correction_id,sample_size,escape_ratio:sample_size?escaped.length/sample_size:null,caught,escaped,out_of_scope};
+  });
+  for(const key of escapedKeys) { const [id]=JSON.parse(key); const h=input.history.find(x=>x.id===id); releases.get(h.release).escaped_lines++; }
+  for(const r of releases.values()) r.escaped_rework_share=r.merged_lines?r.escaped_lines/r.merged_lines:null;
+  return {window_days:windowDays,checks,releases:[...releases.values()]};
+}
+const api={census,shape}; if(typeof module!=='undefined'&&module.exports) module.exports=api; else root.VariantCensus=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+</script><script>
+const demo={"corrections":[{"id":"correction-1","codified_at":"2026-01-01T00:00:00Z","removed_lines":["unsafeCall(user);"]}],"checks":[{"id":"check-1","correction_id":"correction-1","kind":"literal","pattern":"unsafeCall(user)","scope_glob":"src/**/*.js"}],"history":[{"id":"before","merged_at":"2025-12-31T12:00:00Z","release":"v0","customer_linked":false,"gate_hours":1,"files":[{"path":"src/app.js","added_lines":["unsafeCall(user);"],"removed_lines":[]}]},{"id":"after","merged_at":"2026-01-02T12:00:00Z","release":"v1","customer_linked":true,"gate_hours":2.5,"files":[{"path":"src/app.js","added_lines":["unsafeCall(user);","unsafeCall(account);","return 1;"],"removed_lines":[]},{"path":"test/app.js","added_lines":["unsafeCall(other);"],"removed_lines":[]}]}]};
+const result=document.getElementById('results'), status=document.getElementById('status');
+function el(parent,tag,text){const n=document.createElement(tag);n.textContent=text;parent.appendChild(n);return n}
+function show(data){
+ result.replaceChildren(); status.className='';
+ try{const r=VariantCensus.census(data,Number(document.getElementById('days').value));
+ status.textContent=r.checks.length&&r.checks.every(c=>c.sample_size)?'Analysis complete.':'Insufficient in-scope recurrence sample for at least one check.';
+ const pct=x=>x===null?'Insufficient sample':(x*100).toFixed(1)+'%';
+ for(const c of r.checks){const s=el(result,'section','');el(s,'h2',c.id);el(s,'p',`Escape ratio: ${pct(c.escape_ratio)} (n=${c.sample_size} in-scope recurrences). Caught: ${c.caught.length}; escaped: ${c.escaped.length}; out of scope: ${c.out_of_scope.length}.`);for(const [name,items] of [['Escaped variants',c.escaped],['Out of scope',c.out_of_scope]]){el(s,'h3',name);if(!items.length)el(s,'p','None');for(const i of items)el(s,'pre',`${i.commit_id} · ${i.path}:${i.line_number}\n${i.line}`)}}
+ const s=el(result,'section','');el(s,'h2','Releases');for(const x of r.releases)el(s,'p',`${x.release}: escaped rework ${pct(x.escaped_rework_share)} (n=${x.merged_lines} merged added lines); gate hours ${x.gate_hours} (${x.gate_hours_missing} commits missing); customer-linked commits ${x.customer_linked_commits}/${x.merged_commits}.`);
+ }catch(e){status.className='error';status.textContent='Error: '+e.message;}
+}
+document.getElementById('demo').addEventListener('click',()=>show(demo));
+document.getElementById('run').addEventListener('click',async()=>{try{const data={};for(const name of ['corrections','checks','history']){const file=document.getElementById(name).files[0];if(!file)throw Error('Choose '+name+' JSON');data[name]=JSON.parse(await file.text())}show(data)}catch(e){result.replaceChildren();status.className='error';status.textContent='Error: '+e.message}});
+</script></html>
