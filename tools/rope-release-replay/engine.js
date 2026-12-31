@@ -26,12 +26,13 @@ function validate(raw,p){
 function replay(events,p,start,end,B){
  // Full historical warm-up, but only offered starts in the window enter reported counts.
  const jobs=events.filter(x=>x.approval!==null&&x.opened<end).sort((a,b)=>a.opened-b.opened||a.touch-b.touch);
- const lanes=Array(p.lanes).fill(-Infinity), active=[], done=[];
+ const lanes=Array(p.lanes).fill(-Infinity), active=[], done=[]; let lastAdmission=-Infinity;
  for(const j of jobs){
-  let admitted=j.opened;
+  let admitted=Math.max(j.opened,lastAdmission);
   active.sort((a,b)=>a-b);
-  if(Number.isFinite(B)&&active.length>=B) admitted=Math.max(admitted,active[active.length-B]);
-  for(let k=active.length-1;k>=0;k--)if(active[k]<=admitted)active.splice(k,1);
+  while(active.length && active[0]<=admitted)active.shift();
+  if(Number.isFinite(B)&&active.length>=B){admitted=active[0];while(active.length && active[0]<=admitted)active.shift();}
+  lastAdmission=admitted;
   let lane=0; for(let k=1;k<lanes.length;k++)if(lanes[k]<lanes[lane])lane=k;
   const begin=Math.max(admitted,lanes[lane]); const approval=begin+(j.approval-j.touch); lanes[lane]=approval; active.push(approval);
   done.push({...j,admitted,begin,finish:approval,simMerge:j.merge===null?null:approval+(j.merge-j.approval)});
