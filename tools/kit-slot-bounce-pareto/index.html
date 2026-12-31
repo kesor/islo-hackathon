@@ -19,12 +19,13 @@ function analyze(input, rules, intervention = null, now = new Date().toISOString
     const reviews = pr.reviews; const commits = pr.commits;
     if (!Array.isArray(reviews)) fail('reviews', i, 'expected array');
     if (!Array.isArray(commits)) fail('commits', i, 'expected array');
-    const times = commits.map((c,j) => date(c.committedDate ?? c.committed_date ?? c.created_at, `commits[${j}].committedDate`, i)).sort((a,b) => a-b);
+    const times = commits.map((c,j) => { if (!c || typeof c !== 'object') fail(`commits[${j}]`, i, 'expected object'); return date(c.committedDate ?? c.committed_date ?? c.created_at, `commits[${j}].committedDate`, i); }).sort((a,b) => a-b);
     const body = pr.body ?? pr.description ?? '';
     if (typeof body !== 'string') fail('body', i, 'expected string');
     const linked = /(?:https?:\/\/\S+|\b(?:customer|request|issue)\s*#\d+|(?:^|\s)#\d+)/i.test(body);
     const row = { linked, slots: new Set() }; prs.push(row);
     reviews.forEach((r,j) => {
+      if (!r || typeof r !== 'object') fail(`reviews[${j}]`, i, 'expected object');
       const state = String(r.state ?? '').toUpperCase().replace(/[ -]/g, '_');
       const t = date(r.submittedAt ?? r.submitted_at ?? r.created_at, `reviews[${j}].submittedAt`, i);
       if (state !== 'CHANGES_REQUESTED' || t > cutoff) return;
