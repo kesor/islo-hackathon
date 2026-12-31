@@ -1,0 +1,24 @@
+[
+  {
+    "id": "B0",
+    "started_at": "2026-11-10"
+  },
+  {
+    "id": "B1",
+    "started_at": "2026-11-11",
+    "customer_outcome_link": "https://example.com/outcomes/1"
+  },
+  {
+    "id": "B2",
+    "started_at": "2026-11-12"
+  },
+  {
+    "id": "B3",
+    "started_at": "2026-11-13",
+    "customer_outcome_link": "https://example.com/outcomes/3"
+  },
+  {
+    "id": "B4",
+    "started_at": "2026-11-14"
+  }
+]

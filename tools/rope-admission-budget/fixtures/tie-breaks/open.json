@@ -1,0 +1,162 @@
+[
+  {
+    "id": "O00",
+    "started_at": "2026-12-01",
+    "stage": "review",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.0,
+    "lines": 100
+  },
+  {
+    "id": "O01",
+    "started_at": "2026-12-01",
+    "stage": "review",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.05,
+    "lines": 100
+  },
+  {
+    "id": "O02",
+    "started_at": "2026-12-01",
+    "stage": "review",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.1,
+    "lines": 100
+  },
+  {
+    "id": "O03",
+    "started_at": "2026-12-01",
+    "stage": "review",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.15,
+    "lines": 100
+  },
+  {
+    "id": "O04",
+    "started_at": "2026-12-01",
+    "stage": "review",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.2,
+    "lines": 100
+  },
+  {
+    "id": "O05",
+    "started_at": "2026-12-01",
+    "stage": "review",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.25,
+    "lines": 100
+  },
+  {
+    "id": "O06",
+    "started_at": "2026-12-01",
+    "stage": "review",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.3,
+    "lines": 100
+  },
+  {
+    "id": "O07",
+    "started_at": "2026-12-01",
+    "stage": "review",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.35,
+    "lines": 100
+  },
+  {
+    "id": "O08",
+    "started_at": "2026-12-01",
+    "stage": "build",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.4,
+    "lines": 100
+  },
+  {
+    "id": "O09",
+    "started_at": "2026-12-01",
+    "stage": "build",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.45,
+    "lines": 100
+  },
+  {
+    "id": "O10",
+    "started_at": "2026-12-01",
+    "stage": "build",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.5,
+    "lines": 100
+  },
+  {
+    "id": "O11",
+    "started_at": "2026-12-01",
+    "stage": "build",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.55,
+    "lines": 100
+  },
+  {
+    "id": "O12",
+    "started_at": "2026-12-01",
+    "stage": "build",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.6,
+    "lines": 100
+  },
+  {
+    "id": "O13",
+    "started_at": "2026-12-01",
+    "stage": "build",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.65,
+    "lines": 100
+  },
+  {
+    "id": "O14",
+    "started_at": "2026-12-01",
+    "stage": "build",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.7,
+    "lines": 100
+  },
+  {
+    "id": "O15",
+    "started_at": "2026-12-01",
+    "stage": "build",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.75,
+    "lines": 100
+  },
+  {
+    "id": "O16",
+    "started_at": "2026-12-01",
+    "stage": "build",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.8,
+    "lines": 100
+  },
+  {
+    "id": "O17",
+    "started_at": "2026-12-01",
+    "stage": "build",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.85,
+    "lines": 100
+  },
+  {
+    "id": "O18",
+    "started_at": "2026-12-01",
+    "stage": "build",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.9,
+    "lines": 100
+  },
+  {
+    "id": "O19",
+    "started_at": "2026-12-01",
+    "stage": "build",
+    "stage_entered_at": "2026-12-10",
+    "progress": 0.95,
+    "lines": 100
+  }
+]
