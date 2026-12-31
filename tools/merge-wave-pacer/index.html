@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Merge Wave Pacer</title>
+<style>
+:root{color-scheme:light dark;font:16px system-ui;background:#f5f7fa;color:#172232}body{max-width:1100px;margin:auto;padding:1.5rem}h1{margin-bottom:.25rem}section{background:#fff;border:1px solid #cbd5e1;border-radius:.6rem;padding:1rem;margin:1rem 0}label,button{font:inherit}input{max-width:100%}#drop{border:2px dashed #728399;padding:1.2rem;border-radius:.5rem}#drop:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #e77f0e}svg{width:100%;height:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.5rem;border-bottom:1px solid #aab7c7}.wave{fill:#df8554}.bar{fill:#397cb3}.rope{stroke:#b53737;stroke-width:2;stroke-dasharray:5 3}#error{color:#a22222;white-space:pre-wrap}.metrics{display:flex;flex-wrap:wrap;gap:1.5rem}.metrics p{margin:.4rem 0}@media(prefers-color-scheme:dark){:root{background:#111922;color:#e7edf4}section{background:#1d2a36;border-color:#536879}#error{color:#ff9c9c}.wave{fill:#edab7d}.bar{fill:#76bce8}.rope{stroke:#ff9c9c}}
+</style></head><body><h1>Merge Wave Pacer</h1><p>Inspect review arrivals and merge waves locally. Your file stays on this device.</p>
+<section><div id="drop" tabindex="0"><label for="file">Choose a PR event JSON file</label> <input id="file" type="file" accept=".json,application/json"><p>Or drop a JSON file here. Press Enter or Space to choose a file.</p></div><p id="error" role="alert"></p></section>
+<section id="results" hidden><h2 id="verdict"></h2><div class="metrics" id="metrics"></div><p id="degraded"></p><h2>Merge windows</h2><p>Bars show merged lines. Shading marks wave windows. The dashed rope line uses the right-hand arrivals scale.</p><svg id="chart" role="img" aria-labelledby="chart-title chart-desc" viewBox="0 0 900 300"><title id="chart-title">Merged lines and start-permit ceiling by window</title><desc id="chart-desc"></desc></svg><div id="chart-text"></div><h2>Wave windows</h2><table><thead><tr><th scope="col">Window start (UTC)</th><th scope="col">Arrivals</th><th scope="col">Merged lines</th><th scope="col">Customer lines</th><th scope="col">Failure lines</th></tr></thead><tbody id="rows"></tbody></table><p id="no-waves" hidden>No wave windows.</p></section>
+<script>
+/* Shared, dependency-free analysis; also embedded in the offline UI. */
+(function (root) {
+  'use strict';
+  const DAY = 86400000;
+  const median = values => { if (!values.length) return null; const a = [...values].sort((a,b) => a-b), m = Math.floor(a.length/2); return a.length % 2 ? a[m] : (a[m-1]+a[m])/2; };
+  const bucket = (t, size) => size === 7 ? Math.floor((t + 3*DAY)/(7*DAY))*7*DAY - 3*DAY : Math.floor(t/DAY)*DAY;
+  function analyze(input, options = {}) {
+    if (!Array.isArray(input)) throw new Error('Input must be a JSON array of PR events');
+    const size = options.window === 'days' ? 1 : 7;
+    const threshold = options.threshold ?? 2;
+    if (!Number.isFinite(threshold) || threshold <= 0) throw new Error('Wave threshold must be a positive number');
+    const customer = new RegExp(options.customerPattern ?? '\\b(customer|feature|feat)\\b', 'i');
+    const failure = new RegExp(options.failurePattern ?? '\\b(fix|revert|hotfix|rework)\\b', 'i');
+    const errors = [], events = [], seen = new Set();
+    input.forEach((e, i) => {
+      const validDate = x => typeof x === 'string' && /^\d{4}-\d\d-\d\dT/.test(x) && Number.isFinite(Date.parse(x));
+      if (!e || typeof e !== 'object' || Array.isArray(e) || !['string','number'].includes(typeof e.id) || String(e.id).length === 0 || typeof e.branch !== 'string' || typeof e.title !== 'string' || !validDate(e.opened_at) || !validDate(e.ready_at) || !validDate(e.merged_at) || Date.parse(e.opened_at) > Date.parse(e.ready_at) || Date.parse(e.ready_at) > Date.parse(e.merged_at) || !Number.isSafeInteger(e.lines_changed) || e.lines_changed < 0 || typeof e.author_hash !== 'string') { errors.push(i); return; }
+      const key = JSON.stringify([e.id,e.author_hash]);
+      if (!seen.has(key)) { seen.add(key); events.push(e); }
+    });
+    if (errors.length) throw new Error('Invalid event rows (zero-based): ' + errors.join(', '));
+    if (!events.length) return {windows:[], dispersion:null, wave_line_share:null, customer_share_wave:null, customer_share_smooth:null, verdict:'insufficient-data', rope_ceiling:null, degraded_inputs:!!options.degraded};
+    const start = Math.min(...events.map(e => bucket(Date.parse(e.ready_at), size)));
+    const end = Math.max(...events.map(e => bucket(Date.parse(e.merged_at), size)));
+    const count = Math.round((end-start)/(size*DAY))+1;
+    if (count > 10000) throw new Error('Input spans too many windows');
+    const windows = Array.from({length:count}, (_, i) => ({start:new Date(start+i*size*DAY).toISOString(), arrivals:0, merged_lines:0, wave:false, customer_lines:0, failure_lines:0}));
+    for (const e of events) {
+      const arrival = (bucket(Date.parse(e.ready_at),size)-start)/(size*DAY), merge = (bucket(Date.parse(e.merged_at),size)-start)/(size*DAY);
+      windows[arrival].arrivals++;
+      const w = windows[merge]; w.merged_lines += e.lines_changed;
+      const label = e.title + ' ' + e.branch;
+      if (customer.test(label)) w.customer_lines += e.lines_changed;
+      if (failure.test(label)) w.failure_lines += e.lines_changed;
+    }
+    const arrivals = windows.map(w => w.arrivals), mean = arrivals.reduce((a,b)=>a+b,0)/count;
+    const dispersion = mean ? arrivals.reduce((a,b)=>a+(b-mean)**2,0)/count/mean : null;
+    const sorted = [...arrivals].sort((a,b)=>a-b), p90 = sorted[Math.ceil(count*0.9)-1], middle = median(arrivals);
+    if (count >= 4 && events.length >= 4) windows.forEach((w,i) => {
+      const baseline = median(windows.slice(Math.max(0,i-4),i).map(x=>x.merged_lines));
+      const arrivalWave = w.arrivals >= p90 && w.arrivals > middle;
+      const lineWave = baseline !== null && baseline > 0 && w.merged_lines > baseline * threshold;
+      w.wave = arrivalWave || lineWave;
+    });
+    const sum = (ws,k) => ws.reduce((a,w)=>a+w[k],0), wave = windows.filter(w=>w.wave), smooth = windows.filter(w=>!w.wave), total = sum(windows,'merged_lines'), waveLines = sum(wave,'merged_lines'), smoothLines = sum(smooth,'merged_lines');
+    let verdict = count < 4 || events.length < 4 ? 'insufficient-data' : !wave.length ? 'smooth' : sum(wave,'failure_lines') > waveLines/2 ? 'rework-wave' : 'wave';
+    const rope = verdict === 'wave' && smooth.length ? Math.round(median(smooth.map(w=>w.arrivals))) : null;
+    return {windows, dispersion, wave_line_share:total ? waveLines/total : null, customer_share_wave:waveLines ? sum(wave,'customer_lines')/waveLines : null, customer_share_smooth:smoothLines ? sum(smooth,'customer_lines')/smoothLines : null, verdict, rope_ceiling:rope, degraded_inputs:!!options.degraded};
+  }
+  root.MergeWavePacer = {analyze};
+  if (typeof module !== 'undefined') module.exports = root.MergeWavePacer;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>
+'use strict';
+const $ = id => document.getElementById(id), ns='http://www.w3.org/2000/svg';
+function element(tag, attrs) { const e=document.createElementNS(ns,tag); for(const [k,v] of Object.entries(attrs)) e.setAttribute(k,v); return e; }
+const fmt = n => n===null ? 'n/a' : Number(n.toFixed(3)).toString();
+function render(r) {
+ $('results').hidden=false; $('verdict').textContent='Verdict: '+r.verdict;
+ $('metrics').replaceChildren();
+ for(const [label,value] of [['Dispersion',fmt(r.dispersion)],['Wave line share',fmt(r.wave_line_share)],['Customer share, wave',fmt(r.customer_share_wave)],['Customer share, smooth',fmt(r.customer_share_smooth)],['Rope ceiling, arrivals per window',r.rope_ceiling ?? 'n/a']]) { const p=document.createElement('p'); p.textContent=label+': '+value; $('metrics').append(p); }
+ $('degraded').textContent=r.degraded_inputs?'Review timing is estimated from git history.':'';
+ const chart=$('chart'); chart.querySelectorAll('.data').forEach(x=>x.remove());
+ const w=820/Math.max(r.windows.length,1), max=Math.max(1,...r.windows.map(x=>x.merged_lines)), maxArrival=Math.max(1,r.rope_ceiling||0,...r.windows.map(x=>x.arrivals));
+ r.windows.forEach((item,i)=>{const x=50+i*w, h=220*item.merged_lines/max; if(item.wave) chart.append(element('rect',{class:'data',x,y:20,width:w,height:220,fill:'#dd9944',opacity:'.18'})); const bar=element('rect',{class:'data '+(item.wave?'wave':'bar'),x:x+1,y:240-h,width:Math.max(.5,w-2),height:h}); const title=element('title',{}); title.textContent=`${item.start}: ${item.merged_lines} lines, ${item.arrivals} arrivals${item.wave?', wave':''}`; bar.append(title); chart.append(bar); });
+ if(r.rope_ceiling!==null) {const y=240-220*r.rope_ceiling/maxArrival; chart.append(element('line',{class:'data rope',x1:50,x2:870,y1:y,y2:y}));}
+ const desc=`${r.windows.length} windows. Maximum merged lines ${max}; maximum arrivals ${maxArrival}. Rope ceiling ${r.rope_ceiling ?? 'not available'}.`; $('chart-desc').textContent=desc;
+ $('chart-text').replaceChildren(); const details=document.createElement('details'), summary=document.createElement('summary'); summary.textContent='Text alternative: all chart windows'; details.append(summary); const list=document.createElement('ul'); r.windows.forEach(x=>{const li=document.createElement('li');li.textContent=`${x.start}: ${x.merged_lines} merged lines, ${x.arrivals} arrivals${x.wave?', wave':''}`;list.append(li);});details.append(list);$('chart-text').append(details);
+ $('rows').replaceChildren(); const waves=r.windows.filter(x=>x.wave); $('no-waves').hidden=waves.length>0; waves.forEach(x=>{const tr=document.createElement('tr'); [x.start,x.arrivals,x.merged_lines,x.customer_lines,x.failure_lines].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});$('rows').append(tr);});
+}
+async function load(file) { try { if(!file)return; const data=JSON.parse(await file.text()); render(MergeWavePacer.analyze(data)); $('error').textContent=''; } catch(e) { $('results').hidden=true; $('error').textContent='Could not analyze file: '+e.message; } }
+$('file').addEventListener('change',e=>load(e.target.files[0]));
+$('drop').addEventListener('dragover',e=>e.preventDefault()); $('drop').addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer.files[0]);});
+$('drop').addEventListener('keydown',e=>{if(e.target===$('drop')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('file').click();}});
+</script></body></html>
