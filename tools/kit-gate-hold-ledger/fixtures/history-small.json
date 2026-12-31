@@ -1,0 +1,922 @@
+[
+  {
+    "id": 0,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "no_test_delta"
+        ]
+      }
+    ],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-0"
+  },
+  {
+    "id": 1,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "no_test_delta"
+        ]
+      }
+    ],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-1"
+  },
+  {
+    "id": 2,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-2"
+  },
+  {
+    "id": 3,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-3"
+  },
+  {
+    "id": 4,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-4"
+  },
+  {
+    "id": 5,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "other"
+        ]
+      }
+    ],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-5"
+  },
+  {
+    "id": 6,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-6"
+  },
+  {
+    "id": 7,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "no_test_delta"
+        ]
+      }
+    ],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-7"
+  },
+  {
+    "id": 8,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "no_test_delta"
+        ]
+      }
+    ],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-8"
+  },
+  {
+    "id": 9,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "no_test_delta"
+        ]
+      }
+    ],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-9"
+  },
+  {
+    "id": 10,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-10"
+  },
+  {
+    "id": 11,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-11"
+  },
+  {
+    "id": 12,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-12"
+  },
+  {
+    "id": 13,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "other"
+        ]
+      }
+    ],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-13"
+  },
+  {
+    "id": 14,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-14"
+  },
+  {
+    "id": 15,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "no_test_delta"
+        ]
+      }
+    ],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-15"
+  },
+  {
+    "id": 16,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "no_test_delta"
+        ]
+      }
+    ],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-16"
+  },
+  {
+    "id": 17,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "no_test_delta"
+        ]
+      }
+    ],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-17"
+  },
+  {
+    "id": 18,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-18"
+  },
+  {
+    "id": 19,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-19"
+  },
+  {
+    "id": 20,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-20"
+  },
+  {
+    "id": 21,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "other"
+        ]
+      }
+    ],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-21"
+  },
+  {
+    "id": 22,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-22"
+  },
+  {
+    "id": 23,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "no_test_delta"
+        ]
+      }
+    ],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-23"
+  },
+  {
+    "id": 24,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "no_test_delta"
+        ]
+      }
+    ],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-24"
+  },
+  {
+    "id": 25,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "no_test_delta"
+        ]
+      }
+    ],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-25"
+  },
+  {
+    "id": 26,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-26"
+  },
+  {
+    "id": 27,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-27"
+  },
+  {
+    "id": 28,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-28"
+  },
+  {
+    "id": 29,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "other"
+        ]
+      }
+    ],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-29"
+  },
+  {
+    "id": 30,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-30"
+  },
+  {
+    "id": 31,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "no_test_delta"
+        ]
+      }
+    ],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-31"
+  },
+  {
+    "id": 32,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "no_test_delta"
+        ]
+      }
+    ],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-32"
+  },
+  {
+    "id": 33,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "no_test_delta"
+        ]
+      }
+    ],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-33"
+  },
+  {
+    "id": 34,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-34"
+  },
+  {
+    "id": 35,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-35"
+  },
+  {
+    "id": 36,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-36"
+  },
+  {
+    "id": 37,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "other"
+        ]
+      }
+    ],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-37"
+  },
+  {
+    "id": 38,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": true,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [],
+    "linked_customer_item": true,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-38"
+  },
+  {
+    "id": 39,
+    "repo": "example/service",
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_ready_at": "2026-01-01T01:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "kit_at_open": {
+      "declared_intent": true,
+      "test_delta_present": false,
+      "verification_artifact_fresh": true,
+      "blast_radius_covers_paths": true
+    },
+    "rounds": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "verdict": "change_requested",
+        "reason_codes": [
+          "no_test_delta"
+        ]
+      }
+    ],
+    "linked_customer_item": false,
+    "paths_touched": [
+      "src/app.js"
+    ],
+    "author_hash": "private-39"
+  }
+]

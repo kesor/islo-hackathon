@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pre-review gate ledger</title><style>body{font:16px system-ui;max-width:1000px;margin:auto;padding:2rem;color:#172c37;background:#f2f6f5}h1{font-size:2rem}section,.card{background:white;border:1px solid #c9d8d3;border-radius:12px;padding:1.2rem;margin:1rem 0}label{display:block;margin:1rem 0}input{display:block;margin-top:.3rem}button{padding:.7rem 1rem;background:#126b5e;color:white;border:0;border-radius:6px;cursor:pointer}button:focus,input:focus{outline:3px solid #eea631}.ledger{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.card{margin:0}.big{font-size:1.4rem;font-weight:bold}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:.5rem;border-bottom:1px solid #ddd}#drop{border:2px dashed #6b9990}#status{white-space:pre-wrap}progress{width:100%}@media(max-width:600px){.ledger{grid-template-columns:1fr}}</style><h1>Pre-review gate ledger</h1><p>Compare estimated review time saved with clean work held. Data stays in your browser.</p><section id="drop"><p>Drop the history JSON here, or use the keyboard-accessible file picker.</p><label>History JSON <input type="file" id="history" accept="application/json,.json"></label><label>Rule JSON <input type="file" id="rule" accept="application/json,.json"></label><label>Period start (inclusive) <input type="date" id="start"></label><label>Period end (inclusive) <input type="date" id="end"></label><label>Minimum group size <input type="number" id="min" value="5" min="1"></label><button id="run">Calculate ledger</button></section><p id="status" role="status" aria-live="polite"></p><div id="output"></div><script>(function (root) {
+'use strict';
+const mapping = {declared_intent:'missing_intent',test_delta_present:'no_test_delta',verification_artifact_fresh:'stale_verification',blast_radius_covers_paths:'unlisted_path'};
+const fields = Object.keys(mapping), reasons = [...Object.values(mapping),'other'];
+function fail(s) { throw new Error(s); }
+function time(s) { if(typeof s !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(s) || !Number.isFinite(Date.parse(s))) fail('Invalid ISO timestamp'); return Date.parse(s); }
+function day(s) { if(typeof s !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(s) || !Number.isFinite(Date.parse(s+'T00:00:00Z')) || new Date(s+'T00:00:00Z').toISOString().slice(0,10)!==s) fail('Invalid period date'); return Date.parse(s+'T00:00:00Z'); }
+function calculate(history, rule, options={}) {
+ if (!Array.isArray(history)) fail('History must be an array');
+ if (!rule || !Array.isArray(rule.required) || rule.required.some(x=>!fields.includes(x)) || new Set(rule.required).size !== rule.required.length || !Number.isFinite(rule.reviewer_minutes_per_round) || rule.reviewer_minutes_per_round < 0 || !Number.isFinite(rule.clean_hold_minutes_cap) || rule.clean_hold_minutes_cap < 0) fail('Invalid rule');
+ const min=options.minCell ?? 5; if(!Number.isInteger(min)||min<1) fail('min-cell must be a positive integer');
+ const start=options.start ? day(options.start) : -Infinity, end=options.end ? day(options.end)+86400000 : Infinity; if(start>=end) fail('Invalid period range');
+ const groups=new Map();
+ for (const p of history) {
+  if(!p || (typeof p.id!=='string' && typeof p.id!=='number') || typeof p.repo!=='string' || !p.repo.trim() || !p.kit_at_open || !fields.every(k=>typeof p.kit_at_open[k]==='boolean') || !Array.isArray(p.rounds) || typeof p.linked_customer_item!=='boolean' || !Array.isArray(p.paths_touched) || !p.paths_touched.every(x=>typeof x==='string')) fail('Invalid PR record');
+  const opened=time(p.opened_at), ready=time(p.first_ready_at), merged=time(p.merged_at); if(opened>ready || ready>merged) fail('Invalid PR timeline');
+  for(const r of p.rounds) { if(!r || !['approve','change_requested'].includes(r.verdict) || !Array.isArray(r.reason_codes) || r.reason_codes.some(x=>!reasons.includes(x)) || time(r.at)<opened || time(r.at)>merged) fail('Invalid review round'); }
+  if(merged<start || merged>=end) continue;
+  if(!groups.has(p.repo)) groups.set(p.repo,[]); groups.get(p.repo).push(p);
+ }
+ function row(repo, prs) {
+  let b=0, held=0, minutes=0, value=0, before=0, after=0;
+  for(const p of prs) {
+   const missing=rule.required.filter(k=>!p.kit_at_open[k]);
+   const changes=p.rounds.filter(r=>r.verdict==='change_requested');
+   const prevented=changes.filter(r=>r.reason_codes.some(c=>missing.some(k=>mapping[k]===c)));
+   b+=prevented.length; if(p.linked_customer_item) value+=prevented.length;
+   if(changes.length===0) before++;
+   if(changes.length===prevented.length) after++;
+   if(missing.length && prevented.length===0) {held++; minutes+=Math.min((time(p.first_ready_at)-time(p.opened_at))/60000,rule.clean_hold_minutes_cap);}
+  }
+  const n=prs.length, saved=b*rule.reviewer_minutes_per_round/60, hold=minutes/60, net=saved-hold, share=n?held/n:0, rb=n?before/n:1, ra=n?after/n:1;
+  const verdict=(net<0 || (net===0 && hold>0) || share>0.4)?'REJECT':(net>0 && share<=0.2 && ra>rb)?'ENABLE':'TIGHTEN';
+  return {repo,pr_count:n,bounces_prevented:b,reviewer_hours_saved:saved,clean_prs_held:held,clean_hold_hours_added:hold,clean_held_share:share,net_reviewer_hours:net,rty_before:rb,rty_after:ra,value_hours_freed:value*rule.reviewer_minutes_per_round/60,failure_hours_freed:(b-value)*rule.reviewer_minutes_per_round/60,verdict};
+ }
+ const all=[...groups.values()].flat();
+ // Suppress the entire result if any group is small: totals could reveal it by subtraction.
+ if(all.length<min || [...groups.values()].some(g=>g.length<min)) return {period_start:options.start||null,period_end:options.end||null,minimum_cell:min,overall:'<suppressed>',repos:'<suppressed>'};
+ return {period_start:options.start||null,period_end:options.end||null,minimum_cell:min,overall:row('ALL',all),repos:[...groups.entries()].sort(([a],[b])=>a.localeCompare(b,'en')).map(([repo,prs])=>row(repo,prs))};
+}
+root.KitLedger={calculate};
+})(typeof globalThis==='object'?globalThis:this);
+</script><script>
+let dropped=null;const $=id=>document.getElementById(id);$('history').onchange=()=>{dropped=null};const drop=$('drop');drop.ondragover=e=>{e.preventDefault()};drop.ondrop=e=>{e.preventDefault();dropped=e.dataTransfer.files[0];$('status').textContent='History selected: '+dropped.name};
+$('run').onclick=async()=>{try{const h=dropped||$('history').files[0],r=$('rule').files[0];if(!h||!r)throw Error('Select both history and rule JSON files.');const data=KitLedger.calculate(JSON.parse(await h.text()),JSON.parse(await r.text()),{start:$('start').value,end:$('end').value,minCell:Number($('min').value)});const out=$('output');out.replaceChildren();if(data.overall==='<suppressed>'){$('status').textContent='Results suppressed: at least one group is below the minimum size.';return}const x=data.overall;$('status').textContent='✓ Ledger computed';const section=document.createElement('section');const heading=document.createElement('h2');heading.textContent='Overall · '+x.verdict;section.append(heading);const threshold=document.createElement('p');threshold.textContent='Thresholds: net '+x.net_reviewer_hours.toFixed(2)+' hours; clean-held '+(100*x.clean_held_share).toFixed(1)+'% (enable ≤20%, reject >40%); RTY '+(100*x.rty_before).toFixed(1)+'% → '+(100*x.rty_after).toFixed(1)+'%.';section.append(threshold);const ledger=document.createElement('div');ledger.className='ledger';for(const [title,text] of [['✓ Bounces prevented',x.bounces_prevented+' rounds · '+x.reviewer_hours_saved.toFixed(2)+' reviewer hours saved'],['⏱ Clean work held',x.clean_prs_held+' PRs · '+x.clean_hold_hours_added.toFixed(2)+' hold hours added']]){const card=document.createElement('div');card.className='card';const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');p.className='big';p.textContent=text;card.append(h,p);ledger.append(card)}section.append(ledger);const bar=document.createElement('progress');bar.max=Math.max(x.reviewer_hours_saved,x.clean_hold_hours_added,1);bar.value=Math.max(0,x.net_reviewer_hours);bar.setAttribute('aria-label','Positive net hours');section.append(bar);const table=document.createElement('table');const head=table.createTHead().insertRow();['Repository','PRs','Bounces','Saved hours','Clean held','Hold hours','Net hours','Verdict'].forEach(v=>{const th=document.createElement('th');th.scope='col';th.textContent=v;head.append(th)});const body=table.createTBody();for(const q of data.repos){const row=body.insertRow();[q.repo,q.pr_count,q.bounces_prevented,q.reviewer_hours_saved,q.clean_prs_held,q.clean_hold_hours_added,q.net_reviewer_hours,q.verdict].forEach(v=>{const cell=row.insertCell();cell.textContent=typeof v==='number'?Number(v.toFixed(2)):v})}section.append(table);out.append(section)}catch(e){$('output').replaceChildren();$('status').textContent='Error: '+e.message}};
+</script></html>
