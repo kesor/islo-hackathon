@@ -1,0 +1,7 @@
+[
+  {"id":"101","merged_at":"2026-01-01T09:00:00Z","files":[{"path":"src/catalog.js","added":32,"deleted":2}]},
+  {"id":"102","merged_at":"2026-01-02T09:00:00Z","files":[{"path":"src/catalog.js","added":35,"deleted":2}]},
+  {"id":"103","merged_at":"2026-01-03T09:00:00Z","files":[{"path":"src/cart.js","added":38,"deleted":1}]},
+  {"id":"104","merged_at":"2026-01-04T09:00:00Z","files":[{"path":"src/search.js","added":42,"deleted":2}]},
+  {"id":"105","merged_at":"2026-01-05T09:00:00Z","files":[{"path":"auth/login.js","added":12,"deleted":1}]}
+]
