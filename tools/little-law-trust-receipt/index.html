@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Little's Law Trust Receipt</title>
+<style>
+:root{color-scheme:light dark;font:16px system-ui;--panel:#f3f5f8;--ink:#18243a;--accent:#225a9b;--bad:#a51f33} @media(prefers-color-scheme:dark){:root{--panel:#202b39;--ink:#e9eef7;--accent:#83bbff;--bad:#ff9ca9}} body{max-width:1050px;margin:auto;padding:1.5rem;color:var(--ink)}h1{margin-bottom:.3rem}p{line-height:1.5} .controls,.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}label{display:grid;gap:.35rem;font-weight:600}input,button{font:inherit;padding:.55rem;border:1px solid #8998aa;border-radius:.3rem}button{cursor:pointer;background:var(--accent);color:Canvas;margin:1rem 0}.banner,.tile,section{background:var(--panel);padding:1rem;border-radius:.5rem;margin:1rem 0}.banner{border-left:6px solid var(--accent)}.bad{border-color:var(--bad)}.tile{margin:0}.tile strong{display:block;font-size:1.55rem;margin-top:.4rem}.meter{height:1.3rem;background:#b9c4d1;position:relative;border-radius:1rem}.fill{height:100%;background:var(--accent);border-radius:1rem}.tick{position:absolute;top:-.3rem;height:1.9rem;width:3px;background:var(--bad)}.barrow{display:grid;grid-template-columns:10rem 1fr;gap:.5rem;align-items:center;margin:.35rem 0}.bar{display:flex;height:1rem}.linked{background:#31835c}.unlinked{background:#b8781f}small{opacity:.85}#chart{max-height:30rem;overflow:auto}@media(max-width:500px){.barrow{grid-template-columns:1fr}}
+</style></head><body><h1>Little's Law Trust Receipt</h1><p>Check whether a review-flow cohort is fit for downstream use. Unlinked work is queue inventory, not value throughput.</p>
+<div class="controls"><label>Lifecycle CSV<input type="file" id="file" accept=".csv,text/csv"></label><label>Window start (UTC)<input type="datetime-local" id="start" value="2026-01-01T00:00"></label><label>Window end (UTC)<input type="datetime-local" id="end" value="2026-02-01T00:00"></label><label>Customer link column<input id="customer" value="customer_link"></label><label>Maximum censored share<input id="max" type="number" min="0" max="1" step="0.01" value="0.20"></label><label>Minimum arrivals<input id="min" type="number" min="1" step="1" value="20"></label><label>Residual tolerance<input id="tolerance" type="number" min="0" step="0.001" value="0.01"></label></div><button id="run">Check receipt</button>
+<div id="result" aria-live="polite"><p>Choose an existing lifecycle export and select Check receipt.</p></div>
+<script>
+/* Pure receipt calculation, shared with the offline HTML. */
+(function (root) {
+  'use strict';
+  const DAY = 86400000;
+  function parseCSV(text) {
+    const rows = []; let row = [], field = '', quoted = false;
+    text = text.replace(/^\uFEFF/, '');
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) { if (c === '"' && text[i + 1] === '"') { field += '"'; i++; } else if (c === '"') quoted = false; else field += c; }
+      else if (c === '"' && field === '') quoted = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(field); if (row.some(x => x !== '')) rows.push(row); row = []; field = ''; }
+      else field += c;
+    }
+    if (quoted) throw new Error('Unterminated CSV quote');
+    if (field || row.length) { row.push(field); rows.push(row); }
+    if (!rows.length) throw new Error('CSV is empty');
+    const headers = rows.shift().map(x => x.trim());
+    if (new Set(headers).size !== headers.length) throw new Error('Duplicate CSV header');
+    return { headers, rows: rows.map((r, i) => { if (r.length !== headers.length) throw new Error(`CSV row ${i + 2} has wrong number of fields`); return Object.fromEntries(headers.map((h, j) => [h, r[j].trim()])); }) };
+  }
+  function receipt(csv, options) {
+    const {start, end, customerField = 'customer_link', maxCensored = 0.2, minSample = 20, tolerance = 0.01} = options;
+    const s = Date.parse(start), e = Date.parse(end);
+    if (!Number.isFinite(s) || !Number.isFinite(e) || e <= s) throw new Error('Window requires valid start and end timestamps with end after start');
+    if (!Number.isFinite(maxCensored) || maxCensored < 0 || maxCensored > 1 || !Number.isInteger(minSample) || minSample < 1 || !Number.isFinite(tolerance) || tolerance < 0) throw new Error('Invalid thresholds');
+    const parsed = parseCSV(csv);
+    const required = ['pr_id', 'opened_at', 'first_human_action_at', 'approved_at', 'merged_at', 'closed_at', customerField];
+    for (const h of required) if (!parsed.headers.includes(h)) throw new Error(`Missing CSV column: ${h}`);
+    const failures = { duplicate_pr_id: 0, order_violation: 0, opened_after_lifecycle: 0, invalid_timestamp: 0, missing_pr_id: 0 };
+    const seen = new Set(), cohort = [];
+    for (const r of parsed.rows) {
+      if (!r.pr_id) failures.missing_pr_id++;
+      else if (seen.has(r.pr_id)) failures.duplicate_pr_id++;
+      seen.add(r.pr_id);
+      const fields = ['opened_at', 'first_human_action_at', 'approved_at', 'merged_at', 'closed_at'];
+      const t = {};
+      for (const f of fields) { t[f] = r[f] ? (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/i.test(r[f]) ? Date.parse(r[f]) : NaN) : null; if ((f === 'opened_at' && !r[f]) || (r[f] && !Number.isFinite(t[f]))) failures.invalid_timestamp++; }
+      if (!Number.isFinite(t.opened_at)) continue;
+      const after = fields.slice(1).some(f => t[f] !== null && Number.isFinite(t[f]) && t[f] < t.opened_at);
+      if (after) failures.opened_after_lifecycle++;
+      const action = t.first_human_action_at, approval = t.approved_at, merge = t.merged_at, close = t.closed_at;
+      if ((action !== null && approval !== null && action > approval) || (approval !== null && merge !== null && approval > merge) || (action !== null && merge !== null && action > merge) || (close !== null && ((action !== null && action > close) || (approval !== null && approval > close) || (merge !== null && merge > close)))) failures.order_violation++;
+      if (t.opened_at >= s && t.opened_at < e) {
+        const ends = [merge, close].filter(x => Number.isFinite(x) && x >= t.opened_at);
+        const terminal = ends.length ? Math.min(...ends) : Infinity;
+        const stop = Math.min(terminal, e);
+        cohort.push({open: t.opened_at, stop, closed: terminal <= e, linked: !!r[customerField], action, approval});
+      }
+    }
+    const duration = (e - s) / DAY;
+    function stats(items) {
+      const days = items.map(x => Math.max(0, x.stop - x.open) / DAY);
+      const total = days.reduce((a,b) => a+b, 0), closed = items.filter(x => x.closed);
+      const L = total / duration, lambda = items.length / duration, W = items.length ? total / items.length : 0;
+      return {arrivals: items.length, lambda_per_day: lambda, L_avg: L, W_days: W, W_closed_days: closed.length ? closed.reduce((a,x) => a + Math.max(0, x.stop - x.open) / DAY, 0) / closed.length : null, little_residual: Math.abs(L - lambda * W), censored_share: items.length ? (items.length - closed.length) / items.length : 0};
+    }
+    const all = stats(cohort), linked = stats(cohort.filter(x => x.linked));
+    linked.linked_wip_share = all.L_avg ? linked.L_avg / all.L_avg : null;
+    const failed = [];
+    if (Object.values(failures).some(Boolean)) failed.push('integrity_failures');
+    if (all.little_residual > tolerance) failed.push('little_residual');
+    if (all.censored_share > maxCensored) failed.push('censored_share');
+    if (all.arrivals < minSample) failed.push('min_sample');
+    const trusted = !failed.length;
+    const average = xs => xs.length ? xs.reduce((a,b) => a+b, 0) / xs.length / DAY : null;
+    const t1 = cohort.filter(x => x.action !== null && x.action >= x.open && x.action <= e).map(x => x.action - x.open);
+    const t2 = cohort.filter(x => x.action !== null && x.approval !== null && x.action >= x.open && x.approval >= x.action && x.approval <= e).map(x => x.approval - x.action);
+    const daily = [];
+    for (let d = s; d < e; d += DAY) {
+      const next = Math.min(d + DAY, e), span = next - d;
+      const avg = xs => xs.reduce((a,x) => a + Math.max(0, Math.min(x.stop, next) - Math.max(x.open, d)), 0) / span;
+      daily.push({start: new Date(d).toISOString(), linked: avg(cohort.filter(x => x.linked)), unlinked: avg(cohort.filter(x => !x.linked))});
+    }
+    return {verdict: trusted ? 'TRUSTED' : 'UNVERIFIED', failed_checks: failed, window: {start: new Date(s).toISOString(), end: new Date(e).toISOString()}, ...all, integrity_failures: failures, customer_linked: linked, downstream_gate: trusted ? 'open' : 'closed', released_numbers: trusted ? {T1_days: average(t1), T1_sample: t1.length, T2_days: average(t2), T2_sample: t2.length, WIP_avg: all.L_avg, linked_WIP_avg: linked.L_avg, unlinked_queue_inventory_avg: all.L_avg - linked.L_avg} : null, daily_wip: trusted ? daily : null, thresholds: {max_censored: maxCensored, min_sample: minSample, tolerance}};
+  }
+  root.TrustReceipt = {parseCSV, receipt};
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>
+const $ = id => document.getElementById(id);
+const num = n => n == null ? 'Unavailable' : Number(n).toFixed(2);
+$('run').addEventListener('click', async () => {
+ try {
+  if (!$('file').files[0]) throw new Error('Choose a CSV file.');
+  const utc = id => $(id).value ? $(id).value + 'Z' : '';
+  const r = TrustReceipt.receipt(await $('file').files[0].text(), {start:utc('start'),end:utc('end'),customerField:$('customer').value,maxCensored:Number($('max').value),minSample:Number($('min').value),tolerance:Number($('tolerance').value)});
+  const failures = r.failed_checks.join(', ');
+  const integrity = Object.entries(r.integrity_failures).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join(', ');
+  const container = $('result'); container.replaceChildren();
+  const banner = document.createElement('div'); banner.className = 'banner' + (failures ? ' bad' : ''); banner.textContent = `${r.verdict}${failures ? ': '+failures : ''}. Downstream gate ${r.downstream_gate}.${integrity ? ' Integrity: '+integrity : ''}`; container.append(banner);
+  const tiles = document.createElement('div'); tiles.className='tiles';
+  for (const [label,value] of [['Arrivals',r.arrivals],['Censored',num(r.censored_share*100)+'%'],['Little residual',num(r.little_residual)],['Closed-only W (days)',num(r.W_closed_days)]]) { const t=document.createElement('div');t.className='tile';t.append(document.createTextNode(label));const strong=document.createElement('strong');strong.textContent=value;t.append(strong);tiles.append(t); } container.append(tiles);
+  const sec=document.createElement('section'); sec.innerHTML='<h2>Censoring</h2><div class="meter" role="img"><div class="fill"></div><span class="tick"></span></div><p></p>'; sec.querySelector('.fill').style.width=(r.censored_share*100)+'%';sec.querySelector('.tick').style.left=(r.thresholds.max_censored*100)+'%';sec.querySelector('.meter').setAttribute('aria-label',`Censored ${num(r.censored_share*100)} percent; limit ${num(r.thresholds.max_censored*100)} percent`);sec.querySelector('p').textContent=`${num(r.censored_share*100)}% censored; limit ${num(r.thresholds.max_censored*100)}% (tick).`;container.append(sec);
+  const chart=document.createElement('section'); const title=document.createElement('h2');title.textContent='Daily cohort WIP';chart.append(title);
+  if (!r.daily_wip) chart.append(document.createTextNode('Gate closed: WIP and review wait numbers are not released.'));
+  else {const note=document.createElement('p');note.textContent=`Green: customer-linked; amber: unlinked queue inventory. T1 ${num(r.released_numbers.T1_days)} days; T2 ${num(r.released_numbers.T2_days)} days. Daily bars show average occupancy.`;chart.append(note);const list=document.createElement('div');list.id='chart';const scale=Math.max(1,...r.daily_wip.map(x=>x.linked+x.unlinked)); for(const d of r.daily_wip){const row=document.createElement('div');row.className='barrow';const label=document.createElement('span');label.textContent=d.start.slice(0,10);const bar=document.createElement('div');bar.className='bar';bar.setAttribute('aria-label',`Linked ${num(d.linked)}, unlinked ${num(d.unlinked)}`);for(const kind of ['linked','unlinked']){const part=document.createElement('span');part.className=kind;part.style.width=(d[kind]/scale*100)+'%';bar.append(part)}row.append(label,bar);list.append(row)}chart.append(list)}container.append(chart);
+ } catch (error) { $('result').textContent = 'Error: ' + error.message; }
+});
+</script></body></html>
