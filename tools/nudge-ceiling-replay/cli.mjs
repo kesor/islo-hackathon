@@ -26,7 +26,7 @@ try {
   if (opts['--html']) {
     const template=readFileSync(join(here,'index.html'),'utf8');
     const encoded=Buffer.from(json).toString('base64');
-    writeFileSync(opts['--html'],template.replace('/* REPORT_DATA */',`window.initialReport = JSON.parse(atob('${encoded}'));`));
+    writeFileSync(opts['--html'],template.replace('/* REPORT_DATA */',`window.initialReport = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('${encoded}'), c => c.charCodeAt(0))));`));
   }
   if (opts['--json']) process.stdout.write(json);
   else for (const q of report.queues) {
