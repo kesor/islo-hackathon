@@ -23,8 +23,9 @@ export function main(args) {
     if (options['--repo'] && (![options['--since'],options['--until']].every(s => /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s) || options['--since'] > options['--until'])) throw Error('Invalid date window');
   } catch (e) { console.error(e.message+'\n'+help); return 1; }
   let policy;
-  try { policy=JSON.parse(readFileSync(options['--policy'],'utf8')); } catch(e) { console.error('Cannot read policy: '+e.message); return 2; }
-  try { validatePolicy(policy); } catch(e) { console.error(e.message); return 1; }
+  let policyText;
+  try { policyText=readFileSync(options['--policy'],'utf8'); } catch(e) { console.error('Cannot read policy: '+e.message); return 2; }
+  try { policy=JSON.parse(policyText); validatePolicy(policy); } catch(e) { console.error('Invalid policy: '+e.message); return 1; }
   let commits;
   try { commits = options['--repo'] ? readGit(options['--repo'],options['--since'],options['--until'],policy.escape_window_days) : JSON.parse(readFileSync(options['--commits'],'utf8')); } catch(e) { console.error('Cannot read commits: '+e.message); return 2; }
   let report;
@@ -35,7 +36,7 @@ export function main(args) {
     if (options['--html']) {
       const html=readFileSync(join(dir,'ui/index.html'),'utf8');
       const encoded=Buffer.from(json).toString('base64');
-      writeFileSync(options['--html'],html.replace('<!-- EMBEDDED_REPORT -->',`<script>window.embeddedReport=JSON.parse(atob('${encoded}'))<\/script>`));
+      writeFileSync(options['--html'],html.replace('<!-- EMBEDDED_REPORT -->',`<script>window.embeddedReport=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('${encoded}'),c=>c.charCodeAt(0))))<\/script>`));
     }
   } catch(e) { console.error('Cannot write report: '+e.message); return 2; }
   return 0;

@@ -85,7 +85,7 @@ export function readGit(repo, since, until, windowDays) {
   try { branch = git('symbolic-ref','--quiet','refs/remotes/origin/HEAD').trim(); } catch { branch = 'HEAD'; }
   const end = new Date((day(until) + windowDays + 1) * DAY).toISOString();
   const start = new Date(day(since) * DAY).toISOString();
-  const hashes = git('log',branch,'--since='+start,'--until='+end,'--format=%H').trim().split('\n').filter(Boolean);
+  const hashes = git('log',branch,'--first-parent','--since='+start,'--until='+end,'--format=%H').trim().split('\n').filter(Boolean);
   return hashes.map(sha => {
     const [id,date,subject,body] = git('show','-s','--format=%H%x00%cI%x00%s%x00%b',sha).split('\0');
     const files = git('diff-tree','--first-parent','-m','--root','--no-commit-id','--name-only','-r','-z',sha).split('\0').filter(Boolean);
