@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import './engine.js';
+const base=new URL('./',import.meta.url), fixture=name=>JSON.parse(fs.readFileSync(new URL(`fixtures/${name}.json`,base)));
+const {analyze,percentile}=globalThis.RoutingSplit;
+test('nearest-rank percentiles',()=>{assert.equal(percentile([9,1,5,3,7],.5),5);assert.equal(percentile([9,1,5,3,7],.9),9);assert.equal(percentile([],.5),null)});
+test('fixture verdicts and censored lower bounds',()=>{assert.equal(analyze(fixture('clean-single-vs-pool')).verdict,'ROUTING_CONCENTRATED');assert.equal(analyze(fixture('balanced')).verdict,'NO_ROUTING_SIGNAL');assert.equal(analyze(fixture('small-sample')).verdict,'INSUFFICIENT_SAMPLE');const r=analyze(fixture('censored'));assert.equal(r.censored_count,12);assert.equal(r.strata[0].t1_lower_bound_median_hours,168);assert.equal(r.strata[0].t1_median_hours,null)});
+test('exclude bot and self touches',()=>{const r=analyze(fixture('bots-and-self'));assert.equal(r.strata[0].t1_median_hours,5);assert.equal(r.strata[0].t2_median_hours,2)});
+test('CLI determinism, privacy, and exit codes',()=>{const run=(...args)=>spawnSync(process.execPath,[new URL('./cli.mjs',base).pathname,...args],{encoding:'utf8'});let a=run('--demo','--json'),b=run('--demo','--json');assert.equal(a.status,0);assert.equal(a.stdout,b.stdout);assert.doesNotMatch(a.stdout,/reviewer_ref|actor/);assert.equal(run('--bogus').status,2);assert.equal(run('--input','missing').status,1);let x=fixture('bots-and-self');x.records[0].id='alice';assert.throws(()=>analyze(x),/Identifier leak/)});
+test('page is self-contained',()=>{const html=fs.readFileSync(new URL('./index.html',base),'utf8');assert.doesNotMatch(html,/https?:\/\//i);assert.match(html,/aria-label/)});

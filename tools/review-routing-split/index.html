@@ -17,6 +17,14 @@
   function analyze(input, options = {}) {
     const sla = options.slaHours ?? 4, min = options.minN ?? 20, cut = options.sizeCut ?? 50;
     if (!(Number.isFinite(sla) && sla > 0 && Number.isInteger(min) && min > 0 && Number.isFinite(cut) && cut >= 0)) throw Error('Invalid options');
+    function checkIdentifiers(value) {
+      if (!value || typeof value !== 'object') return;
+      for (const [key, item] of Object.entries(value)) {
+        if (/^(id|actor|actor_ref|reviewer_ref|login|author|reviewer)$/i.test(key) && item != null && (typeof item !== 'string' || !/^[a-f0-9]{64}$/.test(item))) throw Error('Identifier leak: identifiers must be SHA-256 digests or omitted');
+        checkIdentifiers(item);
+      }
+    }
+    checkIdentifiers(input);
     const records = Array.isArray(input) ? input : input && input.records;
     if (!Array.isArray(records)) throw Error('Expected an array or an object with records');
     const explicitSnapshot = options.snapshot ?? (!Array.isArray(input) ? input.snapshot : undefined);
