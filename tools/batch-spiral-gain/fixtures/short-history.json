@@ -1,0 +1,202 @@
+[
+  {
+    "id": "spiral-0-0",
+    "opened_at": "2025-01-06T08:00:00.000Z",
+    "merged_at": "2025-01-07T16:14:25.722Z",
+    "first_review_at": "2025-01-06T10:14:25.722Z",
+    "lines_changed": 95,
+    "customer_ref": "C-123"
+  },
+  {
+    "id": "spiral-0-1",
+    "opened_at": "2025-01-06T09:00:00.000Z",
+    "merged_at": "2025-01-07T17:14:25.722Z",
+    "first_review_at": "2025-01-06T11:14:25.722Z",
+    "lines_changed": 100,
+    "customer_ref": null
+  },
+  {
+    "id": "spiral-0-2",
+    "opened_at": "2025-01-06T10:00:00.000Z",
+    "merged_at": "2025-01-07T18:14:25.722Z",
+    "first_review_at": "2025-01-06T12:14:25.722Z",
+    "lines_changed": 106,
+    "customer_ref": "C-123"
+  },
+  {
+    "id": "spiral-0-3",
+    "opened_at": "2025-01-06T11:00:00.000Z",
+    "merged_at": "2025-01-07T19:14:25.722Z",
+    "first_review_at": "2025-01-06T13:14:25.722Z",
+    "lines_changed": 111,
+    "customer_ref": null
+  },
+  {
+    "id": "spiral-0-4",
+    "opened_at": "2025-01-06T12:00:00.000Z",
+    "merged_at": "2025-01-07T20:14:25.722Z",
+    "first_review_at": "2025-01-06T14:14:25.722Z",
+    "lines_changed": 116,
+    "customer_ref": "C-123"
+  },
+  {
+    "id": "spiral-1-0",
+    "opened_at": "2025-01-13T08:00:00.000Z",
+    "merged_at": "2025-01-14T16:28:08.287Z",
+    "first_review_at": "2025-01-13T10:28:08.287Z",
+    "lines_changed": 97,
+    "customer_ref": "C-123"
+  },
+  {
+    "id": "spiral-1-1",
+    "opened_at": "2025-01-13T09:00:00.000Z",
+    "merged_at": "2025-01-14T17:28:08.287Z",
+    "first_review_at": "2025-01-13T11:28:08.287Z",
+    "lines_changed": 102,
+    "customer_ref": null
+  },
+  {
+    "id": "spiral-1-2",
+    "opened_at": "2025-01-13T10:00:00.000Z",
+    "merged_at": "2025-01-14T18:28:08.287Z",
+    "first_review_at": "2025-01-13T12:28:08.287Z",
+    "lines_changed": 108,
+    "customer_ref": "C-123"
+  },
+  {
+    "id": "spiral-1-3",
+    "opened_at": "2025-01-13T11:00:00.000Z",
+    "merged_at": "2025-01-14T19:28:08.287Z",
+    "first_review_at": "2025-01-13T13:28:08.287Z",
+    "lines_changed": 113,
+    "customer_ref": null
+  },
+  {
+    "id": "spiral-1-4",
+    "opened_at": "2025-01-13T12:00:00.000Z",
+    "merged_at": "2025-01-14T20:28:08.287Z",
+    "first_review_at": "2025-01-13T14:28:08.287Z",
+    "lines_changed": 118,
+    "customer_ref": "C-123"
+  },
+  {
+    "id": "spiral-2-0",
+    "opened_at": "2025-01-20T08:00:00.000Z",
+    "merged_at": "2025-01-21T16:30:22.768Z",
+    "first_review_at": "2025-01-20T10:30:22.768Z",
+    "lines_changed": 104,
+    "customer_ref": "C-123"
+  },
+  {
+    "id": "spiral-2-1",
+    "opened_at": "2025-01-20T09:00:00.000Z",
+    "merged_at": "2025-01-21T17:30:22.768Z",
+    "first_review_at": "2025-01-20T11:30:22.768Z",
+    "lines_changed": 110,
+    "customer_ref": null
+  },
+  {
+    "id": "spiral-2-2",
+    "opened_at": "2025-01-20T10:00:00.000Z",
+    "merged_at": "2025-01-21T18:30:22.768Z",
+    "first_review_at": "2025-01-20T12:30:22.768Z",
+    "lines_changed": 116,
+    "customer_ref": "C-123"
+  },
+  {
+    "id": "spiral-2-3",
+    "opened_at": "2025-01-20T11:00:00.000Z",
+    "merged_at": "2025-01-21T19:30:22.768Z",
+    "first_review_at": "2025-01-20T13:30:22.768Z",
+    "lines_changed": 122,
+    "customer_ref": null
+  },
+  {
+    "id": "spiral-2-4",
+    "opened_at": "2025-01-20T12:00:00.000Z",
+    "merged_at": "2025-01-21T20:30:22.768Z",
+    "first_review_at": "2025-01-20T14:30:22.768Z",
+    "lines_changed": 127,
+    "customer_ref": "C-123"
+  },
+  {
+    "id": "spiral-3-0",
+    "opened_at": "2025-01-27T08:00:00.000Z",
+    "merged_at": "2025-01-28T16:29:22.544Z",
+    "first_review_at": "2025-01-27T10:29:22.544Z",
+    "lines_changed": 107,
+    "customer_ref": "C-123"
+  },
+  {
+    "id": "spiral-3-1",
+    "opened_at": "2025-01-27T09:00:00.000Z",
+    "merged_at": "2025-01-28T17:29:22.544Z",
+    "first_review_at": "2025-01-27T11:29:22.544Z",
+    "lines_changed": 113,
+    "customer_ref": null
+  },
+  {
+    "id": "spiral-3-2",
+    "opened_at": "2025-01-27T10:00:00.000Z",
+    "merged_at": "2025-01-28T18:29:22.544Z",
+    "first_review_at": "2025-01-27T12:29:22.544Z",
+    "lines_changed": 119,
+    "customer_ref": "C-123"
+  },
+  {
+    "id": "spiral-3-3",
+    "opened_at": "2025-01-27T11:00:00.000Z",
+    "merged_at": "2025-01-28T19:29:22.544Z",
+    "first_review_at": "2025-01-27T13:29:22.544Z",
+    "lines_changed": 125,
+    "customer_ref": null
+  },
+  {
+    "id": "spiral-3-4",
+    "opened_at": "2025-01-27T12:00:00.000Z",
+    "merged_at": "2025-01-28T20:29:22.544Z",
+    "first_review_at": "2025-01-27T14:29:22.544Z",
+    "lines_changed": 131,
+    "customer_ref": "C-123"
+  },
+  {
+    "id": "spiral-4-0",
+    "opened_at": "2025-02-03T08:00:00.000Z",
+    "merged_at": "2025-02-04T16:35:09.637Z",
+    "first_review_at": "2025-02-03T10:35:09.637Z",
+    "lines_changed": 102,
+    "customer_ref": "C-123"
+  },
+  {
+    "id": "spiral-4-1",
+    "opened_at": "2025-02-03T09:00:00.000Z",
+    "merged_at": "2025-02-04T17:35:09.637Z",
+    "first_review_at": "2025-02-03T11:35:09.637Z",
+    "lines_changed": 108,
+    "customer_ref": null
+  },
+  {
+    "id": "spiral-4-2",
+    "opened_at": "2025-02-03T10:00:00.000Z",
+    "merged_at": "2025-02-04T18:35:09.637Z",
+    "first_review_at": "2025-02-03T12:35:09.637Z",
+    "lines_changed": 114,
+    "customer_ref": "C-123"
+  },
+  {
+    "id": "spiral-4-3",
+    "opened_at": "2025-02-03T11:00:00.000Z",
+    "merged_at": "2025-02-04T19:35:09.637Z",
+    "first_review_at": "2025-02-03T13:35:09.637Z",
+    "lines_changed": 119,
+    "customer_ref": null
+  },
+  {
+    "id": "spiral-4-4",
+    "opened_at": "2025-02-03T12:00:00.000Z",
+    "merged_at": "2025-02-04T20:35:09.637Z",
+    "first_review_at": "2025-02-03T14:35:09.637Z",
+    "lines_changed": 125,
+    "customer_ref": "C-123"
+  }
+]
