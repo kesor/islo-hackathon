@@ -1,0 +1,183 @@
+{
+  "asOf": "2026-12-31",
+  "stages": [
+    "ready",
+    "build",
+    "review",
+    "release"
+  ],
+  "constraint": "review",
+  "constraintCapacityPerWeek": 10,
+  "bufferDays": 3,
+  "items": [
+    {
+      "id": "PR-101",
+      "stage": "review",
+      "startedAt": "2026-11-01",
+      "updatedAt": "2026-12-30",
+      "outcome": "customer request",
+      "author": "private"
+    },
+    {
+      "id": "PR-103",
+      "stage": "review",
+      "startedAt": "2026-11-02",
+      "updatedAt": "2026-12-30",
+      "outcome": "customer request",
+      "author": "private"
+    },
+    {
+      "id": "PR-104",
+      "stage": "review",
+      "startedAt": "2026-11-03",
+      "updatedAt": "2026-12-30",
+      "outcome": "customer request",
+      "author": "private"
+    },
+    {
+      "id": "PR-105",
+      "stage": "review",
+      "startedAt": "2026-11-04",
+      "updatedAt": "2026-12-30",
+      "outcome": "customer request",
+      "author": "private"
+    },
+    {
+      "id": "PR-106",
+      "stage": "review",
+      "startedAt": "2026-11-05",
+      "updatedAt": "2026-12-30",
+      "outcome": "customer request",
+      "author": "private"
+    },
+    {
+      "id": "PR-107",
+      "stage": "build",
+      "startedAt": "2026-11-06",
+      "updatedAt": "2026-12-30",
+      "outcome": "customer request",
+      "author": "private"
+    },
+    {
+      "id": "PR-108",
+      "stage": "build",
+      "startedAt": "2026-11-07",
+      "updatedAt": "2026-12-30",
+      "outcome": "customer request",
+      "author": "private"
+    },
+    {
+      "id": "PR-109",
+      "stage": "build",
+      "startedAt": "2026-11-08",
+      "updatedAt": "2026-12-30",
+      "outcome": "customer request",
+      "author": "private"
+    },
+    {
+      "id": "PR-114",
+      "stage": "build",
+      "startedAt": "2026-11-09",
+      "updatedAt": "2026-12-30",
+      "outcome": "customer request",
+      "author": "private"
+    },
+    {
+      "id": "PR-116",
+      "stage": "build",
+      "startedAt": "2026-11-10",
+      "updatedAt": "2026-12-30",
+      "outcome": "customer request",
+      "author": "private"
+    },
+    {
+      "id": "PR-117",
+      "stage": "build",
+      "startedAt": "2026-11-11",
+      "updatedAt": "2026-12-30",
+      "outcome": "customer request",
+      "author": "private"
+    },
+    {
+      "id": "PR-118",
+      "stage": "build",
+      "startedAt": "2026-11-12",
+      "updatedAt": "2026-12-25",
+      "outcome": "customer request",
+      "author": "private"
+    },
+    {
+      "id": "PR-102",
+      "stage": "ready",
+      "startedAt": "2026-11-13",
+      "updatedAt": "2026-12-25",
+      "outcome": "customer request",
+      "author": "private"
+    },
+    {
+      "id": "PR-115",
+      "stage": "ready",
+      "startedAt": "2026-11-14",
+      "updatedAt": "2026-12-25",
+      "outcome": "",
+      "author": "private"
+    },
+    {
+      "id": "PR-110",
+      "stage": "ready",
+      "startedAt": "2026-11-15",
+      "updatedAt": "2026-12-30",
+      "outcome": "",
+      "author": "private"
+    },
+    {
+      "id": "PR-111",
+      "stage": "ready",
+      "startedAt": "2026-11-16",
+      "updatedAt": "2026-12-30",
+      "outcome": "",
+      "author": "private"
+    },
+    {
+      "id": "PR-113",
+      "stage": "ready",
+      "startedAt": "2026-11-17",
+      "updatedAt": "2026-12-30",
+      "outcome": "",
+      "author": "private"
+    },
+    {
+      "id": "PR-112",
+      "stage": "review",
+      "startedAt": "2026-11-18",
+      "updatedAt": "2026-12-30",
+      "outcome": "",
+      "author": "private"
+    },
+    {
+      "id": "D-1",
+      "deliveredAt": "2026-12-28",
+      "outcome": "customer request"
+    },
+    {
+      "id": "D-2",
+      "deliveredAt": "2026-12-20",
+      "outcome": "customer request"
+    },
+    {
+      "id": "D-3",
+      "deliveredAt": "2026-12-15",
+      "outcome": "customer request"
+    },
+    {
+      "id": "D-4",
+      "deliveredAt": "2026-12-05",
+      "outcome": ""
+    },
+    {
+      "id": "D-5",
+      "deliveredAt": "2026-11-01",
+      "outcome": ""
+    }
+  ]
+}
