@@ -1,0 +1,5 @@
+[
+ {"sha":"abc","committed_at":"2026-01-11T00:00:00Z","subject":"Check response","files":[{"path":"test/response.test.js","status":"added","added":10,"removed":0}],"check_marker_lines":["correction-class: null-response-validate"]},
+ {"sha":"def","committed_at":"2026-01-12T00:00:00Z","subject":"Check input","files":[{"path":"test/input.test.js","status":"added","added":10,"removed":0},{"path":"test/old.test.js","status":"deleted","added":0,"removed":4}],"check_marker_lines":["correction-class: empty-handle-input"]},
+ {"sha":"ghi","committed_at":"2026-01-13T00:00:00Z","subject":"Unmarked test","files":[{"path":"test/state.test.js","status":"added","added":5,"removed":0}],"check_marker_lines":[]}
+]
