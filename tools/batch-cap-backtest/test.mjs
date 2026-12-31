@@ -1,0 +1,16 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+const {run}=createRequire(import.meta.url)('./core.js');
+const fixture=name=>JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`,import.meta.url),'utf8'));
+const cli=(...args)=>spawnSync(process.execPath,[new URL('./cli.mjs',import.meta.url).pathname,...args],{encoding:'utf8'});
+test('caps above maximum leave every metric unchanged',()=>{const r=run(fixture('spiral'),[1000],90,'hash').results[0];assert.deepEqual(r.after,r.before);assert.equal(r.verdict,'no_effect');});
+test('required registration flags are named and exit 2',()=>{const r=cli('--input','missing.json');assert.equal(r.status,2);assert.match(r.stderr,/--caps/);assert.match(r.stderr,/--window-days/);});
+test('spiral first-action wait improves while lost customer throughput is exposed',()=>{const r=run(fixture('spiral'),[100],90,'hash').results[0];assert.ok(r.after.median_t1_hours<r.before.median_t1_hours);assert.equal(r.verdict,'throughput_lost');assert.ok(r.after.customer_linked_cleared<r.before.customer_linked_cleared);});
+test('failure-heavy replay does not claim flat throughput gain',()=>{for(const r of run(fixture('failure-heavy'),[100,150,250],90,'hash').results)assert.notEqual(r.verdict,'slots_freed_throughput_flat');});
+test('output never includes extra identity fields',()=>{const rows=fixture('steady');rows[0].author='PRIVATE';rows[0].reviewer='SECRET';const out=JSON.stringify(run(rows,[100],90,'hash'));assert.doesNotMatch(out,/PRIVATE|SECRET|author|reviewer/);});
+test('JSON output deterministic and demo works',()=>{const a=cli('--demo','--json'),b=cli('--demo','--json');assert.equal(a.status,0,a.stderr);assert.equal(a.stdout,b.stdout);const out=JSON.parse(a.stdout);assert.match(out.input_sha256,/^[a-f0-9]{64}$/);assert.deepEqual(out.caps,[100,150,250]);});
+test('invalid preregistration and malformed rows fail',()=>{assert.equal(cli('--demo','--caps','0').status,2);assert.throws(()=>run(fixture('steady'),[100],0,''),/window-days/);const rows=fixture('steady');rows[0].approved_at='2000-01-01T00:00:00Z';assert.throws(()=>run(rows,[100],90,''),/timestamps/);});
+test('UI embeds the same engine and requires no external resources',()=>{const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');const core=readFileSync(new URL('./core.js',import.meta.url),'utf8');assert.ok(html.includes(core));assert.doesNotMatch(html,/<script\s+src=|<link\s+[^>]*href=/i);});
