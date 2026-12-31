@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "opened_at": "2026-01-01T00:00:00Z",
+    "draft_intervals": [],
+    "customer_key": "customer",
+    "events": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "type": "changes_requested"
+      },
+      {
+        "at": "2026-01-03T00:00:00Z",
+        "type": "push",
+        "head_sha": "a"
+      },
+      {
+        "at": "2026-01-12T00:00:00Z",
+        "type": "approved"
+      }
+    ]
+  }
+]
