@@ -1,0 +1,3842 @@
+[
+  {
+    "sha": "fixture-0-0",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-0-1",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-0-2",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-0-3",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-0-4",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-0-5",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-0-6",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-0-7",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-0-8",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-0-9",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-0-10",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-0-11",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-0-12",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-0-13",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-0-14",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-0-15",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-0-16",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-0-17",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-0-18",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-0-19",
+    "date": "2026-01-05T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-1-0",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-1-1",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-1-2",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-1-3",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-1-4",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-1-5",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-1-6",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-1-7",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-1-8",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-1-9",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-1-10",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-1-11",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-1-12",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-1-13",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-1-14",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-1-15",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-1-16",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-1-17",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-1-18",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-1-19",
+    "date": "2026-01-12T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-2-0",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-2-1",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-2-2",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-2-3",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-2-4",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-2-5",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-2-6",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-2-7",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-2-8",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-2-9",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-2-10",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-2-11",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-2-12",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-2-13",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-2-14",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-2-15",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-2-16",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-2-17",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-2-18",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-2-19",
+    "date": "2026-01-19T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-3-0",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-3-1",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-3-2",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-3-3",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-3-4",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-3-5",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-3-6",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-3-7",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-3-8",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-3-9",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-3-10",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-3-11",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-3-12",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-3-13",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-3-14",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-3-15",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-3-16",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-3-17",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-3-18",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-3-19",
+    "date": "2026-01-26T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-4-0",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-4-1",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-4-2",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-4-3",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-4-4",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-4-5",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-4-6",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-4-7",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-4-8",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-4-9",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-4-10",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-4-11",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-4-12",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-4-13",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-4-14",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-4-15",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-4-16",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-4-17",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-4-18",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-4-19",
+    "date": "2026-02-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-5-0",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-5-1",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-5-2",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-5-3",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-5-4",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-5-5",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-5-6",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-5-7",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-5-8",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-5-9",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-5-10",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-5-11",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-5-12",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-5-13",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-5-14",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-5-15",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-5-16",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-5-17",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-5-18",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-5-19",
+    "date": "2026-02-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-6-0",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-6-1",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-6-2",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-6-3",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-6-4",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-6-5",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-6-6",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-6-7",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-6-8",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-6-9",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-6-10",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-6-11",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-6-12",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-6-13",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-6-14",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-6-15",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-6-16",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-6-17",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-6-18",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-6-19",
+    "date": "2026-02-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-7-0",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-7-1",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-7-2",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-7-3",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-7-4",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-7-5",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-7-6",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-7-7",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-7-8",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-7-9",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-7-10",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-7-11",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-7-12",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-7-13",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-7-14",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-7-15",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-7-16",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-7-17",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-7-18",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-7-19",
+    "date": "2026-02-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-8-0",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-8-1",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-8-2",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-8-3",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-8-4",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-8-5",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-8-6",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-8-7",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-8-8",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-8-9",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-8-10",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-8-11",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-8-12",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-8-13",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-8-14",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-8-15",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-8-16",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-8-17",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-8-18",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-8-19",
+    "date": "2026-03-02T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-9-0",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-9-1",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-9-2",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-9-3",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-9-4",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-9-5",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-9-6",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-9-7",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-9-8",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-9-9",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-9-10",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-9-11",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-9-12",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-9-13",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-9-14",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-9-15",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-9-16",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-9-17",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-9-18",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-9-19",
+    "date": "2026-03-09T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-10-0",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-10-1",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-10-2",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-10-3",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-10-4",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-10-5",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-10-6",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-10-7",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-10-8",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-10-9",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-10-10",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-10-11",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-10-12",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-10-13",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-10-14",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-10-15",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-10-16",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-10-17",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-10-18",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-10-19",
+    "date": "2026-03-16T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-11-0",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-11-1",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-11-2",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-11-3",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-11-4",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-11-5",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-11-6",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-11-7",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-11-8",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-11-9",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-11-10",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-11-11",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-11-12",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-11-13",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-11-14",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-11-15",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-11-16",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-11-17",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-11-18",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-11-19",
+    "date": "2026-03-23T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-12-0",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-12-1",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-12-2",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-12-3",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-12-4",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-12-5",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-12-6",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-12-7",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-12-8",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-12-9",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-12-10",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-12-11",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-12-12",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-12-13",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-12-14",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-12-15",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-12-16",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-12-17",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-12-18",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-12-19",
+    "date": "2026-03-30T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-13-0",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-13-1",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-13-2",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-13-3",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-13-4",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-13-5",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-13-6",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-13-7",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-13-8",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-13-9",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-13-10",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-13-11",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-13-12",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-13-13",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-13-14",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-13-15",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-13-16",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-13-17",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-13-18",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-13-19",
+    "date": "2026-04-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-14-0",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-14-1",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-14-2",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-14-3",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-14-4",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-14-5",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-14-6",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-14-7",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-14-8",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-14-9",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-14-10",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-14-11",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-14-12",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-14-13",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-14-14",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-14-15",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-14-16",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-14-17",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-14-18",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-14-19",
+    "date": "2026-04-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-15-0",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-15-1",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-15-2",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-15-3",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-15-4",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-15-5",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-15-6",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-15-7",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-15-8",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-15-9",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-15-10",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-15-11",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-15-12",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-15-13",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-15-14",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-15-15",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-15-16",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-15-17",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-15-18",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-15-19",
+    "date": "2026-04-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-16-0",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-16-1",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-16-2",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-16-3",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-16-4",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-16-5",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-16-6",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-16-7",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-16-8",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-16-9",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-16-10",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-16-11",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-16-12",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-16-13",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-16-14",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-16-15",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-16-16",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-16-17",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-16-18",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-16-19",
+    "date": "2026-04-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-17-0",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-17-1",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-17-2",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-17-3",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-17-4",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-17-5",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-17-6",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-17-7",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-17-8",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-17-9",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-17-10",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-17-11",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-17-12",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-17-13",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-17-14",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-17-15",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-17-16",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-17-17",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-17-18",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-17-19",
+    "date": "2026-05-04T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-18-0",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-18-1",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-18-2",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-18-3",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-18-4",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-18-5",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-18-6",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-18-7",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-18-8",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-18-9",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-18-10",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-18-11",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-18-12",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-18-13",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-18-14",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-18-15",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-18-16",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-18-17",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-18-18",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-18-19",
+    "date": "2026-05-11T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-19-0",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-19-1",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-19-2",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-19-3",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-19-4",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-19-5",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-19-6",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-19-7",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-19-8",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-19-9",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-19-10",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-19-11",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-19-12",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-19-13",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-19-14",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-19-15",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-19-16",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-19-17",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-19-18",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-19-19",
+    "date": "2026-05-18T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-20-0",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-20-1",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-20-2",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-20-3",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-20-4",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-20-5",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-20-6",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-20-7",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-20-8",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-20-9",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-20-10",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-20-11",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-20-12",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-20-13",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-20-14",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-20-15",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-20-16",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-20-17",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-20-18",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-20-19",
+    "date": "2026-05-25T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-21-0",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-21-1",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-21-2",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-21-3",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-21-4",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-21-5",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-21-6",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-21-7",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-21-8",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-21-9",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-21-10",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-21-11",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-21-12",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-21-13",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-21-14",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-21-15",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-21-16",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-21-17",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-21-18",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-21-19",
+    "date": "2026-06-01T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-22-0",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-22-1",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-22-2",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-22-3",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-22-4",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-22-5",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-22-6",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-22-7",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-22-8",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-22-9",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-22-10",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-22-11",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-22-12",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-22-13",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-22-14",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-22-15",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-22-16",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-22-17",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-22-18",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-22-19",
+    "date": "2026-06-08T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-23-0",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-23-1",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-23-2",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-23-3",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-23-4",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-23-5",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-23-6",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-23-7",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-23-8",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-23-9",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-23-10",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-23-11",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-23-12",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-23-13",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-23-14",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-23-15",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-23-16",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-23-17",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-23-18",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-23-19",
+    "date": "2026-06-15T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-24-0",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-24-1",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-24-2",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-24-3",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-24-4",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-24-5",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-24-6",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-24-7",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-24-8",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-24-9",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-24-10",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-24-11",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-24-12",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-24-13",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-24-14",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-24-15",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-24-16",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-24-17",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-24-18",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-24-19",
+    "date": "2026-06-22T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-25-0",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-25-1",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-25-2",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-25-3",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-25-4",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-25-5",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-25-6",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-25-7",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-25-8",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-25-9",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-25-10",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-25-11",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-25-12",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-25-13",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-25-14",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-25-15",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-25-16",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-25-17",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-25-18",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-25-19",
+    "date": "2026-06-29T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-26-0",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-26-1",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-26-2",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-26-3",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-26-4",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-26-5",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-26-6",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-26-7",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-26-8",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-26-9",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-26-10",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-26-11",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-26-12",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-26-13",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-26-14",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-26-15",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-26-16",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-26-17",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-26-18",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-26-19",
+    "date": "2026-07-06T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-27-0",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-27-1",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-27-2",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-27-3",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-27-4",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-27-5",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-27-6",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-27-7",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-27-8",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-27-9",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-27-10",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-27-11",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-27-12",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-27-13",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-27-14",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-27-15",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-27-16",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-27-17",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-27-18",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-27-19",
+    "date": "2026-07-13T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-28-0",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-28-1",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-28-2",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-28-3",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-28-4",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-28-5",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-28-6",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-28-7",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-28-8",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-28-9",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-28-10",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-28-11",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-28-12",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-28-13",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-28-14",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-28-15",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-28-16",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-28-17",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-28-18",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-28-19",
+    "date": "2026-07-20T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-29-0",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-29-1",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-29-2",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-29-3",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-29-4",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-29-5",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-29-6",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-29-7",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-29-8",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-29-9",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-29-10",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-29-11",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-29-12",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-29-13",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-29-14",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-29-15",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-29-16",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-29-17",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-29-18",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-29-19",
+    "date": "2026-07-27T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-30-0",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-30-1",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-30-2",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-30-3",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-30-4",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-30-5",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-30-6",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-30-7",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-30-8",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-30-9",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-30-10",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-30-11",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-30-12",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-30-13",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-30-14",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-30-15",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-30-16",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-30-17",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-30-18",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-30-19",
+    "date": "2026-08-03T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-31-0",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-31-1",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-31-2",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-31-3",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-31-4",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "fix: repair",
+    "body": ""
+  },
+  {
+    "sha": "fixture-31-5",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-31-6",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-31-7",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-31-8",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-31-9",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-31-10",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-31-11",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-31-12",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-31-13",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-31-14",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-31-15",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-31-16",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-31-17",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  },
+  {
+    "sha": "fixture-31-18",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": "Customer-Outcome: requested capability"
+  },
+  {
+    "sha": "fixture-31-19",
+    "date": "2026-08-10T00:00:00.000Z",
+    "subject": "feat: deliver",
+    "body": ""
+  }
+]
