@@ -1,0 +1,11 @@
+{
+  "version": "2026-01",
+  "tiers": [
+    {"name": "low", "rank": 1, "path_globs": ["docs/**", "*.md"]},
+    {"name": "high", "rank": 2, "path_globs": ["src/**"]}
+  ],
+  "escape_window_days": 14,
+  "escape_ceiling_upper_bound": 0.02,
+  "min_sample_for_verdict": 30,
+  "fallback_tier": "high"
+}
