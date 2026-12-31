@@ -1,0 +1,68 @@
+[
+  {
+    "id": "change-1",
+    "lines_changed": 60,
+    "files_changed": 2,
+    "first_review_request_at": "2026-01-01T00:00:00Z",
+    "first_human_action_at": "2026-01-02T06:00:00Z",
+    "approved_at": "2026-01-02T07:00:00Z",
+    "merged_at": "2026-01-02T08:00:00Z",
+    "demand_class": "value",
+    "customer_link": "customer-request"
+  },
+  {
+    "id": "change-2",
+    "lines_changed": 250,
+    "files_changed": 2,
+    "first_review_request_at": "2026-01-01T01:00:00Z",
+    "first_human_action_at": "2026-01-01T20:00:00Z",
+    "approved_at": "2026-01-01T21:00:00Z",
+    "merged_at": "2026-01-01T22:00:00Z",
+    "demand_class": "value",
+    "customer_link": "customer-request"
+  },
+  {
+    "id": "change-3",
+    "lines_changed": 250,
+    "files_changed": 2,
+    "first_review_request_at": "2026-01-01T02:00:00Z",
+    "first_human_action_at": "2026-01-01T19:00:00Z",
+    "approved_at": "2026-01-01T20:00:00Z",
+    "merged_at": "2026-01-01T21:00:00Z",
+    "demand_class": "value",
+    "customer_link": null
+  },
+  {
+    "id": "change-4",
+    "lines_changed": 50,
+    "files_changed": 2,
+    "first_review_request_at": "2026-01-01T03:00:00Z",
+    "first_human_action_at": "2026-01-01T18:00:00Z",
+    "approved_at": "2026-01-01T19:00:00Z",
+    "merged_at": "2026-01-01T20:00:00Z",
+    "demand_class": "value",
+    "customer_link": "customer-request"
+  },
+  {
+    "id": "change-5",
+    "lines_changed": 250,
+    "files_changed": 2,
+    "first_review_request_at": "2026-01-01T04:00:00Z",
+    "first_human_action_at": "2026-01-01T17:00:00Z",
+    "approved_at": "2026-01-01T18:00:00Z",
+    "merged_at": "2026-01-01T19:00:00Z",
+    "demand_class": "value",
+    "customer_link": null
+  },
+  {
+    "id": "change-6",
+    "lines_changed": 40,
+    "files_changed": 2,
+    "first_review_request_at": "2026-01-01T05:00:00Z",
+    "first_human_action_at": "2026-01-01T16:00:00Z",
+    "approved_at": "2026-01-01T17:00:00Z",
+    "merged_at": "2026-01-01T18:00:00Z",
+    "demand_class": "value",
+    "customer_link": "customer-request"
+  }
+]
