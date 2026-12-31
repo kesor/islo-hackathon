@@ -1,0 +1,5 @@
+[
+  {"tier":0,"path_globs":["**"]},
+  {"tier":1,"path_globs":["src/**"]},
+  {"tier":2,"path_globs":["secure/**"]}
+]
