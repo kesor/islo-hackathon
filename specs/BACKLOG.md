@@ -7,9 +7,9 @@ Three supplied specifications were checked against the issue and PR registries; 
 
 | Slug | Title | CRT | Repository specification | Ready issue |
 |---|---|---|---|---|
-| `pre-queue-hold-ledger` | Pre-Queue Hold Ledger | U1a, U1b, E2, E3, R2, U14 | [spec](./pre-queue-hold-ledger.md) | new |
-| `intent-shape-gate` | Intent-Shape Gate: does each change's declared intent match its diff shape, and do mismatched changes return for rework more often? | E15, U13, E7, E8, GUIDE s7 rolled throughput yield | [spec](./intent-shape-gate.md) | new |
-| `start-while-queued-ledger` | Start-While-Queued Ledger | R20, R21, E40, U2, U5 | [spec](./start-while-queued-ledger.md) | new |
+| `pre-queue-hold-ledger` | Pre-Queue Hold Ledger | U1a, U1b, E2, E3, R2, U14 | [spec](./pre-queue-hold-ledger.md) | [issue](https://github.com/kesor/islo-hackathon/issues/340) |
+| `intent-shape-gate` | Intent-Shape Gate: does each change's declared intent match its diff shape, and do mismatched changes return for rework more often? | E15, U13, E7, E8, GUIDE s7 rolled throughput yield | [spec](./intent-shape-gate.md) | [issue](https://github.com/kesor/islo-hackathon/issues/341) |
+| `start-while-queued-ledger` | Start-While-Queued Ledger | R20, R21, E40, U2, U5 | [spec](./start-while-queued-ledger.md) | [issue](https://github.com/kesor/islo-hackathon/issues/342) |
 
 Full specification records follow.
 
