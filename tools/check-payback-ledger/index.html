@@ -49,6 +49,7 @@
     const threads = []; const threadIds = new Set();
     for (const t of input.threads) {
       if (!t || typeof t !== 'object') fail('invalid thread');
+      for (const key of Object.keys(t)) if (/author/i.test(key) && key !== 'author_hash') fail(`disallowed author field ${key}`);
       const tid = id(t.thread_id, 'thread_id'); if (threadIds.has(tid)) fail(`duplicate thread_id ${tid}`); threadIds.add(tid);
       const pr = prs.get(id(t.pr_iid, 'pr_iid')); if (!pr) fail(`unknown pr_iid for thread ${tid}`);
       const created = date(t.created_at, 'created_at'); const fingerprint = id(t.body_fingerprint, 'body_fingerprint');
@@ -63,7 +64,7 @@
       for (const t of threads) if (t.check === c.check_id && t.pr.merged > c.introduced.merged && t.pr.merged <= end && !fingerprints.has(t.fingerprint)) { fingerprints.add(t.fingerprint); events.push({date:t.pr.merged, customer_linked:t.pr.customer}); }
       const freed = events.length * a.minutes_per_thread; const customer = events.filter(e => e.customer_linked).length * a.minutes_per_thread;
       const paid = events.length > 0 && freed >= cost;
-      const payback = paid ? events[Math.max(0, Math.ceil(cost / a.minutes_per_thread) - 1)].date : null;
+      const payback = paid ? events[a.minutes_per_thread === 0 ? 0 : Math.max(0, Math.ceil(cost / a.minutes_per_thread) - 1)].date : null;
       return {check_id:c.check_id, check_cost_minutes:cost, freed_minutes:freed, freed_customer_minutes:customer, freed_failure_minutes:freed-customer, net_minutes:freed-cost, payback_date:payback, status:!events.length ? 'never_fired' : paid ? 'paid_back' : 'open', introduced_at:c.introduced.merged, events};
     });
     const totals = {check_cost_minutes:0, freed_minutes:0, freed_customer_minutes:0, freed_failure_minutes:0, net_minutes:0};

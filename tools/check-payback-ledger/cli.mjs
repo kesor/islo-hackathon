@@ -26,7 +26,7 @@ try {
   if (!result.checks.length) { console.error('no checks in window'); process.exit(2); }
   if (opts.html) {
     // Include only fields used by the browser; never embed author data.
-    const clean = { ...input, prs:input.prs.map(({iid,merged_at,changed_files,check_paths_touched,review_minutes_total,customer_linked}) => ({iid,merged_at,changed_files,check_paths_touched,review_minutes_total,customer_linked})) };
+    const clean = { check_paths:input.check_paths, prs:input.prs.map(({iid,merged_at,changed_files,check_paths_touched,review_minutes_total,customer_linked}) => ({iid,merged_at,changed_files,check_paths_touched,review_minutes_total,customer_linked})), threads:input.threads.map(({thread_id,pr_iid,created_at,body_fingerprint,matched_check_id}) => ({thread_id,pr_iid,created_at,body_fingerprint,matched_check_id})), checks:input.checks?.map(({check_id,introduced_pr_iid}) => ({check_id,introduced_pr_iid})) ?? null };
     const payload=JSON.stringify({input:clean, assumptions}).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
     const html=readFileSync(join(dir,'index.html'),'utf8').replace(/(<script type="application\/json" id="data">)[\s\S]*?(<\/script>)/,(_,a,b)=>a+payload+b);
     writeFileSync(opts.html,html);
