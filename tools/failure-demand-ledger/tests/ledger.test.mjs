@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { analyze } from '../ledger.mjs';
+const dir = fileURLToPath(new URL('../', import.meta.url));
+const fixture = JSON.parse(readFileSync(new URL('../fixtures/history.json', import.meta.url)));
+const report = () => analyze(fixture);
+test('fixture summary tracks starts and landings', () => assert.deepEqual(report().summary, {items:8,total_starts:15,landings:8,starts_per_landing:1.875,failure_starts:8,failure_share:0.533,value_landings:6,untraced_landings:1,post_merge_fixes:1,codified_failure_share:0.125}));
+test('causes rank by count then alphabetically', () => assert.deepEqual(report().causes.map(c=>c.cause), ['stale-approval','missing-proof','unclassified-rework','missing-intent']));
+test('check statuses and next target', () => {assert.deepEqual(report().causes.map(c=>c.status), ['uncodified','check-missing','undeclared','codified']);assert.equal(report().next_target,'stale-approval');});
+test('warns about unknown fix, verdict, and undeclared cause', () => {const data=structuredClone(fixture);data.items[7].fix_of='unknown';data.items[0].starts.push({verdict:'mystery'});const warnings=analyze(data).warnings.join('\n');assert.match(warnings,/unknown fix target/);assert.match(warnings,/unknown verdict/);assert.match(warnings,/Undeclared cause/);});
+test('report excludes individual fields even if supplied in history', () => {const data=structuredClone(fixture);data.items[0].author='person';data.items[0].assignee='person';data.items[0].reviewer='person';data.items[0].login='person';assert.doesNotMatch(JSON.stringify(analyze(data)), /author|assignee|reviewer|login/);});
+test('empty history has no rate or target', () => {const r=analyze({version:'failure-demand-ledger/1',items:[]});assert.equal(r.summary.starts_per_landing,null);assert.equal(r.summary.failure_share,null);assert.equal(r.next_target,null);});
+test('missing items throws', () => assert.throws(()=>analyze({version:'failure-demand-ledger/1'}),/items/));
+test('CLI resolves checks from root and produces JSON', () => {const out=execFileSync(process.execPath,['cli.mjs','analyze','fixtures/history.json','--root',dir,'--json'],{cwd:dir,encoding:'utf8'});assert.deepEqual(JSON.parse(out),report());});
+test('CLI demo, help and usage', () => {assert.match(execFileSync(process.execPath,['cli.mjs','--demo'],{cwd:dir,encoding:'utf8'}),/stale-approval/);assert.match(execFileSync(process.execPath,['cli.mjs','--help'],{cwd:dir,encoding:'utf8'}),/Usage:/);assert.equal(spawnSync(process.execPath,['cli.mjs','analyze'],{cwd:dir}).status,2);});
