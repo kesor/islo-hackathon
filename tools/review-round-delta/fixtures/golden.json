@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "prs": [
+    {
+      "pr_id": 42,
+      "customer_request_id": "REQ-1",
+      "rounds": [
+        {
+          "round": 1,
+          "review_requested_at": "2020-01-01T00:00:00Z",
+          "change_requested_at": "2020-01-01T01:00:00Z",
+          "fresh_added_lines": 1,
+          "resurfaced_added_lines": 0,
+          "resurface_share": 0,
+          "rebuild_cost_lines": 0,
+          "area": "Product",
+          "areas": [
+            {
+              "area": "Product",
+              "fresh_added_lines": 1,
+              "resurfaced_added_lines": 0,
+              "rebuild_cost_lines": 0
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "review_requested_at": "2020-01-02T00:00:00Z",
+          "change_requested_at": "2020-01-02T01:00:00Z",
+          "fresh_added_lines": 0,
+          "resurfaced_added_lines": 1,
+          "resurface_share": 1,
+          "rebuild_cost_lines": 1,
+          "area": "Product",
+          "areas": [
+            {
+              "area": "Product",
+              "fresh_added_lines": 0,
+              "resurfaced_added_lines": 1,
+              "rebuild_cost_lines": 1
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "review_requested_at": "2020-01-03T00:00:00Z",
+          "change_requested_at": null,
+          "fresh_added_lines": 1,
+          "resurfaced_added_lines": 1,
+          "resurface_share": 0.5,
+          "rebuild_cost_lines": 1,
+          "area": "Product",
+          "areas": [
+            {
+              "area": "Product",
+              "fresh_added_lines": 1,
+              "resurfaced_added_lines": 1,
+              "rebuild_cost_lines": 1
+            }
+          ]
+        }
+      ],
+      "initial_lines": 1,
+      "rework_lines": 3,
+      "rework_yield": 0.25,
+      "observed_lead_hours": 48
+    },
+    {
+      "pr_id": 43,
+      "customer_request_id": null,
+      "rounds": [
+        {
+          "round": 1,
+          "review_requested_at": "2020-01-01T00:00:00Z",
+          "change_requested_at": "2020-01-01T01:00:00Z",
+          "fresh_added_lines": 1,
+          "resurfaced_added_lines": 0,
+          "resurface_share": 0,
+          "rebuild_cost_lines": 0,
+          "area": "Product",
+          "areas": [
+            {
+              "area": "Product",
+              "fresh_added_lines": 1,
+              "resurfaced_added_lines": 0,
+              "rebuild_cost_lines": 0
+            }
+          ]
+        }
+      ],
+      "initial_lines": 1,
+      "rework_lines": 0,
+      "rework_yield": 1,
+      "observed_lead_hours": 1
+    }
+  ],
+  "areas": [
+    {
+      "area": "Product",
+      "fresh_added_lines": 3,
+      "resurfaced_added_lines": 2,
+      "rebuild_cost_lines": 2
+    }
+  ],
+  "customer_link": {
+    "linked": {
+      "pr_count": 1,
+      "initial_lines": 1,
+      "rework_lines": 3,
+      "rolled_rework_yield": 0.25,
+      "mean_observed_lead_hours": 48
+    },
+    "unlinked": {
+      "pr_count": 1,
+      "initial_lines": 1,
+      "rework_lines": 0,
+      "rolled_rework_yield": 1,
+      "mean_observed_lead_hours": 1
+    }
+  },
+  "rolled_rework_yield": 0.4
+}
