@@ -1,0 +1,44 @@
+{
+  "window": {
+    "from": "2026-01-01",
+    "to": "2026-01-31"
+  },
+  "landed": 4,
+  "starts_total": 7,
+  "starts_per_landing": 1.75,
+  "first_start_landing_yield": 0.25,
+  "non_landing_starts": 3,
+  "causes": [
+    {
+      "code": "intent",
+      "starts": 2,
+      "share": 0.67,
+      "cumulative_share": 0.67,
+      "items": 2,
+      "review_hours": 1.5,
+      "owner_areas": {
+        "Checkout": 1,
+        "Search": 1
+      }
+    },
+    {
+      "code": "verification",
+      "starts": 1,
+      "share": 0.33,
+      "cumulative_share": 1,
+      "items": 1,
+      "review_hours": 0.25,
+      "owner_areas": {
+        "Search": 1
+      }
+    }
+  ],
+  "relief_projection": {
+    "code": "intent",
+    "starts_removed": 2,
+    "projected_starts_per_landing": 1.25,
+    "review_hours_returned": 1.5,
+    "assumption": "All starts attributed to this cause and their recorded review time are removed; landed throughput stays constant."
+  },
+  "warnings": []
+}
