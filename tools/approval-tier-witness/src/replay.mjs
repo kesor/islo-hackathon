@@ -1,6 +1,6 @@
 import { evaluate, rank } from './policy.mjs';
 const fail = message => { throw new Error(message); };
-const validTime = x => typeof x === 'string' && /^\d{4}-\d\d-\d\dT/.test(x) && Number.isFinite(Date.parse(x));
+const validTime = x => typeof x === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(x) && Number.isFinite(Date.parse(x));
 export function replay(mr, diffs, policy) {
   if (!mr || !['string','number'].includes(typeof mr.mr_id) || !Array.isArray(mr.events) || typeof mr.merged_sha !== 'string' || !mr.merged_sha || (mr.customer_linked !== undefined && typeof mr.customer_linked !== 'boolean')) fail('Invalid MR');
   const events = mr.events.map((event, i) => {

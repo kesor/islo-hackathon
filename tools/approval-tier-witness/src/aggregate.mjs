@@ -5,7 +5,7 @@ export function report(events, diffs, rawPolicy, since) {
   if (!Array.isArray(events) || !diffs || typeof diffs !== 'object' || Array.isArray(diffs)) throw new Error('Events must be an array and diffs a SHA map');
   if (since && (!/^\d{4}-\d{2}-\d{2}$/.test(since) || !Number.isFinite(Date.parse(since)) || new Date(since).toISOString().slice(0,10) !== since)) throw new Error('Invalid since date');
   const ids = new Set();
-  const rows = events.map(mr => { const row = replay(mr, diffs, policy); const id = String(row.mr_id); if (ids.has(id)) throw new Error('Duplicate MR id'); ids.add(id); return row; }).filter(row => !since || row.merged_at.slice(0,10) >= since).sort((a,b) => String(a.mr_id).localeCompare(String(b.mr_id), 'en', { numeric: true }));
+  const rows = events.map(mr => { const row = replay(mr, diffs, policy); const id = String(row.mr_id); if (ids.has(id)) throw new Error('Duplicate MR id'); ids.add(id); return row; }).filter(row => !since || Date.parse(row.merged_at) >= Date.parse(since)).sort((a,b) => String(a.mr_id).localeCompare(String(b.mr_id), 'en', { numeric: true }));
   const by_tier = {};
   for (const tier of tiers) { const group = rows.filter(r => r.merged_tier === tier); const attested = group.filter(r => r.attested).length; by_tier[tier] = { merged: group.length, attested, gap_rate: group.length ? (group.length-attested)/group.length : null }; }
   const linked = rows.filter(r => r.customer_linked); const linkedAttested = linked.filter(r => r.attested).length;
