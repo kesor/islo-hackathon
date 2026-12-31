@@ -1,0 +1,26 @@
+{
+  "changes": [
+    {
+      "id": 1,
+      "merged_at": "2026-01-01T00:00:00Z",
+      "base_sha": "base1",
+      "head_sha": "head1",
+      "files": [
+        {
+          "path": ".eslintrc.json",
+          "additions": 1,
+          "deletions": 0,
+          "patch_excerpt": "+  \"rule\": \"off\""
+        }
+      ],
+      "checks_before": [
+        {
+          "name": "lint",
+          "conclusion": "failure"
+        }
+      ],
+      "labels": [],
+      "release_tag": "v1"
+    }
+  ]
+}
