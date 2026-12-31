@@ -1,0 +1,123 @@
+{
+  "sources": [
+    {
+      "site_id": "src/client.js:12",
+      "path": "src/client.js",
+      "line": 12,
+      "marker": "WORKAROUND",
+      "text": "// WORKAROUND\nconst result = await request ( endpoint , options ) ;\nif ( ! result . ok ) { return fallback ( result . status ) ; }\nreturn result . data ;"
+    },
+    {
+      "site_id": "src/cache.js:7",
+      "path": "src/cache.js",
+      "line": 7,
+      "marker": "HACK",
+      "text": "// HACK\nlet value = cache . get ( key ) ;\nif ( value == null ) { value = compute ( key , context ) ; }\ncache . set ( key , value ) ; return value ;"
+    }
+  ],
+  "prs": [
+    {
+      "id": "PR-1",
+      "release": "2026-12",
+      "hunks": [
+        {
+          "id": "h1",
+          "path": "module1/client.js",
+          "text": "// WORKAROUND\nconst result = await request ( endpoint , options ) ;\nif ( ! result . ok ) { return fallback ( result . status ) ; }\nreturn result . data ;"
+        }
+      ]
+    },
+    {
+      "id": "PR-2",
+      "release": "2026-12",
+      "hunks": [
+        {
+          "id": "h1",
+          "path": "module2/client.js",
+          "text": "// WORKAROUND\nconst result = await request ( endpoint , options ) ;\nif ( ! result . ok ) { return fallback ( result . status ) ; }\nreturn result . data ;"
+        }
+      ]
+    },
+    {
+      "id": "PR-3",
+      "release": "2026-12",
+      "hunks": [
+        {
+          "id": "h1",
+          "path": "module3/client.js",
+          "text": "// WORKAROUND\nconst result = await request ( endpoint , options ) ;\nif ( ! result . ok ) { return fallback ( result . status ) ; }\nreturn result . data ;"
+        }
+      ]
+    },
+    {
+      "id": "PR-4",
+      "release": "2026-12",
+      "hunks": [
+        {
+          "id": "h1",
+          "path": "module4/client.js",
+          "text": "// WORKAROUND\nconst result = await request ( endpoint , options ) ;\nif ( ! result . ok ) { return fallback ( result . status ) ; }\nreturn result . data ;"
+        }
+      ]
+    },
+    {
+      "id": "PR-5",
+      "release": "2026-12",
+      "hunks": [
+        {
+          "id": "h1",
+          "path": "module5/client.js",
+          "text": "// WORKAROUND\nconst result = await request ( endpoint , options ) ;\nif ( ! result . ok ) { return fallback ( result . status ) ; }\nreturn result . data ;"
+        }
+      ]
+    },
+    {
+      "id": "PR-6",
+      "release": "2026-12",
+      "hunks": [
+        {
+          "id": "h1",
+          "path": "module6/cache.js",
+          "text": "// HACK\nlet value = cache . get ( key ) ;\nif ( value == null ) { value = compute ( key , context ) ; }\ncache . set ( key , value ) ; return value ;"
+        }
+      ]
+    },
+    {
+      "id": "PR-7",
+      "release": "2026-12",
+      "hunks": [
+        {
+          "id": "h1",
+          "path": "module7/cache.js",
+          "text": "// HACK\nlet value = cache . get ( key ) ;\nif ( value == null ) { value = compute ( key , context ) ; }\ncache . set ( key , value ) ; return value ;"
+        }
+      ]
+    },
+    {
+      "id": "PR-8",
+      "release": "2026-12",
+      "hunks": [
+        {
+          "id": "h1",
+          "path": "module8/cache.js",
+          "text": "// HACK\nlet value = cache . get ( key ) ;\nif ( value == null ) { value = compute ( key , context ) ; }\ncache . set ( key , value ) ; return value ;"
+        }
+      ]
+    }
+  ],
+  "codified": [
+    "src/cache.js:7"
+  ],
+  "review_events": [
+    {
+      "pr": "PR-1",
+      "hunk_id": "h1",
+      "change_requested": true
+    },
+    {
+      "pr": "PR-2",
+      "hunk_id": "h1",
+      "change_requested": true
+    }
+  ]
+}

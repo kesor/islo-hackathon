@@ -1,0 +1,30 @@
+{
+  "sources": [
+    {
+      "site_id": "src/client.js:12",
+      "path": "src/client.js",
+      "line": 12,
+      "marker": "WORKAROUND",
+      "text": "// WORKAROUND\nconst result = await request ( endpoint , options ) ;\nif ( ! result . ok ) { return fallback ( result . status ) ; }\nreturn result . data ;"
+    },
+    {
+      "site_id": "src/cache.js:7",
+      "path": "src/cache.js",
+      "line": 7,
+      "marker": "HACK",
+      "text": "// HACK\nlet value = cache . get ( key ) ;\nif ( value == null ) { value = compute ( key , context ) ; }\ncache . set ( key , value ) ; return value ;"
+    }
+  ],
+  "prs": [
+    {
+      "id": "PR-1",
+      "hunks": [
+        {
+          "id": "h1",
+          "path": "new.js",
+          "text": "const novel = [1, 2, 3].map(x => x * 7);"
+        }
+      ]
+    }
+  ]
+}
