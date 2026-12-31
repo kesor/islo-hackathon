@@ -1,0 +1,5 @@
+[
+  {"id":101,"head_sha":"abcdef1234567890","base_sha":"1111111111111111","title":"Add coverage","body":"Adds tests. Closes #12. Verified on abcdef1. File: `tests/widget.test.js`. 12 tests passed.","changed_files":["tests/widget.test.js"],"ci_runs":[{"tests":{"passed":12}}],"opened_at":"2026-12-01T12:00:00Z","review_rounds":0,"labels":[]},
+  {"id":102,"head_sha":"123456789abcdef0","base_sha":"1111111111111111","title":"Fix widget","body":"Verified on 1234567. 8 tests passed. Closes #13.","changed_files":["widget.js"],"ci_runs":[{"tests":{"passed":7}}],"opened_at":"2026-12-02T12:00:00Z","review_rounds":0,"labels":[]},
+  {"id":103,"head_sha":"987654321abcdef0","base_sha":"1111111111111111","title":"Small cleanup","body":"Improve readability.","changed_files":["widget.js"],"ci_runs":[],"opened_at":"2026-12-03T12:00:00Z","review_rounds":0,"labels":[]}
+]

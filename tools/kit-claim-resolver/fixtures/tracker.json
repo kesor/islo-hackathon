@@ -1,0 +1,4 @@
+[
+  {"number":12,"state":"open","labels":["customer-request"],"title":"Widget coverage"},
+  {"number":13,"state":"closed","labels":[],"title":"Old request"}
+]
