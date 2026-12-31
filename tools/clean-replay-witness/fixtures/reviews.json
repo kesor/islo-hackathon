@@ -1,0 +1,1 @@
+{"salt":"fixture-salt","reviews":[{"merge":"refs/fixtures/merge1","revision":"feature1","reviewer":"fixture-reviewer"},{"merge":"refs/fixtures/merge2","revision":"feature2","reviewer":"fixture-reviewer"},{"merge":"refs/fixtures/merge3","revision":"feature3","reviewer":"fixture-reviewer"}]}
