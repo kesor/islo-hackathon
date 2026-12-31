@@ -2,7 +2,7 @@ const DAY = 86400000;
 const classes = ['value', 'failure', 'unlinked'];
 const round = n => Math.round((n + Number.EPSILON) * 100) / 100;
 function date(value, name) {
-  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d:\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d))?$/.test(value) || !Number.isFinite(Date.parse(value))) throw new Error(`Invalid ${name}: ${value}`);
+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d))?$/.test(value) || !Number.isFinite(Date.parse(value))) throw new Error(`Invalid ${name}: ${value}`);
   return Date.parse(value);
 }
 function trailers(change) {
