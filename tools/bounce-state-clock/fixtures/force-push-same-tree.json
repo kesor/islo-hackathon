@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "opened_at": "2026-01-01T00:00:00Z",
+    "draft_intervals": [],
+    "customer_key": "customer",
+    "events": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "type": "changes_requested"
+      },
+      {
+        "at": "2026-01-03T00:00:00Z",
+        "type": "push",
+        "head_sha": "new",
+        "tree_sha": "tree"
+      },
+      {
+        "at": "2026-01-04T00:00:00Z",
+        "type": "push",
+        "head_sha": "newer",
+        "tree_sha": "different"
+      },
+      {
+        "at": "2026-01-05T00:00:00Z",
+        "type": "approved"
+      }
+    ],
+    "head_sha": "old",
+    "tree_sha": "tree"
+  }
+]

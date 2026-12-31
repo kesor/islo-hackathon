@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "opened_at": "2026-01-01T00:00:00Z",
+    "draft_intervals": [],
+    "customer_key": "customer",
+    "events": [
+      {
+        "at": "2026-01-02T00:00:00Z",
+        "type": "approved"
+      }
+    ]
+  }
+]
