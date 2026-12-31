@@ -10,7 +10,7 @@ export function main(args) {
     if(demo){input ??= new URL('./fixtures/three-round-author-bound.json',import.meta.url);start ??= '2026-01-01T00:00:00Z';end ??= '2026-01-20T00:00:00Z';}
     if(!input||!start||!end)throw Error('input, window-start and window-end are required');
     const result=report(JSON.parse(readFileSync(input,'utf8')),start,end,bots);
-    if(html){let template=readFileSync(new URL('./index.html',import.meta.url),'utf8');template=template.replace('/* REPORT_DATA */ null',`/* REPORT_DATA */ ${JSON.stringify(result).replace(/</g,'\\u003c')}`);writeFileSync(html,template);}
+    if(html){let template=readFileSync(new URL('./index.html',import.meta.url),'utf8');template=template.replace(/\/\* REPORT_DATA \*\/ [^;]*;/,`/* REPORT_DATA */ ${JSON.stringify(result).replace(/</g,'\\u003c')};`);writeFileSync(html,template);}
     if(format==='json')console.log(JSON.stringify(result,null,2));else console.log(`Bounce State Clock\nPRs: ${result.pr_count}; closed loops: ${result.loops_closed}; open censored: ${result.loops_open_censored}\nDominant side: ${result.dominant_side}\nDwell days: ${JSON.stringify(result.dwell_days_by_state)}\n${result.recommendation_text}`);
     return 0;
   } catch(e){console.error(e.message);return e.emptyWindow?3:2;}
