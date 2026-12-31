@@ -1,0 +1,65 @@
+{
+  "window": {
+    "start": null,
+    "end": null,
+    "by": "area",
+    "basis": "requested_at",
+    "end_exclusive": true
+  },
+  "counts": {
+    "total": 60,
+    "reviewed": 57,
+    "open_unreviewed": 3
+  },
+  "segments": [
+    {
+      "segment": "unowned",
+      "count": 15,
+      "wait_hours": 316,
+      "median_hours": 8,
+      "wait_mass_share": 0.3607305936073059,
+      "mass_rank": 1,
+      "median_rank": 1
+    },
+    {
+      "segment": "operations",
+      "count": 14,
+      "wait_hours": 252,
+      "median_hours": 7,
+      "wait_mass_share": 0.2876712328767123,
+      "mass_rank": 2,
+      "median_rank": 2
+    },
+    {
+      "segment": "product",
+      "count": 15,
+      "wait_hours": 176,
+      "median_hours": 6,
+      "wait_mass_share": 0.2009132420091324,
+      "mass_rank": 3,
+      "median_rank": 3
+    },
+    {
+      "segment": "platform",
+      "count": 13,
+      "wait_hours": 132,
+      "median_hours": 5,
+      "wait_mass_share": 0.1506849315068493,
+      "mass_rank": 4,
+      "median_rank": 4
+    }
+  ],
+  "tail_decile": {
+    "p90_hours": 48,
+    "count": 6,
+    "count_share": 0.10526315789473684,
+    "wait_hours": 648,
+    "mass_share": 0.7397260273972602
+  },
+  "median_mass_disagreement": [],
+  "unlinked_and_open": {
+    "unlinked": 20,
+    "open_unreviewed": 3,
+    "unlinked_open": 3
+  }
+}
