@@ -1,0 +1,410 @@
+{
+  "prs": [
+    {
+      "id": "1",
+      "merged_at": "2026-01-10",
+      "value": true,
+      "reverted": true,
+      "rounds": [
+        {
+          "at": "2026-01-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "agent",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "merged_at": "2026-01-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-01-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "agent",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "merged_at": "2026-01-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-01-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "agent",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "merged_at": "2026-01-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-01-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "agent",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "merged_at": "2026-01-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-01-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "agent",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "merged_at": "2026-01-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-01-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "agent",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "merged_at": "2026-01-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-01-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "agent",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "merged_at": "2026-01-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-01-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "agent",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "merged_at": "2026-01-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-01-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "human",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "merged_at": "2026-01-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-01-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "human",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "merged_at": "2026-02-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-02-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "agent",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "merged_at": "2026-02-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-02-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "agent",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "merged_at": "2026-02-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-02-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "human",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "merged_at": "2026-02-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-02-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "human",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "merged_at": "2026-02-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-02-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "human",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "merged_at": "2026-02-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-02-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "human",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "17",
+      "merged_at": "2026-02-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-02-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "human",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "18",
+      "merged_at": "2026-02-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-02-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "human",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "19",
+      "merged_at": "2026-02-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-02-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "human",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "20",
+      "merged_at": "2026-02-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-02-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "human",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "checks_codified": [
+    {
+      "pattern_key": "unsafe-default",
+      "merged_at": "2026-02-01"
+    }
+  ]
+}

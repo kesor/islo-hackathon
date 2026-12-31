@@ -1,0 +1,50 @@
+{
+  "prs": [
+    {
+      "id": "1",
+      "merged_at": "2026-01-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-01-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "agent",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "merged_at": "2026-01-10",
+      "value": true,
+      "reverted": false,
+      "rounds": [
+        {
+          "at": "2026-01-09",
+          "forced": true,
+          "commits": [
+            {
+              "origin": "agent",
+              "pattern_keys": [
+                "unsafe-default"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "checks_codified": [
+    {
+      "pattern_key": "unsafe-default",
+      "merged_at": "2026-02-01"
+    }
+  ]
+}
