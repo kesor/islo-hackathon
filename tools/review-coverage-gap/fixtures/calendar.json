@@ -1,0 +1,55 @@
+{
+  "pools": [
+    {
+      "pool": "Pacific",
+      "bands": [
+        {
+          "timezone": "America/Los_Angeles",
+          "days": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri"
+          ],
+          "start": "09:00",
+          "end": "17:00"
+        }
+      ]
+    },
+    {
+      "pool": "Berlin",
+      "bands": [
+        {
+          "timezone": "Europe/Berlin",
+          "days": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri"
+          ],
+          "start": "09:00",
+          "end": "17:00"
+        }
+      ]
+    },
+    {
+      "pool": "UTC",
+      "bands": [
+        {
+          "timezone": "UTC",
+          "days": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri"
+          ],
+          "start": "09:00",
+          "end": "17:00"
+        }
+      ]
+    }
+  ]
+}
