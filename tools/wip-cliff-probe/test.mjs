@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import './src/core.js';
+const {analyze}=globalThis.WipCliff;
+const fixture=name=>JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`,import.meta.url),'utf8'));
+const cli=(...args)=>spawnSync(process.execPath,[new URL('./cli.mjs',import.meta.url).pathname,...args],{encoding:'utf8'});
+test('golden cliff: WIP 5 ceiling 4 and stable deterministic output',()=>{const r=analyze(fixture('cliff'));assert.deepEqual(r,fixture('cliff.golden'));assert.equal(r.cliff,5);assert.equal(r.ceiling,4);assert.deepEqual(r,analyze(fixture('cliff')))});
+test('steady, low samples and empty are not cliffs',()=>{assert.equal(analyze(fixture('steady')).cliff,null);assert.equal(analyze(fixture('cliff'),{minN:100}).insufficient_data,true);assert.equal(analyze([]).insufficient_data,true);assert.equal(cli('--input',new URL('./fixtures/empty.json',import.meta.url).pathname,'--json').status,0)});
+test('open work contributes WIP and stale age, never completed lead time',()=>{const r=analyze(fixture('censored'),{asOf:'2026-01-11T00:00:00Z'});assert.equal(r.bins[0].wip,2);assert.equal(r.little_law.mean_lead_days,1);assert.equal(r.stale.length,1);assert.equal(r.stale[0].age_days,10);assert.equal(r.little_law.possible_right_censoring,true)});
+test('customer credit requires changelog evidence',()=>{assert.equal(analyze(fixture('no-release'),{changelog:['v1']}).inventory,1);const r=analyze(fixture('cliff'),{changelog:fixture('changelog')});assert.equal(r.customer_linked,15);assert.equal(r.inventory,r.merged-r.customer_linked)});
+test('strict schema, timestamps, event order and privacy',()=>{const a=fixture('no-release');assert.throws(()=>analyze([{...a[0],author:'Alice'}]),/unknown/);assert.throws(()=>analyze([{...a[0],opened_at:'2026-02-30T00:00:00Z'}]),/Invalid/);assert.throws(()=>analyze([{...a[0],approved_at:'2025-12-01T00:00:00Z'}]),/order/);assert.doesNotMatch(JSON.stringify(analyze(a)),/author|reviewer|Alice/)});
+test('CLI contracts and exit codes',()=>{assert.equal(cli('--help').status,0);assert.equal(cli('--demo').status,0);assert.equal(cli('--demo','--json').status,0);assert.equal(cli('--bogus').status,2);assert.equal(cli('--demo','--min-n','0').status,2);assert.equal(cli('--input','/not-a-file').status,1)});
+test('offline UI uses shared logic and keyboard bin selection',()=>{const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');assert.match(html,/<script src="src\/core.js"><\/script>/);assert.doesNotMatch(html,/(?:src|href)=["'](?:https?:)?\/\//);assert.doesNotMatch(html,/\b(?:fetch|XMLHttpRequest|WebSocket)\s*\(/);assert.match(html,/ArrowRight/);assert.match(html,/ArrowLeft/);assert.match(html,/e.key==='Enter'/);assert.match(html,/chartText/)});

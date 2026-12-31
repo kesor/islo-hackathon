@@ -1,0 +1,316 @@
+{
+  "as_of": "2026-04-04T00:00:00.000Z",
+  "window_days": 90,
+  "min_n": 8,
+  "tolerance": 0.15,
+  "baseline": 4,
+  "ceiling": 4,
+  "cliff": 5,
+  "bins": [
+    {
+      "wip": 4,
+      "n": 28,
+      "exposure_days": 7,
+      "merges_per_week": 28,
+      "median_lead_days": 1,
+      "median_t1_days": 0.25,
+      "median_t2_days": 0.25
+    },
+    {
+      "wip": 5,
+      "n": 40,
+      "exposure_days": 24,
+      "merges_per_week": 11.6667,
+      "median_lead_days": 3,
+      "median_t1_days": 0.25,
+      "median_t2_days": 0.25
+    }
+  ],
+  "points": [
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 4,
+      "lead_days": 1
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    },
+    {
+      "wip": 5,
+      "lead_days": 3
+    }
+  ],
+  "little_law": {
+    "average_wip": 1.6444,
+    "merges_per_day": 0.7556,
+    "mean_lead_days": 2.1765,
+    "lambda_w": 1.6444,
+    "relative_residual": 0,
+    "possible_right_censoring": false
+  },
+  "stale": [],
+  "merged": 68,
+  "customer_linked": 0,
+  "inventory": 68,
+  "insufficient_data": false
+}
