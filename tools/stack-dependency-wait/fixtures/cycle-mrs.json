@@ -1,0 +1,30 @@
+[
+  {
+    "iid": 1,
+    "ready_at": "2026-01-01T00:00:00Z",
+    "first_review_request_at": null,
+    "first_non_author_action_at": "2026-01-01T00:00:00Z",
+    "approved_at": "2026-01-02T00:00:00Z",
+    "merged_at": "2026-01-03T00:00:00Z",
+    "base_ref": "b",
+    "head_ref": "a",
+    "owner_area": "Platform",
+    "lines_changed": 12,
+    "linked_ticket": null,
+    "body": ""
+  },
+  {
+    "iid": 2,
+    "ready_at": "2026-01-02T00:00:00Z",
+    "first_review_request_at": null,
+    "first_non_author_action_at": "2026-01-04T00:00:00Z",
+    "approved_at": "2026-01-05T00:00:00Z",
+    "merged_at": "2026-01-06T00:00:00Z",
+    "base_ref": "a",
+    "head_ref": "b",
+    "owner_area": "Product",
+    "lines_changed": 12,
+    "linked_ticket": "CUST-12",
+    "body": ""
+  }
+]
