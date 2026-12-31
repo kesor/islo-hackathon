@@ -1,0 +1,502 @@
+[
+  {
+    "body": "Please format this indentation",
+    "expected": "mechanical.format",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please rename this variable",
+    "expected": "mechanical.naming",
+    "author_is_bot": false
+  },
+  {
+    "body": "This style needs lint",
+    "expected": "mechanical.style",
+    "author_is_bot": false
+  },
+  {
+    "body": "Consider the design abstraction",
+    "expected": "design",
+    "author_is_bot": false
+  },
+  {
+    "body": "This bug gives incorrect results",
+    "expected": "correctness",
+    "author_is_bot": false
+  },
+  {
+    "body": "Add a test assertion",
+    "expected": "test",
+    "author_is_bot": false
+  },
+  {
+    "body": "Update the docs",
+    "expected": "docs",
+    "author_is_bot": false
+  },
+  {
+    "body": "General observation",
+    "expected": "other",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please format this indentation",
+    "expected": "mechanical.format",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please rename this variable",
+    "expected": "mechanical.naming",
+    "author_is_bot": false
+  },
+  {
+    "body": "This style needs lint",
+    "expected": "mechanical.style",
+    "author_is_bot": false
+  },
+  {
+    "body": "Consider the design abstraction",
+    "expected": "design",
+    "author_is_bot": false
+  },
+  {
+    "body": "This bug gives incorrect results",
+    "expected": "correctness",
+    "author_is_bot": false
+  },
+  {
+    "body": "Add a test assertion",
+    "expected": "test",
+    "author_is_bot": false
+  },
+  {
+    "body": "Update the docs",
+    "expected": "docs",
+    "author_is_bot": false
+  },
+  {
+    "body": "General observation",
+    "expected": "other",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please format this indentation",
+    "expected": "mechanical.format",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please rename this variable",
+    "expected": "mechanical.naming",
+    "author_is_bot": false
+  },
+  {
+    "body": "This style needs lint",
+    "expected": "mechanical.style",
+    "author_is_bot": false
+  },
+  {
+    "body": "Consider the design abstraction",
+    "expected": "design",
+    "author_is_bot": false
+  },
+  {
+    "body": "This bug gives incorrect results",
+    "expected": "correctness",
+    "author_is_bot": false
+  },
+  {
+    "body": "Add a test assertion",
+    "expected": "test",
+    "author_is_bot": false
+  },
+  {
+    "body": "Update the docs",
+    "expected": "docs",
+    "author_is_bot": false
+  },
+  {
+    "body": "General observation",
+    "expected": "other",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please format this indentation",
+    "expected": "mechanical.format",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please rename this variable",
+    "expected": "mechanical.naming",
+    "author_is_bot": false
+  },
+  {
+    "body": "This style needs lint",
+    "expected": "mechanical.style",
+    "author_is_bot": false
+  },
+  {
+    "body": "Consider the design abstraction",
+    "expected": "design",
+    "author_is_bot": false
+  },
+  {
+    "body": "This bug gives incorrect results",
+    "expected": "correctness",
+    "author_is_bot": false
+  },
+  {
+    "body": "Add a test assertion",
+    "expected": "test",
+    "author_is_bot": false
+  },
+  {
+    "body": "Update the docs",
+    "expected": "docs",
+    "author_is_bot": false
+  },
+  {
+    "body": "General observation",
+    "expected": "other",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please format this indentation",
+    "expected": "mechanical.format",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please rename this variable",
+    "expected": "mechanical.naming",
+    "author_is_bot": false
+  },
+  {
+    "body": "This style needs lint",
+    "expected": "mechanical.style",
+    "author_is_bot": false
+  },
+  {
+    "body": "Consider the design abstraction",
+    "expected": "design",
+    "author_is_bot": false
+  },
+  {
+    "body": "This bug gives incorrect results",
+    "expected": "correctness",
+    "author_is_bot": false
+  },
+  {
+    "body": "Add a test assertion",
+    "expected": "test",
+    "author_is_bot": false
+  },
+  {
+    "body": "Update the docs",
+    "expected": "docs",
+    "author_is_bot": false
+  },
+  {
+    "body": "General observation",
+    "expected": "other",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please format this indentation",
+    "expected": "mechanical.format",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please rename this variable",
+    "expected": "mechanical.naming",
+    "author_is_bot": false
+  },
+  {
+    "body": "This style needs lint",
+    "expected": "mechanical.style",
+    "author_is_bot": false
+  },
+  {
+    "body": "Consider the design abstraction",
+    "expected": "design",
+    "author_is_bot": false
+  },
+  {
+    "body": "This bug gives incorrect results",
+    "expected": "correctness",
+    "author_is_bot": false
+  },
+  {
+    "body": "Add a test assertion",
+    "expected": "test",
+    "author_is_bot": false
+  },
+  {
+    "body": "Update the docs",
+    "expected": "docs",
+    "author_is_bot": false
+  },
+  {
+    "body": "General observation",
+    "expected": "other",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please format this indentation",
+    "expected": "mechanical.format",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please rename this variable",
+    "expected": "mechanical.naming",
+    "author_is_bot": false
+  },
+  {
+    "body": "This style needs lint",
+    "expected": "mechanical.style",
+    "author_is_bot": false
+  },
+  {
+    "body": "Consider the design abstraction",
+    "expected": "design",
+    "author_is_bot": false
+  },
+  {
+    "body": "This bug gives incorrect results",
+    "expected": "correctness",
+    "author_is_bot": false
+  },
+  {
+    "body": "Add a test assertion",
+    "expected": "test",
+    "author_is_bot": false
+  },
+  {
+    "body": "Update the docs",
+    "expected": "docs",
+    "author_is_bot": false
+  },
+  {
+    "body": "General observation",
+    "expected": "other",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please format this indentation",
+    "expected": "mechanical.format",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please rename this variable",
+    "expected": "mechanical.naming",
+    "author_is_bot": false
+  },
+  {
+    "body": "This style needs lint",
+    "expected": "mechanical.style",
+    "author_is_bot": false
+  },
+  {
+    "body": "Consider the design abstraction",
+    "expected": "design",
+    "author_is_bot": false
+  },
+  {
+    "body": "This bug gives incorrect results",
+    "expected": "correctness",
+    "author_is_bot": false
+  },
+  {
+    "body": "Add a test assertion",
+    "expected": "test",
+    "author_is_bot": false
+  },
+  {
+    "body": "Update the docs",
+    "expected": "docs",
+    "author_is_bot": false
+  },
+  {
+    "body": "General observation",
+    "expected": "other",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please format this indentation",
+    "expected": "mechanical.format",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please rename this variable",
+    "expected": "mechanical.naming",
+    "author_is_bot": false
+  },
+  {
+    "body": "This style needs lint",
+    "expected": "mechanical.style",
+    "author_is_bot": false
+  },
+  {
+    "body": "Consider the design abstraction",
+    "expected": "design",
+    "author_is_bot": false
+  },
+  {
+    "body": "This bug gives incorrect results",
+    "expected": "correctness",
+    "author_is_bot": false
+  },
+  {
+    "body": "Add a test assertion",
+    "expected": "test",
+    "author_is_bot": false
+  },
+  {
+    "body": "Update the docs",
+    "expected": "docs",
+    "author_is_bot": false
+  },
+  {
+    "body": "General observation",
+    "expected": "other",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please format this indentation",
+    "expected": "mechanical.format",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please rename this variable",
+    "expected": "mechanical.naming",
+    "author_is_bot": false
+  },
+  {
+    "body": "This style needs lint",
+    "expected": "mechanical.style",
+    "author_is_bot": false
+  },
+  {
+    "body": "Consider the design abstraction",
+    "expected": "design",
+    "author_is_bot": false
+  },
+  {
+    "body": "This bug gives incorrect results",
+    "expected": "correctness",
+    "author_is_bot": false
+  },
+  {
+    "body": "Add a test assertion",
+    "expected": "test",
+    "author_is_bot": false
+  },
+  {
+    "body": "Update the docs",
+    "expected": "docs",
+    "author_is_bot": false
+  },
+  {
+    "body": "General observation",
+    "expected": "other",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please format this indentation",
+    "expected": "mechanical.format",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please rename this variable",
+    "expected": "mechanical.naming",
+    "author_is_bot": false
+  },
+  {
+    "body": "This style needs lint",
+    "expected": "mechanical.style",
+    "author_is_bot": false
+  },
+  {
+    "body": "Consider the design abstraction",
+    "expected": "design",
+    "author_is_bot": false
+  },
+  {
+    "body": "This bug gives incorrect results",
+    "expected": "correctness",
+    "author_is_bot": false
+  },
+  {
+    "body": "Add a test assertion",
+    "expected": "test",
+    "author_is_bot": false
+  },
+  {
+    "body": "Update the docs",
+    "expected": "docs",
+    "author_is_bot": false
+  },
+  {
+    "body": "General observation",
+    "expected": "other",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please format this indentation",
+    "expected": "mechanical.format",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please rename this variable",
+    "expected": "mechanical.naming",
+    "author_is_bot": false
+  },
+  {
+    "body": "This style needs lint",
+    "expected": "mechanical.style",
+    "author_is_bot": false
+  },
+  {
+    "body": "Consider the design abstraction",
+    "expected": "design",
+    "author_is_bot": false
+  },
+  {
+    "body": "This bug gives incorrect results",
+    "expected": "correctness",
+    "author_is_bot": false
+  },
+  {
+    "body": "Add a test assertion",
+    "expected": "test",
+    "author_is_bot": false
+  },
+  {
+    "body": "Update the docs",
+    "expected": "docs",
+    "author_is_bot": false
+  },
+  {
+    "body": "General observation",
+    "expected": "other",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please format this indentation",
+    "expected": "mechanical.format",
+    "author_is_bot": false
+  },
+  {
+    "body": "Please rename this variable",
+    "expected": "mechanical.naming",
+    "author_is_bot": false
+  },
+  {
+    "body": "This style needs lint",
+    "expected": "mechanical.style",
+    "author_is_bot": false
+  },
+  {
+    "body": "Consider the design abstraction",
+    "expected": "design",
+    "author_is_bot": false
+  }
+]
