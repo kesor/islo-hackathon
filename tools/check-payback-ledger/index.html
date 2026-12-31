@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Check Payback Ledger</title>
+<style>
+:root{color-scheme:light dark;font:16px system-ui,sans-serif}body{max-width:76rem;margin:auto;padding:1rem;line-height:1.5}h1{margin-bottom:0}fieldset{display:flex;flex-wrap:wrap;gap:1rem;border:1px solid #888}label{display:grid;gap:.25rem}input,select,button{font:inherit;padding:.3rem}input{width:8rem}button{cursor:pointer}table{border-collapse:collapse;width:100%;margin-top:1rem}th,td{text-align:left;padding:.5rem;border-bottom:1px solid #888}th button{font-weight:bold;border:0;background:transparent;color:inherit;padding:0}.paid_back{color:light-dark(#05652d,#8cf0ae)}.open,.never_fired{color:light-dark(#8b3d00,#ffc782)}svg{width:100%;height:240px;border:1px solid #888}svg text{fill:currentColor;font-size:12px}svg line{stroke:currentColor}svg polyline{fill:none;stroke:#1686c8;stroke-width:3}svg circle{fill:#d67500}#error{color:light-dark(#a40000,#ff9c9c)}.scroll{overflow-x:auto}
+</style></head><body>
+<h1>Check Payback Ledger</h1><p>Estimated review minutes released by checks. Matched threads are proxies, not proof of avoided work; unlinked demand is grouped with failure demand.</p>
+<form id="form"><fieldset><legend>Assumptions</legend><label>Minutes per matched thread<input id="thread" type="number" min="0" step="any" required></label><label>Fallback check PR minutes<input id="cost" type="number" min="0" step="any" required></label><label>Horizon in days<input id="days" type="number" min="1" step="1" required></label><button>Recompute</button></fieldset></form>
+<p id="error" role="alert"></p><p id="window"></p><p id="totals" aria-live="polite"></p>
+<label>Status filter<select id="filter"><option value="all">All statuses</option><option value="paid_back">Paid back</option><option value="open">Open</option><option value="never_fired">Never fired</option></select></label>
+<div class="scroll"><table><thead><tr><th><button data-sort="check_id">Check ↕</button></th><th><button data-sort="status">Status ↕</button></th><th><button data-sort="check_cost_minutes">Cost ↕</button></th><th><button data-sort="freed_minutes">Freed ↕</button></th><th><button data-sort="freed_customer_minutes">Customer ↕</button></th><th><button data-sort="freed_failure_minutes">Failure / unknown ↕</button></th><th><button data-sort="net_minutes">Net ↕</button></th><th><button data-sort="payback_date">Break-even date ↕</button></th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>Cumulative net minutes</h2><p>Each line starts at the check’s introduction cost and rises with matched threads. Orange circles mark break-even.</p><svg id="chart" role="img" aria-label="Cumulative net minutes by check"></svg><ul id="legend"></ul>
+<script type="application/json" id="data">{"input":{"prs":[{"iid":1,"merged_at":"2026-01-01T00:00:00Z","changed_files":["checks/format.js","checks/security.js"],"check_paths_touched":["checks/format.js","checks/security.js"],"lines_changed":40,"review_thread_ids":[],"review_minutes_total":20,"customer_linked":false},{"iid":2,"merged_at":"2026-01-02T00:00:00Z","changed_files":["src/a.js"],"check_paths_touched":[],"lines_changed":5,"review_thread_ids":["a","duplicate"],"customer_linked":true},{"iid":3,"merged_at":"2026-01-03T00:00:00Z","changed_files":["src/b.js"],"check_paths_touched":[],"lines_changed":6,"review_thread_ids":["b","unmatched"],"customer_linked":false}],"threads":[{"thread_id":"a","pr_iid":2,"created_at":"2026-01-01T12:00:00Z","body_fingerprint":"same","matched_check_id":"format"},{"thread_id":"duplicate","pr_iid":2,"created_at":"2026-01-01T13:00:00Z","body_fingerprint":"same","matched_check_id":"format"},{"thread_id":"b","pr_iid":3,"created_at":"2026-01-02T12:00:00Z","body_fingerprint":"other","matched_check_id":"format"},{"thread_id":"unmatched","pr_iid":3,"created_at":"2026-01-02T13:00:00Z","body_fingerprint":"unknown","matched_check_id":null}],"checks":[{"check_id":"format","introduced_pr_iid":1,"rule_pattern":"format"},{"check_id":"security","introduced_pr_iid":1,"rule_pattern":"security"}],"check_paths":[]},"assumptions":{"minutes_per_thread":12,"minutes_per_check_pr":45,"horizon_days":180}}</script>
+<script>
+(function (root) {
+  'use strict';
+  const defaults = { minutes_per_thread: 12, minutes_per_check_pr: 45, horizon_days: 180 };
+  const fail = m => { throw new Error(m); };
+  const date = (v, field) => { if (typeof v !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(v) || !Number.isFinite(Date.parse(v))) fail(`invalid ${field}`); return new Date(v).toISOString(); };
+  const id = (v, field) => { if ((typeof v !== 'string' && typeof v !== 'number') || String(v).trim() === '') fail(`missing or invalid ${field}`); return String(v); };
+  function calculate(input, options = {}) {
+    const a = { ...defaults, ...options };
+    for (const k of Object.keys(defaults)) if (typeof a[k] !== 'number' || !Number.isFinite(a[k]) || a[k] < 0 || (k === 'horizon_days' && (!Number.isInteger(a[k]) || a[k] === 0))) fail(`invalid ${k}`);
+    if (!Array.isArray(input.prs)) fail('prs must be an array');
+    if (!Array.isArray(input.threads)) fail('threads must be an array');
+    if (input.checks != null && !Array.isArray(input.checks)) fail('checks must be an array');
+    const prs = new Map();
+    for (const p of input.prs) {
+      if (!p || typeof p !== 'object' || Array.isArray(p)) fail('invalid PR');
+      for (const key of Object.keys(p)) if (/author/i.test(key) && key !== 'author_hash') fail(`disallowed author field ${key}`);
+      const iid = id(p.iid, 'iid'); if (prs.has(iid)) fail(`duplicate iid ${iid}`);
+      const merged = date(p.merged_at, 'merged_at');
+      for (const key of ['changed_files', 'check_paths_touched', 'review_thread_ids']) if (p[key] != null && (!Array.isArray(p[key]) || p[key].some(x => typeof x !== 'string' && typeof x !== 'number'))) fail(`invalid ${key}`);
+      if (p.customer_linked != null && typeof p.customer_linked !== 'boolean') fail('invalid customer_linked');
+      if (p.review_minutes_total != null && (typeof p.review_minutes_total !== 'number' || !Number.isFinite(p.review_minutes_total) || p.review_minutes_total < 0)) fail('invalid review_minutes_total');
+      prs.set(iid, { iid, merged, customer: p.customer_linked === true, cost: p.review_minutes_total, paths: p.check_paths_touched || [], files: p.changed_files || [] });
+    }
+    const glob = s => new RegExp('^' + s.split('').map((c, i) => c === '*' ? (s[i - 1] === '*' ? '' : s[i + 1] === '*' ? '.*' : '[^/]*') : c === '?' ? '[^/]' : /[\\^$+.()|{}\[\]]/.test(c) ? '\\' + c : c).join('') + '$');
+    const patterns = (input.check_paths || []).map(glob);
+    let checks = input.checks;
+    if (checks == null) {
+      const found = new Map();
+      for (const p of [...prs.values()].sort((x,y) => x.merged.localeCompare(y.merged) || x.iid.localeCompare(y.iid))) {
+        for (const path of new Set([...p.paths, ...p.files].filter(x => patterns.some(re => re.test(x))))) if (!found.has(path)) found.set(path, {check_id:path, introduced_pr_iid:p.iid});
+      }
+      checks = [...found.values()];
+    }
+    const seen = new Set();
+    const definitions = checks.map(c => { const check_id = id(c.check_id, 'check_id'); if (seen.has(check_id)) fail(`duplicate check_id ${check_id}`); seen.add(check_id); const introduced = prs.get(id(c.introduced_pr_iid, 'introduced_pr_iid')); if (!introduced) fail(`unknown introduced_pr_iid for ${check_id}`); return {check_id, introduced}; }).sort((x,y) => x.check_id.localeCompare(y.check_id));
+    const threads = []; const threadIds = new Set();
+    for (const t of input.threads) {
+      if (!t || typeof t !== 'object') fail('invalid thread');
+      const tid = id(t.thread_id, 'thread_id'); if (threadIds.has(tid)) fail(`duplicate thread_id ${tid}`); threadIds.add(tid);
+      const pr = prs.get(id(t.pr_iid, 'pr_iid')); if (!pr) fail(`unknown pr_iid for thread ${tid}`);
+      const created = date(t.created_at, 'created_at'); const fingerprint = id(t.body_fingerprint, 'body_fingerprint');
+      if (t.matched_check_id != null && !seen.has(String(t.matched_check_id))) fail(`unknown matched_check_id for thread ${tid}`);
+      threads.push({tid, pr, created, fingerprint, check: t.matched_check_id == null ? null : String(t.matched_check_id)});
+    }
+    threads.sort((x,y) => x.pr.merged.localeCompare(y.pr.merged) || x.created.localeCompare(y.created) || x.tid.localeCompare(y.tid));
+    const end = prs.size ? [...prs.values()].map(p => p.merged).sort().at(-1) : null;
+    const start = end ? new Date(Date.parse(end) - a.horizon_days * 86400000).toISOString() : null;
+    const rows = definitions.filter(c => c.introduced.merged >= start && c.introduced.merged <= end).map(c => {
+      const cost = c.introduced.cost ?? a.minutes_per_check_pr; const fingerprints = new Set(); const events = [];
+      for (const t of threads) if (t.check === c.check_id && t.pr.merged > c.introduced.merged && t.pr.merged <= end && !fingerprints.has(t.fingerprint)) { fingerprints.add(t.fingerprint); events.push({date:t.pr.merged, customer_linked:t.pr.customer}); }
+      const freed = events.length * a.minutes_per_thread; const customer = events.filter(e => e.customer_linked).length * a.minutes_per_thread;
+      const paid = events.length > 0 && freed >= cost;
+      const payback = paid ? events[Math.max(0, Math.ceil(cost / a.minutes_per_thread) - 1)].date : null;
+      return {check_id:c.check_id, check_cost_minutes:cost, freed_minutes:freed, freed_customer_minutes:customer, freed_failure_minutes:freed-customer, net_minutes:freed-cost, payback_date:payback, status:!events.length ? 'never_fired' : paid ? 'paid_back' : 'open', introduced_at:c.introduced.merged, events};
+    });
+    const totals = {check_cost_minutes:0, freed_minutes:0, freed_customer_minutes:0, freed_failure_minutes:0, net_minutes:0};
+    for (const row of rows) for (const k of Object.keys(totals)) totals[k] += row[k];
+    return {schema_version:1, window:{start,end}, assumptions:a, checks:rows, totals};
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = {calculate, defaults};
+  else root.CheckPaybackLedger = {calculate, defaults};
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>
+'use strict';
+const payload = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+let result, sortKey='check_id', ascending=true;
+$('thread').value=payload.assumptions.minutes_per_thread; $('cost').value=payload.assumptions.minutes_per_check_pr; $('days').value=payload.assumptions.horizon_days;
+function recompute(){try{result=CheckPaybackLedger.calculate(payload.input,{minutes_per_thread:Number($('thread').value),minutes_per_check_pr:Number($('cost').value),horizon_days:Number($('days').value)});$('error').textContent='';render();}catch(e){$('error').textContent=e.message;}}
+function render(){
+ $('window').textContent=`Window: ${result.window.start || '—'} to ${result.window.end || '—'} (UTC)`;
+ const t=result.totals; $('totals').textContent=`Cost ${t.check_cost_minutes} min · Freed ${t.freed_minutes} min (customer-linked ${t.freed_customer_minutes}; failure / unknown ${t.freed_failure_minutes}) · Net ${t.net_minutes} min`;
+ const rows=result.checks.filter(c=>$('filter').value==='all'||c.status===$('filter').value).sort((a,b)=>{const x=a[sortKey]??'',y=b[sortKey]??'';return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y)))*(ascending?1:-1)});
+ $('rows').replaceChildren(); for(const c of rows){const tr=document.createElement('tr');for(const key of ['check_id','status','check_cost_minutes','freed_minutes','freed_customer_minutes','freed_failure_minutes','net_minutes','payback_date']){const td=document.createElement('td');td.textContent=c[key]??'—';if(key==='status')td.className=c.status;tr.append(td)}$('rows').append(tr)}
+ const svg=$('chart');svg.replaceChildren();$('legend').replaceChildren();const ns=['http:','','www.w3.org','2000','svg'].join('/');
+ const el=(name,attrs)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);svg.append(n);return n};
+ svg.setAttribute('viewBox','0 0 800 240');const all=rows.flatMap(c=>[-c.check_cost_minutes,c.net_minutes,0]);const low=Math.min(-1,...all), high=Math.max(1,...all);const y=v=>220-(v-low)/(high-low)*200;el('line',{x1:45,y1:y(0),x2:790,y2:y(0)});const label=el('text',{x:4,y:y(0)-4});label.textContent='0 min';
+ const start=Date.parse(result.window.start), end=Date.parse(result.window.end);const x=d=>45+(Date.parse(d)-start)/(end-start||1)*745;
+ const colors=['#1686c8','#a14cb5','#d67500','#318b51','#bd4655'];rows.forEach((c,i)=>{let net=-c.check_cost_minutes;const points=[[x(c.introduced_at),y(net)]];for(const event of c.events){net+=result.assumptions.minutes_per_thread;points.push([x(event.date),y(net)])}points.push([790,y(net)]);const line=el('polyline',{points:points.map(p=>p.join(',')).join(' '),style:`stroke:${colors[i%colors.length]}`});const title=document.createElementNS(ns,'title');title.textContent=c.check_id;line.append(title);if(c.payback_date)el('circle',{cx:x(c.payback_date),cy:y(0),r:5});const li=document.createElement('li');li.textContent=`${c.check_id}: ${c.status.replaceAll('_',' ')}`;li.style.color=colors[i%colors.length];$('legend').append(li)});
+}
+$('form').addEventListener('submit',e=>{e.preventDefault();recompute()});$('filter').addEventListener('change',render);document.querySelectorAll('[data-sort]').forEach(b=>b.addEventListener('click',()=>{if(sortKey===b.dataset.sort)ascending=!ascending;else{sortKey=b.dataset.sort;ascending=true}render()}));recompute();
+</script></body></html>
