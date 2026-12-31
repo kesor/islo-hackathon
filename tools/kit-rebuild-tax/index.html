@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kit Rebuild Tax</title><style>
+:root{font-family:system-ui,sans-serif;color:#183342;background:#f2f7f7}body{max-width:1050px;margin:auto;padding:2rem}h1{margin-bottom:.2rem}p{line-height:1.5}.banner,.card{background:white;border:1px solid #cddede;border-radius:10px;padding:1rem}.banner{border-left:5px solid #087b78}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin:1rem 0}.value{font-size:2rem;font-weight:700;color:#066c69}.bars{display:grid;gap:.8rem}.track{background:#e5eeee;border-radius:5px;height:1.2rem}.fill{background:#16847f;height:100%;border-radius:5px}button,input,select{font:inherit;margin:.4rem 0;padding:.4rem}small{color:#475e67}#error{color:#a22}ul{padding-left:1.3rem}</style></head><body>
+<h1>Kit Rebuild Tax</h1><p>Review capacity spent seeking missing context, beside first-round approval and customer-linked merges.</p>
+<label>Open a report JSON file <input id="file" type="file" accept="application/json,.json"></label> <button id="demo">Load sample</button> <label>Queue <select id="queue"></select></label><p id="error" role="alert"></p><div id="banner" class="banner" role="status"></div><div class="grid"><div class="card">Round-one yield<div id="yield" class="value"></div></div><div class="card">Rebuild tax<div id="tax" class="value"></div><small id="minutes"></small></div><div class="card">Kit coverage<div id="coverage" class="value"></div></div><div class="card">Customer-linked merges<div id="merged" class="value"></div></div></div><div class="grid"><section class="card"><h2>First-round approval</h2><div id="bars" class="bars"></div><p><small>Approved PRs only. Yield gap requires at least 15 approvals in each cohort.</small></p></section><section class="card"><h2>Context-seek reasons</h2><ul id="reasons"></ul></section></div><p><small>Rebuild tax uses explicitly recorded context-seeking comment minutes, divided by all recorded reviewer comment minutes through first approval. Missing effort is not inferred. Association does not establish causation.</small></p>
+<script>
+const sample = {
+  "overall": {
+    "prs": 40,
+    "approved": 40,
+    "round_one_yield": 50,
+    "rebuild_tax": {
+      "minutes": 240,
+      "review_minutes": 400,
+      "percent": 60
+    },
+    "kit_coverage": 50,
+    "kitted": {
+      "approved": 20,
+      "round_one_yield": 100
+    },
+    "unkitted": {
+      "approved": 20,
+      "round_one_yield": 0
+    },
+    "yield_gap": 100,
+    "context_seek_reasons": {
+      "verification": 20
+    },
+    "blast_tiers": {},
+    "merged_customer_linked": 40,
+    "verdict": "measured"
+  },
+  "queues": {
+    "payments": {
+      "prs": 20,
+      "approved": 20,
+      "round_one_yield": 50,
+      "rebuild_tax": {
+        "minutes": 120,
+        "review_minutes": 200,
+        "percent": 60
+      },
+      "kit_coverage": 50,
+      "kitted": {
+        "approved": 10,
+        "round_one_yield": 100
+      },
+      "unkitted": {
+        "approved": 10,
+        "round_one_yield": 0
+      },
+      "yield_gap": null,
+      "context_seek_reasons": {
+        "verification": 10
+      },
+      "blast_tiers": {},
+      "merged_customer_linked": 20,
+      "verdict": "measured"
+    },
+    "platform": {
+      "prs": 20,
+      "approved": 20,
+      "round_one_yield": 50,
+      "rebuild_tax": {
+        "minutes": 120,
+        "review_minutes": 200,
+        "percent": 60
+      },
+      "kit_coverage": 50,
+      "kitted": {
+        "approved": 10,
+        "round_one_yield": 100
+      },
+      "unkitted": {
+        "approved": 10,
+        "round_one_yield": 0
+      },
+      "yield_gap": null,
+      "context_seek_reasons": {
+        "verification": 10
+      },
+      "blast_tiers": {},
+      "merged_customer_linked": 20,
+      "verdict": "measured"
+    }
+  },
+  "verdict": "measured"
+};
+let report=sample;
+const $=id=>document.getElementById(id), percent=n=>n == null ? 'n/a' : n+'%';
+function load(data){ if(!data || typeof data!=='object' || !data.overall || !data.queues || typeof data.queues!=='object') throw Error('Expected a Kit Rebuild Tax report JSON.'); report=data; $('queue').replaceChildren(); for(const name of ['Overall',...Object.keys(report.queues)]) {const o=document.createElement('option');o.textContent=name;o.value=name;$('queue').append(o)} render(); }
+function render(){const r=$('queue').value==='Overall'?report.overall:report.queues[$('queue').value]; if(!r || !r.rebuild_tax || !r.kitted || !r.unkitted || !r.context_seek_reasons) throw Error('Report is missing required fields.'); $('banner').textContent=r.verdict==='insufficient-sample'?'Insufficient sample: fewer than 15 PRs.':`Measured across ${r.prs} PRs. Yield gap: ${r.yield_gap == null ? 'insufficient cohort sample' : r.yield_gap+' percentage points'}.`; $('yield').textContent=percent(r.round_one_yield);$('tax').textContent=percent(r.rebuild_tax.percent);$('minutes').textContent=`${r.rebuild_tax.minutes} of ${r.rebuild_tax.review_minutes} recorded minutes`;$('coverage').textContent=percent(r.kit_coverage);$('merged').textContent=r.merged_customer_linked; $('bars').replaceChildren();for(const [label,cohort] of [['Kitted',r.kitted],['Unkitted',r.unkitted]]){const row=document.createElement('div'),title=document.createElement('div'),track=document.createElement('div'),fill=document.createElement('div');title.textContent=`${label}: ${percent(cohort.round_one_yield)} (${cohort.approved} approved)`;track.className='track';fill.className='fill';fill.style.width=Math.max(0,Math.min(100,Number(cohort.round_one_yield)||0))+'%';track.append(fill);row.append(title,track);$('bars').append(row)} $('reasons').replaceChildren();const entries=Object.entries(r.context_seek_reasons);if(!entries.length){const li=document.createElement('li');li.textContent='No recorded context seeks';$('reasons').append(li)}for(const [name,count] of entries){const li=document.createElement('li');li.textContent=`${name}: ${count}`;$('reasons').append(li)}}
+$('queue').onchange=()=>{try{render()}catch(e){$('error').textContent=e.message}};$('demo').onclick=()=>{try{$('error').textContent='';load(sample)}catch(e){$('error').textContent=e.message}};$('file').onchange=async e=>{try{$('error').textContent='';load(JSON.parse(await e.target.files[0].text()))}catch(err){$('error').textContent=err.message}};load(sample);
+</script></body></html>

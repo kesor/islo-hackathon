@@ -26,7 +26,7 @@ function globRegex(glob) {
     else if (glob[i] === '?') pattern += '[^/]';
     else pattern += glob[i].replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
   }
-  return new Reg(pattern + '$');
+  return new RegExp(pattern + '$');
 }
 // A pull request's first review request freezes its kit. Only events up to its first approval count.
 export function analyze(events, { blast = {}, windowDays = null } = {}) {
