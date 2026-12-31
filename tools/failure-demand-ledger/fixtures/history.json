@@ -1,0 +1,19 @@
+{
+  "version": "failure-demand-ledger/1",
+  "known_files": ["fixtures/checks/intent-gate.mjs"],
+  "causes": {
+    "stale-approval": {},
+    "missing-proof": {"check": "fixtures/checks/proof-gate.mjs"},
+    "missing-intent": {"check": "fixtures/checks/intent-gate.mjs"}
+  },
+  "items": [
+    {"id":"A", "customer_outcome_id":"C-1", "starts":[{"verdict":"failed","cause":"stale-approval"},{"verdict":"landed"}]},
+    {"id":"B", "customer_outcome_id":"C-2", "starts":[{"verdict":"failed","cause":"stale-approval"},{"verdict":"landed"}]},
+    {"id":"C", "customer_outcome_id":"C-3", "starts":[{"verdict":"failed","cause":"stale-approval"},{"verdict":"landed"}]},
+    {"id":"D", "customer_outcome_id":"C-4", "starts":[{"verdict":"failed","cause":"missing-proof"},{"verdict":"landed"}]},
+    {"id":"E", "customer_outcome_id":"C-5", "starts":[{"verdict":"failed","cause":"missing-proof"},{"verdict":"landed"}]},
+    {"id":"F", "customer_outcome_id":"C-6", "starts":[{"verdict":"failed","cause":"missing-intent"},{"verdict":"landed"}]},
+    {"id":"G", "starts":[{"verdict":"failed","cause":"unclassified-rework"},{"verdict":"landed"}]},
+    {"id":"H", "fix_of":"A", "starts":[{"verdict":"landed","cause":"unclassified-rework"}]}
+  ]
+}
