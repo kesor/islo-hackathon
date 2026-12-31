@@ -1,0 +1,10 @@
+{"id":"a1","merged_at":"2026-01-03T00:00:00Z","requested_at":"2026-01-01T00:00:00Z","approved_at":"2026-01-01T10:00:00Z","paths":["docs/a"],"customer_linked":true,"author":"Example Person"}
+{"id":"a2","merged_at":"2026-01-04T00:00:00Z","requested_at":"2026-01-02T00:00:00Z","approved_at":"2026-01-02T06:00:00Z","paths":["docs/b"],"customer_linked":false,"reviewer":"Example Reviewer"}
+{"id":"a3","merged_at":"2026-01-05T00:00:00Z","approved_at":null,"paths":["docs/c"],"customer_linked":true,"login":"example"}
+{"id":"a4","merged_at":"2026-01-06T00:00:00Z","requested_at":"2026-01-05T00:00:00Z","approved_at":"2026-01-05T05:00:00Z","paths":["docs/a"],"repairs":"a1"}
+{"id":"b1","merged_at":"2026-01-03T00:00:00Z","requested_at":"2026-01-01T00:00:00Z","approved_at":"2026-01-02T06:00:00Z","paths":["src/security/a"],"customer_linked":true}
+{"id":"b2","merged_at":"2026-01-04T00:00:00Z","requested_at":"2026-01-02T00:00:00Z","approved_at":"2026-01-02T20:00:00Z","paths":["src/security/b"],"customer_linked":false,"approver":"Example Approver"}
+{"id":"b3","merged_at":"2026-01-06T00:00:00Z","requested_at":"2026-01-05T00:00:00Z","approved_at":"2026-01-05T10:00:00Z","paths":["src/security/a"],"repairs":"b1"}
+{"id":"c1","merged_at":"2026-01-03T00:00:00Z","requested_at":"2026-01-02T00:00:00Z","approved_at":"2026-01-02T04:00:00Z","paths":["src/a"],"customer_linked":true}
+{"id":"c2","merged_at":"2026-01-04T00:00:00Z","requested_at":"2026-01-03T00:00:00Z","approved_at":"2026-01-03T03:00:00Z","paths":["src/b"],"assignee":"Example Assignee"}
+{"id":"c3","merged_at":"2026-01-05T00:00:00Z","approved_at":null,"paths":["other/a"]}
