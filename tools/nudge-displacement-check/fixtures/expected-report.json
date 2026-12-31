@@ -1,0 +1,25 @@
+{
+  "method": {
+    "window": "[nudge_at,nudge_at+window_hours]",
+    "window_hours": 24,
+    "min_nudges": 1,
+    "marker_filtered": false,
+    "note": "Window-end baseline and control queue time are descriptive proxies, not causal estimates. Overlapping nudge windows are counted separately."
+  },
+  "areas": [
+    {
+      "area": "c5e18c809245eb082c08e9082eacb45863fe46a731d58d14036b392f276067b4",
+      "nudges": 1,
+      "pr_count": 1,
+      "nudged_wait_saved_h": 12,
+      "displaced_wait_added_h": 0,
+      "net_relief_h": 12,
+      "verdict": "relief",
+      "by_class": {
+        "customer_linked": 12,
+        "failure_demand": 0,
+        "unclassified": 0
+      }
+    }
+  ]
+}
