@@ -1,0 +1,20 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync, mkdtempSync, writeFileSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+import './core.js';
+const base=new URL('.',import.meta.url), cli=new URL('cli.mjs',base).pathname;
+const fixture=name=>JSON.parse(readFileSync(new URL(`fixtures/${name}.json`,base),'utf8'));
+const run=(...args)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8'});
+const path=name=>new URL(`fixtures/${name}.json`,base).pathname;
+test('pull, push, and insufficient evidence',()=>{
+ const a=run('analyze',path('pull-rope'),'--json'); assert.equal(a.status,0); const p=JSON.parse(a.stdout); assert.equal(p.verdict,'pull');assert.equal(p.xcorr.reduce((a,b)=>a.r>b.r?a:b).lag,1);assert.ok(p.xcorr[0].p_adj<=.05);assert.ok(p.wip.slope_per_week<=0);
+ const b=run('analyze',path('push-flood'),'--json');assert.equal(b.status,1);const q=JSON.parse(b.stdout);assert.equal(q.verdict,'push');assert.ok(q.wip.slope_per_week>0);
+ const c=run('analyze',path('short'),'--json');assert.equal(c.status,0);assert.equal(JSON.parse(c.stdout).verdict,'insufficient-data');assert.equal(JSON.parse(c.stdout).rope_cap,null);
+});
+test('failure demand is excluded and cap follows the value-only formula',()=>{const r=RopePull.analyze(fixture('mixed-failure'));assert.equal(r.verdict,'pull');assert.ok(r.failure_landings_excluded>0);assert.ok(r.value_share>.6&&r.value_share<.8);assert.equal(r.rope_cap,Math.ceil(r.littles.landings_per_day_value*5));const input=fixture('pull-rope');const hand=RopePull.analyze(input,{targetLeadDays:7});const selected=input.events.filter(e=>e.type==='land'&&e.at.slice(0,10)>=hand.series.dates[0]&&e.kind==='value'&&e.customer_visible).length;assert.equal(hand.rope_cap,Math.ceil(selected/28*7));});
+test('deterministic and does not echo personal fields',()=>{const d=fixture('pull-rope');d.events[0].author='secret-person';d.events[0].assignee='another-secret';const dir=mkdtempSync(join(tmpdir(),'rope-'));try{const file=join(dir,'events.json');writeFileSync(file,JSON.stringify(d));const a=run('analyze',file,'--seed','123','--json'),b=run('analyze',file,'--seed','123','--json');assert.equal(a.status,0);assert.equal(a.stdout,b.stdout);assert.doesNotMatch(a.stdout,/secret|author|assignee/);}finally{rmSync(dir,{recursive:true,force:true});}});
+test('rejects invalid input and options',()=>{const dir=mkdtempSync(join(tmpdir(),'rope-'));try{const file=join(dir,'bad.json');writeFileSync(file,'{"schema":"bad"}');assert.equal(run('analyze',file).status,2);assert.equal(run('analyze',path('pull-rope'),'--format','bogus').status,2);assert.equal(run('analyze',path('pull-rope'),'--seed','no').status,2);}finally{rmSync(dir,{recursive:true,force:true});}});
+test('standalone page embeds the same analyzer without external resources',()=>{const html=readFileSync(new URL('index.html',base),'utf8'),core=readFileSync(new URL('core.js',base),'utf8');assert.ok(html.includes(core));assert.doesNotMatch(html,/<(?:script|link)[^>]+(?:src|href)=/i);assert.match(html,/aria-label/);});
