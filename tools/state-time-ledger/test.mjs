@@ -7,9 +7,11 @@ const input = JSON.parse(readFileSync(new URL('./fixtures/prs.json', import.meta
 const window = {from:'2026-01-01T00:00:00Z',to:'2026-01-03T00:00:00Z'};
 test('state transitions and rework commits', () => {
  const i = intervalsFor(input.prs[0]).intervals;
- assert.deepEqual(i.map(x=>x.state), ['awaiting_first_touch','awaiting_review','awaiting_author','awaiting_review','approved_unmerged','awaiting_review','approved_unmerged']);
+ assert.deepEqual(i.map(x=>x.state), ['awaiting_first_touch','awaiting_review','awaiting_author','awaiting_review','approved_unmerged']);
  assert.equal((i[1].end-i[1].start)/3600000,2);
- assert.equal(i[3].state,'awaiting_review'); assert.equal(i[5].state,'awaiting_review');
+ assert.equal(i[3].state,'awaiting_review');
+ const postApproval = intervalsFor(input.prs[4]).intervals;
+ assert.deepEqual(postApproval.map(x=>x.state), ['awaiting_first_touch','approved_unmerged','awaiting_review','approved_unmerged']);
 });
 test('fixture throughput, censoring and privacy', () => {
  const r=ledger(input,window);

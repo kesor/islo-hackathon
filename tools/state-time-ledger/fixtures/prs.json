@@ -31,17 +31,6 @@
           "by_author": false
         },
         {
-          "at": "2026-01-01T06:00:00Z",
-          "type": "commit",
-          "by_author": true
-        },
-        {
-          "at": "2026-01-01T07:00:00Z",
-          "type": "review",
-          "state": "approved",
-          "by_author": false
-        },
-        {
           "at": "2026-01-01T08:00:00Z",
           "type": "merged"
         }
@@ -101,6 +90,23 @@
       "id": 5,
       "created_at": "2026-01-01T04:00:00Z",
       "events": [
+        {
+          "at": "2026-01-01T04:15:00Z",
+          "type": "review",
+          "state": "approved",
+          "by_author": false
+        },
+        {
+          "at": "2026-01-01T04:30:00Z",
+          "type": "commit",
+          "by_author": true
+        },
+        {
+          "at": "2026-01-01T05:00:00Z",
+          "type": "review",
+          "state": "approved",
+          "by_author": false
+        },
         {
           "at": "2026-01-01T06:00:00Z",
           "type": "merged"
