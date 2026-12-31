@@ -506,7 +506,7 @@
   {
     "sha": "fixture-4-4",
     "date": "2026-02-02T00:00:00.000Z",
-    "subject": "fix: repair",
+    "subject": "feat: deliver",
     "body": ""
   },
   {
@@ -1226,7 +1226,7 @@
   {
     "sha": "fixture-10-4",
     "date": "2026-03-16T00:00:00.000Z",
-    "subject": "fix: repair",
+    "subject": "feat: deliver",
     "body": ""
   },
   {
@@ -1466,7 +1466,7 @@
   {
     "sha": "fixture-12-4",
     "date": "2026-03-30T00:00:00.000Z",
-    "subject": "fix: repair",
+    "subject": "feat: deliver",
     "body": ""
   },
   {
@@ -1706,7 +1706,7 @@
   {
     "sha": "fixture-14-4",
     "date": "2026-04-13T00:00:00.000Z",
-    "subject": "fix: repair",
+    "subject": "feat: deliver",
     "body": ""
   },
   {
@@ -1946,7 +1946,7 @@
   {
     "sha": "fixture-16-4",
     "date": "2026-04-27T00:00:00.000Z",
-    "subject": "fix: repair",
+    "subject": "feat: deliver",
     "body": ""
   },
   {
@@ -2186,7 +2186,7 @@
   {
     "sha": "fixture-18-4",
     "date": "2026-05-11T00:00:00.000Z",
-    "subject": "fix: repair",
+    "subject": "feat: deliver",
     "body": ""
   },
   {
@@ -2426,7 +2426,7 @@
   {
     "sha": "fixture-20-4",
     "date": "2026-05-25T00:00:00.000Z",
-    "subject": "fix: repair",
+    "subject": "feat: deliver",
     "body": ""
   },
   {
@@ -2666,7 +2666,7 @@
   {
     "sha": "fixture-22-4",
     "date": "2026-06-08T00:00:00.000Z",
-    "subject": "fix: repair",
+    "subject": "feat: deliver",
     "body": ""
   },
   {
@@ -2906,7 +2906,7 @@
   {
     "sha": "fixture-24-4",
     "date": "2026-06-22T00:00:00.000Z",
-    "subject": "fix: repair",
+    "subject": "feat: deliver",
     "body": ""
   },
   {
@@ -3266,7 +3266,7 @@
   {
     "sha": "fixture-27-4",
     "date": "2026-07-13T00:00:00.000Z",
-    "subject": "feat: deliver",
+    "subject": "fix: repair",
     "body": ""
   },
   {
@@ -3506,7 +3506,7 @@
   {
     "sha": "fixture-29-4",
     "date": "2026-07-27T00:00:00.000Z",
-    "subject": "feat: deliver",
+    "subject": "fix: repair",
     "body": ""
   },
   {
@@ -3626,7 +3626,7 @@
   {
     "sha": "fixture-30-4",
     "date": "2026-08-03T00:00:00.000Z",
-    "subject": "fix: repair",
+    "subject": "feat: deliver",
     "body": ""
   },
   {

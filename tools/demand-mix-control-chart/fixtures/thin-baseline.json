@@ -26,7 +26,7 @@
   {
     "sha": "fixture-0-4",
     "date": "2026-01-05T00:00:00.000Z",
-    "subject": "fix: repair",
+    "subject": "feat: deliver",
     "body": ""
   },
   {
@@ -266,7 +266,7 @@
   {
     "sha": "fixture-2-4",
     "date": "2026-01-19T00:00:00.000Z",
-    "subject": "fix: repair",
+    "subject": "feat: deliver",
     "body": ""
   },
   {
@@ -746,7 +746,7 @@
   {
     "sha": "fixture-6-4",
     "date": "2026-02-16T00:00:00.000Z",
-    "subject": "fix: repair",
+    "subject": "feat: deliver",
     "body": ""
   },
   {
@@ -986,7 +986,7 @@
   {
     "sha": "fixture-8-4",
     "date": "2026-03-02T00:00:00.000Z",
-    "subject": "fix: repair",
+    "subject": "feat: deliver",
     "body": ""
   },
   {
@@ -1226,7 +1226,7 @@
   {
     "sha": "fixture-10-4",
     "date": "2026-03-16T00:00:00.000Z",
-    "subject": "fix: repair",
+    "subject": "feat: deliver",
     "body": ""
   },
   {

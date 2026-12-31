@@ -10,7 +10,7 @@ export function validDate(s) {
 }
 export function classify(commit) {
   const subject = String(commit.subject || ''), body = String(commit.body || '');
-  const failure = /^\s*(?:revert\b|fix(?:\([^\n)]*\))?!?:)/i.test(subject) || /\bThis reverts commit\b/i.test(body);
+  const failure = /^\s*(?:revert\b|fix\b)/i.test(subject) || /\bThis reverts commit\b/i.test(body);
   const outcomeLinked = /(?:^|\n)Customer-Outcome:\s*\S[^\n]*/i.test(body);
   return { demand: failure ? 'failure' : 'value', outcomeLinked };
 }
@@ -43,8 +43,8 @@ export function analyze(history, change) {
   const b = decorated.filter(w => w.period === 'baseline'), post = decorated.filter(w => w.period === 'post');
   let verdict, reasons;
   if (baseline.length < 8) { verdict = 'insufficient_baseline'; reasons = ['At least eight populated baseline weeks are required.']; }
-  else if (p === 0 || p === 1 || b.some(w => w.outOfLimit || w.runSignal)) { verdict = 'baseline_unstable'; reasons = ['Baseline has a degenerate share or a control-chart signal.']; }
   else if (post.length < 8) { verdict = 'too_early'; reasons = ['At least eight populated post-change weeks are required.']; }
+  else if (p === 0 || p === 1 || b.some(w => w.outOfLimit || w.runSignal)) { verdict = 'baseline_unstable'; reasons = ['Baseline has a degenerate share or a control-chart signal.']; }
   else if (post.some(w => w.outOfLimit || w.runSignal)) { verdict = 'shift_detected'; reasons = ['Post-change points exceed frozen limits or form an eight-week run.']; }
   else { verdict = 'no_detectable_shift'; reasons = ['No post-change control-chart signal detected.']; }
   return { verdict, reasons, change, changeWeek, baseline: { weeks:baseline.length, total:n, failure:failures, share:p }, postWeeks:post.length, value: { total:value, unlinked, unlinkedShare:value ? unlinked/value : null }, weeks:decorated };
