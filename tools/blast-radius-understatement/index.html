@@ -49,7 +49,7 @@ function render() {
 $('file').addEventListener('change', async event => {
   const file=event.target.files[0]; if (!file) return;
   try { data=JSON.parse(await file.text()); $('source').textContent='Loaded: '+file.name; render(); }
-  catch (error) { $('summary').replaceChildren(); $('rows').replaceChildren(); $('source').textContent='Could not load: '+file.name; $('error').textContent=error.message; }
+  catch (error) { data=null; $('summary').replaceChildren(); $('rows').replaceChildren(); $('source').textContent='Could not load: '+file.name; $('error').textContent=error.message; }
 });
 $('depth').addEventListener('input',render);
 $('demo').addEventListener('click',()=>{data=demo; $('file').value=''; $('source').textContent='Showing the built-in demo.'; render();});
