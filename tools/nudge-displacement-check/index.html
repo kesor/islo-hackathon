@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nudge Displacement Check</title><style>
+:root{font:16px system-ui;color:#1d2b35;background:#f4f7f7}body{max-width:1100px;margin:auto;padding:1.5rem}h1{margin-bottom:.25rem}p{line-height:1.5}section{background:white;padding:1rem;margin:1rem 0;border-radius:.5rem;box-shadow:0 1px 5px #ccd}label{display:inline-block;margin:.4rem 1rem .4rem 0}input{font:inherit;max-width:14rem}button{font:inherit;padding:.45rem}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;min-width:760px}th,td{text-align:left;border-bottom:1px solid #ccd;padding:.6rem}th{background:#eff5f5}td:first-child{font-family:monospace;word-break:break-all}tr:focus{outline:3px solid #176b81}.badge{padding:.2rem .5rem;border-radius:1rem;background:#eee}.relief{background:#ccecdf}.displacement{background:#ffd8cd}.neutral{background:#fff0c2}.insufficient_n{background:#ddd}svg{width:150px;height:24px}#error{color:#a21b1b;white-space:pre-wrap}.note{color:#41535d;font-size:.9rem}
+</style></head><body><h1>Nudge Displacement Check</h1><p>Compare queue time saved with same-area queue time during each nudge window.</p><section><label>Timeline JSONL <input id="file" type="file" accept=".jsonl,.json,text/plain"></label><label>Window hours <input id="window" type="number" min="0.01" value="24"></label><label>Minimum nudges <input id="minimum" type="number" min="1" step="1" value="1"></label><label>Area hash salt <input id="salt" type="password" autocomplete="off"></label><label>Marker (optional) <input id="marker" type="text"></label><button id="run">Analyze</button><p id="error" role="alert"></p><p class="note">Data stays in this browser. Use the same secret salt to compare area hashes across reports.</p></section><section><label>Net relief by class <select id="class"><option value="all">All demand</option><option value="customer_linked">Customer linked</option><option value="failure_demand">Failure demand</option><option value="unclassified">Unclassified</option></select></label><div class="scroll"><table><thead><tr><th>Area hash</th><th>Nudges</th><th>Saved h</th><th>Displaced h</th><th>Net h</th><th>Saved / displaced</th><th>Verdict</th></tr></thead><tbody id="rows"></tbody></table></div><p id="method" class="note">Choose a JSONL file to begin.</p><p class="note">Window-end baseline and control queue time are descriptive proxies, not evidence of causation. Overlapping windows are counted separately; verdicts and bars always cover all demand.</p></section>
+<script>
+/* Shared, dependency-free analysis. Identifiers are passed only to the hash function. */
+(function (root) {
+  'use strict';
+  const H = 3600000;
+  const date = (value, field, optional = false) => {
+    if (optional && (value === null || value === undefined || value === '')) return null;
+    if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(value) || !Number.isFinite(Date.parse(value))) throw Error(`Invalid ${field} timestamp`);
+    return Date.parse(value);
+  };
+  function parse(text) {
+    return text.split(/\r?\n/).filter(x => x.trim()).map((line, i) => {
+      let p; try { p = JSON.parse(line); } catch { throw Error(`Invalid JSON on line ${i + 1}`); }
+      if (!p || typeof p !== 'object' || !['string', 'number'].includes(typeof p.pr) || !String(p.pr) || typeof p.area !== 'string' || !p.area) throw Error(`Invalid PR or area on line ${i + 1}`);
+      const request = date(p.review_requested_at, 'review_requested_at');
+      const opened = date(p.opened_at, 'opened_at');
+      const touch = date(p.first_human_touch_at, 'first_human_touch_at', true);
+      const approved = date(p.approved_at, 'approved_at', true);
+      const merged = date(p.merged_at, 'merged_at', true);
+      if (opened > request || (touch !== null && touch < request) || (approved !== null && approved < request) || (merged !== null && merged < request)) throw Error(`Invalid timeline on line ${i + 1}`);
+      if (!Array.isArray(p.labels) || !p.labels.every(x => typeof x === 'string') || !Array.isArray(p.nudges)) throw Error(`Invalid labels or nudges on line ${i + 1}`);
+      const nudges = p.nudges.map(n => {
+        if (!n || typeof n.marker !== 'string') throw Error(`Invalid nudge on line ${i + 1}`);
+        const at = date(n.at, 'nudge');
+        if (at < request || (touch !== null && at > touch)) throw Error(`Nudge outside first-touch queue on line ${i + 1}`);
+        return { at, marker: n.marker };
+      });
+      const tags = [...p.labels, typeof p.branch === 'string' ? p.branch : ''].join(' ').toLowerCase();
+      const cls = /(?:^|[^a-z])(bug|bugfix|fix|hotfix|defect|repair|failure[-_ ]demand)(?:$|[^a-z])/.test(tags) ? 'failure_demand' : /(?:^|[^a-z])(customer|customer[-_ ]linked|value|feature)(?:$|[^a-z])/.test(tags) ? 'customer_linked' : 'unclassified';
+      return { pr: String(p.pr), area: p.area, request, touch, nudges, cls };
+    });
+  }
+  async function analyze(text, options, hash) {
+    const { windowHours, minNudges, marker, salt } = options;
+    if (!(Number.isFinite(windowHours) && windowHours > 0) || !Number.isSafeInteger(minNudges) || minNudges < 1 || typeof salt !== 'string' || !salt) throw Error('A positive window, positive integer minimum, and nonempty salt are required');
+    const prs = parse(text), seen = new Set();
+    for (const p of prs) { const key = JSON.stringify([p.area, p.pr]); if (seen.has(key)) throw Error('Duplicate PR in an area'); seen.add(key); }
+    const groups = new Map();
+    for (const p of prs) {
+      if (!groups.has(p.area)) groups.set(p.area, []);
+      groups.get(p.area).push(p);
+    }
+    const areas = [];
+    for (const [name, group] of groups) {
+      let count = 0, saved = 0, displaced = 0;
+      const classes = { customer_linked: 0, failure_demand: 0, unclassified: 0 };
+      for (const p of group) for (const n of p.nudges) {
+        if (marker !== undefined && n.marker !== marker) continue;
+        count++;
+        const end = n.at + windowHours * H;
+        // A nudge with no touch in the window has no observable saving.
+        const saving = p.touch !== null && p.touch <= end ? Math.max(0, (end - p.touch) / H) : 0;
+        let added = 0;
+        for (const c of group) {
+          if (c === p || c.request > end || (c.touch !== null && c.touch <= n.at)) continue;
+          // Queue time accumulated within the window is a displacement proxy.
+          const delay = Math.max(0, (Math.min(c.touch ?? end, end) - Math.max(c.request, n.at)) / H);
+          added += Math.min(delay, saving);
+        }
+        saved += saving; displaced += added; classes[p.cls] += saving - added;
+      }
+      const net = saved - displaced;
+      areas.push({ area: await hash(salt, name), nudges: count, pr_count: group.length, nudged_wait_saved_h: saved, displaced_wait_added_h: displaced, net_relief_h: net, verdict: count < minNudges ? 'insufficient_n' : net > 1e-9 ? 'relief' : net < -1e-9 ? 'displacement' : 'neutral', by_class: classes });
+    }
+    areas.sort((a, b) => a.area.localeCompare(b.area));
+    return { method: { window: '[nudge_at,nudge_at+window_hours]', window_hours: windowHours, min_nudges: minNudges, marker_filtered: marker !== undefined, note: 'Window-end baseline and control queue time are descriptive proxies, not causal estimates. Overlapping nudge windows are counted separately.' }, areas };
+  }
+  root.NudgeModel = { parse, analyze };
+})(globalThis);
+
+</script><script>
+/* EMBEDDED_REPORT */
+let report = window.embeddedReport || null;
+const el = id => document.getElementById(id);
+const fmt = x => Number(x.toFixed(2)).toString();
+function render() {
+  const rows = el('rows'); rows.replaceChildren(); if (!report) return;
+  const cls = el('class').value;
+  for (const a of report.areas) {
+    const tr = document.createElement('tr'); tr.tabIndex = 0;
+    const values = [a.area, a.nudges, fmt(a.nudged_wait_saved_h), fmt(a.displaced_wait_added_h), fmt(cls === 'all' ? a.net_relief_h : a.by_class[cls] || 0)];
+    for (const value of values) { const td = document.createElement('td'); td.textContent = value; tr.append(td); }
+    const bars = document.createElement('td'); const max = Math.max(a.nudged_wait_saved_h, a.displaced_wait_added_h, 1); const svg = document.createElementNS('http:' + '//www.w3.org/2000/svg', 'svg'); svg.setAttribute('role','img'); svg.setAttribute('aria-label',`Saved ${fmt(a.nudged_wait_saved_h)} hours, displaced ${fmt(a.displaced_wait_added_h)} hours`);
+    for (const [i, value, color] of [[0,a.nudged_wait_saved_h,'#218661'],[1,a.displaced_wait_added_h,'#c36542']]) { const rect = document.createElementNS('http:' + '//www.w3.org/2000/svg','rect'); rect.setAttribute('x','0'); rect.setAttribute('y',String(i*12)); rect.setAttribute('width',String(150*value/max)); rect.setAttribute('height','10'); rect.setAttribute('fill',color); svg.append(rect); }
+    bars.append(svg); tr.append(bars); const verdict = document.createElement('td'); const badge = document.createElement('span'); badge.className = 'badge ' + a.verdict; badge.textContent = a.verdict; verdict.append(badge); tr.append(verdict); tr.title = `${a.pr_count} PRs; ${report.method.window_hours}-hour window`; rows.append(tr);
+  }
+  el('method').textContent = `Window: ${report.method.window_hours} hours; minimum: ${report.method.min_nudges} nudges. Green = saved, orange = displaced.`;
+}
+el('class').addEventListener('change',render);
+el('run').addEventListener('click',async () => {
+  el('error').textContent = '';
+  try {
+    if (!el('file').files[0]) throw Error('Choose a JSONL file.');
+    if (!globalThis.crypto?.subtle) throw Error('This browser does not provide secure hashing for local files.');
+    const hash = async (salt,name) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([salt,name])))), x => x.toString(16).padStart(2,'0')).join('');
+    report = await NudgeModel.analyze(await el('file').files[0].text(), {windowHours:Number(el('window').value), minNudges:Number(el('minimum').value), salt:el('salt').value, marker:el('marker').value || undefined}, hash); render();
+  } catch (e) { el('error').textContent = e.message; }
+});
+render();
+</script></body></html>
