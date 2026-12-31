@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Review Wait Split</title><style>
+:root{font-family:system-ui;color:#17243b;background:#f3f6f9}body{max-width:1050px;margin:auto;padding:1.5rem}h1{margin-bottom:.2rem}section{background:white;padding:1rem;margin:1rem 0;border-radius:.6rem;box-shadow:0 1px 5px #0002}textarea{box-sizing:border-box;width:100%;height:7rem}button,input,textarea{font:inherit}button{padding:.45rem 1rem;cursor:pointer}.drop{border:2px dashed #8395aa;padding:1rem}.legend{position:sticky;top:0;background:#fff;padding:.6rem;z-index:1}.swatch{display:inline-block;width:1em;height:1em;margin-right:.3em;background:#2563a8}.two{background:#e2a23b}.three{background:#8e3d59}.row{display:grid;grid-template-columns:7rem 1fr 7rem;gap:.5rem;align-items:center;margin:.35rem 0}.bar{height:1.3rem;background:#e8edf3;display:flex}.bar span{height:100%;display:block}.t1,.wip{background:#2563a8}.t2,.merges{background:#e2a23b}.age{background:#8e3d59;height:.65rem}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.5rem;border-bottom:1px solid #ddd}tr.selected{outline:2px solid #2563a8}#error{color:#9b2035}small{color:#46586c}@media(max-width:600px){.row{grid-template-columns:5.5rem 1fr 4.5rem}}
+</style></head><body><h1>Review Wait Split</h1><p>See queue wait, review rework and stale blockers without tracking people.</p><section class="drop" id="drop"><label>Drop an export here or choose a JSON / NDJSON file <input type="file" id="file" accept=".json,.ndjson,application/json"></label><p><label>Or paste an export<textarea id="input" placeholder="Paste PR records"></textarea></label></p><label>Stale after hours <input id="hours" type="number" min="0" value="72"></label> <button id="run">Analyze</button><p id="error" role="alert"></p></section><div class="legend"><span class="swatch"></span>T1 / WIP &nbsp; <span class="swatch two"></span>T2 / merges &nbsp; <span class="swatch three"></span>Stale age</div><main id="result" hidden><section><h2>Weekly review wait</h2><p>Median hours for PRs with their first human action in each week.</p><div id="wait"></div></section><section><h2>WIP and throughput</h2><p>End-of-week WIP and merges. ⚑ marks a cliff; value merges are shown alongside total merges.</p><div id="flow"></div></section><section><h2>Stale blocker board</h2><p>Use j/k to select a row; Enter copies its PR ID.</p><table><thead><tr><th>Group</th><th>PR</th><th>Age since human action</th><th>State</th></tr></thead><tbody id="board"></tbody></table><p id="notice" role="status"></p></section></main><script>
+const H = 3600000, W = 7 * 24 * H;
+const time = (s) => { const n = Date.parse(s); if (typeof s !== 'string' || !Number.isFinite(n)) throw Error('Invalid timestamp'); return n; };
+const median = a => { if (!a.length) return null; a = [...a].sort((x,y)=>x-y); const i = Math.floor(a.length/2); return a.length%2 ? a[i] : (a[i-1]+a[i])/2; };
+const p90 = a => a.length ? [...a].sort((x,y)=>x-y)[Math.ceil(a.length*.9)-1] : null;
+const weekStart = t => { const d = new Date(t); const midnight = Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()); return midnight - ((d.getUTCDay()+6)%7)*24*H; };
+function parseExport(text) {
+  try { const x = JSON.parse(text); return Array.isArray(x) ? x : [x]; }
+  catch { try { return text.trim().split(/\r?\n/).filter(Boolean).map(x=>JSON.parse(x)); } catch { throw Error('Invalid JSON or NDJSON'); } }
+}
+function compute(records, options = {}) {
+  if (!Array.isArray(records) || !records.length) throw Error('Expected a nonempty array of PR records');
+  const now = options.now === undefined ? Date.now() : time(options.now);
+  const stale = options.staleHours === undefined ? 72 : Number(options.staleHours);
+  if (!Number.isFinite(stale) || stale < 0) throw Error('Invalid stale-hours');
+  let since = -Infinity;
+  if (options.since) { if (!/^\d{4}-\d{2}-\d{2}$/.test(options.since)) throw Error('Invalid since date'); since = time(options.since); if (new Date(since).toISOString().slice(0,10)!==options.since) throw Error('Invalid since date'); }
+  const rows = records.map(p=>{
+    if (!p || typeof p !== 'object' || !['string','number'].includes(typeof p.id) || String(p.id).length===0 || typeof p.author !== 'string' || typeof p.author_is_bot !== 'boolean' || !Array.isArray(p.labels) || !p.labels.every(x=>typeof x==='string') || typeof p.body !== 'string' || !Array.isArray(p.events) || !('merged_at' in p) || !('closed_at' in p)) throw Error('Invalid PR schema');
+    const created = time(p.created_at), merged = p.merged_at === null ? null : time(p.merged_at), closed = p.closed_at === null ? null : time(p.closed_at);
+    if ((merged !== null && merged < created) || (closed !== null && closed < created)) throw Error('Invalid PR chronology');
+    if (p.draft !== undefined && typeof p.draft !== 'boolean') throw Error('Invalid draft');
+    if (p.reviewer_group_at_creation != null && typeof p.reviewer_group_at_creation !== 'string') throw Error('Invalid group');
+    const events = p.events.map(e=>{ if (!e || !['review_requested','review','comment','approval','assign'].includes(e.type) || typeof e.actor !== 'string' || typeof e.actor_is_bot !== 'boolean' || (e.requested_group != null && typeof e.requested_group !== 'string')) throw Error('Invalid event schema'); const at=time(e.at); if(at<created) throw Error('Invalid event chronology'); return {...e, at}; }).sort((a,b)=>a.at-b.at);
+    const humans = events.filter(e=>['review','comment','approval'].includes(e.type) && !e.actor_is_bot && e.actor !== p.author);
+    const first = humans[0]?.at, request = events.find(e=>e.type==='review_requested')?.at ?? created;
+    const approval = humans.find(e=>e.type==='approval' && e.at>=first)?.at;
+    const end = approval ?? merged;
+    const t1 = first === undefined ? null : Math.max(0,(first-request)/H);
+    const t2 = first === undefined || end == null ? null : Math.max(0,(end-first)/H);
+    const assignment = p.reviewer_group_at_creation ? created : events.find(e=>e.type==='assign' || e.type==='review_requested')?.at;
+    const group = [...events].reverse().find(e=>e.requested_group)?.requested_group || p.reviewer_group_at_creation || 'Unassigned';
+    const failure = /\b(revert|fix(?:es|ed)?)\b/i.test([p.title || '',...p.labels].join(' '));
+    const value = !failure && /\boutcome:[\w.-]+/i.test([p.body,...p.labels].join(' '));
+    return {id:String(p.id),created,merged,closed,draft:!!p.draft,first,last:humans.at(-1)?.at ?? created,t1,t2,assignment,group,value};
+  }).filter(p=>p.created>=since);
+  if (!rows.length) { const e=Error('No PRs after --since'); e.code=3; throw e; }
+  const all1=rows.map(p=>p.t1).filter(x=>x!==null), all2=rows.map(p=>p.t2).filter(x=>x!==null), merged=rows.filter(p=>p.merged!==null && p.merged<=now);
+  const start=weekStart(Math.min(...rows.map(p=>p.created))), last=weekStart(now), weeks=[];
+  if ((last-start)/W > 5200) throw Error('Date range too large');
+  for(let w=start;w<=last;w+=W) {
+    const end=Math.min(w+W,now+1), inWeek=rows.filter(p=>p.merged!==null && p.merged>=w && p.merged<end);
+    const active=rows.filter(p=>p.created<end && (p.merged??p.closed??Infinity)>=end);
+    const acted=rows.filter(p=>p.first!==undefined && p.first>=w && p.first<end);
+    const prev=weeks.at(-1), n=inWeek.length;
+    weeks.push({week:new Date(w).toISOString().slice(0,10),wip:active.length,merges:n,value_merges:inWeek.filter(p=>p.value).length,median_T1_h:median(acted.map(p=>p.t1)),median_T2_h:median(acted.map(p=>p.t2).filter(x=>x!==null)),lead_time_h:null,cliff:!!prev && active.length>=prev.wip*1.5 && active.length>prev.wip && n<=prev.merges*1.1});
+    const trailing=weeks.slice(-4), avg=trailing.reduce((s,x)=>s+x.merges,0)/trailing.length;
+    weeks.at(-1).lead_time_h=avg ? active.length/avg*7*24 : null;
+  }
+  const groups=new Map(); for(const p of rows) if(p.created<=now && (p.merged===null || p.merged>now) && (p.closed===null || p.closed>now) && !p.draft && now-p.last>=stale*H) { if(!groups.has(p.group)) groups.set(p.group,[]); groups.get(p.group).push({id:p.id,age_h:(now-p.last)/H,state:p.first===undefined?'awaiting first action':'awaiting next action'}); }
+  const bucket = pred => { const list=rows.filter(pred).map(p=>p.t1).filter(x=>x!==null); return {n:list.length,median_T1_h:median(list)}; };
+  return {summary:{prs:rows.length,median_T1_h:median(all1),median_T2_h:median(all2),p90_T1_h:p90(all1),p90_T2_h:p90(all2),value_demand_share:merged.length ? merged.filter(p=>p.value).length/merged.length : null},weeks,stale_board:[...groups].sort(([a],[b])=>a.localeCompare(b)).map(([group,prs])=>({group,prs:prs.sort((a,b)=>b.age_h-a.age_h)})),assignment_lag:{at_creation:bucket(p=>p.assignment===p.created),late:bucket(p=>p.assignment!==undefined && p.assignment>p.created)}};
+}
+
+const $=s=>document.querySelector(s), make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};let selected=0;
+function bars(target,items,max,kind){target.replaceChildren();for(const w of items){const row=make('div',undefined,'row'),label=make('span',w.week+(w.cliff?' ⚑':'')),bar=make('div',undefined,'bar');const a=kind==='wait'?w.median_T1_h:w.wip,b=kind==='wait'?w.median_T2_h:w.merges;for(const [v,c] of [[a,kind==='wait'?'t1':'wip'],[b,kind==='wait'?'t2':'merges']]){const x=make('span',undefined,c);x.style.width=((v||0)/max*100)+'%';bar.append(x)}row.append(label,bar,make('small',kind==='wait'?`${a?.toFixed(1)??'—'} / ${b?.toFixed(1)??'—'} h`:`${a} / ${b} (${w.value_merges} value)`));target.append(row)}}
+function render(r){$('#result').hidden=false;bars($('#wait'),r.weeks,Math.max(1,...r.weeks.map(w=>(w.median_T1_h||0)+(w.median_T2_h||0))),'wait');bars($('#flow'),r.weeks,Math.max(1,...r.weeks.map(w=>w.wip+w.merges)),'flow');const board=$('#board');board.replaceChildren();const max=Math.max(1,...r.stale_board.flatMap(g=>g.prs.map(p=>p.age_h)));for(const g of r.stale_board)for(const p of g.prs){const tr=make('tr');tr.dataset.id=p.id;tr.append(make('td',g.group),make('td',p.id));const age=make('td',p.age_h.toFixed(1)+' h');const bar=make('div',undefined,'age');bar.style.width=(p.age_h/max*100)+'%';age.append(bar);tr.append(age,make('td',p.state));tr.addEventListener('click',()=>{selected=[...board.rows].indexOf(tr);highlight()});board.append(tr)}selected=0;highlight()}
+function highlight(){[...$('#board').rows].forEach((r,i)=>r.classList.toggle('selected',i===selected))}function run(){try{$('#error').textContent='';render(compute(parseExport($('#input').value),{staleHours:$('#hours').value}))}catch(e){$('#error').textContent=e.message;$('#result').hidden=true}}
+$('#run').onclick=run;async function read(f){if(f){$('#input').value=await f.text();run()}}$('#file').onchange=e=>read(e.target.files[0]);$('#drop').ondragover=e=>e.preventDefault();$('#drop').ondrop=e=>{e.preventDefault();read(e.dataTransfer.files[0])};document.addEventListener('keydown',async e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const rows=$('#board').rows;if(!rows.length)return;if(e.key==='j'||e.key==='k'){selected=Math.max(0,Math.min(rows.length-1,selected+(e.key==='j'?1:-1)));highlight();rows[selected].scrollIntoView({block:'nearest'});e.preventDefault()}else if(e.key==='Enter'){try{await navigator.clipboard.writeText(rows[selected].dataset.id);$('#notice').textContent='PR ID copied.'}catch{$('#notice').textContent='Clipboard unavailable; select the PR ID to copy it.'}}});
+</script></body></html>
