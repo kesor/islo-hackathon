@@ -1,0 +1,83 @@
+{
+  "overall": {
+    "prs": 40,
+    "approved": 40,
+    "round_one_yield": 50,
+    "rebuild_tax": {
+      "minutes": 240,
+      "review_minutes": 400,
+      "percent": 60
+    },
+    "kit_coverage": 50,
+    "kitted": {
+      "approved": 20,
+      "round_one_yield": 100
+    },
+    "unkitted": {
+      "approved": 20,
+      "round_one_yield": 0
+    },
+    "yield_gap": 100,
+    "context_seek_reasons": {
+      "verification": 20
+    },
+    "blast_tiers": {},
+    "merged_customer_linked": 40,
+    "verdict": "measured"
+  },
+  "queues": {
+    "payments": {
+      "prs": 20,
+      "approved": 20,
+      "round_one_yield": 50,
+      "rebuild_tax": {
+        "minutes": 120,
+        "review_minutes": 200,
+        "percent": 60
+      },
+      "kit_coverage": 50,
+      "kitted": {
+        "approved": 10,
+        "round_one_yield": 100
+      },
+      "unkitted": {
+        "approved": 10,
+        "round_one_yield": 0
+      },
+      "yield_gap": null,
+      "context_seek_reasons": {
+        "verification": 10
+      },
+      "blast_tiers": {},
+      "merged_customer_linked": 20,
+      "verdict": "measured"
+    },
+    "platform": {
+      "prs": 20,
+      "approved": 20,
+      "round_one_yield": 50,
+      "rebuild_tax": {
+        "minutes": 120,
+        "review_minutes": 200,
+        "percent": 60
+      },
+      "kit_coverage": 50,
+      "kitted": {
+        "approved": 10,
+        "round_one_yield": 100
+      },
+      "unkitted": {
+        "approved": 10,
+        "round_one_yield": 0
+      },
+      "yield_gap": null,
+      "context_seek_reasons": {
+        "verification": 10
+      },
+      "blast_tiers": {},
+      "merged_customer_linked": 20,
+      "verdict": "measured"
+    }
+  },
+  "verdict": "measured"
+}
