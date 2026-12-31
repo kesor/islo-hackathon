@@ -1,0 +1,109 @@
+{
+  "merge_requests": [
+    {
+      "id": "1",
+      "repo": "example/repo",
+      "tier": "standard",
+      "approved_at": "2026-01-01T00:00:00Z",
+      "approved_tree": [
+        {
+          "path": "src/app.js",
+          "start": 1,
+          "end": 10
+        }
+      ],
+      "merged_tree": "merged-tree",
+      "merged_hunks": [
+        {
+          "path": "src/app.js",
+          "start": 1,
+          "end": 10
+        }
+      ],
+      "base_advanced_hunks": [],
+      "conflict_regions": []
+    },
+    {
+      "id": "2",
+      "repo": "example/repo",
+      "tier": "standard",
+      "approved_at": "2026-01-01T00:00:00Z",
+      "approved_tree": [
+        {
+          "path": "src/app.js",
+          "start": 1,
+          "end": 10
+        }
+      ],
+      "merged_tree": "merged-tree",
+      "merged_hunks": [
+        {
+          "path": "src/app.js",
+          "start": 1,
+          "end": 12
+        }
+      ],
+      "base_advanced_hunks": [
+        {
+          "path": "src/app.js",
+          "start": 11,
+          "end": 12
+        }
+      ],
+      "conflict_regions": []
+    },
+    {
+      "id": "3",
+      "repo": "example/repo",
+      "tier": "standard",
+      "approved_at": "2026-01-01T00:00:00Z",
+      "approved_tree": [
+        {
+          "path": "src/app.js",
+          "start": 1,
+          "end": 10
+        }
+      ],
+      "merged_tree": "merged-tree",
+      "merged_hunks": [
+        {
+          "path": "src/app.js",
+          "start": 1,
+          "end": 12
+        }
+      ],
+      "base_advanced_hunks": [],
+      "conflict_regions": [
+        {
+          "path": "src/app.js",
+          "start": 9,
+          "end": 12,
+          "resolution": "hand"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "repo": "example/repo",
+      "tier": "standard",
+      "approved_at": "2026-01-01T00:00:00Z",
+      "approved_tree": [
+        {
+          "path": "src/app.js",
+          "start": 1,
+          "end": 10
+        }
+      ],
+      "merged_tree": "merged-tree",
+      "merged_hunks": [
+        {
+          "path": "src/app.js",
+          "start": 1,
+          "end": 12
+        }
+      ],
+      "base_advanced_hunks": [],
+      "conflict_regions": []
+    }
+  ]
+}
