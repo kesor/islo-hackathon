@@ -20,10 +20,11 @@ async function main(args) {
     else { if (path) throw Error('Only one input may be supplied'); path = arg; }
   }
   if (!path) throw Error(usage);
-  const report = analyze(JSON.parse(await readFile(path, 'utf8')), options);
+  const input = JSON.parse(await readFile(path, 'utf8'));
+  const report = analyze(input, options);
   if (html) {
     const template = await readFile(new URL('./ui/index.html', import.meta.url), 'utf8');
-    const serialized = JSON.stringify(report).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    const serialized = JSON.stringify({report, items: input.map(({id, released_at}) => ({id, released_at}))}).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     await writeFile(html, template.replace('/* EMBEDDED_REPORT */ null', `/* EMBEDDED_REPORT */ ${serialized}`));
   }
   if (format === 'json') console.log(JSON.stringify(report, null, 2));
