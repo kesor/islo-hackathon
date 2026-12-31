@@ -1,0 +1,17 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { readFileSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { analyze, similarity, fromGit } from './src/core.mjs';
+const root=dirname(fileURLToPath(import.meta.url)), cli=join(root,'cli.mjs');
+const fixture=n=>JSON.parse(readFileSync(join(root,'fixtures',n),'utf8'));
+const run=(...args)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8'});
+test('eight-token shingles distinguish exact and substantially changed text',()=>{const a=Array.from({length:100},(_,i)=>`token${i}`).join(' ');const b=Array.from({length:100},(_,i)=>i%3===0?`changed${i}`:`token${i}`).join(' ');assert.equal(similarity(a,a),1);assert.ok(similarity(a,b)<.6);assert.equal(similarity('too short','too short'),0)});
+test('fan-out ranks review rework and retains codified sites',()=>{const r=analyze(fixture('small-spread.json'));assert.equal(r.sources[0].clones,5);assert.equal(r.sources[0].rework_clones,2);assert.equal(r.sources[0].fanout_score,2);assert.equal(r.sources[1].codified,true);assert.equal(r.sources.filter(s=>!s.codified).length,1);assert.equal(r.totals.clone_share,1);assert.equal(r.releases[0].prs_with_clones,8)});
+test('novel changes yield no sources and no clones',()=>{const r=analyze(fixture('no-clones.json'));assert.equal(r.totals.clone_share,0);assert.deepEqual(r.sources,[])});
+test('CLI JSON excludes person data and validates input',()=>{const r=run('--demo','--json');assert.equal(r.status,0,r.stderr);assert.doesNotMatch(r.stdout,/"(?:author|login|email)"\s*:/i);const dir=mkdtempSync(join(tmpdir(),'fanout-'));const file=join(dir,'bad.json');writeFileSync(file,'{}');const bad=run('analyze','--fixture',file);assert.equal(bad.status,2);assert.match(bad.stderr,/prs/);assert.equal(run('--help').status,0);assert.equal(run('analyze','--fixture',file,'--min-fanout','0').status,2)});
+test('HTML export embeds report without external dependencies or URLs',()=>{const dir=mkdtempSync(join(tmpdir(),'fanout-')),out=join(dir,'report.html');const r=run('html','--fixture',join(root,'fixtures/small-spread.json'),'--out',out);assert.equal(r.status,0,r.stderr);const html=readFileSync(out,'utf8');assert.doesNotMatch(html,/<script\s+src\s*=/i);assert.doesNotMatch(html,/https?:\/\//i);assert.match(html,/src\/client.js:12/);assert.match(html,/EMBEDDED_RESULT/)});
+test('git range uses pre-change marked source and added hunks',()=>{const repo=mkdtempSync(join(tmpdir(),'fanout-git-'));const git=(...args)=>execFileSync('git',['-C',repo,...args],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();git('init');git('config','user.email','test@example.invalid');git('config','user.name','Test');const source='// WORKAROUND\nconst result = await request ( endpoint , options ) ;\nif ( ! result . ok ) { return fallback ( result . status ) ; }\nreturn result . data ;\n';writeFileSync(join(repo,'source.js'),source);git('add','.');git('commit','-m','base');const base=git('rev-parse','HEAD');writeFileSync(join(repo,'copy.js'),source);git('add','.');git('commit','-m','copy');const data=fromGit(repo,`${base}..HEAD`);const r=analyze(data,1);assert.equal(r.sources[0].clones,1);assert.equal(r.sources[0].site_id,'source.js:1');assert.equal(r.totals.review_events_available,false);assert.equal(run('analyze','--repo',repo,'--range',`${base}..HEAD`,'--min-fanout','1','--json').status,0)});
