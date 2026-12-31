@@ -1,0 +1,12 @@
+[
+  {
+    "iid": 1,
+    "opened_at": "2026-01-01T00:00:00Z",
+    "first_human_touch_at": "2026-01-01T06:00:00Z",
+    "approved_at": "2026-01-01T12:00:00Z",
+    "merged_at": "2026-01-02T00:00:00Z",
+    "closed_at": null,
+    "release_tag": null,
+    "area": "product"
+  }
+]
