@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constraint Buffer Fever Chart</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif;--bg:#f4f7f7;--panel:#fff;--ink:#172a33;--muted:#52666e;--line:#cedbdd;--accent:#075f69;--red:#b33837;--gold:#a56a00;--green:#148158}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main{max-width:1100px;margin:auto;padding:2rem 1.3rem 4rem}h1{line-height:1.1;margin:.3rem 0}h2{font-size:1.2rem}.eyebrow{text-transform:uppercase;letter-spacing:.12em;color:var(--accent);font-size:.75rem;font-weight:700}.intro{max-width:75ch;color:var(--muted)}section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1.2rem;margin-top:1rem}.controls{display:flex;flex-wrap:wrap;gap:.9rem;align-items:end}label{display:grid;gap:.3rem;font-size:.85rem;font-weight:600}input,button{font:inherit;border:1px solid var(--line);border-radius:6px;padding:.5rem;background:var(--panel);color:var(--ink)}input[type=number]{width:8rem}button{background:var(--accent);color:white;cursor:pointer;border:0}button:hover{opacity:.85}.badge{display:inline-block;background:var(--accent);color:#fff;border-radius:100px;padding:.3rem .8rem;font-weight:700}.error{color:var(--red);font-weight:600}.subtle{color:var(--muted);font-size:.9rem}.chart{overflow-x:auto}svg{display:block;min-width:600px;width:100%;height:auto}svg text{fill:var(--ink);font:12px system-ui,sans-serif}table{border-collapse:collapse;width:100%;min-width:650px;text-align:right}th,td{border-bottom:1px solid var(--line);padding:.55rem}th:first-child,td:first-child{text-align:left}.scroll{overflow-x:auto}code{overflow-wrap:anywhere}@media(prefers-color-scheme:dark){:root{--bg:#102025;--panel:#192f35;--ink:#e5f1f0;--muted:#b3c8c8;--line:#395258;--accent:#167e87;--red:#ff7774;--gold:#e6b653;--green:#5bd8a0}}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">Drum · Buffer · Rope</div><h1>Constraint Buffer Fever Chart</h1><p class="intro">See how work consumes its release-to-review buffer, and whether customer-visible outcomes came from red-zone work.</p></header>
+<section><h2>Load an export</h2><p class="subtle">Choose an existing JSON array of items. The file stays on this device. Use the sample to explore the chart.</p><div class="controls"><label>JSON file<input id="file" type="file" accept=".json,application/json"></label><label>Buffer hours (blank = p80)<input id="buffer" type="number" min="0.0001" step="any" placeholder="Auto"></label><label>Planned offset hours<input id="offset" type="number" min="0" step="any" value="0"></label><label>Window days<input id="days" type="number" min="1" max="3660" step="1" value="14"></label><button id="sample" type="button">Load sample</button></div><p id="error" class="error" role="alert"></p></section>
+<section id="results" hidden><h2>Release guidance</h2><span id="recommendation" class="badge"></span><p id="rule"></p><p id="buffer-label" class="subtle"></p></section>
+<section id="chart-section" hidden><h2>Buffer penetration by item and window</h2><p class="subtle">Dots are individual items, positioned by release window. Lines show each window’s red share and value red share. Shares and penetration use the same vertical scale; the chart expands if penetration exceeds 100%.</p><div class="chart"><svg id="chart" viewBox="0 0 900 360" role="img" aria-label="Item penetration, red share, and value red share by reporting window"></svg></div><p class="subtle">● Item penetration &nbsp; <span style="color:var(--red)">━ Red share</span> &nbsp; <span style="color:var(--accent)">╌ Value red share</span></p></section>
+<section id="table-section" hidden><h2>Reporting windows</h2><div class="scroll"><table><thead><tr><th>UTC window [start, end)</th><th>Items</th><th>Green</th><th>Yellow</th><th>Red</th><th>Value red</th><th>Shipped entries from red</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</main><script>
+// BEGIN SHARED ANALYSIS
+// Shared, environment-independent analysis. Windows are fixed UTC epoch-aligned intervals.
+class InputError extends Error {}
+class EmptyWindowError extends Error {}
+const HOUR = 3600000;
+const DAY = 24 * HOUR;
+
+function date(value, field, required = false) {
+  if (value == null && !required) return null;
+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d{1,3})?)?(?:Z|[+-]\d\d:\d)$/.test(value) || !Number.isFinite(Date.parse(value))) {
+    throw new InputError(`${field} must be an ISO timestamp with a timezone`);
+  }
+  return Date.parse(value);
+}
+
+function analyze(input, options = {}) {
+  if (!Array.isArray(input)) throw new InputError('Input must be a JSON array');
+  const offset = options.plannedOffsetHours ?? 0;
+  const days = options.windowDays ?? 14;
+  const green = options.zoneGreen ?? 1 / 3;
+  const red = options.zoneRed ?? 2 / 3;
+  if (!Number.isFinite(offset) || offset < 0 || !Number.isSafeInteger(days) || days < 1 || days > 3660 || !Number.isFinite(green) || !Number.isFinite(red) || green < 0 || red > 1 || green >= red) throw new InputError('Invalid offset, window length, or zone thresholds');
+  if (options.bufferHours != null && (!Number.isFinite(options.bufferHours) || options.bufferHours <= 0)) throw new InputError('Buffer must be greater than zero');
+  const ids = new Set();
+  const items = input.map((item, i) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item) || !((typeof item.id === 'string' && item.id.trim()) || (typeof item.id === 'number' && Number.isSafeInteger(item.id)))) throw new InputError(`Item ${i}: id is required`);
+    const key = String(item.id);
+    if (ids.has(key)) throw new InputError(`Duplicate item id: ${key}`);
+    ids.add(key);
+    const released = date(item.released_at, 'released_at', true);
+    const review = date(item.reached_review_at, 'reached_review_at', true);
+    const merged = date(item.merged_at, 'merged_at');
+    const shipped = date(item.shipped_at, 'shipped_at');
+    if (review < released || (merged !== null && merged < review) || (shipped !== null && (merged === null || shipped < merged))) throw new InputError(`Item ${key}: timestamps are out of order`);
+    if (item.changelog_ref != null && (typeof item.changelog_ref !== 'string' || !item.changelog_ref.trim())) throw new InputError(`Item ${key}: changelog_ref must be a nonempty string or null`);
+    return { id: item.id, released, review, shipped, ref: item.changelog_ref ?? null, elapsed: (review - released) / HOUR };
+  });
+  if (!items.length) throw new EmptyWindowError('No items in analysis window');
+  const elapsed = items.map(item => item.elapsed).sort((a, b) => a - b);
+  // A zero p80 has no usable denominator; one hour preserves zero penetration.
+  const buffer = options.bufferHours ?? (elapsed[Math.ceil(elapsed.length * 0.8) - 1] || 1);
+  const width = days * DAY;
+  const start = Math.floor(Math.min(...items.map(item => item.released)) / width) * width;
+  const end = Math.floor(Math.max(...items.map(item => Math.max(item.released, item.shipped ?? item.released))) / width) * width;
+  if ((end - start) / width > 10000) throw new InputError('Reporting range is too large');
+  const buckets = [];
+  for (let t = start; t <= end; t += width) buckets.push({ start: new Date(t).toISOString(), end: new Date(t + width).toISOString(), entries: [], shipped: new Set() });
+  const penetrations = items.map(item => {
+    const penetration = Math.max(0, (item.elapsed - offset) / buffer);
+    const zone = penetration <= green ? 'green' : penetration <= red ? 'yellow' : 'red';
+    const index = Math.floor((item.released - start) / width);
+    buckets[index].entries.push({zone, ref: item.ref});
+    if (zone === 'red' && item.ref && item.shipped !== null) buckets[Math.floor((item.shipped - start) / width)].shipped.add(item.ref);
+    return {id: item.id, penetration, zone};
+  }).sort((a, b) => String(a.id).localeCompare(String(b.id), 'en'));
+  const windows = buckets.map(bucket => {
+    const n = bucket.entries.length;
+    const count = zone => bucket.entries.filter(item => item.zone === zone).length;
+    const value = bucket.entries.filter(item => item.ref !== null);
+    return {start: bucket.start, end: bucket.end, n, green_share: n ? count('green') / n : null, yellow_share: n ? count('yellow') / n : null, red_share: n ? count('red') / n : null, value_red_share: value.length ? value.filter(item => item.zone === 'red').length / value.length : null, shipped_value_from_red: bucket.shipped.size};
+  });
+  const last = windows.slice(-2);
+  let recommendation = 'hold_steady';
+  let rule = 'Fewer than two consecutive populated windows, or mixed red shares: hold steady.';
+  if (last.length === 2 && last.every(window => window.red_share !== null)) {
+    if (last.every(window => window.red_share >= 0.33)) { recommendation = 'hold_starts'; rule = 'Both latest windows have red share at least 0.33: hold starts.'; }
+    else if (last.every(window => window.red_share <= 0.10)) { recommendation = 'release_one_permit'; rule = 'Both latest windows have red share at most 0.10: release one permit.'; }
+  }
+  return {buffer_hours: buffer, windows, recommendation, rule, items_penetration: penetrations};
+}
+// END SHARED ANALYSIS
+const embedded = /* EMBEDDED_REPORT */ null;
+const sample = [
+ {id:'sample-1',released_at:'2026-01-01T00:00:00Z',reached_review_at:'2026-01-01T01:00:00Z',merged_at:'2026-01-01T02:00:00Z',shipped_at:null,changelog_ref:null},
+ {id:'sample-2',released_at:'2026-01-16T00:00:00Z',reached_review_at:'2026-01-16T08:00:00Z',merged_at:'2026-01-16T09:00:00Z',shipped_at:'2026-01-16T10:00:00Z',changelog_ref:'change-2'},
+ {id:'sample-3',released_at:'2026-01-30T00:00:00Z',reached_review_at:'2026-01-30T09:00:00Z',merged_at:'2026-01-30T10:00:00Z',shipped_at:'2026-01-30T11:00:00Z',changelog_ref:'change-3'}
+];
+const $ = id => document.getElementById(id);
+let current = null;
+const pct = v => v === null ? '—' : (v * 100).toFixed(1) + '%';
+function svgElement(tag, attrs, text) { const el = document.createElementNS($('chart').namespaceURI, tag); for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v); if (text !== undefined) el.textContent = text; return el; }
+function render(report, items, zones = {green:1/3, red:2/3}) {
+  $('error').textContent = '';
+  for (const id of ['results','chart-section','table-section']) $(id).hidden = false;
+  $('recommendation').textContent = report.recommendation.replaceAll('_',' ');
+  $('rule').textContent = report.rule;
+  $('buffer-label').textContent = `Buffer: ${report.buffer_hours} hours. Empty windows do not trigger a release decision.`;
+  $('rows').replaceChildren();
+  for (const w of report.windows) { const tr = document.createElement('tr'); for (const v of [`${w.start.slice(0,10)} – ${w.end.slice(0,10)}`,w.n,pct(w.green_share),pct(w.yellow_share),pct(w.red_share),pct(w.value_red_share),w.shipped_value_from_red]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); } $('rows').append(tr); }
+  const svg = $('chart'); svg.replaceChildren();
+  const w = report.windows, max = Math.max(1, ...report.items_penetration.map(p => p.penetration));
+  const x = i => 65 + (i + .5) * 800 / w.length, y = v => 305 - 260 * v / max;
+  for (const [lo,hi,color] of [[0,zones.green,'#148158'],[zones.green,zones.red,'#d4a029'],[zones.red,1,'#b33837']]) svg.append(svgElement('rect',{x:65,y:y(hi),width:800,height:y(lo)-y(hi),fill:color,opacity:'.10'}));
+  for (const v of [0,1/3,2/3,1]) { svg.append(svgElement('line',{x1:65,y1:y(v),x2:865,y2:y(v),stroke:'currentColor',opacity:'.2'})); svg.append(svgElement('text',{x:58,y:y(v)+4,'text-anchor':'end'},Math.round(v*100)+'%')); }
+  if (max > 1) svg.append(svgElement('text',{x:58,y:y(max)+4,'text-anchor':'end'},Math.round(max*100)+'%'));
+  const dates = new Map(items.map(i => [String(i.id),Date.parse(i.released_at)]));
+  for (const p of report.items_penetration) { const t = dates.get(String(p.id)); const i = w.findIndex(a => t >= Date.parse(a.start) && t < Date.parse(a.end)); if (i < 0) continue; const dot = svgElement('circle',{cx:x(i),cy:y(p.penetration),r:5,fill:p.zone === 'red' ? '#b33837' : p.zone === 'yellow' ? '#a56a00' : '#148158',stroke:'white','stroke-width':1}); dot.append(svgElement('title',{},`${p.id}: ${(p.penetration*100).toFixed(1)}% (${p.zone})`)); svg.append(dot); }
+  for (const [key,color,dash] of [['red_share','#b33837',''],['value_red_share','#087580','6 4']]) { let previous = null; w.forEach((window,i) => { const v = window[key]; if (v === null) { previous = null; return; } if (previous) svg.append(svgElement('line',{x1:previous[0],y1:previous[1],x2:x(i),y2:y(v),stroke:color,'stroke-width':3,'stroke-dasharray':dash})); svg.append(svgElement('circle',{cx:x(i),cy:y(v),r:3,fill:color})); previous = [x(i),y(v)]; }); }
+  w.forEach((a,i) => { if (w.length <= 12 || i % Math.ceil(w.length/12) === 0) svg.append(svgElement('text',{x:x(i),y:330,'text-anchor':'middle'},a.start.slice(0,10))); });
+}
+function refresh() { if (!current) return; try { const buffer = $('buffer').value; const report = analyze(current,{bufferHours:buffer === '' ? undefined : Number(buffer),plannedOffsetHours:Number($('offset').value),windowDays:Number($('days').value)}); render(report,current); } catch (e) { $('error').textContent = e.message; for (const id of ['results','chart-section','table-section']) $(id).hidden = true; } }
+$('file').addEventListener('change', async e => { try { const file=e.target.files[0]; if (!file) return; current=JSON.parse(await file.text()); refresh(); } catch(e) { current=null; $('error').textContent=e.message; for (const id of ['results','chart-section','table-section']) $(id).hidden=true; } });
+$('sample').addEventListener('click', () => { current=sample; refresh(); });
+for (const id of ['buffer','offset','days']) $(id).addEventListener('input',refresh);
+if (embedded) render(embedded.report, embedded.items, embedded.zones);
+</script></body></html>
