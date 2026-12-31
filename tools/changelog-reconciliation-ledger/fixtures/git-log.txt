@@ -1,0 +1,27 @@
+commit dddddddddddddddddddddddddddddddddddddddd
+Date:   2026-01-15T12:00:00Z
+
+    hotfix: repair checkout (#104)
+
+1	1	checkout.js
+
+commit cccccccccccccccccccccccccccccccccccccccc
+Date:   2026-02-05T12:00:00Z
+
+    Improve reports (#103)
+
+4	1	reports.js
+
+commit bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+Date:   2026-01-09T12:00:00Z
+
+    Internal cleanup (#102)
+
+2	1	internal.js
+
+commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+Date:   2026-01-08T12:00:00Z
+
+    Add checkout (#101)
+
+20	0	checkout.js
