@@ -11,6 +11,7 @@ const git = (repo, ...args) => execFileSync('git', ['-C', repo, ...args], { enco
 const fail = (message, code = 2) => { const e = new Error(message); e.code = code; throw e; };
 const dateValid = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s + 'T00:00:00Z').toISOString().slice(0,10) === s;
 const regexes = (a, name) => { if (!Array.isArray(a) || a.some(x => typeof x !== 'string' || !x)) fail(`${name} must be an array of patterns`); try { return a.map(x => new RegExp(x, 'i')); } catch { fail(`Invalid ${name} regex`); } };
+const utcDate = value => new Date(value).toISOString().slice(0,10);
 const median = a => { a.sort((x,y)=>x-y); const n=a.length; return n%2 ? a[(n-1)/2] : (a[n/2-1]+a[n/2])/2; };
 function defaultBranch(repo) { for (const ref of ['refs/remotes/origin/HEAD','refs/heads/main','refs/heads/master','HEAD']) { try { git(repo,'rev-parse','--verify',ref); return ref; } catch {} } fail('Repository has no commits'); }
 export function run(opts) {
@@ -24,8 +25,8 @@ export function run(opts) {
   const branch = defaultBranch(opts.repo);
   let hashes; try { hashes = git(opts.repo,'rev-list','--reverse',branch).split('\n').filter(Boolean); } catch { fail('Repository has no commits'); }
   if (!hashes.length) fail('Repository has no commits');
-  const records = hashes.map(hash => { const raw = git(opts.repo,'show','-s','--format=%cI%x00%B',hash); const i=raw.indexOf('\0'); const names=git(opts.repo,'diff-tree','--root','--no-commit-id','--name-only','-r',hash); return {hash,date:raw.slice(0,i).slice(0,10), message:raw.slice(i+1), names}; });
-  const until=opts.until || git(opts.repo,'show','-s','--format=%cI',branch).slice(0,10); const since=opts.since || records.map(r=>r.date).sort()[0];
+  const records = hashes.map(hash => { const raw = git(opts.repo,'show','-s','--format=%cI%x00%B',hash); const i=raw.indexOf('\0'); const names=git(opts.repo,'diff-tree','--root','--no-commit-id','--name-only','-r',hash); return {hash,date:utcDate(raw.slice(0,i)), message:raw.slice(i+1), names}; });
+  const until=opts.until || utcDate(git(opts.repo,'show','-s','--format=%cI',branch)); const since=opts.since || records.map(r=>r.date).sort()[0];
   if (!dateValid(since) || !dateValid(until) || since > until) fail('Invalid date range');
   const selected=records.filter(r=>r.date>=since && r.date<=until);
   const seen=new Set();
@@ -37,7 +38,7 @@ export function run(opts) {
     if (!['pattern_share','agent_share','agent_workaround_share'].includes(c.metric)) { base.reason=`Missing export for ${c.metric}; Git history cannot compute this metric.`; return base; }
     if (!patterns.length || ((c.metric === 'agent_share' || c.metric === 'agent_workaround_share') && !agents.length)) fail(`Claim ${c.node} requires patterns`);
     const buckets=new Map();
-    for (const r of selected) { const month=r.date.slice(0,7); const b=buckets.get(month)||{month,matched:0,total:0}; const text=r.message+'\n'+r.names; const agent=agents.some(p=>r.message.split('\n').some(line=>p.test(line))); const match=patterns.some(p=>p.test(text)); b.total++; if (c.metric==='agent_share' ? agent : c.metric==='agent_workaround_share' ? agent && match : match) b.matched++; buckets.set(month,b); }
+    for (const r of selected) { const month=r.date.slice(0,7); const b=buckets.get(month)||{month,matched:0,total:0}; const text=r.message+'\n'+r.names; const trailerBlock=r.message.trim().split(/\n\s*\n/).at(-1).split('\n'); const agent=agents.some(p=>trailerBlock.some(line=>/^[A-Za-z0-9-]+:\s*\S/.test(line) && p.test(line))); const match=patterns.some(p=>p.test(text)); b.total++; if (c.metric==='agent_share' ? agent : c.metric==='agent_workaround_share' ? agent && match : match) b.matched++; buckets.set(month,b); }
     base.windows=[...buckets.values()].sort((a,b)=>a.month.localeCompare(b.month)).map(b=>({...b,share:b.matched/b.total}));
     if (base.windows.length<c.min_windows) { base.status='insufficient-data'; base.reason=`Only ${base.windows.length} observed monthly windows; ${c.min_windows} required.`; return base; }
     let s=0; const slopes=[]; const monthIndex=m=>Number(m.slice(0,4))*12+Number(m.slice(5,7));
@@ -53,7 +54,7 @@ export function run(opts) {
   const customer_linked_share=[...customerMap.values()].sort((a,b)=>a.month.localeCompare(b.month)).map(b=>({...b,share:b.matched/b.total}));
   const summary=Object.fromEntries(['supported','contradicted','insufficient-data','no-data'].map(s=>[s,nodes.filter(n=>n.status===s).length]));
   const result={schema:'crt-evidence/1',since,until,nodes,summary,customer_linked_share};
-  let diagram; if(opts.diagram) { try { diagram=JSON.parse(readFileSync(opts.diagram,'utf8')); if (!Array.isArray(diagram.nodes)) throw Error(); } catch { fail('Invalid diagram JSON'); } for(const n of diagram.nodes) { const labels=[n.label,n.header,n.text].filter(x=>typeof x==='string'); const hit=nodes.find(x=>labels.some(l=>new RegExp(`(^|[^A-Za-z0-9])${x.node}([^A-Za-z0-9]|$)`,'i').test(l))); if(hit) n.evidence=hit; } }
+  let diagram; if(opts.diagram) { if (resolve(opts.diagram) === resolve(opts.out, `diagram-evidence-${until}.json`) || resolve(opts.diagram) === resolve(opts.out, 'crt-evidence.json') || resolve(opts.diagram) === resolve(opts.out, 'crt-evidence.md')) fail('Diagram source must not be an output file'); try { diagram=JSON.parse(readFileSync(opts.diagram,'utf8')); if (!Array.isArray(diagram.nodes)) throw Error(); } catch { fail('Invalid diagram JSON'); } for(const n of diagram.nodes) { const labels=[n.label,n.header,n.text].filter(x=>typeof x==='string'); const hit=nodes.find(x=>labels.some(l=>new RegExp(`(^|[^A-Za-z0-9])${x.node}([^A-Za-z0-9]|$)`,'i').test(l))); if(hit) n.evidence=hit; } }
   mkdirSync(opts.out,{recursive:true}); writeFileSync(join(opts.out,'crt-evidence.json'),JSON.stringify(result,null,2)+'\n');
   const lines=['# CRT Evidence Overlay',`Window: ${since} to ${until}`, '',...nodes.flatMap(n=>[`## ${n.node}: ${n.status}`,`Metric: ${n.metric}`,n.reason,`Slope per month: ${n.slope_per_window ?? 'not available'}; Mann-Kendall S: ${n.s_statistic ?? 'not available'}.`,'']), '## Customer-linked share', '', '| Month | Linked commits | Total commits | Share |','| --- | ---: | ---: | ---: |', ...customer_linked_share.map(x=>`| ${x.month} | ${x.matched} | ${x.total} | ${(x.share*100).toFixed(1)}% |`),''];
   writeFileSync(join(opts.out,'crt-evidence.md'),lines.join('\n')); if(diagram) writeFileSync(join(opts.out,`diagram-evidence-${until}.json`),JSON.stringify(diagram,null,2)+'\n'); return result;
