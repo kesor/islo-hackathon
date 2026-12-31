@@ -1,0 +1,14 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const dir=path.dirname(fileURLToPath(import.meta.url)),cli=path.join(dir,'cli.mjs');
+const run=(...args)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8'});
+test('demo attributes value, verdicts, pre-release readings and repairs deterministically',()=>{let a=run('--demo','--json'),b=run('--demo','--json');assert.equal(a.status,0,a.stderr);assert.equal(a.stdout,b.stdout);let d=JSON.parse(a.stdout);assert.deepEqual(d.releases.map(r=>[r.value_items_shipped,r.value_with_verdict,r.value_open,r.repair_commits]),[[2,1,1,0],[1,1,0,1]]);assert.deepEqual(d.releases[0].open_verdict_ids,['H2']);assert.equal(d.releases[1].failure_demand_share,.5);assert.deepEqual(d.hypotheses.map(h=>h.verdict),['confirmed','no_reading','refuted']);assert.equal(d.hypotheses[1].overdue,true);assert.equal(d.totals.unrealised_value_items,1);assert.equal(d.totals.verdict_closure_rate,2/3);assert.doesNotMatch(a.stdout,/"(?:author|email|login)"/)});
+test('window is inclusive, and zero days leaves later readings open',()=>{let d=JSON.parse(run('--demo','--window-days','9').stdout);assert.equal(d.hypotheses[0].verdict,'confirmed');assert.equal(d.hypotheses[2].read_within_window,false);d=JSON.parse(run('--demo','--window-days','0').stdout);assert.equal(d.totals.verdict_closure_rate,0)});
+test('malformed tracker names file and exits 3; missing input exits 2',()=>{let tmp=fs.mkdtempSync(path.join(os.tmpdir(),'vcl-'));try{let f=path.join(tmp,'bad.json');fs.writeFileSync(f,'{bad');let r=run('--demo','--tracker',f);assert.equal(r.status,3);assert.match(r.stderr,/bad\.json/);assert.equal(run('--git','missing').status,2);assert.equal(run('--demo','--window-days','-1').status,2)}finally{fs.rmSync(tmp,{recursive:true,force:true})}});
+test('formats and output file work offline',()=>{let tmp=fs.mkdtempSync(path.join(os.tmpdir(),'vcl-'));try{let out=path.join(tmp,'report.html');assert.equal(run('--demo','--format','html','--out',out).status,0);let html=fs.readFileSync(out,'utf8');assert.match(html,/REPORT_DATA \*\/ \{"releases"/);assert.doesNotMatch(html,/<script[^>]+src=/);assert.match(run('--demo','--format','md').stdout,/\| v1 \|/);assert.match(run('--help').stdout,/Usage:/)}finally{fs.rmSync(tmp,{recursive:true,force:true})}});
+test('mixed repair and value references never count repair commits as value',()=>{let tmp=fs.mkdtempSync(path.join(os.tmpdir(),'vcl-'));try{let f=path.join(tmp,'git.txt');fs.writeFileSync(f,'commit abcdef12\n    Refs: #1 #3\n    Release: v1\n');let d=JSON.parse(run('--demo','--git',f).stdout);assert.equal(d.releases[0].value_items_shipped,0);assert.equal(d.releases[0].repair_commits,1)}finally{fs.rmSync(tmp,{recursive:true,force:true})}});
