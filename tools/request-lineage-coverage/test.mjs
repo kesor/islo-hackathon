@@ -1,0 +1,16 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {analyze} from './lib/lineage.mjs';
+const dir=fileURLToPath(new URL('.',import.meta.url));
+const read=n=>JSON.parse(readFileSync(dir+'fixtures/'+n+'.json','utf8'));
+const changes=read('biased'), releases=read('releases');
+const run=(...args)=>spawnSync(process.execPath,[dir+'cli.mjs',...args],{encoding:'utf8'});
+test('coverage and bias of fixtures',()=>{const a=analyze(changes,releases,2);assert.equal(a.releases[1].linked_count_share,40/60);assert.equal(a.releases[1].linked_line_share,400/2400);assert.equal(a.summary.bias.flag,'both');assert.equal(analyze(read('unbiased'),releases,2).summary.bias.flag,'none');assert.equal(a.requests.length,40);assert.equal(a.requests[0].lead_hours,312);});
+test('failure demand cannot count as value',()=>{const c={...changes[0],fix_of:'old'};const a=analyze([c],releases);assert.equal(a.summary.linked_count_share,0);assert.equal(a.summary.linked_failure_line_share,1);assert.equal(a.requests.length,0);});
+test('empty, unknown and unreleased inputs',()=>{const a=analyze([],releases);assert.equal(a.summary.linked_count_share,0);assert.ok(!JSON.stringify(a).includes('NaN'));assert.throws(()=>analyze([{...changes[0],release_tag:'unknown'}],releases));const c={...changes[0],merged_at:'2026-04-01T00:00:00Z',release_tag:null};assert.equal(analyze([c],releases).summary.unreleased_changes,1);});
+test('no personal fields survive and output is deterministic',()=>{const c={...changes[0],author:'x',login:'x',email:'x'};const a=JSON.stringify(analyze([c],releases));assert.doesNotMatch(a,/"(?:author|login|email)"\s*:/);const first=run('--demo','--json');assert.equal(first.status,0);assert.equal(first.stdout,run('--demo','--json').stdout);});
+test('CLI usage and invalid input exit codes',()=>{assert.equal(run('--releases','x').status,2);assert.equal(run('--changes',dir+'README.md','--releases',dir+'fixtures/releases.json').status,1);assert.equal(run('--changes',dir+'fixtures/empty.json','--releases',dir+'fixtures/releases.json','--format','json').status,0);});
+test('offline dashboard embeds the shared pure analysis exactly',()=>{const source=readFileSync(dir+'lib/lineage.mjs','utf8').replace('export function analyze','function analyze');assert.ok(readFileSync(dir+'index.html','utf8').includes(source));});
