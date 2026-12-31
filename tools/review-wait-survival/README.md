@@ -1,0 +1,17 @@
+# Review Wait Survival
+
+Review request queues hide the constraint (CRT R2): U1a is time from request to first human action, while U1b is subsequent review iteration. This tool estimates the U1a queue, including requests that have not yet received attention. It helps reveal review congestion (E2, E3) without attributing delay to individuals (U14). A shorter queue can reduce the time before customer-linked changes are released, but review wait is only one part of released-value lead time: the RMST is a restricted estimate of that component, not evidence of shipment, customer outcomes, or revenue. Customer-linked share and failure-demand counts provide context; they are not measures of value delivered.
+
+Requires Node.js; the Python entry point delegates to the same Node engine. No packages, network, or API access are needed. Open `index.html` directly in a browser and select a local JSONL file. Inputs stay local. Arrow keys select a group and Enter changes grouping when focus is outside controls.
+
+```sh
+node tools/review-wait-survival/cli.mjs --demo
+node tools/review-wait-survival/cli.mjs --demo --json
+python3 tools/review-wait-survival/review_wait_survival.py --input events.jsonl --as-of 2026-01-10T00:00:00Z --horizon-hours 72 --policy-hours 24 --group-by owner_area --format json --out report.json
+node --test tools/review-wait-survival/test.mjs
+python3 -I -m unittest discover -s tools/review-wait-survival/tests
+```
+
+The Node CLI supports the same options, plus `--demo`, `--json`, and `--help`. Formats are `text`, `json`, and static `html`. Exit codes: 0 success, 2 invalid input/options or missing snapshot, 3 no eligible requests. Snapshot and event timestamps require an ISO timestamp with timezone. Each JSONL row describes one review request and its first non-author human action: `pr_id`, `owner_area`, `size_lines`, `opened_at`, `review_requested_at`, `first_human_touch_at`, `merged_at`, `is_bot`, `is_draft`, `failure_demand_flag`, and `customer_link`. Null is allowed for absent touch, merge, demand flag, and link. The exporter must filter author and bot actions before populating `first_human_touch_at`; the contract contains no actor identity to verify that filtering. `is_bot` marks a bot-only row for exclusion, not a PR with an earlier bot action and a later human touch. Rows with no request by the snapshot are excluded, including drafts; requested drafts are eligible. Touches after the snapshot are censored. Missing request, excluded draft and bot-only counts are mutually exclusive. No person fields are emitted. Negative or invalid touch times are rejected.
+
+Kaplan–Meier processes events before censorings at the same age; median is the first event time with S(t) ≤ 0.5 and is suppressed for fewer than five observations. RMST integrates the step function to the horizon, extending the last observed survival level after the final observation. This extrapolation may be uncertain when follow-up ends early; all-censored groups have RMST equal to the horizon. Stranded share is the fraction of eligible requests still untouched at the snapshot and older than policy; stranded hours sum their excess age beyond policy. Size bands are 0–49, 50–199, and 200+ lines, with unknown values separate. Failure demand counts true flags; unknown flags do not count as false evidence. Customer-linked share counts nonempty links among eligible requests, regardless of merge status. Neither is inferred from people.

@@ -1,0 +1,316 @@
+{
+  "as_of": "2026-01-10T00:00:00Z",
+  "horizon_hours": 72,
+  "policy_hours": 24,
+  "group_by": "owner_area",
+  "groups": [
+    {
+      "key": "Platform",
+      "n": 19,
+      "events": 15,
+      "censored": 4,
+      "km_points": [
+        {
+          "t_hours": 0,
+          "survival": 1
+        },
+        {
+          "t_hours": 15,
+          "survival": 0.9473684210526316
+        },
+        {
+          "t_hours": 17,
+          "survival": 0.8947368421052632
+        },
+        {
+          "t_hours": 19,
+          "survival": 0.8421052631578947
+        },
+        {
+          "t_hours": 21,
+          "survival": 0.7894736842105263
+        },
+        {
+          "t_hours": 23,
+          "survival": 0.736842105263158
+        },
+        {
+          "t_hours": 36,
+          "survival": 0.6842105263157896
+        },
+        {
+          "t_hours": 38,
+          "survival": 0.6315789473684212
+        },
+        {
+          "t_hours": 40,
+          "survival": 0.5789473684210528
+        },
+        {
+          "t_hours": 42,
+          "survival": 0.5263157894736843
+        },
+        {
+          "t_hours": 44,
+          "survival": 0.4736842105263159
+        },
+        {
+          "t_hours": 57,
+          "survival": 0.4210526315789474
+        },
+        {
+          "t_hours": 59,
+          "survival": 0.368421052631579
+        },
+        {
+          "t_hours": 61,
+          "survival": 0.31578947368421056
+        },
+        {
+          "t_hours": 63,
+          "survival": 0.26315789473684215
+        },
+        {
+          "t_hours": 65,
+          "survival": 0.21052631578947373
+        }
+      ],
+      "censor_ticks": [
+        {
+          "t_hours": 102,
+          "survival": 0.21052631578947373,
+          "count": 1
+        },
+        {
+          "t_hours": 108,
+          "survival": 0.21052631578947373,
+          "count": 1
+        },
+        {
+          "t_hours": 114,
+          "survival": 0.21052631578947373,
+          "count": 1
+        },
+        {
+          "t_hours": 120,
+          "survival": 0.21052631578947373,
+          "count": 1
+        }
+      ],
+      "median_hours": 44,
+      "rmst_hours": 46.73684210526316,
+      "share_stranded_over_policy": 0.21052631578947367,
+      "constraint_hours_stranded": 348,
+      "small_n": false,
+      "customer_linked_share": 1,
+      "failure_demand_count": 2
+    },
+    {
+      "key": "Product",
+      "n": 19,
+      "events": 15,
+      "censored": 4,
+      "km_points": [
+        {
+          "t_hours": 0,
+          "survival": 1
+        },
+        {
+          "t_hours": 3,
+          "survival": 0.9473684210526316
+        },
+        {
+          "t_hours": 5,
+          "survival": 0.8947368421052632
+        },
+        {
+          "t_hours": 7,
+          "survival": 0.8421052631578947
+        },
+        {
+          "t_hours": 22,
+          "survival": 0.7894736842105263
+        },
+        {
+          "t_hours": 24,
+          "survival": 0.736842105263158
+        },
+        {
+          "t_hours": 26,
+          "survival": 0.6842105263157896
+        },
+        {
+          "t_hours": 28,
+          "survival": 0.6315789473684212
+        },
+        {
+          "t_hours": 30,
+          "survival": 0.5789473684210528
+        },
+        {
+          "t_hours": 43,
+          "survival": 0.5263157894736843
+        },
+        {
+          "t_hours": 45,
+          "survival": 0.4736842105263159
+        },
+        {
+          "t_hours": 47,
+          "survival": 0.4210526315789474
+        },
+        {
+          "t_hours": 49,
+          "survival": 0.368421052631579
+        },
+        {
+          "t_hours": 51,
+          "survival": 0.31578947368421056
+        },
+        {
+          "t_hours": 64,
+          "survival": 0.26315789473684215
+        },
+        {
+          "t_hours": 66,
+          "survival": 0.21052631578947373
+        }
+      ],
+      "censor_ticks": [
+        {
+          "t_hours": 100,
+          "survival": 0.21052631578947373,
+          "count": 1
+        },
+        {
+          "t_hours": 106,
+          "survival": 0.21052631578947373,
+          "count": 1
+        },
+        {
+          "t_hours": 112,
+          "survival": 0.21052631578947373,
+          "count": 1
+        },
+        {
+          "t_hours": 118,
+          "survival": 0.21052631578947373,
+          "count": 1
+        }
+      ],
+      "median_hours": 45,
+      "rmst_hours": 42.00000000000001,
+      "share_stranded_over_policy": 0.21052631578947367,
+      "constraint_hours_stranded": 340,
+      "small_n": false,
+      "customer_linked_share": 0,
+      "failure_demand_count": 3
+    },
+    {
+      "key": "Data",
+      "n": 19,
+      "events": 15,
+      "censored": 4,
+      "km_points": [
+        {
+          "t_hours": 0,
+          "survival": 1
+        },
+        {
+          "t_hours": 6,
+          "survival": 0.9473684210526316
+        },
+        {
+          "t_hours": 8,
+          "survival": 0.8947368421052632
+        },
+        {
+          "t_hours": 10,
+          "survival": 0.8421052631578947
+        },
+        {
+          "t_hours": 12,
+          "survival": 0.7894736842105263
+        },
+        {
+          "t_hours": 14,
+          "survival": 0.736842105263158
+        },
+        {
+          "t_hours": 29,
+          "survival": 0.6842105263157896
+        },
+        {
+          "t_hours": 31,
+          "survival": 0.6315789473684212
+        },
+        {
+          "t_hours": 33,
+          "survival": 0.5789473684210528
+        },
+        {
+          "t_hours": 35,
+          "survival": 0.5263157894736843
+        },
+        {
+          "t_hours": 37,
+          "survival": 0.4736842105263159
+        },
+        {
+          "t_hours": 50,
+          "survival": 0.4210526315789474
+        },
+        {
+          "t_hours": 52,
+          "survival": 0.368421052631579
+        },
+        {
+          "t_hours": 54,
+          "survival": 0.31578947368421056
+        },
+        {
+          "t_hours": 56,
+          "survival": 0.26315789473684215
+        },
+        {
+          "t_hours": 58,
+          "survival": 0.21052631578947373
+        }
+      ],
+      "censor_ticks": [
+        {
+          "t_hours": 98,
+          "survival": 0.21052631578947373,
+          "count": 1
+        },
+        {
+          "t_hours": 104,
+          "survival": 0.21052631578947373,
+          "count": 1
+        },
+        {
+          "t_hours": 110,
+          "survival": 0.21052631578947373,
+          "count": 1
+        },
+        {
+          "t_hours": 116,
+          "survival": 0.21052631578947373,
+          "count": 1
+        }
+      ],
+      "median_hours": 37,
+      "rmst_hours": 40.68421052631579,
+      "share_stranded_over_policy": 0.21052631578947367,
+      "constraint_hours_stranded": 332,
+      "small_n": false,
+      "customer_linked_share": 0,
+      "failure_demand_count": 3
+    }
+  ],
+  "dropped": {
+    "bot_only": 2,
+    "draft_excluded": 1,
+    "no_request_time": 0
+  }
+}
