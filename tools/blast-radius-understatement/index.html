@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blast-Radius Understatement Gate</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#172638;background:#f2f5f8}body{max-width:1100px;margin:auto;padding:1.5rem}h1{line-height:1.15}p{max-width:75ch}.panel{background:white;border:1px solid #cbd5df;border-radius:.5rem;padding:1rem;margin:1rem 0}.controls{display:flex;gap:1rem;flex-wrap:wrap;align-items:end}label{display:block;font-weight:600}input,button{font:inherit;max-width:100%}button{padding:.35rem .7rem;cursor:pointer}input[type=number]{width:8rem;padding:.3rem}.metrics{display:flex;gap:1rem;flex-wrap:wrap}.metric{flex:1;min-width:10rem;background:#eaf1f7;padding:.75rem;border-radius:.3rem}.metric strong{display:block;font-size:1.5rem}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:.7rem;border-bottom:1px solid #d8e0e8;vertical-align:top}th{white-space:nowrap}.chip{display:inline-block;padding:.15rem .5rem;border-radius:1rem;font-weight:700;background:#e7edf4}.complete{background:#d9f3e5;color:#124d2c}.understated{background:#fff0ca;color:#664300}.undeclared{background:#fde0df;color:#7b2420}code{overflow-wrap:anywhere}#error{color:#9b1c1c;font-weight:600} :focus-visible{outline:3px solid #006bb3;outline-offset:2px}
+</style>
+</head>
+<body>
+<h1>Blast-Radius Understatement Gate</h1>
+<p>Compare declared scope with the changed files and their reverse dependencies before review. This is a coverage signal, not a measure of review time or proof of runtime impact.</p>
+<section class="panel" aria-label="Input controls">
+<div class="controls"><div><label for="file">Load snapshot JSON</label><input id="file" type="file" accept=".json,application/json"></div><div><label for="depth">Dependency depth</label><input id="depth" type="number" min="0" step="1" placeholder="Unlimited"></div><button id="demo" type="button">Load demo</button></div>
+<p id="source">Showing the built-in demo.</p><p id="error" role="alert"></p>
+</section>
+<section class="panel" aria-labelledby="summary-heading"><h2 id="summary-heading">Demand signal</h2><div id="summary" class="metrics" aria-live="polite"></div><p>Incomplete declarations are potential review failure demand. Customer linkage and incomplete status can overlap; counts do not estimate reviewer capacity spent.</p></section>
+<section class="panel" aria-labelledby="table-heading"><h2 id="table-heading">Pull requests</h2><div class="table-wrap"><table><thead><tr><th scope="col">PR</th><th scope="col">Customer linked</th><th scope="col">Declaration</th><th scope="col">Missed / closure</th><th scope="col">Missed files</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<script src="core.cjs"></script>
+<script>
+'use strict';
+const demo = {reverse_deps:{'src/pricing.js':['src/cart.js','src/checkout.js'],'src/cart.js':['src/checkout.js'],'src/checkout.js':['web/order.js'],'src/fix.js':['tests/fix.test.js']},prs:[{id:101,customer_linked:true,changed_files:['src/pricing.js'],declared_blast_radius:['src/','web/']},{id:102,customer_linked:true,changed_files:['src/pricing.js'],declared_blast_radius:['src/pricing.js','src/cart.js']},{id:103,customer_linked:false,changed_files:['src/fix.js'],declared_blast_radius:null}]};
+let data = demo;
+const $ = id => document.getElementById(id);
+function render() {
+  try {
+    const raw = $('depth').value;
+    if (raw !== '' && (!/^\d+$/.test(raw) || !Number.isSafeInteger(Number(raw)))) throw new Error('Depth must be a non-negative integer.');
+    const report = BlastRadius.analyze(data, raw === '' ? Infinity : Number(raw));
+    $('error').textContent = '';
+    $('summary').replaceChildren();
+    const a = report.aggregate;
+    for (const [label,value] of [['PRs',a.total],['Complete',a.complete],['Incomplete',a.failure_demand],['Customer-linked / incomplete',`${a.customer_linked.total} / ${a.customer_linked.failure_demand}`],['Other / incomplete',`${a.other.total} / ${a.other.failure_demand}`]]) {
+      const card=document.createElement('div'); card.className='metric'; const strong=document.createElement('strong'); strong.textContent=value; card.append(strong,document.createTextNode(label)); $('summary').append(card);
+    }
+    $('rows').replaceChildren();
+    for (const pr of report.prs) {
+      const tr=document.createElement('tr');
+      for (const value of [String(pr.id),pr.customer_linked?'Yes':'No',pr.status,`${pr.missed_files.length} / ${pr.closure.length} (${(pr.understatement_fraction*100).toFixed(1)}%)`,pr.missed_files.join(', ') || '—']) {
+        const td=document.createElement('td');
+        if (value===pr.status) {const chip=document.createElement('span'); chip.className='chip '+pr.status; chip.textContent=value; td.append(chip);} else td.textContent=value;
+        tr.append(td);
+      }
+      $('rows').append(tr);
+    }
+  } catch (error) { $('summary').replaceChildren(); $('rows').replaceChildren(); $('error').textContent=error.message; }
+}
+$('file').addEventListener('change', async event => {
+  const file=event.target.files[0]; if (!file) return;
+  try { data=JSON.parse(await file.text()); $('source').textContent='Loaded: '+file.name; render(); }
+  catch (error) { data=null; $('summary').replaceChildren(); $('rows').replaceChildren(); $('source').textContent='Could not load: '+file.name; $('error').textContent=error.message; }
+});
+$('depth').addEventListener('input',render);
+$('demo').addEventListener('click',()=>{data=demo; $('file').value=''; $('source').textContent='Showing the built-in demo.'; render();});
+render();
+</script>
+</body>
+</html>

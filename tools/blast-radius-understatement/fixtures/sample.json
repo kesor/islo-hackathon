@@ -1,0 +1,13 @@
+{
+  "reverse_deps": {
+    "src/pricing.js": ["src/cart.js", "src/checkout.js"],
+    "src/cart.js": ["src/checkout.js"],
+    "src/checkout.js": ["web/order.js"],
+    "src/fix.js": ["tests/fix.test.js"]
+  },
+  "prs": [
+    {"id": 101, "customer_linked": true, "changed_files": ["src/pricing.js"], "declared_blast_radius": ["src/", "web/"]},
+    {"id": 102, "customer_linked": true, "changed_files": ["src/pricing.js"], "declared_blast_radius": ["src/pricing.js", "src/cart.js"]},
+    {"id": 103, "customer_linked": false, "changed_files": ["src/fix.js"], "declared_blast_radius": null}
+  ]
+}
