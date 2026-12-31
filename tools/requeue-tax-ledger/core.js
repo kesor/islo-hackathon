@@ -28,7 +28,7 @@ function createLedger() {
     const rows = [];
     for (const [item, es] of groups) {
       es.sort((a,b) => a.t-b.t || a.order-b.order);
-      let wait = null, active = null, phase = 'initial', first = null, requeues = 0, firstH = 0, requeueH = 0, activeH = 0, released = false, censoredH = 0, area = es[0].area, hadChange = false;
+      let wait = null, active = null, phase = 'initial', first = null, requeues = 0, firstH = 0, requeueH = 0, activeH = 0, released = false, censoredH = 0, wasCensored = false, area = es[0].area, hadChange = false;
       const hours = (a,b) => (b-a)/3600000;
       for (const e of es) {
         if (e.actor_kind === 'bot') continue;
@@ -43,7 +43,7 @@ function createLedger() {
           if (e.type === 'changes_requested' && phase === 'review') { if (active !== null) activeH += hours(active,e.t); active = null; phase = 'fix'; hadChange = true; }
           if (e.type === 'approved' && phase === 'review') { if (active !== null) activeH += hours(active,e.t); active = null; phase = 'approved'; }
         } else if (e.type === 'merged' || e.type === 'closed') {
-          if (wait) { censoredH += hours(wait.t,e.t); wait = null; }
+          if (wait) { censoredH += hours(wait.t,e.t); wasCensored = true; wait = null; }
           if (active !== null) { activeH += hours(active,e.t); active = null; }
           if (e.type === 'merged') released = true;
           phase = 'closed';
@@ -53,7 +53,7 @@ function createLedger() {
       if (active !== null) activeH += hours(active,cutoff);
       const firstTime = first ? Date.parse(first) : es[0].t;
       if (firstTime < since || firstTime > until || (opts.area && area !== opts.area)) continue;
-      rows.push({item, first_request_at:first, requeue_count:requeues, first_entry_wait_h:firstH, requeue_wait_h:requeueH, active_review_h:activeH, censored:censoredH > 0 || !!wait, released, area, censored_wait_h:censoredH, had_change:hadChange});
+      rows.push({item, first_request_at:first, requeue_count:requeues, first_entry_wait_h:firstH, requeue_wait_h:requeueH, active_review_h:activeH, censored:wasCensored || !!wait, released, area, censored_wait_h:censoredH, had_change:hadChange});
     }
     rows.sort((a,b) => a.item.localeCompare(b.item, undefined, {numeric:true}));
     const sum = (key, arr=rows) => arr.reduce((s,r)=>s+r[key],0);
