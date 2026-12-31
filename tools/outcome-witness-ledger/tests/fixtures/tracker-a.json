@@ -1,0 +1,6 @@
+[
+  {"number":1,"title":"One","state":"closed","closed_at":"2024-01-10T12:00:00Z","labels":["verified","sunset:2024-02-01"]},
+  {"number":2,"title":"Two","state":"closed","closed_at":"2024-01-20T12:00:00Z","labels":["outcome-confirmed"],"sunset_at":"2024-02-01"},
+  {"number":3,"title":"Three","state":"open","closed_at":null,"labels":["sunset:2024-04-01"]},
+  {"number":4,"title":"Four","state":"open","closed_at":null,"labels":[]}
+]
