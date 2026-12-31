@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Freeze Sunk-Review Curve</title><style>
+body{font:16px system-ui,sans-serif;max-width:1050px;margin:auto;padding:1.5rem;line-height:1.5;color:#183047}h1{line-height:1.1}label{display:inline-block;margin:.5rem 1rem .5rem 0}button,input{font:inherit}button{padding:.4rem .8rem}#drop{border:2px dashed #587589;padding:1rem;border-radius:.5rem}#drop:focus{outline:3px solid #146b96}table{border-collapse:collapse;width:100%}th,td{text-align:right;border-bottom:1px solid #cbd5dd;padding:.4rem}th:first-child,td:first-child{text-align:left}svg{width:100%;max-width:900px;height:auto;background:#f5f9fa}#error{color:#a21d1d;white-space:pre-wrap}.notes{font-size:.9rem} .table-wrap{overflow:auto}
+</style></head><body><h1>Freeze Sunk-Review Curve</h1><p>Compare stranded review rounds and customer-linked work across freeze fractions. Your snapshot stays in this browser.</p><div id="drop" tabindex="0" aria-label="Drop a snapshot JSON file here, or choose a file"><label>Snapshot JSON <input id="file" type="file" accept="application/json,.json"></label><span>Or drop a file here.</span></div><label>Protect complete kits above this many sunk rounds <input id="threshold" type="number" min="0" step="1" value="2"></label><button id="run">Run curve</button><p id="error" role="alert"></p><section id="results" hidden><p id="overview"></p><svg id="chart" viewBox="0 0 900 310" role="img" aria-label="Frozen sunk rounds and active customer share by freeze percentage"></svg><p>Bars: frozen sunk rounds (left axis). Line: active customer-linked share (right axis). Dashed line: knee.</p><div class="table-wrap"><table><caption>Freeze sweep</caption><thead><tr><th scope="col">Freeze fraction</th><th scope="col">Frozen streams</th><th scope="col">Frozen sunk rounds</th><th scope="col">Frozen customer share</th><th scope="col">Active customer share</th></tr></thead><tbody id="rows"></tbody></table></div><div id="notes" class="notes"></div></section><script>
+(function (root) {
+  'use strict';
+  const defaults = Array.from({length: 11}, (_, i) => i * 5);
+  function fail(path, message) { throw new Error(path + ': ' + message); }
+  function object(value, path, keys) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) fail(path, 'expected object');
+    for (const key of Object.keys(value)) if (!keys.includes(key)) fail(path + '.' + key, 'unexpected or person field');
+  }
+  function date(value, path) { if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(value) || !Number.isFinite(Date.parse(value))) fail(path, 'expected ISO timestamp'); return Date.parse(value); }
+  function calculate(snapshot, fractions = defaults, threshold = 2) {
+    object(snapshot, '$', ['as_of', 'streams']);
+    const asOf = date(snapshot.as_of, '$.as_of');
+    if (!Array.isArray(snapshot.streams)) fail('$.streams', 'expected array');
+    if (!Array.isArray(fractions) || !fractions.length || fractions.some((n, i) => !Number.isFinite(n) || n < 0 || n > 50 || (i && n <= fractions[i - 1]))) fail('fractions', 'expected increasing percentages from 0 to 50');
+    if (!Number.isInteger(threshold) || threshold < 0) fail('threshold', 'expected nonnegative integer');
+    const ids = new Set();
+    const streams = snapshot.streams.map((s, i) => {
+      const p = '$.streams[' + i + ']'; object(s, p, ['stream_id', 'opened_at', 'lines_changed', 'customer_ref', 'kit_complete', 'review_events']);
+      if (typeof s.stream_id !== 'string' || !s.stream_id.trim()) fail(p + '.stream_id', 'expected nonempty string');
+      if (ids.has(s.stream_id)) fail(p + '.stream_id', 'duplicate'); ids.add(s.stream_id);
+      const opened = date(s.opened_at, p + '.opened_at'); if (opened > asOf) fail(p + '.opened_at', 'after as_of');
+      if (!Number.isInteger(s.lines_changed) || s.lines_changed < 0) fail(p + '.lines_changed', 'expected nonnegative integer');
+      if (s.customer_ref !== null && (typeof s.customer_ref !== 'string' || !s.customer_ref.trim())) fail(p + '.customer_ref', 'expected nonempty string or null');
+      if (typeof s.kit_complete !== 'boolean') fail(p + '.kit_complete', 'expected boolean');
+      if (!Array.isArray(s.review_events)) fail(p + '.review_events', 'expected array');
+      let rounds = 0;
+      s.review_events.forEach((e, j) => { const ep = p + '.review_events[' + j + ']'; object(e, ep, ['at', 'kind']); const t = date(e.at, ep + '.at'); if (t < opened || t > asOf) fail(ep + '.at', 'outside snapshot lifetime'); if (!['review_requested', 'changes_requested', 'approved'].includes(e.kind)) fail(ep + '.kind', 'unknown event'); if (e.kind === 'changes_requested') rounds++; });
+      const linked = s.customer_ref !== null;
+      return { id: s.stream_id, linked, rounds, protected: s.kit_complete && rounds > threshold, score: (linked ? 1 : 0) / (1 + s.lines_changed / 100 + rounds) };
+    });
+    const eligible = streams.filter(s => !s.protected).sort((a, b) => a.score - b.score || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const total = streams.length, linked = streams.filter(s => s.linked).length;
+    const baseline = linked && total ? linked / total : null;
+    const sweep = fractions.map(f => { const frozen = eligible.slice(0, Math.floor(total * f / 100)); const fl = frozen.filter(s => s.linked).length; return { freeze_fraction: f, frozen_count: frozen.length, frozen_sunk_rounds: frozen.reduce((n, s) => n + s.rounds, 0), frozen_customer_share: linked && frozen.length ? fl / frozen.length : null, active_customer_share: linked && total > frozen.length ? (linked - fl) / (total - frozen.length) : null }; });
+    let knee = null;
+    for (let i = 1; i < sweep.length; i++) { const a = sweep[i - 1], b = sweep[i]; if (baseline !== null && b.active_customer_share !== null && baseline - b.active_customer_share > 0.1 + 1e-12 && b.frozen_count > a.frozen_count && b.frozen_sunk_rounds - a.frozen_sunk_rounds > b.frozen_count - a.frozen_count) { knee = b.freeze_fraction; break; } }
+    const notes = ['Sunk rounds count changes_requested events; remaining cost proxy is 1 + lines_changed/100 + sunk rounds.', 'Customer shares are proportions of frozen and active streams respectively; an empty group has no share.', 'Protected complete-kit streams above threshold: ' + (total - eligible.length) + '.'];
+    if (!linked) notes.push('No customer references: customer shares and knee are unavailable.');
+    if (sweep.some(s => s.frozen_count < Math.floor(total * s.freeze_fraction / 100))) notes.push('Protected exemptions limit at least one requested freeze count.');
+    return {as_of: snapshot.as_of, streams_total: total, sweep, knee_fraction: knee, notes};
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = {calculate, defaults};
+  else root.FreezeCurve = {calculate, defaults};
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>
+'use strict';
+let snapshot = /* EMBEDDED_SNAPSHOT */ null;
+const $ = id => document.getElementById(id), ns = 'http://www.w3.org/2000/svg';
+function chart(result) {
+ const svg = $('chart'); svg.replaceChildren(); const data = result.sweep, left = 55, right = 845, top = 25, bottom = 255;
+ const max = Math.max(1, ...data.map(s => s.frozen_sunk_rounds));
+ const x = f => left + f / 50 * (right-left), y = n => bottom - n * (bottom-top);
+ function add(tag, attrs, text) { const e = document.createElementNS(ns,tag); for (const [k,v] of Object.entries(attrs)) e.setAttribute(k,v); if (text !== undefined) e.textContent=text; svg.append(e); return e; }
+ add('line',{x1:left,y1:bottom,x2:right,y2:bottom,stroke:'#183047'});
+ for (const s of data) add('rect',{x:x(s.freeze_fraction)-8,y:y(s.frozen_sunk_rounds/max),width:16,height:bottom-y(s.frozen_sunk_rounds/max),fill:'#65a6be'});
+ const points = data.filter(s => s.active_customer_share !== null).map(s => x(s.freeze_fraction)+','+y(s.active_customer_share));
+ if (points.length) add('polyline',{points:points.join(' '),fill:'none',stroke:'#ad4a16','stroke-width':3});
+ if (result.knee_fraction !== null) add('line',{x1:x(result.knee_fraction),x2:x(result.knee_fraction),y1:top,y2:bottom,stroke:'#333','stroke-dasharray':'6 4'});
+ for (let f=0;f<=50;f+=10) add('text',{x:x(f),y:280,'text-anchor':'middle','font-size':14},f+'%');
+ add('text',{x:5,y:top+5,'font-size':13},String(max)); add('text',{x:10,y:bottom,'font-size':13},'0'); add('text',{x:855,y:top+5,'font-size':13},'100%'); add('text',{x:855,y:bottom,'font-size':13},'0%');
+}
+function run() {
+ try {
+  if (!snapshot) throw new Error('Choose a snapshot JSON file first.');
+  const t = $('threshold'); if (!/^\d+$/.test(t.value) || !Number.isSafeInteger(Number(t.value))) throw new Error('Threshold must be a nonnegative integer.');
+  const result = FreezeCurve.calculate(snapshot, undefined, Number(t.value));
+  $('error').textContent=''; $('results').hidden=false;
+  $('overview').textContent = result.streams_total + ' streams · knee: ' + (result.knee_fraction === null ? 'none' : result.knee_fraction + '%');
+  const pct = n => n === null ? 'n/a' : (n*100).toFixed(1)+'%';
+  $('rows').replaceChildren(); for (const s of result.sweep) { const tr=document.createElement('tr'); for (const v of [s.freeze_fraction+'%',s.frozen_count,s.frozen_sunk_rounds,pct(s.frozen_customer_share),pct(s.active_customer_share)]) { const td=document.createElement('td'); td.textContent=v; tr.append(td); } $('rows').append(tr); }
+  $('notes').replaceChildren(); for (const n of result.notes) { const p=document.createElement('p'); p.textContent=n; $('notes').append(p); } chart(result);
+ } catch(e) { $('results').hidden=true; $('error').textContent=e.message; }
+}
+async function load(file) { try { snapshot=JSON.parse(await file.text()); run(); } catch(e) { snapshot=null; $('results').hidden=true; $('error').textContent='Invalid JSON: '+e.message; } }
+$('file').addEventListener('change', e => { if(e.target.files[0]) load(e.target.files[0]); });
+$('drop').addEventListener('dragover',e=>e.preventDefault()); $('drop').addEventListener('drop',e=>{e.preventDefault(); if(e.dataTransfer.files[0]) load(e.dataTransfer.files[0]);});
+$('drop').addEventListener('keydown',e=>{if(e.key==='Enter' || e.key===' ') {e.preventDefault(); $('file').click();}});
+$('run').addEventListener('click',run); $('threshold').addEventListener('keydown',e=>{if(e.key==='Enter') run();}); if(snapshot) run();
+</script></body></html>
