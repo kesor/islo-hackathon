@@ -48,7 +48,7 @@
     }
     const queues = [...groups.entries()].map(([key,g]) => {
       const total = g.waits.reduce((a,w) => a+w.hours,0), customerTotal = g.waits.reduce((a,w) => a+(w.customer?w.hours:0),0);
-      const ladder = thresholds.map(h => { const pool = g.waits.reduce((a,w)=>a+Math.max(0,w.hours-h),0); const customer = g.waits.reduce((a,w)=>a+(w.customer?Math.max(0,w.hours-h):0),0); return {threshold_hours:h,pool_hours:round(pool),pool_share:round(total ? pool/total : 0),customer_pool_hours:round(customer),other_pool_hours:round(pool-customer)}; });
+      const ladder = thresholds.map(h => { const pool = g.waits.reduce((a,w)=>a+Math.max(0,w.hours-h),0); const customer = g.waits.reduce((a,w)=>a+(w.customer?Math.max(0,w.hours-h):0),0); return {threshold_hours:h,pool_hours:round(pool),pool_share:round(total ? 100*pool/total : 0),customer_pool_hours:round(customer),other_pool_hours:round(pool-customer)}; });
       const customer24 = g.waits.reduce((a,w)=>a+(w.customer?Math.max(0,w.hours-24):0),0), rho = capacities.get(key);
       const verdict = rho !== undefined && rho >= .85 ? 'CAPACITY_BOUND' : customer24 === 0 ? 'NO_CUSTOMER_LINK' : rho !== undefined && rho < .85 && customer24 >= .2*customerTotal ? 'NUDGE_WORTH_IT' : 'MARGINAL';
       return {repo:g.repo,queue:g.queue,pr_count:g.waits.length,censored_count:g.censored,total_t1_hours:round(total),customer_t1_hours:round(customerTotal),rho:rho === undefined ? null : round(rho),verdict,ladder};

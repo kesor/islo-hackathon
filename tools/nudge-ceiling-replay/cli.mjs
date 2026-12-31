@@ -31,6 +31,6 @@ try {
   if (opts['--json']) process.stdout.write(json);
   else for (const q of report.queues) {
     console.log(`\n### ${q.repo.replace(/[\r\n|]/g,' ')} / ${q.queue.replace(/[\r\n|]/g,' ')}\n\n| H (hours) | Pool hours | Pool share | Customer pool hours | Verdict |\n|---:|---:|---:|---:|---|`);
-    for (const l of q.ladder) console.log(`| ${l.threshold_hours} | ${l.pool_hours.toFixed(2)} | ${(l.pool_share*100).toFixed(2)}% | ${l.customer_pool_hours.toFixed(2)} | ${q.verdict} |`);
+    for (const l of q.ladder) console.log(`| ${l.threshold_hours} | ${l.pool_hours.toFixed(2)} | ${l.pool_share.toFixed(2)}% | ${l.customer_pool_hours.toFixed(2)} | ${q.verdict} |`);
   }
 } catch(e) { console.error(e.message); process.exit(1); }
