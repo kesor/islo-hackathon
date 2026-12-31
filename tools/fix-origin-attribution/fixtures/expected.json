@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "range": {
+    "since": "fcc61b4b1a29a5e2e0d5f0a8c127f0a74ef1bf23",
+    "until": "fa7565fe3439bdc5a5abea280b7b4aff75248e2b"
+  },
+  "cohort_by": "size",
+  "releases": [
+    {
+      "release": "v1.0",
+      "value_lines": 1,
+      "failure_lines": 2,
+      "value_slots": 1,
+      "failure_slots": 1,
+      "binary_files": 0,
+      "failure_line_share": 0.6666666666666666,
+      "failure_slot_share": 0.5
+    },
+    {
+      "release": "v2.0",
+      "value_lines": 0,
+      "failure_lines": 3,
+      "value_slots": 0,
+      "failure_slots": 2,
+      "binary_files": 0,
+      "failure_line_share": 1,
+      "failure_slot_share": 1
+    }
+  ],
+  "cohorts": [
+    {
+      "cohort": "out-of-window origin",
+      "value_lines": 0,
+      "failure_lines": 2,
+      "value_slots": 0,
+      "failure_slots": 1,
+      "failure_line_share": 1
+    },
+    {
+      "cohort": "small (0–50 lines)",
+      "value_lines": 1,
+      "failure_lines": 3,
+      "value_slots": 1,
+      "failure_slots": 2,
+      "failure_line_share": 0.75
+    }
+  ],
+  "commits": [
+    {
+      "commit": "fb62bd5565fe1c1e68ee63b0b7e4a6a206863e24",
+      "kind": "value",
+      "lines": 1,
+      "binary_files": 0,
+      "cohort": "small (0–50 lines)",
+      "attribution": []
+    },
+    {
+      "commit": "febd49ec1a3fd2754a9ad79e2cbe80a5312a27ee",
+      "kind": "failure",
+      "lines": 2,
+      "binary_files": 0,
+      "cohort": "small (0–50 lines)",
+      "attribution": [
+        {
+          "origin": "fb62bd5565fe1c1e68ee63b0b7e4a6a206863e24",
+          "removed_lines": 1,
+          "cohort": "small (0–50 lines)"
+        }
+      ]
+    },
+    {
+      "commit": "ed2dcb0d83f4a3643a3a447fcd299407e0597029",
+      "kind": "failure",
+      "lines": 1,
+      "binary_files": 0,
+      "cohort": "small (0–50 lines)",
+      "attribution": [
+        {
+          "origin": "fb62bd5565fe1c1e68ee63b0b7e4a6a206863e24",
+          "removed_lines": 1,
+          "cohort": "small (0–50 lines)"
+        }
+      ]
+    },
+    {
+      "commit": "fa7565fe3439bdc5a5abea280b7b4aff75248e2b",
+      "kind": "failure",
+      "lines": 2,
+      "binary_files": 0,
+      "cohort": "small (0–50 lines)",
+      "attribution": [
+        {
+          "origin": "fcc61b4b1a29a5e2e0d5f0a8c127f0a74ef1bf23",
+          "removed_lines": 1,
+          "cohort": "out-of-window origin"
+        }
+      ]
+    }
+  ]
+}
