@@ -1,0 +1,1 @@
+{"version":1,"rules":[{"tier":"low","paths":["docs/**"]},{"tier":"standard","paths":["src/**"]},{"tier":"high","paths":["security/**"],"markers":["HIGH_RISK"]}]}
