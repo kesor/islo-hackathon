@@ -1,0 +1,142 @@
+{
+  "window_end": "2026-03-01T00:00:00.000Z",
+  "counts": {
+    "changes": 13,
+    "out_of_window": 1,
+    "released": 10,
+    "unreleased": 3
+  },
+  "throughput": {
+    "value_released": 5,
+    "value_share": 0.5
+  },
+  "inventory": {
+    "count": 3,
+    "age_days": 20.74,
+    "by_class": {
+      "value": {
+        "count": 2,
+        "age_days": 14.16
+      },
+      "failure": {
+        "count": 0,
+        "age_days": 0
+      },
+      "unlinked": {
+        "count": 1,
+        "age_days": 6.58
+      }
+    }
+  },
+  "lead_time": {
+    "median_days": 18.58,
+    "p90_days": 26.58,
+    "value_count": 5
+  },
+  "links": {
+    "resolved": 5,
+    "dangling": 1,
+    "missing": 1
+  },
+  "by_class": {
+    "value": {
+      "released": 5,
+      "unreleased": 2
+    },
+    "failure": {
+      "released": 3,
+      "unreleased": 0
+    },
+    "unlinked": {
+      "released": 2,
+      "unreleased": 1
+    }
+  },
+  "releases": [
+    {
+      "name": "v1",
+      "released_at": "2026-01-25T00:00:00.000Z",
+      "value": 2,
+      "failure": 1,
+      "unlinked": 1,
+      "released_total": 4
+    },
+    {
+      "name": "v2",
+      "released_at": "2026-02-01T00:00:00.000Z",
+      "value": 2,
+      "failure": 1,
+      "unlinked": 1,
+      "released_total": 4
+    },
+    {
+      "name": "v3",
+      "released_at": "2026-02-10T00:00:00.000Z",
+      "value": 1,
+      "failure": 1,
+      "unlinked": 0,
+      "released_total": 2
+    }
+  ],
+  "flags": [
+    "dangling_customer_links",
+    "value_without_request_id"
+  ],
+  "not_measured": [
+    "Revenue, operating expense, customer adoption, and actual customer outcomes are not measured. A released change is a proxy for value, not financial throughput."
+  ],
+  "rows": [
+    {
+      "sha": "v1",
+      "class": "value"
+    },
+    {
+      "sha": "v2",
+      "class": "value"
+    },
+    {
+      "sha": "v3",
+      "class": "value"
+    },
+    {
+      "sha": "v4",
+      "class": "value"
+    },
+    {
+      "sha": "v5",
+      "class": "value"
+    },
+    {
+      "sha": "f1",
+      "class": "failure"
+    },
+    {
+      "sha": "f2",
+      "class": "failure"
+    },
+    {
+      "sha": "f3",
+      "class": "failure"
+    },
+    {
+      "sha": "u1",
+      "class": "unlinked"
+    },
+    {
+      "sha": "u2",
+      "class": "unlinked"
+    },
+    {
+      "sha": "iv1",
+      "class": "value"
+    },
+    {
+      "sha": "iv2",
+      "class": "value"
+    },
+    {
+      "sha": "iu1",
+      "class": "unlinked"
+    }
+  ]
+}
