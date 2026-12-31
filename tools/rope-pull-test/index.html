@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rope Pull Test</title><style>
+body{font:16px system-ui,sans-serif;max-width:1000px;margin:auto;padding:1.5rem;color:#172330;background:#f5f7f8}h1{margin-bottom:.2em}section{background:white;border:1px solid #ccd6db;border-radius:8px;padding:1rem;margin:1rem 0}label{display:block;font-weight:600;margin:.8rem 0 .3rem}textarea{width:100%;min-height:9rem;box-sizing:border-box}button,input,textarea{font:inherit}button{padding:.6rem 1rem;margin-top:.8rem;background:#075e68;color:white;border:0;border-radius:4px;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #e48c00}svg{display:block;width:100%;height:180px;background:#f8fafb} .legend{font-size:.9rem} .error{color:#a00020}pre{white-space:pre-wrap} .options{display:flex;flex-wrap:wrap;gap:1rem}.options input{width:7rem}
+</style></head><body><h1>Rope Pull Test</h1><p>Do finished items pull new starts, or is work accumulating?</p><section><label for="file">Choose a rope-events/1 JSON file</label><input id="file" type="file" accept=".json,application/json"><label for="input">Or paste event JSON</label><textarea id="input" spellcheck="false"></textarea><div class="options"><div><label for="days">Window days</label><input id="days" type="number" min="1" value="28"></div><div><label for="lag">Maximum lag</label><input id="lag" type="number" min="1" value="14"></div><div><label for="lead">Target lead days</label><input id="lead" type="number" min="0.1" step="any" value="5"></div><div><label for="seed">Seed</label><input id="seed" type="number" min="0" value="42"></div></div><button id="run">Analyze</button><p id="error" class="error" role="alert"></p></section><section id="results" hidden><h2 id="verdict"></h2><p>Pull requires the strongest lag correlation ≥ 0.3, adjusted p ≤ 0.05 and WIP slope ≤ 0 per week. Push requires rising WIP and no significant strongest lag; otherwise the result is mixed. Fewer than 28 days or 20 starts is insufficient.</p><pre id="metrics"></pre><h3>Daily starts and customer-visible value landings</h3><p class="legend">Blue: starts; green: value landings</p><svg id="flow" role="img" tabindex="0" viewBox="0 0 600 180"></svg><h3>Work in progress and rope cap</h3><p class="legend">Blue: WIP; dashed orange: cap when pull holds</p><svg id="wip" role="img" tabindex="0" viewBox="0 0 600 180"></svg><h3>Lag correlation</h3><p class="legend">Blue: correlation; dashed orange: 0.3 threshold</p><svg id="corr" role="img" tabindex="0" viewBox="0 0 600 180"></svg></section><script>
+/* Shared, dependency-free analysis; also embedded in index.html. */
+(function (root) {
+  'use strict';
+  const DAY = 86400000;
+  function date(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d:\d\d(?:\.\d{1,3})?Z)?$/.test(s)) throw Error('Dates must be ISO-8601 UTC');
+    const t = Date.parse(s); if (!Number.isFinite(t) || new Date(t).toISOString().slice(0,10) !== s.slice(0,10)) throw Error('Invalid date'); return t;
+  }
+  function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = (t + Math.imul(t ^ t >>> 7, 61 | t)) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function corr(a,b) { let ma = a.reduce((x,y)=>x+y,0)/a.length, mb = b.reduce((x,y)=>x+y,0)/b.length, xy=0, xx=0, yy=0; for(let i=0;i<a.length;i++){const x=a[i]-ma,y=b[i]-mb;xy+=x*y;xx+=x*x;yy+=y*y;} return xx && yy ? xy/Math.sqrt(xx*yy) : 0; }
+  function analyze(data, opts={}) {
+    const o={windowDays:28,maxLag:14,targetLeadDays:5,permutations:999,seed:42,...opts};
+    for(const k of ['windowDays','maxLag','permutations']) if(!Number.isSafeInteger(o[k]) || o[k]<1 || o[k]>10000) throw Error('Invalid '+k);
+    if(!Number.isFinite(o.targetLeadDays)||o.targetLeadDays<=0||o.targetLeadDays>10000||!Number.isSafeInteger(o.seed)||o.seed<0||o.seed>4294967295) throw Error('Invalid target lead days or seed');
+    if(!data || data.schema!=='rope-events/1' || !data.window || !Array.isArray(data.events)) throw Error('Expected rope-events/1 schema');
+    const from=Math.floor(date(data.window.from)/DAY)*DAY, to=Math.floor(date(data.window.to)/DAY)*DAY;
+    if(to<from || (to-from)/DAY>100000) throw Error('Invalid window');
+    const first=Math.max(from,to-(o.windowDays-1)*DAY), n=(to-first)/DAY+1, allN=(to-from)/DAY+1;
+    const starts=Array(n).fill(0), lands=Array(n).fill(0), values=Array(n).fill(0), deltas=Array(allN).fill(0);
+    let failure=0, total=0;
+    for(const e of data.events){
+      if(!e || typeof e.stream!=='string' || !e.stream || !['start','land'].includes(e.type) || !['value','failure'].includes(e.kind) || typeof e.customer_visible!=='boolean' || typeof e.at!=='string' || !/^\d{4}-\d\d-\d\dT/.test(e.at)) throw Error('Invalid event');
+      const t=Math.floor(date(e.at)/DAY)*DAY; if(t<from||t>to) throw Error('Event outside window');
+      deltas[(t-from)/DAY]+=e.type==='start'?1:-1;
+      if(t<first) continue; const i=(t-first)/DAY;
+      if(e.type==='start') starts[i]++; else { lands[i]++; total++; if(e.kind==='failure') failure++; if(e.kind==='value'&&e.customer_visible) values[i]++; }
+    }
+    // With no opening balance in the schema, infer the smallest nonnegative balance compatible with observed events.
+    let running=0, min=0; for(const d of deltas){running+=d;min=Math.min(min,running);} running=-min;
+    const w=[]; for(let i=0;i<allN;i++){running+=deltas[i];if(i >= (first-from)/DAY) w.push(running);}
+    const mean=w.reduce((a,b)=>a+b,0)/n, xm=(n-1)/2; let xy=0,xx=0; for(let i=0;i<n;i++){xy+=(i-xm)*(w[i]-mean);xx+=(i-xm)**2;} const slope=xx?7*xy/xx:0;
+    const random=rng(o.seed), xcorr=[];
+    for(let lag=1;lag<=Math.min(o.maxLag,n-2);lag++) { const a=lands.slice(0,n-lag), b=starts.slice(lag), r=corr(a,b); let count=0; for(let p=0;p<o.permutations;p++){const sh=a.slice();for(let i=sh.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]];} if(corr(sh,b)>=r-1e-12)count++;} xcorr.push({lag,r,p_adj:Math.min(1, (count+1)/(o.permutations+1)*Math.min(o.maxLag,n-2))}); }
+    const strongest=xcorr.reduce((a,b)=>!a||b.r>a.r?b:a,null), significant=!!strongest && strongest.r>=0.3 && strongest.p_adj<=0.05;
+    const verdict=n<28 || starts.reduce((a,b)=>a+b,0)<20 ? 'insufficient-data' : significant && slope<=0 ? 'pull' : !significant && slope>0 ? 'push' : 'mixed';
+    const value=values.reduce((a,b)=>a+b,0), rate=value/n;
+    return {verdict,xcorr,wip:{current:w[n-1],mean,slope_per_week:slope},littles:{landings_per_day_value:rate,avg_wip:mean,lead_time_days:rate?mean/rate:null},rope_cap:verdict==='pull'?Math.ceil(rate*o.targetLeadDays):null,value_share:total?value/total:null,failure_landings_excluded:failure,seed:o.seed,series:{dates:Array.from({length:n},(_,i)=>new Date(first+i*DAY).toISOString().slice(0,10)),starts,value_landings:values,wip:w}};
+  }
+  root.RopePull={analyze};
+})(globalThis);
+</script><script>
+const $=id=>document.getElementById(id);
+$('file').addEventListener('change',async e=>{try{$('input').value=await e.target.files[0].text();$('error').textContent='';}catch(err){$('error').textContent=err.message;}});
+function chart(id, lines, threshold, description, min=0){const svg=$(id);svg.replaceChildren();const max=Math.max(1,threshold??0,...lines.flatMap(x=>x.data));min=Math.min(min,...lines.flatMap(x=>x.data));const span=max-min||1;function y(v){return 165-(v-min)/span*150}function add(tag,attrs){const el=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);svg.append(el)}for(const line of lines){const points=line.data.map((v,i)=>`${20+i*560/Math.max(1,line.data.length-1)},${y(v)}`).join(' ');add('polyline',{points,fill:'none',stroke:line.color,'stroke-width':'2'});}if(threshold!==null)add('line',{x1:20,x2:580,y1:y(threshold),y2:y(threshold),stroke:'#ba6500','stroke-dasharray':'6 4','stroke-width':'2'});svg.setAttribute('aria-label',description);}
+$('run').addEventListener('click',()=>{try{const r=RopePull.analyze(JSON.parse($('input').value),{windowDays:Number($('days').value),maxLag:Number($('lag').value),targetLeadDays:Number($('lead').value),seed:Number($('seed').value)});$('error').textContent='';$('results').hidden=false;$('verdict').textContent='Verdict: '+r.verdict;$('metrics').textContent=`WIP: ${r.wip.current}; mean: ${r.wip.mean.toFixed(2)}; slope per week: ${r.wip.slope_per_week.toFixed(2)}\nValue landings/day: ${r.littles.landings_per_day_value.toFixed(2)}; value share: ${r.value_share===null?'unavailable':(100*r.value_share).toFixed(1)+'%'}\nLittle’s lead time: ${r.littles.lead_time_days===null?'unavailable':r.littles.lead_time_days.toFixed(2)+' days'}; rope cap: ${r.rope_cap??'unavailable'}\nFailure landings excluded: ${r.failure_landings_excluded}`;const s=r.series;chart('flow',[{data:s.starts,color:'#1765a2'},{data:s.value_landings,color:'#13815b'}],null,`Daily counts in date order: starts ${s.starts.join(', ')}; value landings ${s.value_landings.join(', ')}`);chart('wip',[{data:s.wip,color:'#1765a2'}],r.rope_cap,`Daily WIP ${s.wip.join(', ')}; rope cap ${r.rope_cap??'unavailable'}`);chart('corr',[{data:r.xcorr.map(x=>x.r),color:'#1765a2'}],.3,`Lag correlations: ${r.xcorr.map(x=>`lag ${x.lag}, r ${x.r.toFixed(3)}, adjusted p ${x.p_adj.toFixed(3)}`).join('; ')}`,-1);}catch(err){$('results').hidden=true;$('error').textContent=err.message;}});
+</script></body></html>
