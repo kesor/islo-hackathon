@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Requeue Tax Ledger</title>
+<style>body{font:16px system-ui,sans-serif;max-width:1100px;margin:auto;padding:1.5rem;color:#14243a;background:#f5f8fc}h1{margin-bottom:.3rem}button,input{font:inherit}button{padding:.5rem;margin:.4rem;cursor:pointer}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.7rem}.tile,section{background:white;border:1px solid #bdc9d7;border-radius:.5rem;padding:1rem;margin:.7rem 0}.tile strong{display:block;font-size:1.5rem}.bar{display:flex;flex-wrap:wrap;gap:2px;margin:.4rem 0 1rem}.segment{min-width:9rem;padding:.4rem;color:#122;box-sizing:border-box}.first{background:#a6dbef}.requeue{background:#ffcf83}.active{background:#bfe1bd}table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid #c8d2de;padding:.5rem}th button{margin:0}#error{color:#a00018;white-space:pre-wrap}small{color:#40526a}</style>
+<h1>Requeue Tax Ledger</h1><p>See how review re-entry delays already-built value. All processing stays in this page.</p>
+<label for="file">Load timeline JSONL</label> <input id="file" type="file" accept=".jsonl,.json,text/plain"> <button id="demo" type="button">Load demo</button><p id="status" role="status">Load an exported timeline or the demo.</p><p id="error" role="alert"></p>
+<div class="tiles" id="tiles"></div><section><h2>Hours by area</h2><div id="bars"></div></section><section><h2>Pull requests</h2><p><small>Completed waits only; censored hours are shown separately above.</small></p><table><thead><tr><th scope="col">Item</th><th scope="col"><button id="sort" type="button" aria-label="Reverse sort by requeue wait">Requeue wait (hours) ↕</button></th><th scope="col">Requeues</th><th scope="col">First wait (hours)</th><th scope="col">Active review (hours)</th><th scope="col">Status</th></tr></thead><tbody id="rows"></tbody></table></section>
+<script>
+/* Shared, dependency-free ledger; copied verbatim into index.html. */
+function createLedger() {
+  const types = new Set(['opened','review_requested','changes_requested','approved','commented','pushed','merged','closed']);
+  function date(value, label) {
+    if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(value) || !Number.isFinite(Date.parse(value))) throw new Error(`Invalid ${label}`);
+    return Date.parse(value);
+  }
+  function parse(text) {
+    const events = [];
+    text.split(/\r?\n/).forEach((line, i) => {
+      if (!line.trim()) return;
+      try {
+        const e = JSON.parse(line);
+        if (!e || typeof e !== 'object' || Array.isArray(e) || !['string','number'].includes(typeof e.item) || String(e.item).trim() === '' || !types.has(e.type) || !['human','bot','author'].includes(e.actor_kind) || (e.area != null && typeof e.area !== 'string')) throw new Error('invalid event fields');
+        const t = date(e.at, 'timestamp');
+        events.push({item:String(e.item), at:e.at, t, type:e.type, actor_kind:e.actor_kind, area:e.area || 'Unspecified', order:i});
+      } catch (err) { throw new Error(`Line ${i + 1}: ${err.message}`); }
+    });
+    return events;
+  }
+  function analyze(events, opts = {}) {
+    const now = opts.now ? date(opts.now, 'now') : Date.now();
+    const since = opts.since ? date(opts.since, 'since') : -Infinity;
+    const until = opts.until ? date(opts.until, 'until') : now;
+    if (since > until) throw new Error('since must not be after until');
+    const cutoff = Math.min(now, until), groups = new Map();
+    for (const e of events) { if (e.t > cutoff) continue; if (!groups.has(e.item)) groups.set(e.item, []); groups.get(e.item).push(e); }
+    const rows = [];
+    for (const [item, es] of groups) {
+      es.sort((a,b) => a.t-b.t || a.order-b.order);
+      let wait = null, active = null, phase = 'initial', first = null, requeues = 0, firstH = 0, requeueH = 0, activeH = 0, released = false, censoredH = 0, area = es[0].area, hadChange = false;
+      const hours = (a,b) => (b-a)/3600000;
+      for (const e of es) {
+        if (e.actor_kind === 'bot') continue;
+        if (e.type === 'review_requested') {
+          if (phase === 'fix') continue;
+          if (phase === 'initial' && !first) { first = e.at; area = e.area; wait = {t:e.t, kind:'first', fallback:false}; phase = 'review'; }
+          else if (phase === 'review' && wait && wait.kind === 'requeue' && wait.fallback) wait = {t:e.t, kind:'requeue', fallback:false};
+        } else if (e.type === 'pushed' && phase === 'fix') {
+          phase = 'review'; wait = {t:e.t, kind:'requeue', fallback:true}; requeues++;
+        } else if (e.actor_kind === 'human' && ['commented','changes_requested','approved'].includes(e.type)) {
+          if (wait) { const h = hours(wait.t,e.t); if (wait.kind === 'first') firstH += h; else requeueH += h; wait = null; active = e.t; }
+          if (e.type === 'changes_requested' && phase === 'review') { if (active !== null) activeH += hours(active,e.t); active = null; phase = 'fix'; hadChange = true; }
+          if (e.type === 'approved' && phase === 'review') { if (active !== null) activeH += hours(active,e.t); active = null; phase = 'approved'; }
+        } else if (e.type === 'merged' || e.type === 'closed') {
+          if (wait) { censoredH += hours(wait.t,e.t); wait = null; }
+          if (active !== null) { activeH += hours(active,e.t); active = null; }
+          if (e.type === 'merged') released = true;
+          phase = 'closed';
+        }
+      }
+      if (wait) censoredH += hours(wait.t,cutoff);
+      if (active !== null) activeH += hours(active,cutoff);
+      const firstTime = first ? Date.parse(first) : es[0].t;
+      if (firstTime < since || firstTime > until || (opts.area && area !== opts.area)) continue;
+      rows.push({item, first_request_at:first, requeue_count:requeues, first_entry_wait_h:firstH, requeue_wait_h:requeueH, active_review_h:activeH, censored:censoredH > 0 || !!wait, released, area, censored_wait_h:censoredH, had_change:hadChange});
+    }
+    rows.sort((a,b) => a.item.localeCompare(b.item, undefined, {numeric:true}));
+    const sum = (key, arr=rows) => arr.reduce((s,r)=>s+r[key],0);
+    const first = sum('first_entry_wait_h'), requeue = sum('requeue_wait_h'), released = rows.filter(r=>r.released);
+    return {aggregate:{pr_count:rows.length, first_round_yield:rows.length ? rows.filter(r=>!r.had_change).length/rows.length : null, requeue_share:first+requeue ? requeue/(first+requeue) : 0, mean_added_lead_days_per_released_pr:released.length ? sum('requeue_wait_h',released)/24/released.length : null, censored_wait_h:sum('censored_wait_h')}, prs:rows.map(({had_change,...r})=>r)};
+  }
+  return {parse, analyze};
+}
+if (typeof module !== 'undefined') module.exports = createLedger();
+const ledger=createLedger(), $=id=>document.getElementById(id); let result=null, descending=true;
+const num=n=>n==null?'—':Number(n.toFixed(2)).toString();
+function cell(tag, value){const e=document.createElement(tag);e.textContent=value;return e}
+function render(){
+  const a=result.aggregate; $('tiles').replaceChildren();
+  for(const [label,value] of [['First-round yield',a.first_round_yield==null?'—':num(a.first_round_yield*100)+'%'],['Requeue share',num(a.requeue_share*100)+'%'],['Added days / released PR',num(a.mean_added_lead_days_per_released_pr)],['Censored wait hours',num(a.censored_wait_h)]]) {const d=document.createElement('div');d.className='tile';d.append(cell('strong',value),cell('span',label));$('tiles').append(d)}
+  const areas=new Map(); for(const r of result.prs){if(!areas.has(r.area)) areas.set(r.area,[0,0,0]); const v=areas.get(r.area);v[0]+=r.first_entry_wait_h;v[1]+=r.requeue_wait_h;v[2]+=r.active_review_h}
+  $('bars').replaceChildren();for(const [name,v] of [...areas].sort((a,b)=>a[0].localeCompare(b[0]))){$('bars').append(cell('h3',name));const bar=document.createElement('div');bar.className='bar';['First entry','Requeue','Active review'].forEach((label,i)=>{const seg=cell('div',`${label}: ${num(v[i])} h`);seg.className='segment '+['first','requeue','active'][i];seg.style.flexGrow=Math.max(v[i],0.01);bar.append(seg)});$('bars').append(bar)}
+  $('rows').replaceChildren();for(const r of [...result.prs].sort((a,b)=>(descending?b.requeue_wait_h-a.requeue_wait_h:a.requeue_wait_h-b.requeue_wait_h)||a.item.localeCompare(b.item,undefined,{numeric:true}))){const tr=document.createElement('tr');for(const v of [r.item,num(r.requeue_wait_h),r.requeue_count,num(r.first_entry_wait_h),num(r.active_review_h),r.censored?'Censored':r.released?'Released':'Open'])tr.append(cell('td',v));$('rows').append(tr)}
+}
+function load(text,opts={}){try{result=ledger.analyze(ledger.parse(text),opts);$('error').textContent='';$('status').textContent=`Loaded ${result.aggregate.pr_count} items.`;render()}catch(e){$('error').textContent=e.message}}
+$('file').addEventListener('change',async e=>{try{if(e.target.files[0])load(await e.target.files[0].text())}catch(err){$('error').textContent=err.message}});
+$('demo').addEventListener('click',()=>load(DEMO,{now:'2025-01-05T00:00:00Z'}));$('sort').addEventListener('click',()=>{descending=!descending;if(result)render()});
+const DEMO = "{\"item\":\"42\",\"at\":\"2025-01-01T00:00:00Z\",\"type\":\"review_requested\",\"actor_kind\":\"author\",\"area\":\"Checkout\"}\n{\"item\":\"42\",\"at\":\"2025-01-01T02:00:00Z\",\"type\":\"commented\",\"actor_kind\":\"human\",\"area\":\"Checkout\"}\n{\"item\":\"42\",\"at\":\"2025-01-01T03:00:00Z\",\"type\":\"changes_requested\",\"actor_kind\":\"human\",\"area\":\"Checkout\"}\n{\"item\":\"42\",\"at\":\"2025-01-01T04:00:00Z\",\"type\":\"pushed\",\"actor_kind\":\"author\",\"area\":\"Checkout\"}\n{\"item\":\"42\",\"at\":\"2025-01-01T05:00:00Z\",\"type\":\"review_requested\",\"actor_kind\":\"author\",\"area\":\"Checkout\"}\n{\"item\":\"42\",\"at\":\"2025-01-01T08:00:00Z\",\"type\":\"changes_requested\",\"actor_kind\":\"human\",\"area\":\"Checkout\"}\n{\"item\":\"42\",\"at\":\"2025-01-01T09:00:00Z\",\"type\":\"pushed\",\"actor_kind\":\"author\",\"area\":\"Checkout\"}\n{\"item\":\"42\",\"at\":\"2025-01-01T13:00:00Z\",\"type\":\"commented\",\"actor_kind\":\"human\",\"area\":\"Checkout\"}\n{\"item\":\"42\",\"at\":\"2025-01-01T14:00:00Z\",\"type\":\"approved\",\"actor_kind\":\"human\",\"area\":\"Checkout\"}\n{\"item\":\"42\",\"at\":\"2025-01-01T15:00:00Z\",\"type\":\"merged\",\"actor_kind\":\"author\",\"area\":\"Checkout\"}\n";
+</script></html>
