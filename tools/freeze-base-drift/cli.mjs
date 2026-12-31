@@ -18,7 +18,7 @@ function main(args) {
   if (opts.repo) {
     const git = (...a) => execFileSync('git',['-C',opts.repo,...a],{encoding:'utf8',maxBuffer:100*1024*1024});
     const ids=git('rev-list','--first-parent','HEAD').trim().split('\n').filter(Boolean);
-    history=ids.map(sha => { const committed_at=git('show','-s','--format=%cI',sha).trim(); const files=git('diff-tree','--root','--first-parent','--no-commit-id','--name-only','-r','-z',sha).split('\0').filter(Boolean); return {sha,committed_at,files,labels:[]}; });
+    history=ids.map(sha => { const committed_at=git('show','-s','--format=%cI',sha).trim(); const files=git('diff-tree','--root','-m','--first-parent','--no-commit-id','--name-only','-r','-z',sha).split('\0').filter(Boolean); return {sha,committed_at,files,labels:[]}; });
   } else history=read(opts.history);
   const result=globalThis.FreezeBaseDrift.report(prs,history,config), format=opts.json ? 'json' : (opts.format || (opts.demo ? 'text' : 'json'));
   let output;
