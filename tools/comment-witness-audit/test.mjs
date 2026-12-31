@@ -1,0 +1,16 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync, execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const dir=dirname(fileURLToPath(import.meta.url)), cli=join(dir,'cli.mjs');
+const run=(...args)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8'});
+const fixture=name=>join(dir,'fixtures',name+'.json');
+const json=name=>JSON.parse(run('--fixture',fixture(name),'--json').stdout);
+test('spread ranks copies and reports failure demand without personal fields',()=>{const x=json('workaround-spread');assert.equal(x.summary.unwitnessed_count,1);assert.equal(x.markers[0].copy_count,3);assert.ok(x.summary.failure_touch_share>0);assert.doesNotMatch(JSON.stringify(x),/author|email/i)});
+test('witnessed and empty fixtures',()=>{const x=json('all-witnessed');assert.equal(x.summary.unwitnessed_count,0);assert.equal(x.summary.copy_count,0);assert.equal(json('empty').summary.witness_share,null)});
+test('thresholds and invalid inputs',()=>{assert.equal(run('--fixture',fixture('workaround-spread'),'--fail-on-unwitnessed','0').status,3);assert.equal(run('--fixture',fixture('all-witnessed'),'--fail-on-unwitnessed','0').status,0);assert.equal(run('--repo','/does-not-exist').status,2);assert.equal(run('--fixture',fixture('empty'),'--max-commits','2').status,2)});
+test('live history and HEAD witness removal',()=>{const repo=mkdtempSync(join(tmpdir(),'witness-'));const git=(...a)=>execFileSync('git',['-C',repo,...a],{stdio:'pipe'});git('init');git('config','user.name','Private Person');git('config','user.email','private@example.test');mkdirSync(join(repo,'test'));writeFileSync(join(repo,'test','proof'),'ok');writeFileSync(join(repo,'a.js'),'// workaround: retry witness: test/proof\n');git('add','.');git('commit','-m','add workaround');let x=JSON.parse(run('--repo',repo,'--json').stdout);assert.equal(x.summary.witnessed_count,1);assert.doesNotMatch(JSON.stringify(x),/Private Person|private@example/);git('rm','test/proof');git('commit','-m','remove proof');x=JSON.parse(run('--repo',repo,'--json').stdout);assert.equal(x.summary.unwitnessed_count,1)});
+test('HTML is self contained and embeds escaped data',()=>{const out=join(mkdtempSync(join(tmpdir(),'witness-html-')),'report.html');assert.equal(run('--fixture',fixture('workaround-spread'),'--html',out).status,0);const html=readFileSync(out,'utf8');assert.doesNotMatch(html,/https?:\/\//i);assert.match(html,/"copy_count":3/);assert.doesNotMatch(html,/\/\* DATA \*\/ null/)});
