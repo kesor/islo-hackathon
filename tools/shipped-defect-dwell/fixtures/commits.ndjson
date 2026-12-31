@@ -1,0 +1,5 @@
+{"sha":"a1","date":"2026-01-01","subject":"Customer feature","trailers":{"Customer-Request":"REQ-1"},"paths":["feature.js"]}
+{"sha":"b2","date":"2026-01-09","subject":"Fix feature","trailers":{"Fixes":"a1"},"paths":["feature.js"]}
+{"sha":"c3","date":"2026-01-12","subject":"Another feature","trailers":{"Customer-Request":"REQ-2"},"paths":["other.js"]}
+{"sha":"d4","date":"2026-01-20","subject":"Fix pending","trailers":{"Fixes":"c3"},"paths":["other.js"]}
+{"sha":"e5","date":"2026-01-21","subject":"Unknown origin","trailers":{"Fixes":"unknown"},"paths":["other.js"]}
