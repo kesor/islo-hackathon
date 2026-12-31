@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check-Weakening Sentinel</title>
+<style>
+:root{color-scheme:light;--ink:#172a38;--muted:#506878;--paper:#f3f6f5;--line:#d1dfdc;--teal:#007867;--amber:#a76700;--red:#aa3a3a}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:42px 24px 64px}header{display:flex;justify-content:space-between;gap:24px;align-items:end;flex-wrap:wrap}h1{font-size:clamp(2rem,5vw,3.3rem);letter-spacing:-.04em;line-height:1.05;margin:.2em 0}h2{font-size:1.25rem;margin:0}.eyebrow{font-size:.75rem;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}p{color:var(--muted)}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}input,select{font:inherit}input[type=file]{max-width:270px}select{padding:8px;border:1px solid var(--line);border-radius:8px;background:white}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:30px 0}.card,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:20px}.card strong{display:block;font-size:2rem;line-height:1.1;margin-top:12px}.card span{color:var(--muted);font-size:.88rem}.panel{margin-top:16px}.sub{font-size:.9rem;margin:6px 0 16px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;margin:12px 0}.dot{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}.weekly{display:grid;gap:10px}.week{display:grid;grid-template-columns:100px 1fr;gap:12px;align-items:center;font-size:.86rem}.bar{display:flex;height:25px;border-radius:4px;overflow:hidden;background:#edf2f1}.segment{min-width:2px;text-align:center;color:white;font-size:.75rem;font-weight:700}.prod{background:var(--teal)}.mixed{background:var(--amber)}.weak{background:var(--red)}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:.9rem}th,td{padding:12px 10px;border-bottom:1px solid #e5eeeb;vertical-align:top}th{font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}code{font-size:.85em}.chip{display:inline-block;background:#edf4f2;border:1px solid var(--line);border-radius:5px;padding:2px 6px;margin:1px 4px 1px 0;font-size:.78rem}footer{font-size:.85rem;color:var(--muted);margin-top:20px}#error{color:var(--red)}@media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}main{padding:24px 16px}.week{grid-template-columns:86px 1fr}}
+</style>
+</head>
+<body><main>
+<header><div><div class="eyebrow">Verification capacity · flow intelligence</div><h1>Check-Weakening Sentinel</h1><p>Separate evidence of a fix from a check that became easier to pass.</p></div><div class="controls"><label for="upload">Open report JSON</label><input id="upload" type="file" accept="application/json,.json"></div></header>
+<p id="error" role="alert"></p>
+<section class="cards" aria-label="Summary"><div class="card"><span>Turning commits</span><strong id="turning">—</strong></div><div class="card"><span>Check-weakened</span><strong id="weak">—</strong></div><div class="card"><span>Green-washed merges</span><strong id="washed">—</strong></div><div class="card"><span>Realized value rate</span><strong id="rate">—</strong></div></section>
+<section class="panel"><h2>Turning commits by week</h2><p class="sub">Weeks start Monday. Unclassified commits are listed in the table.</p><div class="legend"><span><i class="dot prod"></i>Production fix</span><span><i class="dot mixed"></i>Mixed</span><span><i class="dot weak"></i>Check-weakened</span></div><div id="weekly" class="weekly"></div></section>
+<section class="panel"><div class="controls"><h2>Turning commits</h2><label for="filter">Class</label><select id="filter"><option value="">All classes</option><option value="production_fix">Production fix</option><option value="mixed">Mixed</option><option value="check_weakened">Check-weakened</option><option value="unclassified">Unclassified</option></select></div><div class="tablewrap"><table><thead><tr><th scope="col">Date</th><th scope="col">SHA</th><th scope="col">PR</th><th scope="col">Class</th><th scope="col">Signals</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<footer id="footer"></footer>
+</main><script>
+'use strict';
+const embedded = /* REPORT_DATA */ null;
+const sample = {ci_assessed:true,counts:{turning:4,check_weakened:3},merges:{green_washed:3},realized_value_rate:.25,turning:[{date:'2026-01-02',sha:'ea53d9d83ca7',pr:1,class:'production_fix',signals:[]},{date:'2026-01-03',sha:'26be001c782f',pr:2,class:'check_weakened',signals:['skip-marker']},{date:'2026-01-04',sha:'e7d4106fbd40',pr:3,class:'check_weakened',signals:['threshold-loosened']},{date:'2026-01-05',sha:'c2b08154725e',pr:4,class:'check_weakened',signals:['file-delete','assertion-drop']}]};
+let report = embedded || sample;
+const $ = id => document.getElementById(id);
+const text = (tag, value) => { const node = document.createElement(tag); node.textContent = value; return node; };
+const label = s => s.replaceAll('_',' ');
+function render() {
+  $('turning').textContent = report.counts.turning;
+  $('weak').textContent = report.counts.check_weakened + (report.counts.mixed || 0);
+  $('washed').textContent = report.merges.green_washed == null ? 'Not assessed' : report.merges.green_washed;
+  $('rate').textContent = report.realized_value_rate == null ? 'Not assessed' : `${(100 * report.realized_value_rate).toFixed(1)}%`;
+  $('footer').textContent = `${embedded || report !== sample ? 'Report loaded.' : 'Example data shown.'} CI status ${report.ci_assessed ? 'was assessed; missing statuses are not treated as green' : 'was not assessed; green-washed counts and realized value are unavailable'}. Signals are review prompts, not proof of intent or customer outcomes.`;
+  const weekly = new Map();
+  for (const entry of report.turning) {
+    const d = new Date(entry.date + 'T00:00:00Z'); if (isNaN(d)) continue;
+    d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); const key = d.toISOString().slice(0,10);
+    if (!weekly.has(key)) weekly.set(key, {production_fix:0,mixed:0,check_weakened:0});
+    if (entry.class in weekly.get(key)) weekly.get(key)[entry.class]++;
+  }
+  $('weekly').replaceChildren();
+  const maximum = Math.max(1, ...[...weekly.values()].map(v => v.production_fix + v.mixed + v.check_weakened));
+  for (const [week, counts] of [...weekly].sort(([a],[b]) => a.localeCompare(b))) {
+    const row = text('div',''); row.className = 'week'; row.append(text('span',week));
+    const bar = text('div',''); bar.className = 'bar'; bar.setAttribute('aria-label', `${week}: ${counts.production_fix} production fix, ${counts.mixed} mixed, ${counts.check_weakened} check-weakened`);
+    for (const [key, cls] of [['production_fix','prod'],['mixed','mixed'],['check_weakened','weak']]) if (counts[key]) { const segment = text('span',counts[key]); segment.className = `segment ${cls}`; segment.style.width = `${100 * counts[key] / maximum}%`; segment.title = `${label(key)}: ${counts[key]}`; bar.append(segment); }
+    row.append(bar); $('weekly').append(row);
+  }
+  if (!weekly.size) $('weekly').append(text('p','No turning commits in this report.'));
+  $('rows').replaceChildren();
+  for (const entry of report.turning.filter(e => !$('filter').value || e.class === $('filter').value)) {
+    const tr = document.createElement('tr');
+    tr.append(text('td',entry.date || '—')); const sha = document.createElement('td'); sha.append(text('code',entry.sha.slice(0,12))); tr.append(sha,text('td',entry.pr == null ? '—' : `#${entry.pr}`),text('td',label(entry.class)));
+    const signals = document.createElement('td'); if (!entry.signals.length) signals.textContent = '—';
+    for (const signal of entry.signals) { const chip = text('span',signal); chip.className = 'chip'; signals.append(chip); } tr.append(signals); $('rows').append(tr);
+  }
+}
+$('filter').addEventListener('change',render);
+$('upload').addEventListener('change',async event => { try { const data = JSON.parse(await event.target.files[0].text()); if (!data.counts || !data.merges || !Array.isArray(data.turning) || data.turning.some(e => typeof e.sha !== 'string' || typeof e.class !== 'string' || !Array.isArray(e.signals))) throw Error('Expected a Sentinel report.'); report = data; $('error').textContent = ''; render(); } catch (error) { $('error').textContent = `Could not open report: ${error.message}`; } });
+render();
+</script></body></html>
