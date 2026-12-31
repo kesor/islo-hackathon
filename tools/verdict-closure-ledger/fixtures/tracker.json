@@ -1,0 +1,6 @@
+[
+  {"id":1,"labels":["value"],"hypothesis_id":"H1","verdict_due":"2026-01-20"},
+  {"id":2,"labels":["value"],"hypothesis_id":"H2","verdict_due":"2026-01-20"},
+  {"id":3,"labels":["repair"],"hypothesis_id":"H1"},
+  {"id":4,"labels":["value"],"hypothesis_id":"H3","verdict_due":"2026-03-01"}
+]
