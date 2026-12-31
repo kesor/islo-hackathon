@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WIP Sunk-Review Rank</title><style>
+:root{font-family:system-ui,sans-serif;color:#172638;background:#f3f6f8}body{max-width:1000px;margin:auto;padding:2rem 1rem}h1{margin-bottom:.3rem}p{line-height:1.5}section{background:white;border:1px solid #d8e0e7;border-radius:.7rem;padding:1.2rem;margin:1rem 0}button,input{font:inherit}button{background:#164d66;color:white;border:0;border-radius:.35rem;padding:.6rem .9rem;cursor:pointer}label{display:inline-block;margin:.5rem 1rem .5rem 0}input[type=number]{width:5rem;padding:.35rem}.tiles{display:flex;gap:1rem;flex-wrap:wrap}.tile{background:#e9f2f4;border-radius:.4rem;padding:.8rem;min-width:10rem}.tile strong{display:block;font-size:1.7rem}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:.65rem;border-bottom:1px solid #d8e0e7;white-space:nowrap}tr.frozen{background:#fff3df}tr.divider td{border-bottom:3px solid #b65a08}#error{color:#a12222;white-space:pre-wrap}.hint{color:#4c6070;font-size:.9rem}
+</style></head><body><h1>WIP Sunk-Review Rank</h1><p>Freeze the least review-complete streams so work already using the review constraint can move toward landing.</p><section><label>Load streams JSON <input id="file" type="file" accept=".json,application/json"></label><button id="demo" type="button">Load sample</button><label>Freeze share <input id="share" type="number" min="0" max="1" step="0.05" value="0.25"></label><p class="hint">The bottom share is rounded down. Ties put the youngest stream first. Estimates are a planning signal, not an automatic freeze.</p><p id="error" role="alert"></p></section><section aria-live="polite"><div class="tiles"><div class="tile">Open streams<strong id="open">—</strong></div><div class="tile">Freeze count<strong id="count">—</strong></div><div class="tile">Stranded review minutes<strong id="stranded">—</strong></div></div><p id="asof"></p><div class="scroll"><table><thead><tr><th>Action</th><th>Stream</th><th>Created</th><th>Completion</th><th>Sunk minutes</th><th>Remaining minutes</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<script>
+/* Shared ranking logic; also embedded in index.html for offline use. */
+(function (root) {
+  'use strict';
+  function rank(input, freezeShare = 0.25) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Input must be an object');
+    if (typeof freezeShare !== 'number' || !Number.isFinite(freezeShare)) throw new TypeError('freezeShare must be a finite number');
+    if (freezeShare < 0 || freezeShare > 1) throw new RangeError('freezeShare must be between 0 and 1');
+    const number = (n, name) => {
+      if (typeof n !== 'number' || !Number.isFinite(n)) throw new TypeError(name + ' must be a finite number');
+      if (n < 0) throw new RangeError(name + ' must be non-negative');
+      return n;
+    };
+    const date = (value, name) => {
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z)?$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(Date.parse(value)).toISOString().slice(0, 10) !== value.slice(0, 10)) throw new TypeError(name + ' must be an ISO date or UTC timestamp');
+      return Date.parse(value);
+    };
+    const asOf = date(input.as_of, 'as_of');
+    const median = number(input.median_review_minutes_per_round, 'median_review_minutes_per_round');
+    if (median === 0) throw new RangeError('median_review_minutes_per_round must be positive');
+    if (!Array.isArray(input.streams)) throw new TypeError('streams must be an array');
+    const ids = new Set();
+    const rows = input.streams.map((s) => {
+      if (!s || typeof s !== 'object' || Array.isArray(s)) throw new TypeError('stream must be an object');
+      if (typeof s.id !== 'string' || !s.id.trim()) throw new TypeError('stream id must be a non-empty string');
+      if (ids.has(s.id)) throw new RangeError('duplicate stream id: ' + s.id);
+      ids.add(s.id);
+      if (s.state !== 'open' && s.state !== 'landed') throw new TypeError('state must be open or landed');
+      const created = date(s.created_at, 'created_at');
+      if (created > asOf) throw new RangeError('created_at cannot be after as_of');
+      const sunk = number(s.sunk_review_minutes, 'sunk_review_minutes');
+      const rounds = number(s.remaining_rounds, 'remaining_rounds');
+      const remaining = rounds * median;
+      if (!Number.isFinite(remaining) || !Number.isFinite(sunk + remaining)) throw new RangeError('review minutes exceed supported range');
+      return {id: s.id, state: s.state, created_at: s.created_at, sunk_review_minutes: sunk, remaining_review_minutes: remaining, completion: sunk === 0 ? 0 : sunk / (sunk + remaining), _created: created};
+    }).filter(s => s.state === 'open');
+    rows.sort((a, b) => a.completion - b.completion || b._created - a._created || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const freeze_count = Math.floor(rows.length * freezeShare);
+    const streams = rows.map(({state, _created, ...s}, i) => ({...s, frozen: i < freeze_count}));
+    const stranded_review_minutes = streams.slice(0, freeze_count).reduce((sum, s) => sum + s.sunk_review_minutes, 0);
+    if (!Number.isFinite(stranded_review_minutes)) throw new RangeError('stranded minutes exceed supported range');
+    return {as_of: input.as_of, median_review_minutes_per_round: median, freeze_share: freezeShare, open_count: streams.length, freeze_count, stranded_review_minutes, streams};
+  }
+  root.rankReviewStreams = rank;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>
+const sample = {
+  "as_of": "2026-12-30",
+  "median_review_minutes_per_round": 25,
+  "streams": [
+    {"id":"PR-101","state":"open","created_at":"2026-12-27","sunk_review_minutes":0,"remaining_rounds":2},
+    {"id":"PR-102","state":"open","created_at":"2026-12-29","sunk_review_minutes":0,"remaining_rounds":1},
+    {"id":"PR-103","state":"open","created_at":"2026-12-20","sunk_review_minutes":10,"remaining_rounds":2},
+    {"id":"PR-104","state":"open","created_at":"2026-12-19","sunk_review_minutes":25,"remaining_rounds":2},
+    {"id":"PR-105","state":"open","created_at":"2026-12-18","sunk_review_minutes":30,"remaining_rounds":1},
+    {"id":"PR-106","state":"open","created_at":"2026-12-17","sunk_review_minutes":50,"remaining_rounds":1},
+    {"id":"PR-107","state":"open","created_at":"2026-12-16","sunk_review_minutes":75,"remaining_rounds":1},
+    {"id":"PR-108","state":"open","created_at":"2026-12-15","sunk_review_minutes":100,"remaining_rounds":0},
+    {"id":"PR-099","state":"landed","created_at":"2026-12-01","sunk_review_minutes":50,"remaining_rounds":0}
+  ]
+}
+;
+let current = null;
+const $ = id => document.getElementById(id);
+function render() {
+  if (!current) return;
+  try {
+    const share = $('share').value;
+    if (!share.trim()) throw new TypeError('Enter a freeze share between 0 and 1');
+    const result = rankReviewStreams(current, Number(share));
+    $('error').textContent = ''; $('open').textContent = result.open_count; $('count').textContent = result.freeze_count; $('stranded').textContent = result.stranded_review_minutes; $('asof').textContent = 'As of ' + result.as_of + ' · ' + result.median_review_minutes_per_round + ' minutes per remaining round';
+    $('rows').replaceChildren();
+    result.streams.forEach((stream, i) => {
+      const tr = document.createElement('tr');
+      if (stream.frozen) tr.classList.add('frozen');
+      if (result.freeze_count && i === result.freeze_count - 1) tr.classList.add('divider');
+      for (const value of [stream.frozen ? 'Freeze' : 'Move', stream.id, stream.created_at, (stream.completion * 100).toFixed(1) + '%', stream.sunk_review_minutes, stream.remaining_review_minutes]) { const td = document.createElement('td'); td.textContent = value; tr.append(td); }
+      $('rows').append(tr);
+    });
+  } catch (e) { clearResults(); $('error').textContent = e.message; }
+}
+function clearResults() { for (const id of ['open','count','stranded']) $(id).textContent = '—'; $('asof').textContent = ''; $('rows').replaceChildren(); }
+$('demo').addEventListener('click', () => { current = sample; $('file').value = ''; render(); });
+$('share').addEventListener('input', render);
+$('file').addEventListener('change', async () => { if (!$('file').files.length) return; try { current = JSON.parse(await $('file').files[0].text()); render(); } catch (e) { current = null; clearResults(); $('error').textContent = e.message; } });
+</script></body></html>
