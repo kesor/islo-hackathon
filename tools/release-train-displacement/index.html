@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Release Train Displacement Meter</title><style>
+:root{font-family:system-ui,sans-serif;color:#182a38;background:#f1f5f5}body{max-width:1000px;margin:2rem auto;padding:0 1rem}h1{margin-bottom:.2em}p{line-height:1.5}main{background:white;border-radius:12px;padding:1.5rem;box-shadow:0 2px 12px #1730421c}.drop{border:2px dashed #53788b;padding:1.5rem;text-align:center;border-radius:8px}.drop:focus-within,.drop.over{outline:3px solid #d98d19}input{max-width:100%}.chart{display:grid;gap:.7rem;margin:1.5rem 0}.row{border:2px solid transparent;border-radius:5px;padding:.5rem;cursor:pointer}.row:focus,.row.selected{outline:none;border-color:#174e6c}.bar{display:flex;height:30px;background:#edf1f2;overflow:hidden;border-radius:4px;margin-top:.4rem}.clear{background:#69b99c}.displaced{background:repeating-linear-gradient(135deg,#e59640 0 5px,#75400b 5px 8px)}.failure{background:#bd4d4d}.legend span{display:inline-block;width:1em;height:1em;vertical-align:middle;margin:0 .3em 0 1em}.legend span:first-child{margin-left:0}svg{width:100%;height:160px}#detail{white-space:pre-wrap}.error{color:#a02020}button{cursor:pointer}small{color:#455c68}
+</style></head><body><main><h1>Release Train Displacement Meter</h1><p>See where failure-demand merges coincide with customer-linked value waiting for a release.</p><div class="drop" id="drop"><label for="file">Choose a history JSON file, or drop it here</label><br><input id="file" type="file" accept="application/json,.json"></div><p id="status" role="status">Load a history with at least two ordered release tags.</p><section id="results" hidden><p class="legend"><span class="clear"></span>Value clear (including unlinked) <span class="displaced"></span>Linked value displaced <span class="failure"></span>Failure merges</p><p><small>Use left/right or up/down arrows to navigate releases. Press Enter to list PR IDs.</small></p><div class="chart" id="chart" aria-label="Releases"></div><h2>Displaced customer wait hours</h2><svg id="timeline" role="img" aria-label="Displaced customer wait hours by release" viewBox="0 0 800 160" preserveAspectRatio="none"></svg><p id="detail" aria-live="polite"></p><p><small>Hours sum approval-to-release waits for displaced linked items. They are a proxy for exposure, not measured lane occupancy or proof of causation; overlapping waits are counted per item.</small></p></section></main><script>
+/* Pure analysis shared by Node and the offline page. */
+(function (root) {
+  'use strict';
+  function time(value, label) {
+    if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(value) || !Number.isFinite(Date.parse(value))) throw new Error(`Invalid ${label}: ${value}`);
+    return Date.parse(value);
+  }
+  function analyze(history, from, to, changelog = '') {
+    if (!history || !Array.isArray(history.tags) || !Array.isArray(history.prs)) throw new Error('History must contain tags and prs arrays');
+    const tags = history.tags.map(t => ({name: t.name, at: time(t.date, `date for tag ${t.name}`)}));
+    if (tags.some(t => typeof t.name !== 'string' || !t.name) || new Set(tags.map(t => t.name)).size !== tags.length) throw new Error('Tag names must be unique nonempty strings');
+    const start = tags.findIndex(t => t.name === from), end = tags.findIndex(t => t.name === to);
+    if (start < 0) throw new Error(`Tag not found: ${from}`);
+    if (end < 0) throw new Error(`Tag not found: ${to}`);
+    if (end <= start) throw new Error('The to-tag must follow the from-tag');
+    if (tags.some((t, i) => i && t.at <= tags[i - 1].at)) throw new Error('Tags must be in strictly increasing date order');
+    const prs = history.prs.map(p => {
+      if (typeof p.pr !== 'string' || !p.pr || typeof p.subject !== 'string' || !Array.isArray(p.trailers) || p.trailers.some(t => typeof t !== 'string')) throw new Error('Each PR needs pr, subject and trailers');
+      const approved = time(p.approved_at, `approval for ${p.pr}`), merged = time(p.merged_at, `merge for ${p.pr}`);
+      if (approved > merged) throw new Error(`Approval follows merge for ${p.pr}`);
+      const failure = /\b(revert(?:ed|s)?|hot[ -]?fix(?:es)?|repair(?:s|ed)?)\b/i.test(p.subject);
+      const refs = p.trailers.some(t => /^\s*refs\s*:\s*\S/i.test(t));
+      const id = p.pr.match(/#?(\d+)/)?.[1];
+      const linked = refs || (id && new RegExp(`(^|[^\\w])#${id}(?!\\d)`).test(changelog));
+      return {id:p.pr, approved, merged, failure, linked: Boolean(linked)};
+    });
+    const releases = [];
+    for (let i = start + 1; i <= end; i++) {
+      const cut = tags[i].at, prev = tags[i - 1].at;
+      const items = prs.filter(p => p.merged > prev && p.merged <= cut);
+      const values = items.filter(p => !p.failure), linked = values.filter(p => p.linked), failures = items.filter(p => p.failure);
+      const displaced = linked.filter(p => failures.some(f => f.merged > p.approved && f.merged <= cut));
+      const ratio = linked.length ? displaced.length / linked.length : 0;
+      releases.push({release:tags[i].name, value_items:values.length, linked_value_items:linked.length, failure_items:failures.length, displaced_value_items:displaced.length, displacement_ratio:ratio, displaced_customer_hours:displaced.reduce((n,p) => n + (cut-p.approved)/3600000, 0), verdict:ratio < .2 ? 'clear' : ratio < .5 ? 'watch' : 'rework-constrained', prs: {clear:values.filter(p => !displaced.includes(p)).map(p => p.id), displaced:displaced.map(p => p.id), failure:failures.map(p => p.id)}});
+    }
+    return releases;
+  }
+  root.RTD = {analyze};
+})(globalThis);
+</script><script>
+'use strict';
+const input=document.querySelector('#file'), drop=document.querySelector('#drop'), status=document.querySelector('#status'), results=document.querySelector('#results'), chart=document.querySelector('#chart'), timeline=document.querySelector('#timeline'), detail=document.querySelector('#detail');
+let releases=[], selected=0;
+function render() {
+ chart.replaceChildren();
+ releases.forEach((r,i)=>{
+  const row=document.createElement('div'); row.className='row'+(i===selected?' selected':''); row.tabIndex=i===selected?0:-1;
+  row.setAttribute('role','button'); row.setAttribute('aria-label',`${r.release}: ${r.value_items} value items, ${r.linked_value_items} linked, ${r.displaced_value_items} displaced, ${r.failure_items} failure items, ${(r.displacement_ratio*100).toFixed(1)} percent displaced`);
+  const label=document.createElement('strong'); label.textContent=`${r.release} — ${r.verdict} · ${r.displaced_value_items}/${r.linked_value_items} linked displaced`; row.append(label);
+  const bar=document.createElement('div'); bar.className='bar'; const total=r.value_items+r.failure_items || 1;
+  [[r.value_items-r.displaced_value_items,'clear'],[r.displaced_value_items,'displaced'],[r.failure_items,'failure']].forEach(([n,c])=>{const seg=document.createElement('span');seg.className=c;seg.style.width=(100*n/total)+'%';bar.append(seg)});row.append(bar);
+  row.addEventListener('click',()=>{selected=i;render();chart.children[i].focus()});
+  row.addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();selected=(i+(['ArrowRight','ArrowDown'].includes(e.key)?1:-1)+releases.length)%releases.length;render();chart.children[selected].focus()}else if(e.key==='Enter'){detail.textContent=`${r.release}\nClear value: ${r.prs.clear.join(', ') || 'none'}\nDisplaced linked value: ${r.prs.displaced.join(', ') || 'none'}\nFailure: ${r.prs.failure.join(', ') || 'none'}`}});chart.append(row);
+ });
+ const ns='http://www.w3.org/2000/svg';timeline.replaceChildren();const max=Math.max(1,...releases.map(r=>r.displaced_customer_hours));
+ const points=releases.map((r,i)=>`${releases.length===1?400:30+i*740/(releases.length-1)},${130-r.displaced_customer_hours/max*110}`).join(' ');
+ const line=document.createElementNS(ns,'polyline');line.setAttribute('points',points);line.setAttribute('fill','none');line.setAttribute('stroke','#174e6c');line.setAttribute('stroke-width','3');timeline.append(line);
+ releases.forEach((r,i)=>{const x=releases.length===1?400:30+i*740/(releases.length-1), y=130-r.displaced_customer_hours/max*110, dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r','5');dot.setAttribute('fill','#bd4d4d');const title=document.createElementNS(ns,'title');title.textContent=`${r.release}: ${r.displaced_customer_hours.toFixed(2)} hours`;dot.append(title);timeline.append(dot)});
+}
+async function load(file){try{const data=JSON.parse(await file.text());if(!Array.isArray(data.tags)||data.tags.length<2)throw Error('At least two release tags are required');releases=RTD.analyze(data,data.tags[0].name,data.tags.at(-1).name);selected=0;detail.textContent='';render();results.hidden=false;status.className='';status.textContent=`Loaded ${releases.length} releases from ${file.name}.`;}catch(e){results.hidden=true;status.className='error';status.textContent=e.message}}
+input.addEventListener('change',()=>{if(input.files[0])load(input.files[0])});['dragenter','dragover'].forEach(type=>drop.addEventListener(type,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(type=>drop.addEventListener(type,e=>{e.preventDefault();drop.classList.remove('over')}));drop.addEventListener('drop',e=>{if(e.dataTransfer.files[0])load(e.dataTransfer.files[0])});
+</script></body></html>
