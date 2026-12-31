@@ -8,7 +8,7 @@ const usage = `Usage: node cli.mjs --demo [--json] | --repo PATH --rules FILE [-
 function inside(root, p) { const path = resolve(root, p), rel = relative(root, path); if (!p || rel.startsWith('..') || isAbsolute(rel)) throw Error('Paths must be inside the repository'); return path; }
 export function gitHistory(repo) {
   const data = execFileSync('git', ['-C', repo, 'log', '--reverse', '--no-merges', '--format=%x1e%H%x00%cI%x00%s', '-p', '--no-ext-diff', '--no-color', '--'], {encoding:'utf8', maxBuffer: 100*1024*1024});
-  return data.split('\x1e').slice(1).map(record => { const [sha, date, rest] = record.split('\0'); const lines = rest.split('\n'); const subject = lines.shift(); return {sha, date, subject, added: lines.filter(x => x.startsWith('+') && !x.startsWith('+++')).map(x => x.slice(1))}; });
+  return data.split('\x1e').slice(1).map(record => { const [sha, date, rest] = record.split('\0'); const lines = rest.split('\n'); const subject = lines.shift(); return {sha, date, subject, added: lines.filter(x => x.startsWith('+') && !x.startsWith('+++ ')).map(x => x.slice(1))}; });
 }
 export function analyze(history, rules, repo, window = 50, since = null) {
   if (!Array.isArray(rules) || !Array.isArray(history)) throw Error('Rules and history must be arrays');
