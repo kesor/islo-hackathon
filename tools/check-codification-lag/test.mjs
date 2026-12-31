@@ -1,0 +1,17 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile, mkdtemp, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import './engine.js';
+const dir=path.dirname(fileURLToPath(import.meta.url)); const fixture=f=>path.join(dir,'fixtures',f); const read=async f=>JSON.parse(await readFile(f,'utf8'));
+const comments=await read(fixture('review-comments.json')), commits=await read(fixture('commits.json')); const analyze=globalThis.CheckCodificationLag.analyze; const now='2026-02-01T00:00:00Z';
+const run=(...args)=>spawnSync(process.execPath,[path.join(dir,'cli.mjs'),...args],{encoding:'utf8'});
+test('fixture captures lag, escapes, weakening, and distinct PR threshold',()=>{const {summary,diagram}=analyze(comments,commits,{now}); const escaped=summary.classes.find(c=>c.status==='escaped'); assert.equal(escaped.lag_days,10);assert.equal(escaped.queue_wait_days,8);assert.equal(escaped.recurrences_after_codification,1);assert.equal(escaped.recurrences_per_week['2026-01-12'],1);assert.equal(summary.counts['weakened-check'],1);assert.equal(summary.counts.uncodified,1);assert.equal(summary.classes.length,3);assert.match(diagram.links.find(l=>l.crtKey==='E11').claim.ifText,/null-response-validate: 1/);});
+test('skip is weakening and never becomes codification',()=>{const altered=structuredClone(commits);altered[0].check_marker_lines.push('test.skip("response")');const c=analyze(comments,altered,{now}).summary.classes.find(c=>c.fingerprint==='null-response-validate');assert.equal(c.status,'weakened-check');assert.equal(c.codified_at,null);});
+test('deterministic fixtures and valid diagram',async()=>{const result=analyze(comments,commits,{now});for(const key of ['summary','diagram']) assert.equal(JSON.stringify(result[key],null,2)+'\n',await readFile(fixture(`expected-${key}.json`),'utf8'));assert.deepEqual(result,analyze(comments,commits,{now}));const ids=result.diagram.nodes.map(n=>n.id);assert.equal(new Set(ids).size,ids.length);assert.ok(ids.every(Number.isInteger));for(const l of result.diagram.links){assert.ok(ids.includes(l.source));assert.ok(ids.includes(l.target));}assert.equal(result.diagram.version,6);});
+test('CLI writes deterministic files and never outputs identity fields',async()=>{const temp=await mkdtemp(path.join(tmpdir(),'codification-'));try{const out=path.join(temp,'diagram.json'), summary=path.join(temp,'summary.json');const p=run('--demo','--out',out,'--summary',summary);assert.equal(p.status,0,p.stderr);assert.equal(await readFile(out,'utf8'),await readFile(fixture('expected-diagram.json'),'utf8'));const all=p.stdout+await readFile(out,'utf8')+await readFile(summary,'utf8');for(const secret of ['fixture-secret-author','private@example.test','secret-login']) assert.ok(!all.includes(secret));assert.equal(run('--demo','--json').status,0);assert.equal(run('--help').status,0);}finally{await rm(temp,{recursive:true,force:true});}});
+test('invalid input exits 2 and names offending index',()=>{const broken=structuredClone(comments);delete broken[1].merged_at;assert.throws(()=>analyze(broken,commits,{now}),/comments\[1\].*merged_at/);const p=run('--comments',fixture('commits.json'),'--commits',fixture('commits.json'),'--now',now);assert.equal(p.status,2);assert.match(p.stderr,/comments\[0\]/);});
+test('same PR repeated is not a class',()=>{assert.equal(analyze([comments[0],comments[0]],[],{now}).summary.classes.length,0)});

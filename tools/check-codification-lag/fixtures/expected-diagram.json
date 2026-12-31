@@ -1,4 +1,5 @@
 {
+  "version": 6,
   "schemaVersion": 6,
   "nodes": [
     {
@@ -18,7 +19,7 @@
       "touched": false,
       "kind": "default",
       "kindChoice": null,
-      "styleMode": "auto",
+      "styleMode": "manual",
       "gateKind": null,
       "predicted": false,
       "acceptedFrom": null
@@ -148,12 +149,13 @@
       "references": [],
       "falseIf": "",
       "touched": false,
-      "kind": "weakened-check",
+      "kind": "effect",
       "kindChoice": null,
       "styleMode": "auto",
       "gateKind": null,
       "predicted": false,
-      "acceptedFrom": null
+      "acceptedFrom": null,
+      "status": "weakened-check"
     },
     {
       "id": 8,
@@ -170,12 +172,13 @@
       "references": [],
       "falseIf": "",
       "touched": false,
-      "kind": "uncodified",
+      "kind": "constraint",
       "kindChoice": null,
       "styleMode": "auto",
       "gateKind": null,
       "predicted": false,
-      "acceptedFrom": null
+      "acceptedFrom": null,
+      "status": "uncodified"
     },
     {
       "id": 9,
@@ -192,12 +195,13 @@
       "references": [],
       "falseIf": "",
       "touched": false,
-      "kind": "escaped",
+      "kind": "ude",
       "kindChoice": null,
       "styleMode": "auto",
       "gateKind": null,
       "predicted": false,
-      "acceptedFrom": null
+      "acceptedFrom": null,
+      "status": "escaped"
     }
   ],
   "links": [
@@ -299,5 +303,17 @@
       "references": [],
       "acceptedFrom": null
     }
-  ]
+  ],
+  "reservations": [],
+  "threads": [],
+  "proposals": [],
+  "checks": [],
+  "nextNodeId": 10,
+  "nextLinkId": 8,
+  "nextReservationId": 1,
+  "nextCheckId": 1,
+  "nextThreadId": 1,
+  "nextReferenceId": 1,
+  "nextProposalId": 1,
+  "deleted": []
 }

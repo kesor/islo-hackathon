@@ -41,12 +41,14 @@ function analyze(comments, commits, options = {}) {
   const node=(id,header,text,x,y,kind='default',fill='#ffffff')=>({id,type:'card',x,y,text,header,width:null,fill,headerFill:'#64748b',border:null,source:null,references:[],falseIf:'',touched:false,kind,kindChoice:null,styleMode:'auto',gateKind:null,predicted:false,acceptedFrom:null});
   const share=classes.length?counts.escaped/classes.length:0; const shade=Math.round(255-135*share).toString(16).padStart(2,'0');
   const nodes=[node(1,'C20','Agent debt amplification',0,0,'default',`#ff${shade}${shade}`),node(2,'E10','Repeated corrections remain uncodified',320,0),node(3,'E11','Escaped corrections consume capacity',640,0),node(4,'C21','Codify corrections into checks',0,240),node(5,'U13','Review rework',640,240),node(6,'E15','Incomplete review preparation',320,240)];
-  classes.forEach((c,i)=>nodes.push(node(7+i,c.fingerprint,`${c.status}; ${c.recurrences_after_codification} post-check recurrences`,i*240,480,c.status)));
+  nodes[0].styleMode='manual';
+  const kinds={uncodified:'constraint',codified:'condition',escaped:'ude','weakened-check':'effect'};
+  classes.forEach((c,i)=>nodes.push({...node(7+i,c.fingerprint,`${c.status}; ${c.recurrences_after_codification} post-check recurrences`,i*240,480,kinds[c.status]),status:c.status}));
   const link=(id,source,target,crtKey,text)=>({id,source,target,color:'#555',crtKey,claim:{ifText:text,because:''},loop:false,references:[],acceptedFrom:null});
   const pending=classes.filter(c=>c.status==='uncodified'||c.status==='weakened-check').map(c=>c.fingerprint).join(', ') || 'none'; const escapes=classes.map(c=>`${c.fingerprint}: ${c.recurrences_after_codification}`).join(', ') || 'none';
   const links=[link(1,1,2,'E10',`Uncodified classes: ${pending}`),link(2,2,3,'E11',`Post-check recurrences: ${escapes}`),link(3,6,5,'U13','Incomplete preparation creates review rework'),link(4,4,2,'C21','Checks can drain the correction queue')];
   classes.forEach((c,i)=>links.push(link(5+i,2,7+i,'E10',`${c.fingerprint}: ${c.status}`)));
-  return {summary:{as_of:new Date(nowMs).toISOString(),counts,classes},diagram:{schemaVersion:6,nodes,links}};
+  return {summary:{as_of:new Date(nowMs).toISOString(),counts,classes},diagram:{version:6,schemaVersion:6,nodes,links,reservations:[],threads:[],proposals:[],checks:[],nextNodeId:7+classes.length,nextLinkId:5+classes.length,nextReservationId:1,nextCheckId:1,nextThreadId:1,nextReferenceId:1,nextProposalId:1,deleted:[]}};
 }
 root.CheckCodificationLag={fingerprint,analyze};
 })(typeof globalThis !== 'undefined' ? globalThis : window);
