@@ -53,6 +53,5 @@ export function formatText(r) {
 
 // This module also supports the original direct CLI contract; imports stay browser-safe.
 if (typeof process !== 'undefined' && process.argv[1] && import.meta.url === (await import('node:url')).pathToFileURL(process.argv[1]).href) {
-  const {run} = await import('./cli.mjs');
-  await run(process.argv.slice(2));
+  import('./cli.mjs').then(({run}) => run(process.argv.slice(2)));
 }
