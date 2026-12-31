@@ -1,0 +1,4 @@
+{"pr": 1, "repo": "alpha", "pool": "core", "event": "opened", "at": "2025-01-01T04:00:00Z", "actor_role": "author"}
+{"pr": 1, "repo": "alpha", "pool": "core", "event": "approved", "at": "2025-01-02T20:00:00Z", "actor_role": "reviewer"}
+{"pr": 1, "repo": "alpha", "pool": "core", "event": "merged", "at": "2025-01-02T22:00:00Z", "actor_role": "author"}
+{"pr": 2, "repo": "beta", "pool": "platform", "event": "opened", "at": "invalid", "actor_role": "author"}

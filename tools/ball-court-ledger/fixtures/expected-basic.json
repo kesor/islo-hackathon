@@ -1,0 +1,101 @@
+{
+  "window": {
+    "start": null,
+    "end": "2025-01-10T00:00:00.000Z"
+  },
+  "totals": {
+    "pr_hours": 1016,
+    "reviewer_court_hours": 944,
+    "author_court_hours": 72,
+    "open_hours": 696
+  },
+  "by_pool": [
+    {
+      "pool": "core",
+      "prs": 6,
+      "reviewer_court_share": 1,
+      "author_court_share": 0,
+      "median_court_hours": 40,
+      "open_hours": 352,
+      "reviewer_court_hours": 512,
+      "author_court_hours": 0
+    },
+    {
+      "pool": "platform",
+      "prs": 6,
+      "reviewer_court_share": 0.8571428571428571,
+      "author_court_share": 0.14285714285714285,
+      "median_court_hours": 40,
+      "open_hours": 344,
+      "reviewer_court_hours": 432,
+      "author_court_hours": 72
+    }
+  ],
+  "by_repo": [
+    {
+      "repo": "alpha",
+      "prs": 4,
+      "reviewer_court_share": 0.918918918918919,
+      "author_court_share": 0.08108108108108109,
+      "median_court_hours": 40,
+      "open_hours": 176,
+      "reviewer_court_hours": 272,
+      "author_court_hours": 24
+    },
+    {
+      "repo": "beta",
+      "prs": 4,
+      "reviewer_court_share": 0.9178082191780822,
+      "author_court_share": 0.0821917808219178,
+      "median_court_hours": 40,
+      "open_hours": 172,
+      "reviewer_court_hours": 268,
+      "author_court_hours": 24
+    },
+    {
+      "repo": "gamma",
+      "prs": 4,
+      "reviewer_court_share": 0.9439252336448598,
+      "author_court_share": 0.056074766355140186,
+      "median_court_hours": 104,
+      "open_hours": 348,
+      "reviewer_court_hours": 404,
+      "author_court_hours": 24
+    }
+  ],
+  "top_court": {
+    "court": "reviewer",
+    "pool_or_repo": "core",
+    "share": 1
+  },
+  "rounds_distribution": {
+    "0": 6,
+    "1": 6
+  },
+  "stale_blockers": [
+    {
+      "pr": 9,
+      "pool": "core",
+      "court": "reviewer",
+      "hours_waiting": 180
+    },
+    {
+      "pr": 11,
+      "pool": "core",
+      "court": "reviewer",
+      "hours_waiting": 172
+    },
+    {
+      "pr": 10,
+      "pool": "platform",
+      "court": "reviewer",
+      "hours_waiting": 156
+    },
+    {
+      "pr": 12,
+      "pool": "platform",
+      "court": "reviewer",
+      "hours_waiting": 148
+    }
+  ]
+}
