@@ -94,8 +94,8 @@ const sample = [
 const $ = id => document.getElementById(id);
 let current = null;
 const pct = v => v === null ? '—' : (v * 100).toFixed(1) + '%';
-function svgElement(tag, attrs, text) { const el = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v); if (text !== undefined) el.textContent = text; return el; }
-function render(report, items) {
+function svgElement(tag, attrs, text) { const el = document.createElementNS($('chart').namespaceURI, tag); for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v); if (text !== undefined) el.textContent = text; return el; }
+function render(report, items, zones = {green:1/3, red:2/3}) {
   $('error').textContent = '';
   for (const id of ['results','chart-section','table-section']) $(id).hidden = false;
   $('recommendation').textContent = report.recommendation.replaceAll('_',' ');
@@ -106,7 +106,7 @@ function render(report, items) {
   const svg = $('chart'); svg.replaceChildren();
   const w = report.windows, max = Math.max(1, ...report.items_penetration.map(p => p.penetration));
   const x = i => 65 + (i + .5) * 800 / w.length, y = v => 305 - 260 * v / max;
-  for (const [lo,hi,color] of [[0,1/3,'#148158'],[1/3,2/3,'#d4a029'],[2/3,1,'#b33837']]) svg.append(svgElement('rect',{x:65,y:y(hi),width:800,height:y(lo)-y(hi),fill:color,opacity:'.10'}));
+  for (const [lo,hi,color] of [[0,zones.green,'#148158'],[zones.green,zones.red,'#d4a029'],[zones.red,1,'#b33837']]) svg.append(svgElement('rect',{x:65,y:y(hi),width:800,height:y(lo)-y(hi),fill:color,opacity:'.10'}));
   for (const v of [0,1/3,2/3,1]) { svg.append(svgElement('line',{x1:65,y1:y(v),x2:865,y2:y(v),stroke:'currentColor',opacity:'.2'})); svg.append(svgElement('text',{x:58,y:y(v)+4,'text-anchor':'end'},Math.round(v*100)+'%')); }
   if (max > 1) svg.append(svgElement('text',{x:58,y:y(max)+4,'text-anchor':'end'},Math.round(max*100)+'%'));
   const dates = new Map(items.map(i => [String(i.id),Date.parse(i.released_at)]));
@@ -118,5 +118,5 @@ function refresh() { if (!current) return; try { const buffer = $('buffer').valu
 $('file').addEventListener('change', async e => { try { const file=e.target.files[0]; if (!file) return; current=JSON.parse(await file.text()); refresh(); } catch(e) { current=null; $('error').textContent=e.message; for (const id of ['results','chart-section','table-section']) $(id).hidden=true; } });
 $('sample').addEventListener('click', () => { current=sample; refresh(); });
 for (const id of ['buffer','offset','days']) $(id).addEventListener('input',refresh);
-if (embedded) render(embedded.report, embedded.items);
+if (embedded) render(embedded.report, embedded.items, embedded.zones);
 </script></body></html>
