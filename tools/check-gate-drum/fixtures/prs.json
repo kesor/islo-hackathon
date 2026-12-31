@@ -1,0 +1,1 @@
+[{"pr_number":1,"head_sha":"abc","opened_at":"2026-01-01T00:00:00Z","merged_at":"2026-01-01T06:00:00Z","closed_at":null,"changelog_linked":true,"author_fields_stripped":true},{"pr_number":2,"head_sha":"def","opened_at":"2026-01-02T00:00:00Z","merged_at":null,"closed_at":"2026-01-02T05:00:00Z","changelog_linked":false,"author_fields_stripped":true}]
