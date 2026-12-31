@@ -1,0 +1,136 @@
+{
+  "prs": [
+    {
+      "pr": 101,
+      "tier": "low",
+      "merge_method": "rebase",
+      "commits_total": 1,
+      "commits_identical": 1,
+      "commits_changed": 0,
+      "commits_added": 0,
+      "commits_dropped": 0,
+      "unreviewed_added_lines": 0,
+      "unreviewed_removed_lines": 0,
+      "high_tier_hunk_count": 0,
+      "re_review_required": false,
+      "released_tag": "v1.0",
+      "evidence_sha256": "2dd0157cef588d245bd46bbb29497745f0917e7276628a5df7fb571d2599fef3",
+      "evidence_source": "range-diff",
+      "line_counts_complete": true,
+      "merged_lines": 10,
+      "hunk_excerpts": []
+    },
+    {
+      "pr": 102,
+      "tier": "standard",
+      "merge_method": "merge",
+      "commits_total": 1,
+      "commits_identical": 1,
+      "commits_changed": 0,
+      "commits_added": 0,
+      "commits_dropped": 0,
+      "unreviewed_added_lines": 0,
+      "unreviewed_removed_lines": 0,
+      "high_tier_hunk_count": 0,
+      "re_review_required": false,
+      "released_tag": null,
+      "evidence_sha256": "c1e239133598cc98efafb939223bf137d3fed9c6ba6abb4e7fbf09f5e31038a7",
+      "evidence_source": "range-diff",
+      "line_counts_complete": true,
+      "merged_lines": 5,
+      "hunk_excerpts": []
+    },
+    {
+      "pr": 103,
+      "tier": "high",
+      "merge_method": "rebase",
+      "commits_total": 1,
+      "commits_identical": 0,
+      "commits_changed": 1,
+      "commits_added": 0,
+      "commits_dropped": 0,
+      "unreviewed_added_lines": 1,
+      "unreviewed_removed_lines": 1,
+      "high_tier_hunk_count": 1,
+      "re_review_required": true,
+      "released_tag": "v1.0",
+      "evidence_sha256": "e846ba7053913361fcf46d8e9ecb98bed5698f95cfafb7798711fddb7357d77e",
+      "evidence_source": "range-diff",
+      "line_counts_complete": true,
+      "merged_lines": 12,
+      "hunk_excerpts": [
+        "-old rule",
+        "+new rule"
+      ]
+    },
+    {
+      "pr": 104,
+      "tier": "standard",
+      "merge_method": "rebase",
+      "commits_total": 1,
+      "commits_identical": 0,
+      "commits_changed": 0,
+      "commits_added": 0,
+      "commits_dropped": 1,
+      "unreviewed_added_lines": 0,
+      "unreviewed_removed_lines": 0,
+      "high_tier_hunk_count": 0,
+      "re_review_required": true,
+      "released_tag": null,
+      "evidence_sha256": "93cdc2f65995591749516fe4860399999d6aea8adbcf86d6ba8c2a3e1da9847c",
+      "evidence_source": "range-diff",
+      "line_counts_complete": true,
+      "merged_lines": 8,
+      "hunk_excerpts": []
+    },
+    {
+      "pr": 105,
+      "tier": "standard",
+      "merge_method": "squash",
+      "commits_total": 1,
+      "commits_identical": 0,
+      "commits_changed": 1,
+      "commits_added": 0,
+      "commits_dropped": 0,
+      "unreviewed_added_lines": 1,
+      "unreviewed_removed_lines": 1,
+      "high_tier_hunk_count": 0,
+      "re_review_required": true,
+      "released_tag": "v1.1",
+      "evidence_sha256": "f1741c52e6533426b011dce9e00f1a90455c44d2ab50b91a85b43c62f6f72d1b",
+      "evidence_source": "squash-diff",
+      "line_counts_complete": true,
+      "merged_lines": 7,
+      "hunk_excerpts": [
+        "-old",
+        "+new"
+      ]
+    }
+  ],
+  "tiers": {
+    "high": {
+      "merged_prs": 1,
+      "prs_with_drift": 1,
+      "unreviewed_lines": 2,
+      "share_of_merged_lines_unreviewed": 0.16666666666666666,
+      "released_unreviewed_lines": 2,
+      "line_counts_complete": true
+    },
+    "standard": {
+      "merged_prs": 3,
+      "prs_with_drift": 2,
+      "unreviewed_lines": 2,
+      "share_of_merged_lines_unreviewed": 0.1,
+      "released_unreviewed_lines": 2,
+      "line_counts_complete": true
+    },
+    "low": {
+      "merged_prs": 1,
+      "prs_with_drift": 0,
+      "unreviewed_lines": 0,
+      "share_of_merged_lines_unreviewed": 0,
+      "released_unreviewed_lines": 0,
+      "line_counts_complete": true
+    }
+  }
+}

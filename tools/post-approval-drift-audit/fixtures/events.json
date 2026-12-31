@@ -1,0 +1,7 @@
+[
+ {"pr":101,"approved_sha":"aaaa1111","pre_merge_sha":"bbbb1111","merged_sha":"bbbb1111","merge_method":"rebase","released_tag":"v1.0","changed_paths":["docs/readme.md"],"merged_lines":10},
+ {"pr":102,"approved_sha":"aaaa2222","pre_merge_sha":"aaaa2222","merged_sha":"bbbb2222","merge_method":"merge","released_tag":null,"changed_paths":["src/app.js"],"merged_lines":5},
+ {"pr":103,"approved_sha":"aaaa3333","pre_merge_sha":"bbbb3333","merged_sha":"bbbb3333","merge_method":"rebase","released_tag":"v1.0","changed_paths":["security/auth.js"],"merged_lines":12},
+ {"pr":104,"approved_sha":"aaaa4444","pre_merge_sha":"bbbb4444","merged_sha":"bbbb4444","merge_method":"rebase","released_tag":null,"changed_paths":["src/app.js"],"merged_lines":8},
+ {"pr":105,"approved_sha":"aaaa5555","pre_merge_sha":"bbbb5555","merged_sha":"bbbb5555","merge_method":"squash","released_tag":"v1.1","changed_paths":["src/app.js"],"merged_lines":7}
+]
