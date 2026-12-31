@@ -1,0 +1,14 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
+import {spawnSync} from 'node:child_process';
+const {parse,analyze}=createRequire(import.meta.url)('./core.js');
+const fixture=n=>parse(fs.readFileSync(new URL(`./fixtures/${n}.jsonl`,import.meta.url),'utf8'));
+const cli=file=>spawnSync(process.execPath,[new URL('./bin/batch-spiral.mjs',import.meta.url).pathname,'analyze','--input',new URL(`./fixtures/${file}.jsonl`,import.meta.url).pathname],{encoding:'utf8'});
+test('rising series meets all thresholds in both partitions',()=>{const r=analyze(fixture('spiral'));for(const s of [r.overall,r.customer_linked,r.customer_unlinked]) {assert.equal(s.verdict,'SPIRAL');assert.equal(s.window_count,8);assert.ok(s.lagged_spearman>=.3);}assert.equal(r.overall.pr_count,r.customer_linked.pr_count+r.customer_unlinked.pr_count);assert.equal(cli('spiral').status,0);});
+test('flat and insufficient evidence',()=>{assert.equal(analyze(fixture('flat')).overall.verdict,'NO_SPIRAL');assert.equal(cli('flat').status,0);assert.equal(cli('insufficient').status,2);const rows=fixture('spiral').filter((r,i)=>i>=31);assert.equal(analyze(rows).overall.verdict,'INCONCLUSIVE');});
+test('bot-only touches are excluded',()=>{const r=analyze(fixture('bot-only'));assert.equal(r.overall.verdict,'INCONCLUSIVE');assert.equal(r.overall.pr_count,0);assert.equal(r.excluded_no_verified_human_touch,480);assert.equal(cli('bot-only').status,2);});
+test('row order and identity fields do not affect or leak into reports',()=>{const rows=fixture('spiral');rows[0].author='unique-sensitive-identity';rows[1].reviewer='another-sensitive-identity';const a=analyze(rows),b=analyze([...rows].reverse());assert.deepEqual(a,b);assert.doesNotMatch(JSON.stringify(a),/unique-sensitive-identity|another-sensitive-identity|author|reviewer/);});
+test('invalid inputs fail and custom window honored',()=>{assert.throws(()=>parse('{broken'));assert.throws(()=>analyze(fixture('spiral'),0));const rows=fixture('spiral');rows[0].customer_linked='yes';assert.throws(()=>analyze(rows));assert.equal(analyze(fixture('flat'),28).thresholds.window_days,28);});
+test('CLI demo and html report work offline',()=>{const run=spawnSync(process.execPath,[new URL('./cli.mjs',import.meta.url).pathname,'--demo','--format','html'],{encoding:'utf8'});assert.equal(run.status,0);assert.match(run.stdout,/window.initialReport=/);assert.match(run.stdout,/<svg|createElementNS/);assert.doesNotMatch(run.stdout,/<script\s+src=/);});
