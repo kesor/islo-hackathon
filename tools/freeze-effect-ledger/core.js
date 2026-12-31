@@ -51,10 +51,10 @@
     }
     const pre = windowMetrics(at - days*DAY, at), post = windowMetrics(at, end);
     // Peak WIP during the pre window, with simultaneous finishes before starts.
-    const events = items.flatMap(i => [{t:i.start, delta:1}, ...(Number.isFinite(i.end) ? [{t:i.end, delta:-1}] : [])]).sort((a,b) => a.t-b.t || a.delta-b.delta);
+    const events = items.filter(i => i.start < i.end).flatMap(i => [{t:i.start, delta:1}, ...(Number.isFinite(i.end) ? [{t:i.end, delta:-1}] : [])]).sort((a,b) => a.t-b.t || a.delta-b.delta);
     let active = 0, ceiling = 0;
     for (const e of events) { if (e.t >= at) break; active += e.delta; if (e.t >= at-days*DAY) ceiling = Math.max(ceiling, active); }
-    ceiling = Math.max(ceiling, items.filter(i => i.start < at-days*DAY && i.end >= at-days*DAY).length);
+    ceiling = Math.max(ceiling, items.filter(i => i.start < at-days*DAY && i.end > at-days*DAY).length);
     let leakage = 0, starts = 0;
     for (const e of events) {
       if (e.t < at || e.t >= end) continue;
