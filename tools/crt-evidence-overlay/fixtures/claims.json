@@ -1,0 +1,9 @@
+{
+  "customer_patterns": ["Issue #[0-9]+", "CHANGELOG"],
+  "claims": [
+    {"node":"C20","metric":"agent_workaround_share","patterns":["workaround"],"agent_trailers":["Agent-Generated: yes"],"window":"month","min_windows":8,"direction":"rising","min_slope_per_window":0.05,"registered_at":"FIXTURE_FIRST_COMMIT"},
+    {"node":"C21","metric":"agent_share","patterns":["Agent-Generated: yes"],"window":"month","min_windows":8,"direction":"rising","min_slope_per_window":0.05,"registered_at":"FIXTURE_FIRST_COMMIT"},
+    {"node":"E10","metric":"review_export","patterns":[],"window":"month","min_windows":8,"direction":"rising","min_slope_per_window":0.05,"registered_at":"FIXTURE_FIRST_COMMIT"},
+    {"node":"E11","metric":"pattern_share","patterns":["defect"],"window":"month","min_windows":8,"direction":"falling","min_slope_per_window":0.05,"registered_at":"FIXTURE_FIRST_COMMIT"}
+  ]
+}

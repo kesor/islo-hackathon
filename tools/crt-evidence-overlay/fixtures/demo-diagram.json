@@ -1,0 +1,15 @@
+{
+  "nodes": [
+    { "id": 1, "type": "card", "x": -220, "y": -90, "text": "Input A", "header": "Source", "fill": "#eff6ff", "headerFill": "#2563eb", "border": "#60a5fa" },
+    { "id": 2, "type": "card", "x": -220, "y": 90, "text": "Input B", "header": "Source", "fill": "#eff6ff", "headerFill": "#2563eb", "border": "#60a5fa" },
+    { "id": 3, "type": "gate", "x": 0, "y": 0, "text": "AND", "fill": "#fef3c7" },
+    { "id": 4, "type": "card", "x": 220, "y": 0, "text": "Combined result", "header": "Output", "fill": "#f0fdf4", "headerFill": "#16a34a", "border": "#4ade80" }
+  ],
+  "links": [
+    { "id": 1, "source": 1, "target": 3, "color": "#555" },
+    { "id": 2, "source": 2, "target": 3, "color": "#555" },
+    { "id": 3, "source": 3, "target": 4, "color": "#555" }
+  ],
+  "nextNodeId": 5,
+  "nextLinkId": 4
+}
