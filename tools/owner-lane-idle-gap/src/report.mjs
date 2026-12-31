@@ -74,7 +74,7 @@ export function buildReport(prs, codeowners, activity, fromInput, toInput, bots=
     // Integrate only intervals following the last action; activity-free window time is the proxy.
     const lastAction=actions.length?Math.max(...actions):from;
     for(let j=0;j<times.length-1;j++){const a=times[j],b=times[j+1], mid=(a+b)/2; const active=l.items.filter(x=>x.start<=mid && mid<x.end && !x.drafts.some(([s,e])=>s<=mid&&mid<e)); const dt=b-a; area+=active.length*dt; linkedArea+=active.filter(x=>x.linked).length*dt; if(a>=lastAction){idle+=dt;if(active.length) gap+=dt;} queue.push({at:new Date(a).toISOString(),depth:active.length});}
-    queue.push({at:new Date(to).toISOString(),depth:0});
+    queue.push({at:new Date(to).toISOString(),depth:queue.at(-1)?.depth ?? 0});
     const completed=l.items.filter(x=>x.touch!==null && x.touch>=from && x.touch<to && x.touch>=x.start && x.touch===x.end);
     const arrivals=l.items.filter(x=>x.start>=from&&x.start<to).length, L=area/(to-from), lambda=completed.length/((to-from)/H);
     rows.push({lane:l.name,arrivals,first_touches:completed.length,mean_T1_hours:completed.length?completed.reduce((sum,x)=>sum+activeDuration(x.start,x.touch,x.drafts),0)/completed.length/H:null,avg_queue_depth_L:L,implied_W_hours_littles_law:lambda?L/lambda:null,idle_approver_hours:idle/H,idle_gap_hours:gap/H,customer_linked_queue_share:area?linkedArea/area:0,gap_rank:0,queue_sparkline:queue});
