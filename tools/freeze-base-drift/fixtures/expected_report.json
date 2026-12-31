@@ -1,0 +1,230 @@
+{
+  "freeze_set": [
+    10,
+    11,
+    12
+  ],
+  "rows": [
+    {
+      "pr": 1,
+      "progress_rank": 1,
+      "freeze_candidate": false,
+      "drift_commits": 15,
+      "drift_commits_per_frozen_week": 3.75,
+      "overlap_files": [
+        "src/file0.js"
+      ],
+      "customer_linked": false,
+      "failure_labels": false
+    },
+    {
+      "pr": 2,
+      "progress_rank": 2,
+      "freeze_candidate": false,
+      "drift_commits": 29,
+      "drift_commits_per_frozen_week": 7.25,
+      "overlap_files": [
+        "src/hot.js"
+      ],
+      "customer_linked": false,
+      "failure_labels": false
+    },
+    {
+      "pr": 3,
+      "progress_rank": 3,
+      "freeze_candidate": false,
+      "drift_commits": 15,
+      "drift_commits_per_frozen_week": 3.75,
+      "overlap_files": [
+        "src/file2.js"
+      ],
+      "customer_linked": false,
+      "failure_labels": false
+    },
+    {
+      "pr": 4,
+      "progress_rank": 4,
+      "freeze_candidate": false,
+      "drift_commits": 29,
+      "drift_commits_per_frozen_week": 7.25,
+      "overlap_files": [
+        "src/hot.js"
+      ],
+      "customer_linked": false,
+      "failure_labels": false
+    },
+    {
+      "pr": 5,
+      "progress_rank": 5,
+      "freeze_candidate": false,
+      "drift_commits": 15,
+      "drift_commits_per_frozen_week": 3.75,
+      "overlap_files": [
+        "src/file0.js"
+      ],
+      "customer_linked": false,
+      "failure_labels": false
+    },
+    {
+      "pr": 6,
+      "progress_rank": 6,
+      "freeze_candidate": false,
+      "drift_commits": 29,
+      "drift_commits_per_frozen_week": 7.25,
+      "overlap_files": [
+        "src/hot.js"
+      ],
+      "customer_linked": false,
+      "failure_labels": false
+    },
+    {
+      "pr": 7,
+      "progress_rank": 7,
+      "freeze_candidate": false,
+      "drift_commits": 15,
+      "drift_commits_per_frozen_week": 3.75,
+      "overlap_files": [
+        "src/file2.js"
+      ],
+      "customer_linked": false,
+      "failure_labels": false
+    },
+    {
+      "pr": 8,
+      "progress_rank": 8,
+      "freeze_candidate": false,
+      "drift_commits": 29,
+      "drift_commits_per_frozen_week": 7.25,
+      "overlap_files": [
+        "src/hot.js"
+      ],
+      "customer_linked": false,
+      "failure_labels": false
+    },
+    {
+      "pr": 9,
+      "progress_rank": 9,
+      "freeze_candidate": false,
+      "drift_commits": 15,
+      "drift_commits_per_frozen_week": 3.75,
+      "overlap_files": [
+        "src/file0.js"
+      ],
+      "customer_linked": false,
+      "failure_labels": false
+    },
+    {
+      "pr": 10,
+      "progress_rank": 10,
+      "freeze_candidate": true,
+      "drift_commits": 29,
+      "drift_commits_per_frozen_week": 7.25,
+      "overlap_files": [
+        "src/hot.js"
+      ],
+      "customer_linked": true,
+      "failure_labels": false
+    },
+    {
+      "pr": 11,
+      "progress_rank": 11,
+      "freeze_candidate": true,
+      "drift_commits": 15,
+      "drift_commits_per_frozen_week": 3.75,
+      "overlap_files": [
+        "src/file2.js"
+      ],
+      "customer_linked": false,
+      "failure_labels": true
+    },
+    {
+      "pr": 12,
+      "progress_rank": 12,
+      "freeze_candidate": true,
+      "drift_commits": 29,
+      "drift_commits_per_frozen_week": 7.25,
+      "overlap_files": [
+        "src/hot.js"
+      ],
+      "customer_linked": false,
+      "failure_labels": false
+    }
+  ],
+  "collision_pairs": [
+    {
+      "frozen_pr": 10,
+      "active_pr": 2,
+      "shared_files": [
+        "src/hot.js"
+      ]
+    },
+    {
+      "frozen_pr": 10,
+      "active_pr": 4,
+      "shared_files": [
+        "src/hot.js"
+      ]
+    },
+    {
+      "frozen_pr": 10,
+      "active_pr": 6,
+      "shared_files": [
+        "src/hot.js"
+      ]
+    },
+    {
+      "frozen_pr": 10,
+      "active_pr": 8,
+      "shared_files": [
+        "src/hot.js"
+      ]
+    },
+    {
+      "frozen_pr": 11,
+      "active_pr": 3,
+      "shared_files": [
+        "src/file2.js"
+      ]
+    },
+    {
+      "frozen_pr": 11,
+      "active_pr": 7,
+      "shared_files": [
+        "src/file2.js"
+      ]
+    },
+    {
+      "frozen_pr": 12,
+      "active_pr": 2,
+      "shared_files": [
+        "src/hot.js"
+      ]
+    },
+    {
+      "frozen_pr": 12,
+      "active_pr": 4,
+      "shared_files": [
+        "src/hot.js"
+      ]
+    },
+    {
+      "frozen_pr": 12,
+      "active_pr": 6,
+      "shared_files": [
+        "src/hot.js"
+      ]
+    },
+    {
+      "frozen_pr": 12,
+      "active_pr": 8,
+      "shared_files": [
+        "src/hot.js"
+      ]
+    }
+  ],
+  "totals": {
+    "customer_linked_drift": 29,
+    "failure_demand_drift": 15,
+    "frozen_collision_pairs": 10
+  }
+}
