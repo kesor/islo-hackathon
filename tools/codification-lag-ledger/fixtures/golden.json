@@ -1,0 +1,97 @@
+{
+  "totals": {
+    "comments": 29,
+    "classified_comments": 28,
+    "ignored_comments": 1,
+    "repeats": 24,
+    "pre_repeats": 18,
+    "post_repeats": 6,
+    "uncodified_repeats": 8,
+    "comments_in_lag": 22,
+    "share_comments_in_lag": 0.7586206896551724
+  },
+  "classes": [
+    {
+      "id": "C003",
+      "tokens": [
+        "network",
+        "retry",
+        "timeout"
+      ],
+      "first_seen": "2026-01-05T00:00:00.000Z",
+      "codification": null,
+      "lag_days": null,
+      "comment_count": 9,
+      "pre_repeats": 8,
+      "post_repeats": 0,
+      "bounced_pr_count": 4,
+      "customer_linked_repeats": 2
+    },
+    {
+      "id": "C002",
+      "tokens": [
+        "escape",
+        "markup",
+        "output"
+      ],
+      "first_seen": "2026-01-03T00:00:00.000Z",
+      "codification": {
+        "date": "2026-02-15T00:00:00.000Z",
+        "check": "markup-check",
+        "path": "checks/markup.js",
+        "matched_tokens": [
+          "escape",
+          "markup",
+          "output"
+        ]
+      },
+      "lag_days": 43,
+      "comment_count": 9,
+      "pre_repeats": 7,
+      "post_repeats": 1,
+      "bounced_pr_count": 4,
+      "customer_linked_repeats": 2
+    },
+    {
+      "id": "C001",
+      "tokens": [
+        "boundary",
+        "input",
+        "validate"
+      ],
+      "first_seen": "2026-01-01T00:00:00.000Z",
+      "codification": {
+        "date": "2026-01-21T00:00:00.000Z",
+        "check": "boundary-check",
+        "path": "checks/boundary.js",
+        "matched_tokens": [
+          "boundary",
+          "input",
+          "validate"
+        ]
+      },
+      "lag_days": 20,
+      "comment_count": 9,
+      "pre_repeats": 3,
+      "post_repeats": 5,
+      "bounced_pr_count": 4,
+      "customer_linked_repeats": 2
+    },
+    {
+      "id": "C004",
+      "tokens": [
+        "avoid",
+        "overflow",
+        "recursive"
+      ],
+      "first_seen": "2026-02-28T00:00:00.000Z",
+      "codification": null,
+      "lag_days": null,
+      "comment_count": 1,
+      "pre_repeats": 0,
+      "post_repeats": 0,
+      "bounced_pr_count": 0,
+      "customer_linked_repeats": 0
+    }
+  ]
+}
