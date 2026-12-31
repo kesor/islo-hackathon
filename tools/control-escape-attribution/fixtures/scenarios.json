@@ -3,7 +3,7 @@
   {"name":"tier-miss","tier":0,"path":"secure/core.js","sampled":true,"defect":true,"expected":"tier_rule"},
   {"name":"approval-shortfall","tier":2,"path":"secure/core.js","sampled":true,"defect":true,"expected":"approval_gate"},
   {"name":"rebase-drift","tier":1,"path":"src/app.js","sampled":true,"defect":true,"expected":"drift_unreviewed"},
-  {"name":"conflict-hand-resolved","tier":0,"path":"src/app.js","sampled":true,"conflict":true,"defect":true,"expected":"conflict_unreviewed"},
+  {"name":"conflict-hand-resolved","tier":0,"path":"docs/conflict.md","sampled":true,"conflict":true,"defect":true,"expected":"conflict_unreviewed"},
   {"name":"unsampled-low","tier":0,"path":"docs/unsampled.md","sampled":false,"defect":true,"expected":"sampling_gap"},
   {"name":"passed-all","tier":0,"path":"docs/passed.md","sampled":true,"defect":true,"expected":"rule_gap"}
 ]
