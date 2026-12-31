@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "pool": "Pacific",
+    "customer_link": "https://example.test/request/1",
+    "review_requested_at": "2024-03-09T01:30:00Z",
+    "first_human_action_at": "2024-03-11T16:15:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 2,
+    "pool": "Pacific",
+    "customer_link": null,
+    "review_requested_at": "2024-03-11T16:00:00Z",
+    "first_human_action_at": "2024-03-11T17:00:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 3,
+    "pool": "Pacific",
+    "customer_link": null,
+    "review_requested_at": "2024-03-08T20:00:00Z",
+    "first_human_action_at": "2024-03-11T17:00:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 4,
+    "pool": "Pacific",
+    "customer_link": "https://example.test/request/1",
+    "review_requested_at": "2024-03-10T09:30:00Z",
+    "first_human_action_at": "2024-03-11T18:00:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 5,
+    "pool": "Berlin",
+    "customer_link": null,
+    "review_requested_at": "2024-03-09T01:30:00Z",
+    "first_human_action_at": "2024-03-11T16:15:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 6,
+    "pool": "Berlin",
+    "customer_link": null,
+    "review_requested_at": "2024-03-11T16:00:00Z",
+    "first_human_action_at": "2024-03-11T17:00:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 7,
+    "pool": "Berlin",
+    "customer_link": "https://example.test/request/1",
+    "review_requested_at": "2024-03-08T20:00:00Z",
+    "first_human_action_at": "2024-03-11T17:00:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 8,
+    "pool": "Berlin",
+    "customer_link": null,
+    "review_requested_at": "2024-03-10T09:30:00Z",
+    "first_human_action_at": "2024-03-11T18:00:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 9,
+    "pool": "UTC",
+    "customer_link": null,
+    "review_requested_at": "2024-03-09T01:30:00Z",
+    "first_human_action_at": "2024-03-11T16:15:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 10,
+    "pool": "UTC",
+    "customer_link": "https://example.test/request/1",
+    "review_requested_at": "2024-03-11T16:00:00Z",
+    "first_human_action_at": "2024-03-11T17:00:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 11,
+    "pool": "UTC",
+    "customer_link": null,
+    "review_requested_at": "2024-03-08T20:00:00Z",
+    "first_human_action_at": "2024-03-11T17:00:00Z",
+    "merged_at": "2024-03-12T18:00:00Z"
+  },
+  {
+    "id": 12,
+    "pool": "UTC",
+    "customer_link": null,
+    "review_requested_at": "2024-03-10T09:30:00Z",
+    "first_human_action_at": null,
+    "merged_at": null
+  }
+]
