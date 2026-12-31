@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 export const hash = s => createHash('sha256').update(s).digest('hex');
 const tiers = ['low','medium','high'];
 const fail = m => { throw new Error(m); };
-const iso = (s, name) => { if (typeof s !== 'string' || !/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d:\d(?:\.\d{1,3})?(?:Z|[+-]\d\d:\d\d))?$/.test(s) || !Number.isFinite(Date.parse(s))) fail(`Invalid ${name}`); return new Date(s).toISOString(); };
+const iso = (s, name) => { if (typeof s !== 'string' || !/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d:\d\d(?:\.\d{1,3})?(?:Z|[+-]\d\d:\d\d))?$/.test(s) || !Number.isFinite(Date.parse(s))) fail(`Invalid ${name}`); return new Date(s).toISOString(); };
 export function parseLines(text, name) { return text.split(/\r?\n/).filter(x => x.trim()).map((line,i) => { try { return JSON.parse(line); } catch { fail(`Invalid ${name} JSON on line ${i+1}`); } }); }
 function glob(pattern) { let out='^'; for(let i=0;i<pattern.length;i++) { const c=pattern[i]; if(c==='*') { if(pattern[i+1]==='*') { i++; if(pattern[i+1]==='/') { i++; out+='(?:.*/)?'; } else out+='.*'; } else out+='[^/]*'; } else if(c==='?') out+='[^/]'; else out+=c.replace(/[\\^$.*+?()[\]{}|]/g,'\\$&'); } return new RegExp(out+'$'); }
 export function upperBound(n, k, confidence) { if (!n) return null; if (k===n) return 1; const alpha=1-confidence; const logChoose=[]; let v=0; for(let i=0;i<=k;i++) { if(i) v+=Math.log(n-i+1)-Math.log(i); logChoose.push(v); } function cdf(p) { let sum=0; for(let i=0;i<=k;i++) sum+=Math.exp(logChoose[i]+i*Math.log(p)+(n-i)*Math.log1p(-p)); return sum; } let lo=0, hi=1; for(let i=0;i<100;i++) { const mid=(lo+hi)/2; if(cdf(mid)>alpha) lo=mid; else hi=mid; } return (lo+hi)/2; }
