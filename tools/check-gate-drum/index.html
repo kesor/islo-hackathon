@@ -68,7 +68,7 @@ function calculate(ci, prs, map = {}, options = {}) {
       const a=points[i-1], b=points[i], active=pieces.filter(x=>x.start < b && x.end > a); if (!active.length) continue;
       const hours=(b-a)/H; total+=hours; if (!active[0].linked) unlinked+=hours;
       if (active.length>1) { overlap+=hours; continue; }
-      const x=active[0], isCodified=!!map[x.rule]?.correction_ids.length;
+      const x=active[0], isCodified=Object.hasOwn(map,x.rule) && map[x.rule].correction_ids.length > 0;
       if (!byRule.has(x.rule)) byRule.set(x.rule,{rule_id:x.rule,sole_blocker_hours:0,codified:isCodified,codified_hours:0,uncodified_hours:0,customer_delay_hours:0});
       const row=byRule.get(x.rule); row.sole_blocker_hours+=hours; if (isCodified) {row.codified_hours+=hours;codified+=hours;} else {row.uncodified_hours+=hours;uncodified+=hours;} if(x.linked) row.customer_delay_hours+=hours;
     }
