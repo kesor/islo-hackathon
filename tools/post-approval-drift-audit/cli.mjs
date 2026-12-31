@@ -17,5 +17,6 @@ try {
  if(opts['--out']) writeFileSync(opts['--out'],json);
  if(opts['--html']) {const template=readFileSync(join(root,'index.html'),'utf8');const data=JSON.stringify(report).replace(/</g,'\\u003c');writeFileSync(opts['--html'],template.replace('<!-- EMBED_REPORT -->',`<script id="report-data" type="application/json">${data}</script>`));}
  if(!opts['--out'] || opts['--json']) process.stdout.write(json);
+ if(opts['--fail-above-lines'] && !report.tiers.high.line_counts_complete) throw Error('cannot evaluate threshold: high-tier line counts are incomplete');
  if(opts['--fail-above-lines'] && report.tiers.high.unreviewed_lines>Number(opts['--fail-above-lines'])) process.exitCode=3;
 } catch(e) {console.error(`post-approval-drift-audit: ${e.message}`);process.exitCode=2;}
